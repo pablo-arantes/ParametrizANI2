@@ -23,3 +23,7 @@ ATOMTYPE.INF
 sqm.*
 NEWPDB.PDB
 PREP.INF
+
+# Agent worktrees
+.claude/worktrees/
+.DS_Store

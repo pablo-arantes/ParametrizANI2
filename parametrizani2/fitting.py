@@ -1,0 +1,1636 @@
+"""Linear least-squares torsion fitting engine.
+
+This replaces the preliminary ``rotprof.py`` n-dimensional fitter.  The model
+is unchanged in physics -- the AMBER/GAFF *additive* torsion form, no cross
+terms (see :mod:`parametrizani2.basis`) -- but the linear algebra, the energy
+reference, the design matrix, the model selection and the export are all
+different:
+
+* **basis** -- ``(1 + cos(n phi - delta))`` columns, whose constants are all
+  mutually collinear, with a ``mult=0`` term kept on dihedral 1 only, are
+  replaced by **one global constant plus pure cos/sin columns**
+  (:class:`~parametrizani2.basis.TorsionBasis`).
+* **numerics** -- the normal equations and the hand-written Gauss-Jordan
+  inverse are replaced by ``np.linalg.lstsq`` on the **column-scaled** matrix
+  with an explicit ``rcond``, a reported rank and condition number, and a
+  pivoted QR that names *which* columns are dependent.
+* **energy reference** -- each profile was shifted by its own (moving)
+  minimum; now nothing is shifted and ``c0`` absorbs the offset.
+* **design matrix** -- nominal scan angles only; now ``shared`` mode sums over
+  **every torsion instance** that receives the parameters, at the angles
+  measured on the relaxed geometry.
+* **periodic duplicates** -- ``-180``/``+180`` were counted twice; now
+  everything is wrapped to ``[-180, 180)`` and de-duplicated.
+* **model selection** -- the largest term set always won; now it is chosen by
+  k-fold cross-validated RMSE, per parameter set.
+* **weights** -- v1 multiplied rows by ``w`` (minimising ``sum w^2 r^2``); now
+  rows are multiplied by ``sqrt(w)``.
+* **export** -- negative ``PK`` and a silently dropped ``mult=0`` constant are
+  replaced by ``PK >= 0`` with the phase folded in, and the unexportable
+  constant is reported explicitly.
+
+Energy reference and the constant (important)
+---------------------------------------------
+Nothing is shifted by a minimum.  Absolute ``E_ref`` and ``E_MM`` go in and
+the fitted constant ``c0`` absorbs the offset::
+
+    E_fit = E_MM + c0 + sum_q sum_n [a cos(n phi_q) + b sin(n phi_q)]
+
+The exported AMBER energy of the same parameters is
+``sum_q sum_n A (1 + cos(n phi_q - delta))``, whose constant part is
+``sum A``.  Therefore
+
+    E_fit - E_amber = c0 - sum(A) = const
+
+**The fitted constant is not exportable to any force field.**  A frcmod cannot
+carry a constant: ``periodicity = 0`` is not a legal AMBER torsion term, and
+v1 silently dropped it (its ``_format_frcmod_params`` skips
+``periodicity <= 0``), so a ~26.8 kcal/mol offset never reached the force
+field.  That is physically harmless -- it shifts every conformer equally --
+but it means **all comparisons must be on relative energies** (see
+:func:`rmse_relative`).
+
+A ``basis="v1"`` compatibility mode (:func:`fit_v1_profile`) reproduces v1
+bit-for-bit for the ``d = 1`` regression, including the behaviours above.
+"""
+
+from __future__ import annotations
+
+import logging
+import math
+import warnings
+from dataclasses import dataclass, field
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple
+
+import numpy as np
+
+from .basis import (
+    GAFF_PERIODICITIES,
+    V1_MULTIPLICITIES,
+    V1_PHASE_OFFSETS,
+    V1_PHASE_SHIFTS,
+    V1_RUN_SEQUENCES,
+    TorsionBasis,
+    basis_periodicities,
+    legacy_design_matrix,
+    nested_term_sequences,
+)
+from .types import (
+    DihedralSpec,
+    FitResult,
+    FitSettings,
+    FitTerm,
+    ParameterSet,
+    SamplePoint,
+    TorsionInstance,
+    wrap_deg,
+)
+
+logger = logging.getLogger(__name__)
+
+__all__ = [
+    "SolveResult",
+    "solve_lls",
+    "FitData",
+    "fit_data_from_arrays",
+    "build_fit_data",
+    "preprocess",
+    "compute_weights",
+    "term_ladders",
+    "select_term_sets",
+    "cv_rmse",
+    "training_rmse",
+    "fit",
+    "fit_surface",
+    "amber_terms_from_coefficients",
+    "amber_correction",
+    "fitted_energies",
+    "rmse_relative",
+    "frcmod_dihe_lines",
+    "to_frcmod",
+    "V1FitResult",
+    "fit_v1_profile",
+    "legacy_rotprof_fit",
+    "V1_SMALL_REAL",
+]
+
+#: v1's ``utils.SMALL_REAL``, used in its "is the MM minimum non-zero" test.
+V1_SMALL_REAL = 1.0e-8
+
+
+# ==========================================================================
+# 1. the linear solver
+# ==========================================================================
+
+
+@dataclass
+class SolveResult:
+    """Outcome of one weighted least-squares solve."""
+
+    coeffs: np.ndarray
+    rank: int
+    n_columns: int
+    n_points: int
+    condition_number: float
+    singular_values: np.ndarray
+    rank_deficient: bool
+    dependent_columns: List[int] = field(default_factory=list)
+    dependent_labels: List[str] = field(default_factory=list)
+    column_norms: Optional[np.ndarray] = None
+    messages: List[str] = field(default_factory=list)
+
+    @property
+    def n_free_params(self) -> int:
+        """Columns that are actually determined by the data."""
+        return self.rank
+
+
+def solve_lls(
+    A: np.ndarray,
+    y: np.ndarray,
+    weights: Optional[np.ndarray] = None,
+    *,
+    rcond: float = 1e-10,
+    labels: Optional[Sequence[str]] = None,
+    cond_warn: float = 1e8,
+    on_rank_deficient: str = "warn",
+    col_zero_tol: float = 1e-12,
+    quiet: bool = False,
+    context: str = "",
+) -> SolveResult:
+    """Weighted linear least squares with column scaling.
+
+    Minimises ``sum_m w_m (y_m - (A c)_m)^2`` by multiplying each row by
+    ``sqrt(w_m)`` -- *not* by ``w_m``, which is what v1 does and which
+    effectively minimises ``sum w^2 r^2``.
+
+    Every column is divided by its 2-norm before the solve and the
+    coefficients are unscaled afterwards.  This is a pure conditioning
+    improvement (it does not change the minimiser in exact arithmetic) and it
+    makes ``rcond`` and the reported condition number meaningful: the columns
+    of a torsion design matrix differ in norm by orders of magnitude once a
+    ``shared`` column sums several instances.
+
+    ``rcond`` is explicit (never ``None``) so that rank decisions are
+    reproducible; ``np.linalg.lstsq``'s default depends on the matrix shape
+    and on the machine epsilon.
+
+    A column whose norm is below ``col_zero_tol`` times the largest column
+    norm is treated as identically zero (coefficient 0) and reported, rather
+    than scaled up -- scaling a numerically empty column to unit norm would
+    promote rounding noise to a real basis function.
+
+    Raises
+    ------
+    ValueError
+        On non-finite input, shape mismatch, negative weights, or when
+        ``on_rank_deficient == "raise"`` and the matrix is rank deficient.
+        Never returns silently wrong coefficients.
+    """
+    A = np.asarray(A, dtype=float)
+    y = np.asarray(y, dtype=float).ravel()
+    if A.ndim != 2:
+        raise ValueError(f"design matrix must be 2-D, got shape {A.shape}")
+    n_points, n_cols = A.shape
+    if y.shape[0] != n_points:
+        raise ValueError(f"y has {y.shape[0]} entries, design matrix has {n_points} rows")
+    if n_points == 0 or n_cols == 0:
+        raise ValueError("nothing to solve: empty design matrix")
+    if not np.all(np.isfinite(A)):
+        raise ValueError("design matrix contains non-finite values")
+    if not np.all(np.isfinite(y)):
+        raise ValueError("target vector contains non-finite values")
+
+    if weights is None:
+        w = np.ones(n_points, dtype=float)
+    else:
+        w = np.asarray(weights, dtype=float).ravel()
+        if w.shape[0] != n_points:
+            raise ValueError(f"weights have {w.shape[0]} entries, expected {n_points}")
+        if not np.all(np.isfinite(w)):
+            raise ValueError("weights contain non-finite values")
+        if np.any(w < 0):
+            raise ValueError("weights must be non-negative")
+        if not np.any(w > 0):
+            raise ValueError("all weights are zero")
+
+    sw = np.sqrt(w)
+    Aw = A * sw[:, None]
+    yw = y * sw
+
+    messages: List[str] = []
+    norms = np.sqrt(np.sum(Aw * Aw, axis=0))
+    # A column whose norm is negligible against the largest one carries no
+    # information: scaling it to unit norm would turn rounding noise into a
+    # full-looking column and hand it a huge coefficient.  Zero it instead and
+    # say so -- this is what happens to sin(n*phi) when the sampling aliases
+    # the periodicity n (e.g. n=6 on a 30 degree grid).
+    biggest = float(np.max(norms)) if norms.size else 0.0
+    zero_cols = np.flatnonzero(norms <= max(0.0, col_zero_tol * biggest))
+    safe = norms.copy()
+    safe[zero_cols] = 1.0
+    for j in zero_cols:
+        name = labels[j] if labels is not None else f"column {j}"
+        messages.append(
+            f"column {name!r} is numerically zero after weighting "
+            f"(norm {norms[j]:.3e} vs {biggest:.3e}); its coefficient is set to 0"
+        )
+    As = Aw / safe
+    if zero_cols.size:
+        As[:, zero_cols] = 0.0
+
+    sol, _res, rank, sv = np.linalg.lstsq(As, yw, rcond=rcond)
+    coeffs = sol / safe
+    rank = int(rank)
+
+    cond = float("inf")
+    if sv.size and sv[-1] > 0:
+        cond = float(sv[0] / sv[-1])
+
+    rank_deficient = rank < n_cols
+    dependent: List[int] = list(zero_cols)
+    if rank_deficient:
+        dependent = _dependent_columns(As, rank)
+        dep_names = [labels[j] if labels is not None else str(j) for j in dependent]
+        messages.append(
+            f"rank deficient: rank {rank} < {n_cols} columns; "
+            f"linearly dependent column(s): {dep_names}"
+        )
+    if n_points < n_cols:
+        messages.append(
+            f"fewer points ({n_points}) than parameters ({n_cols}): the fit is "
+            "underdetermined and the minimum-norm solution is reported"
+        )
+    if not rank_deficient and math.isfinite(cond) and cond > cond_warn:
+        messages.append(
+            f"ill-conditioned design matrix: condition number {cond:.3e} "
+            f"(column-scaled) exceeds cond_warn={cond_warn:.1e}"
+        )
+
+    dep_labels = [labels[j] if labels is not None else str(j) for j in dependent]
+    out = SolveResult(
+        coeffs=coeffs,
+        rank=rank,
+        n_columns=n_cols,
+        n_points=n_points,
+        condition_number=cond,
+        singular_values=sv,
+        rank_deficient=rank_deficient,
+        dependent_columns=dependent,
+        dependent_labels=dep_labels,
+        column_norms=norms,
+        messages=messages,
+    )
+
+    if messages and not quiet:
+        prefix = f"{context}: " if context else ""
+        for m in messages:
+            logger.warning("%s%s", prefix, m)
+        warnings.warn(prefix + "; ".join(messages), RuntimeWarning, stacklevel=2)
+    if rank_deficient and on_rank_deficient == "raise":
+        raise ValueError(
+            "rank-deficient design matrix and on_rank_deficient='raise': "
+            + "; ".join(messages)
+        )
+    return out
+
+
+def _dependent_columns(As: np.ndarray, rank: int) -> List[int]:
+    """Columns a pivoted QR puts last, i.e. the linearly dependent ones."""
+    try:
+        from scipy.linalg import qr as _qr  # local import: keeps numpy-only use working
+
+        _q, _r, piv = _qr(As, mode="economic", pivoting=True)
+        return sorted(int(p) for p in piv[rank:])
+    except Exception:  # pragma: no cover - scipy is a declared dependency
+        logger.warning("scipy pivoted QR unavailable; dependent columns not identified")
+        return []
+
+
+# ==========================================================================
+# 2. the data the fit sees
+# ==========================================================================
+
+
+@dataclass
+class FitData:
+    """Angles and energies of the points that go into one fit.
+
+    Attributes
+    ----------
+    angles
+        ``{quartet_key: (n_points, n_instances) degrees}``.  One block per
+        *parameter set*; the instance axis is summed when the design matrix is
+        built, which is what implements both the ``shared`` design mode and
+        tied parameters.
+    e_ref, e_mm
+        Absolute energies in kcal/mol.  Never shifted.
+    weights
+        Per-point weights (``1`` for the default uniform mode).
+    atom_types
+        ``{quartet_key: atom-type quartet or None}``, carried into the
+        exported :class:`~parametrizani2.types.ParameterSet`.
+    """
+
+    angles: Dict[str, np.ndarray]
+    e_ref: np.ndarray
+    e_mm: np.ndarray
+    weights: np.ndarray
+    atom_types: Dict[str, Optional[Tuple[str, str, str, str]]] = field(default_factory=dict)
+    point_ids: Optional[np.ndarray] = None
+    n_dropped: Dict[str, int] = field(default_factory=dict)
+    notes: List[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.angles = {k: _as_block(v, k) for k, v in self.angles.items()}
+        self.e_ref = np.asarray(self.e_ref, dtype=float).ravel()
+        self.e_mm = np.asarray(self.e_mm, dtype=float).ravel()
+        self.weights = np.asarray(self.weights, dtype=float).ravel()
+        n = self.e_ref.shape[0]
+        if self.e_mm.shape[0] != n:
+            raise ValueError(
+                f"e_mm has {self.e_mm.shape[0]} entries, e_ref has {n}"
+            )
+        if self.weights.shape[0] != n:
+            raise ValueError(
+                f"weights have {self.weights.shape[0]} entries, e_ref has {n}"
+            )
+        for key, block in self.angles.items():
+            if block.shape[0] != n:
+                raise ValueError(
+                    f"angle block {key!r} has {block.shape[0]} points, e_ref has {n}"
+                )
+
+    @property
+    def n_points(self) -> int:
+        return int(self.e_ref.shape[0])
+
+    @property
+    def keys(self) -> List[str]:
+        return list(self.angles.keys())
+
+    @property
+    def delta(self) -> np.ndarray:
+        """``E_ref - E_MM``, the quantity the torsion series must reproduce."""
+        return self.e_ref - self.e_mm
+
+    @property
+    def all_angles(self) -> np.ndarray:
+        """Every angle column, concatenated; used for de-duplication."""
+        if not self.angles:
+            return np.zeros((self.n_points, 0))
+        return np.hstack([self.angles[k] for k in self.angles])
+
+    def take(self, idx: Sequence[int]) -> "FitData":
+        """A new :class:`FitData` with only the selected points."""
+        index = np.asarray(idx, dtype=int)
+        return FitData(
+            angles={k: v[index] for k, v in self.angles.items()},
+            e_ref=self.e_ref[index],
+            e_mm=self.e_mm[index],
+            weights=self.weights[index],
+            atom_types=dict(self.atom_types),
+            point_ids=None if self.point_ids is None else self.point_ids[index],
+            n_dropped=dict(self.n_dropped),
+            notes=list(self.notes),
+        )
+
+
+def _as_block(arr, key: str) -> np.ndarray:
+    block = np.asarray(arr, dtype=float)
+    if block.ndim == 1:
+        block = block[:, None]
+    if block.ndim != 2:
+        raise ValueError(
+            f"angle block {key!r} must be (n_points, n_instances), got {block.shape}"
+        )
+    return block
+
+
+def fit_data_from_arrays(
+    angles_deg: np.ndarray,
+    e_ref: Sequence[float],
+    e_mm: Optional[Sequence[float]] = None,
+    *,
+    keys: Optional[Sequence[str]] = None,
+    atom_types: Optional[Mapping[str, Tuple[str, str, str, str]]] = None,
+    weights: Optional[Sequence[float]] = None,
+) -> FitData:
+    """Build :class:`FitData` from a plain ``(n_points, d)`` angle array.
+
+    This is the ``nominal`` design mode: one torsion per fitted dihedral, at
+    its nominal angle.  Two dihedrals given the **same key** are *tied*: they
+    become one parameter set whose column is the sum of their contributions.
+
+    Parameters
+    ----------
+    angles_deg
+        ``(n_points, d)``; a 1-D array is read as ``d = 1``.
+    e_mm
+        MM energies with the fitted torsions zeroed.  ``None`` means zeros,
+        i.e. fit the reference surface itself.
+    keys
+        Quartet key per dihedral; defaults to ``dih1 .. dihd``.
+    """
+    phis = np.asarray(angles_deg, dtype=float)
+    if phis.ndim == 1:
+        phis = phis[:, None]
+    if phis.ndim != 2:
+        raise ValueError(f"angles must be (n_points, d), got shape {phis.shape}")
+    n, d = phis.shape
+    if keys is None:
+        keys = [f"dih{i + 1}" for i in range(d)]
+    if len(keys) != d:
+        raise ValueError(f"{len(keys)} keys for {d} dihedrals")
+
+    ref = np.asarray(e_ref, dtype=float).ravel()
+    mm = np.zeros(n) if e_mm is None else np.asarray(e_mm, dtype=float).ravel()
+    w = np.ones(n) if weights is None else np.asarray(weights, dtype=float).ravel()
+
+    blocks: Dict[str, List[np.ndarray]] = {}
+    for i, key in enumerate(keys):
+        blocks.setdefault(key, []).append(phis[:, i])
+    angles = {k: np.column_stack(v) for k, v in blocks.items()}
+    types = {k: (tuple(atom_types[k]) if atom_types and k in atom_types else None)
+             for k in angles}
+    return FitData(angles=angles, e_ref=ref, e_mm=mm, weights=w, atom_types=types)
+
+
+def build_fit_data(
+    points: Sequence[SamplePoint],
+    specs: Sequence[DihedralSpec],
+    instances: Optional[Sequence[TorsionInstance]] = None,
+    settings: Optional[FitSettings] = None,
+) -> FitData:
+    """Assemble :class:`FitData` from the driver's sample table.
+
+    Points with ``ok=False``, with a missing energy or with missing angles are
+    **excluded and counted** (``FitData.n_dropped``), never fitted as NaN.
+
+    ``settings.design_mode``
+        ``shared`` (default) needs ``instances`` and
+        ``SamplePoint.angles_instances`` (``{instance index: angle}``);
+        the column of a parameter set sums every instance carrying that
+        quartet key.  ``nominal`` uses only the driven dihedrals.
+    ``settings.angle_source``
+        ``mm`` (default), ``ref`` or ``target``: which geometry the angles are
+        measured on.  The series corrects ``E_MM``, so by default it is
+        evaluated where ``E_MM`` was evaluated.
+    """
+    settings = settings or FitSettings()
+    if settings.design_mode not in ("shared", "nominal"):
+        raise ValueError(f"unknown design_mode {settings.design_mode!r}")
+    if settings.angle_source not in ("mm", "ref", "target"):
+        raise ValueError(f"unknown angle_source {settings.angle_source!r}")
+    if settings.design_mode == "shared" and not instances:
+        raise ValueError(
+            "design_mode='shared' needs the TorsionInstance list; pass "
+            "instances=..., or use design_mode='nominal'"
+        )
+
+    spec_keys = [s.quartet_key for s in specs]
+    if settings.design_mode == "nominal":
+        group_keys = spec_keys
+        n_slots = len(specs)
+    else:
+        group_keys = [inst.quartet_key for inst in instances]
+        n_slots = len(instances)
+        unknown = sorted(set(spec_keys) - set(group_keys))
+        if unknown:
+            raise ValueError(
+                f"driven dihedral(s) {unknown} have no TorsionInstance; the "
+                "instance list must contain every torsion that receives the "
+                "fitted parameters, including the driven ones"
+            )
+
+    dropped: Dict[str, int] = {}
+    rows: List[np.ndarray] = []
+    ref: List[float] = []
+    mm: List[float] = []
+    ids: List[int] = []
+
+    def drop(reason: str) -> None:
+        dropped[reason] = dropped.get(reason, 0) + 1
+
+    for p in points:
+        if not p.ok:
+            drop(f"not ok: {p.reason or 'unspecified'}")
+            continue
+        if p.e_ref is None or p.e_mm is None:
+            drop("missing energy")
+            continue
+        if not (math.isfinite(p.e_ref) and math.isfinite(p.e_mm)):
+            drop("non-finite energy")
+            continue
+        slot = np.full(n_slots, np.nan)
+        if settings.design_mode == "nominal":
+            source = {
+                "mm": p.angles_mm,
+                "ref": p.angles_ref,
+                "target": p.target,
+            }[settings.angle_source]
+            if source is None:
+                source = p.target
+            if source is None or len(source) != len(specs):
+                drop("missing driven angles")
+                continue
+            slot[:] = np.asarray(source, dtype=float)
+        else:
+            if not p.angles_instances:
+                drop("missing angles_instances")
+                continue
+            ok = True
+            for i in range(n_slots):
+                val = p.angles_instances.get(i)
+                if val is None or not math.isfinite(float(val)):
+                    ok = False
+                    break
+                slot[i] = float(val)
+            if not ok:
+                drop("missing angles_instances")
+                continue
+        rows.append(slot)
+        ref.append(float(p.e_ref))
+        mm.append(float(p.e_mm))
+        ids.append(int(p.point_id))
+
+    if not rows:
+        raise ValueError(
+            f"no usable points: {dropped if dropped else 'the input was empty'}"
+        )
+
+    table = np.vstack(rows)
+    blocks: Dict[str, List[np.ndarray]] = {}
+    for i, key in enumerate(group_keys):
+        blocks.setdefault(key, []).append(table[:, i])
+    angles = {k: np.column_stack(v) for k, v in blocks.items()}
+
+    types: Dict[str, Optional[Tuple[str, str, str, str]]] = {k: None for k in angles}
+    for s in specs:
+        if s.quartet_key not in types or types[s.quartet_key] is not None:
+            continue
+        if s.atom_types is None:
+            continue
+        # tied dihedrals may be spelled in either direction; store the
+        # orientation that matches the canonical quartet key
+        fwd = tuple(str(t) for t in s.atom_types)
+        if "-".join(fwd) != s.quartet_key:
+            fwd = tuple(reversed(fwd))
+        types[s.quartet_key] = fwd  # type: ignore[assignment]
+
+    data = FitData(
+        angles=angles,
+        e_ref=np.asarray(ref),
+        e_mm=np.asarray(mm),
+        weights=np.ones(len(ref)),
+        atom_types=types,
+        point_ids=np.asarray(ids, dtype=int),
+        n_dropped=dropped,
+    )
+    if dropped:
+        total = sum(dropped.values())
+        data.notes.append(f"excluded {total} unusable point(s): {dropped}")
+        logger.warning("excluded %d unusable point(s): %s", total, dropped)
+    return data
+
+
+# ==========================================================================
+# 3. pre-processing: wrap, de-duplicate, cap, weight
+# ==========================================================================
+
+
+def compute_weights(data: FitData, settings: FitSettings) -> np.ndarray:
+    """Per-point weights.
+
+    ``uniform`` (default)
+        all ones.
+    ``boltzmann``
+        ``w = exp(-(E_ref - min E_ref) / kT)`` with ``kT = 0.593`` kcal/mol
+        (298.15 K) by default.  High-energy points still contribute, but
+        little.
+
+    The weighted least-squares rows are scaled by ``sqrt(w)``
+    (:func:`solve_lls`).
+    """
+    n = data.n_points
+    if settings.weight_mode == "uniform":
+        return np.ones(n)
+    if settings.weight_mode == "boltzmann":
+        if settings.kT <= 0:
+            raise ValueError(f"kT must be positive, got {settings.kT}")
+        rel = data.e_ref - np.min(data.e_ref)
+        return np.exp(-rel / settings.kT)
+    raise ValueError(f"unknown weight_mode {settings.weight_mode!r}")
+
+
+def preprocess(data: FitData, settings: FitSettings) -> FitData:
+    """Validate, wrap, drop capped points, de-duplicate, then weight.
+
+    Order matters and is deliberate: the energy cap and the periodic
+    de-duplication both change which points exist, so the weights (and the
+    Boltzmann reference minimum) are computed last, on the surviving set.
+
+    Raises
+    ------
+    ValueError
+        On non-finite energies or angles, or when nothing survives.
+    """
+    if data.n_points == 0:
+        raise ValueError("no points to fit")
+    if not np.all(np.isfinite(data.e_ref)):
+        raise ValueError("e_ref contains non-finite values; failed points must be "
+                         "excluded (SamplePoint.ok=False), never fitted as NaN")
+    if not np.all(np.isfinite(data.e_mm)):
+        raise ValueError("e_mm contains non-finite values")
+    for key, block in data.angles.items():
+        if not np.all(np.isfinite(block)):
+            raise ValueError(f"angle block {key!r} contains non-finite values")
+
+    out = FitData(
+        angles={k: wrap_deg(v) for k, v in data.angles.items()},
+        e_ref=data.e_ref.copy(),
+        e_mm=data.e_mm.copy(),
+        weights=data.weights.copy(),
+        atom_types=dict(data.atom_types),
+        point_ids=None if data.point_ids is None else data.point_ids.copy(),
+        n_dropped=dict(data.n_dropped),
+        notes=list(data.notes),
+    )
+
+    # --- energy cap ---------------------------------------------------
+    if settings.energy_cap is not None:
+        rel = out.e_ref - np.min(out.e_ref)
+        keep = np.flatnonzero(rel <= settings.energy_cap + 1e-12)
+        n_cut = out.n_points - keep.size
+        if keep.size == 0:
+            raise ValueError(
+                f"energy_cap={settings.energy_cap} dropped every point"
+            )
+        if n_cut:
+            out = out.take(keep)
+            out.n_dropped["energy_cap"] = out.n_dropped.get("energy_cap", 0) + n_cut
+            out.notes.append(
+                f"energy_cap={settings.energy_cap} kcal/mol dropped {n_cut} point(s)"
+            )
+            logger.info("energy_cap dropped %d point(s)", n_cut)
+
+    # --- periodic de-duplication --------------------------------------
+    if settings.dedup_mode not in ("first", "mean", "off"):
+        raise ValueError(f"unknown dedup_mode {settings.dedup_mode!r}")
+    if settings.dedup_mode != "off" and out.n_points > 1:
+        groups = _duplicate_groups(out.all_angles, settings.dedup_tol_deg)
+        n_dup = sum(len(g) - 1 for g in groups)
+        if n_dup:
+            keep = [g[0] for g in groups]
+            if settings.dedup_mode == "mean":
+                ref = np.array([np.mean(out.e_ref[g]) for g in groups])
+                mm = np.array([np.mean(out.e_mm[g]) for g in groups])
+                out = out.take(keep)
+                out.e_ref = ref
+                out.e_mm = mm
+            else:
+                out = out.take(keep)
+            out.n_dropped["periodic_duplicate"] = (
+                out.n_dropped.get("periodic_duplicate", 0) + n_dup
+            )
+            msg = (
+                f"collapsed {n_dup} periodic duplicate point(s) "
+                f"(dedup_tol_deg={settings.dedup_tol_deg}, mode="
+                f"{settings.dedup_mode}); -180 and +180 are the same grid node"
+            )
+            out.notes.append(msg)
+            logger.warning("%s", msg)
+            warnings.warn(msg, RuntimeWarning, stacklevel=2)
+
+    # --- weights -------------------------------------------------------
+    out.weights = compute_weights(out, settings)
+    return out
+
+
+def _duplicate_groups(rows: np.ndarray, tol_deg: float) -> List[List[int]]:
+    """Indices grouped by identical (within ``tol_deg``) wrapped angle rows.
+
+    Groups keep input order, and so does the list of groups, so the result is
+    deterministic.
+    """
+    if rows.shape[1] == 0:
+        return [[i] for i in range(rows.shape[0])]
+    tol = max(float(tol_deg), 1e-12)
+    keyed = np.round(rows / tol).astype(np.int64)
+    seen: Dict[bytes, int] = {}
+    groups: List[List[int]] = []
+    for i in range(keyed.shape[0]):
+        k = keyed[i].tobytes()
+        if k in seen:
+            groups[seen[k]].append(i)
+        else:
+            seen[k] = len(groups)
+            groups.append([i])
+    return groups
+
+
+# ==========================================================================
+# 4. model selection
+# ==========================================================================
+
+
+def _resolve_periodicities(settings: FitSettings) -> Tuple[int, ...]:
+    """Periodicity set of a fit.
+
+    ``FitSettings.periodicities`` wins, except that a named basis
+    (``gaff``/``hopkins``) supplies its own set when ``periodicities`` is still
+    at the dataclass default, so ``FitSettings(basis="hopkins")`` does what it
+    looks like it does.
+    """
+    if settings.basis in ("gaff", "hopkins"):
+        if tuple(settings.periodicities) == tuple(GAFF_PERIODICITIES):
+            return basis_periodicities(settings.basis)
+    if not settings.periodicities:
+        raise ValueError("no periodicities given")
+    return tuple(int(n) for n in settings.periodicities)
+
+
+def term_ladders(
+    keys: Sequence[str], settings: FitSettings
+) -> Dict[str, Tuple[Tuple[int, ...], ...]]:
+    """Nested candidate term sets for every parameter set."""
+    periodicities = _resolve_periodicities(settings)
+    ladder = nested_term_sequences(periodicities, settings.term_priority)
+    return {k: ladder for k in keys}
+
+
+def _build_basis(term_sets: Mapping[str, Sequence[int]], settings: FitSettings) -> TorsionBasis:
+    return TorsionBasis.fourier(
+        {k: tuple(v) for k, v in term_sets.items()},
+        phase_mode=settings.phase_mode,
+        global_constant=settings.global_constant,
+    )
+
+
+def _fold_indices(n: int, settings: FitSettings) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """Train/test splits for the requested model-selection scheme."""
+    rng = np.random.default_rng(settings.random_state)
+    order = rng.permutation(n)
+    if settings.model_selection == "holdout":
+        n_test = max(1, int(round(settings.holdout_frac * n)))
+        test = order[:n_test]
+        train = order[n_test:]
+        return [(np.sort(train), np.sort(test))]
+    k = int(settings.n_folds)
+    if k < 2:
+        raise ValueError(f"n_folds must be >= 2, got {k}")
+    k = min(k, n)
+    folds = np.array_split(order, k)
+    out = []
+    for i in range(k):
+        test = folds[i]
+        train = np.concatenate([folds[j] for j in range(k) if j != i])
+        out.append((np.sort(train), np.sort(test)))
+    return out
+
+
+def cv_rmse(
+    data: FitData,
+    term_sets: Mapping[str, Sequence[int]],
+    settings: FitSettings,
+) -> float:
+    """Cross-validated RMSE of one candidate model.
+
+    ``k = 5`` shuffled folds with a fixed seed by default
+    (``FitSettings.n_folds``, ``random_state``); ``model_selection="holdout"``
+    uses a single random split of ``holdout_frac``.  The score is the
+    weight-consistent RMSE on held-out points,
+    ``sqrt(sum(w r^2) / sum(w))``, so it reduces to the plain RMSE with
+    uniform weights.
+
+    A fold whose training set has fewer points than parameters scores
+    ``inf``: an underdetermined candidate is never selected silently.
+    """
+    basis = _build_basis(term_sets, settings)
+    A = basis.design_matrix(data.angles)
+    y = data.delta
+    n = data.n_points
+    sq = 0.0
+    wsum = 0.0
+    for train, test in _fold_indices(n, settings):
+        if train.size < A.shape[1]:
+            return float("inf")
+        sol = solve_lls(
+            A[train],
+            y[train],
+            data.weights[train],
+            rcond=settings.rcond,
+            labels=basis.labels,
+            cond_warn=settings.cond_warn,
+            on_rank_deficient="warn",
+            quiet=True,
+            context="cv",
+        )
+        resid = y[test] - A[test] @ sol.coeffs
+        wt = data.weights[test]
+        sq += float(np.sum(wt * resid * resid))
+        wsum += float(np.sum(wt))
+    if wsum <= 0:
+        return float("inf")
+    return math.sqrt(sq / wsum)
+
+
+def training_rmse(
+    data: FitData,
+    term_sets: Mapping[str, Sequence[int]],
+    settings: FitSettings,
+) -> float:
+    """Weighted training RMSE of one candidate model.
+
+    Kept public because it is the quantity v1 selected on, and the tests
+    compare it with :func:`cv_rmse`: training RMSE decreases monotonically
+    along a nested ladder, so selecting on it always picks the largest term
+    set.  It is not used for model selection unless
+    ``model_selection="fixed"``.
+    """
+    basis = _build_basis(term_sets, settings)
+    A = basis.design_matrix(data.angles)
+    y = data.delta
+    sol = solve_lls(
+        A, y, data.weights, rcond=settings.rcond, labels=basis.labels,
+        cond_warn=settings.cond_warn, quiet=True, context="train",
+    )
+    resid = y - A @ sol.coeffs
+    return float(np.sqrt(np.sum(data.weights * resid ** 2) / np.sum(data.weights)))
+
+
+def select_term_sets(
+    data: FitData,
+    settings: FitSettings,
+    *,
+    score: Optional[str] = None,
+) -> Tuple[Dict[str, Tuple[int, ...]], float, List[Tuple[Dict[str, Tuple[int, ...]], float]]]:
+    """Choose the term set of every parameter set.
+
+    The run-sequence idea of the Rotational Profiler is kept -- nested term
+    sets, grown one term at a time -- but applied **per parameter set** and
+    scored by **cross-validated** RMSE instead of training RMSE.  v1 always
+    took the largest term set by index, regardless of RMSE; that is
+    reproduced only in ``basis="v1"`` mode.
+
+    ``FitSettings.term_search``
+
+    ``greedy`` (default)
+        forward stepwise: each round tries adding **every** periodicity still
+        missing from **every** parameter set, and accepts the single addition
+        that improves the score most, until nothing improves it by more than
+        ``cv_tol``.  Costs ``O((d*|N|)^2 / 2)`` scored fits in the worst case,
+        a few hundred tiny least-squares solves for ``d <= 3``.
+    ``ladder``
+        the cheap pre-ordered variant: climb the nested ladders of
+        :func:`~parametrizani2.basis.nested_term_sequences` one rung at a
+        time (``O(d*L)`` fits).  **Caveat**: because the ladder order is
+        fixed, a periodicity that does not help on its own blocks the ones
+        behind it -- on a clean 3-fold profile the step ``(3,) -> (1,3)``
+        buys nothing, the climb stops, and ``n = 2`` is never tried.  That is
+        why ``greedy`` is the default.
+    ``exhaustive``
+        every combination of ladder levels (``L**d`` fits).
+    ``none``
+        no search: keep the full periodicity set.
+
+    Returns
+    -------
+    (term_sets, score, trace)
+    """
+    ladders = term_ladders(data.keys, settings)
+    keys = list(data.keys)
+    periodicities = _resolve_periodicities(settings)
+    scorer = {
+        "kfold": cv_rmse,
+        "holdout": cv_rmse,
+        "fixed": training_rmse,
+    }.get(score or settings.model_selection)
+    if scorer is None:
+        raise ValueError(f"unknown model_selection {settings.model_selection!r}")
+    if settings.term_search not in ("greedy", "ladder", "exhaustive", "none"):
+        raise ValueError(f"unknown term_search {settings.term_search!r}")
+
+    trace: List[Tuple[Dict[str, Tuple[int, ...]], float]] = []
+    tol = float(settings.cv_tol)
+
+    if settings.term_search == "none" or settings.model_selection == "fixed":
+        full = {k: ladders[k][-1] for k in keys}
+        s = scorer(data, full, settings)
+        trace.append((dict(full), s))
+        return full, s, trace
+
+    if settings.term_search == "exhaustive":
+        import itertools
+
+        best: Optional[Dict[str, Tuple[int, ...]]] = None
+        best_score = float("inf")
+        for combo in itertools.product(*[range(len(ladders[k])) for k in keys]):
+            cand = {k: ladders[k][combo[i]] for i, k in enumerate(keys)}
+            s = scorer(data, cand, settings)
+            trace.append((dict(cand), s))
+            if s < best_score:
+                best, best_score = dict(cand), s
+        if best is None:
+            raise ValueError("no candidate model could be scored")
+        return best, best_score, trace
+
+    if settings.term_search == "ladder":
+        level = {k: 0 for k in keys}
+        current = {k: ladders[k][0] for k in keys}
+        best_score = scorer(data, current, settings)
+        trace.append((dict(current), best_score))
+        while True:
+            best_key: Optional[str] = None
+            best_cand_score = best_score
+            for k in keys:
+                if level[k] + 1 >= len(ladders[k]):
+                    continue
+                cand = dict(current)
+                cand[k] = ladders[k][level[k] + 1]
+                s = scorer(data, cand, settings)
+                trace.append((dict(cand), s))
+                if s < best_cand_score - tol:
+                    best_cand_score = s
+                    best_key = k
+            if best_key is None:
+                return current, best_score, trace
+            level[best_key] += 1
+            current[best_key] = ladders[best_key][level[best_key]]
+            best_score = best_cand_score
+
+    # forward stepwise ("greedy", the default)
+    if settings.global_constant:
+        current = {k: () for k in keys}       # constant only: no correction
+    else:
+        first = ladders[keys[0]][0]
+        current = {k: first for k in keys}    # an empty basis is not solvable
+    best_score = scorer(data, current, settings)
+    trace.append((dict(current), best_score))
+    while True:
+        best_step: Optional[Tuple[str, int]] = None
+        best_cand_score = best_score
+        for k in keys:
+            for n in periodicities:
+                if n in current[k]:
+                    continue
+                cand = dict(current)
+                cand[k] = tuple(sorted(current[k] + (n,)))
+                s = scorer(data, cand, settings)
+                trace.append((dict(cand), s))
+                if s < best_cand_score - tol:
+                    best_cand_score = s
+                    best_step = (k, n)
+        if best_step is None:
+            return current, best_score, trace
+        k, n = best_step
+        current[k] = tuple(sorted(current[k] + (n,)))
+        best_score = best_cand_score
+
+
+# ==========================================================================
+# 5. the fit
+# ==========================================================================
+
+
+def fit(
+    data: FitData,
+    settings: Optional[FitSettings] = None,
+    *,
+    specs: Optional[Sequence[DihedralSpec]] = None,
+) -> FitResult:
+    """Fit the torsion correction on the full d-dimensional surface.
+
+    Returns a :class:`~parametrizani2.types.FitResult` carrying the fitted
+    parameter sets (already in AMBER conventions, ``PK >= 0``), the global
+    constant, the training and cross-validated RMSE, the rank and condition
+    number of the design matrix, the labels of any dependent columns, and
+    every warning that was raised.
+
+    Nothing fails silently: non-finite input raises, rank deficiency warns
+    (or raises with ``FitSettings.on_rank_deficient="raise"``), and dropped
+    points are counted in ``FitResult.n_dropped``.
+    """
+    settings = settings or FitSettings()
+    if settings.basis == "v1":
+        return _fit_v1_from_data(data, settings)
+
+    prepared = preprocess(data, settings)
+    term_sets, sel_score, trace = select_term_sets(prepared, settings)
+
+    basis = _build_basis(term_sets, settings)
+    A = basis.design_matrix(prepared.angles)
+    y = prepared.delta
+    sol = solve_lls(
+        A,
+        y,
+        prepared.weights,
+        rcond=settings.rcond,
+        labels=basis.labels,
+        cond_warn=settings.cond_warn,
+        on_rank_deficient=settings.on_rank_deficient,
+        context="final fit",
+    )
+
+    corr = A @ sol.coeffs
+    resid = y - corr
+    rmse_train = float(np.sqrt(np.mean(resid ** 2)))
+    rmse_w = float(
+        np.sqrt(np.sum(prepared.weights * resid ** 2) / np.sum(prepared.weights))
+    )
+
+    const_idx = basis.constant_index
+    constant = float(sol.coeffs[const_idx]) if const_idx is not None else 0.0
+
+    parameter_sets: Dict[str, ParameterSet] = {}
+    for key in term_sets:
+        # a parameter set the search emptied is reported with no terms rather
+        # than omitted, so the caller always sees every quartet it asked for
+        cos_c: Dict[int, float] = {}
+        sin_c: Dict[int, float] = {}
+        for j in basis.indices_for(key):
+            col = basis.columns[j]
+            if col.kind == "cos":
+                cos_c[col.periodicity] = float(sol.coeffs[j])
+            elif col.kind == "sin":
+                sin_c[col.periodicity] = float(sol.coeffs[j])
+        terms = amber_terms_from_coefficients(
+            cos_c, sin_c, pk_tol=settings.export_pk_tol, idivf=settings.idivf
+        )
+        parameter_sets[key] = ParameterSet(
+            quartet_key=key,
+            atom_types=prepared.atom_types.get(key),
+            terms=terms,
+            cos_coeffs=cos_c,
+            sin_coeffs=sin_c,
+        )
+
+    messages = list(prepared.notes) + list(sol.messages)
+    if not any(ps.terms for ps in parameter_sets.values()):
+        msg = (
+            "the selected model has NO torsion terms at all: the data did not "
+            f"support a single one ({prepared.n_points} point(s), "
+            f"model_selection={settings.model_selection!r}, "
+            f"cv_tol={settings.cv_tol}).  Only the energy offset was fitted; "
+            "there is nothing to export"
+        )
+        messages.append(msg)
+        logger.warning("%s", msg)
+        warnings.warn(msg, RuntimeWarning, stacklevel=2)
+    rmse_cv = sel_score if settings.model_selection != "fixed" else None
+    if rmse_cv is not None and not math.isfinite(rmse_cv):
+        messages.append(
+            "cross-validation could not score the selected model (too few points); "
+            "rmse_cv is not reported"
+        )
+        rmse_cv = None
+
+    return FitResult(
+        parameter_sets=parameter_sets,
+        constant=constant,
+        rmse_train=rmse_train,
+        rmse_cv=rmse_cv,
+        n_points=prepared.n_points,
+        n_params=basis.n_columns,
+        rank=sol.rank,
+        condition_number=sol.condition_number,
+        rank_deficient=sol.rank_deficient,
+        warnings=messages,
+        term_sets={k: list(v) for k, v in term_sets.items()},
+        residuals=resid,
+        settings=settings,
+        coefficients=sol.coeffs,
+        column_labels=basis.labels,
+        dependent_columns=sol.dependent_labels,
+        fitted=prepared.e_mm + corr,
+        rmse_train_weighted=rmse_w,
+        n_dropped=dict(prepared.n_dropped),
+        selection_trace=trace,
+    )
+
+
+def fit_surface(
+    angles_deg: np.ndarray,
+    e_ref: Sequence[float],
+    e_mm: Optional[Sequence[float]] = None,
+    *,
+    keys: Optional[Sequence[str]] = None,
+    atom_types: Optional[Mapping[str, Tuple[str, str, str, str]]] = None,
+    settings: Optional[FitSettings] = None,
+) -> FitResult:
+    """Convenience wrapper: fit straight from arrays (``nominal`` mode).
+
+    ``angles_deg`` is ``(n_points, d)``.  Repeating a key in ``keys`` ties
+    those dihedrals into a single parameter set.
+    """
+    data = fit_data_from_arrays(
+        angles_deg, e_ref, e_mm, keys=keys, atom_types=atom_types
+    )
+    return fit(data, settings)
+
+
+# ==========================================================================
+# 6. export to AMBER
+# ==========================================================================
+
+
+def amber_terms_from_coefficients(
+    cos_coeffs: Mapping[int, float],
+    sin_coeffs: Mapping[int, float],
+    *,
+    pk_tol: float = 1e-10,
+    idivf: int = 1,
+) -> List[FitTerm]:
+    """Fold a cos/sin pair into one AMBER term with **positive** ``PK``.
+
+    ``a cos(n phi) + b sin(n phi) = A cos(n phi - delta)`` with
+    ``A = hypot(a, b) >= 0`` and ``delta = atan2(b, a)``, so the exported
+    term is ``PK * (1 + cos(PN * phi - PHASE))`` with ``PK = A >= 0`` -- v1
+    wrote negative ``PK`` values instead, which is legal AMBER but hides the
+    phase in a sign.
+
+    ``PHASE`` is reported in ``[0, 360)``.  With ``phase_mode="symmetric"``
+    only ``a`` is non-zero, so ``PHASE`` comes out as exactly 0 or 180.
+
+    ``idivf`` is written through as ``pk = A * idivf`` so that AMBER's
+    ``PK/IDIVF`` is the fitted amplitude.
+    """
+    if idivf < 1:
+        raise ValueError(f"idivf must be >= 1, got {idivf}")
+    periodicities = sorted(set(cos_coeffs) | set(sin_coeffs))
+    terms: List[FitTerm] = []
+    for n in periodicities:
+        if n <= 0:
+            raise ValueError(
+                f"periodicity {n} cannot be exported: a constant is not a legal "
+                "AMBER torsion term (see the module docstring)"
+            )
+        a = float(cos_coeffs.get(n, 0.0))
+        b = float(sin_coeffs.get(n, 0.0))
+        amp = math.hypot(a, b)
+        if amp <= pk_tol:
+            continue
+        phase = math.degrees(math.atan2(b, a)) % 360.0
+        terms.append(FitTerm(periodicity=int(n), pk=amp * idivf, phase=phase, idivf=idivf))
+    return terms
+
+
+def amber_correction(
+    parameter_sets: Mapping[str, ParameterSet],
+    angles: Mapping[str, np.ndarray],
+) -> np.ndarray:
+    """Evaluate the exported AMBER torsion energy.
+
+    ``sum_q sum_n (PK/IDIVF) * (1 + cos(PN * phi - PHASE))``, summed over all
+    torsion instances of every parameter set, i.e. the instance-aware version
+    of :meth:`parametrizani2.types.FitResult.correction` (which sums over
+    parameter sets only).
+
+    The result differs from the fitted correction ``c0 + sum a cos + b sin``
+    by the constant ``sum(PK/IDIVF) - c0``; compare with
+    :func:`rmse_relative`.
+    """
+    total: Optional[np.ndarray] = None
+    for key, ps in parameter_sets.items():
+        if key not in angles:
+            continue
+        block = np.asarray(angles[key], dtype=float)
+        if block.ndim == 1:
+            block = block[:, None]
+        e = np.zeros(block.shape[0])
+        for t in ps.terms:
+            e += np.sum(
+                (t.pk / t.idivf)
+                * (1.0 + np.cos(np.radians(t.periodicity * block - t.phase))),
+                axis=1,
+            )
+        total = e if total is None else total + e
+    if total is None:
+        raise KeyError("no angles supplied for any parameter set")
+    return total
+
+
+def fitted_energies(result: FitResult, angles: Mapping[str, np.ndarray],
+                    e_mm: Optional[Sequence[float]] = None) -> np.ndarray:
+    """``E_fit = E_MM + c0 + sum a cos(n phi) + b sin(n phi)``.
+
+    This is the quantity whose residual against ``E_ref`` the fit minimises.
+    Pass ``e_mm=None`` to get the correction alone (including ``c0``).
+    """
+    total: Optional[np.ndarray] = None
+    for key, ps in result.parameter_sets.items():
+        if key not in angles:
+            continue
+        block = np.asarray(angles[key], dtype=float)
+        if block.ndim == 1:
+            block = block[:, None]
+        e = np.zeros(block.shape[0])
+        for n, a in ps.cos_coeffs.items():
+            e += a * np.sum(np.cos(np.radians(n * block)), axis=1)
+        for n, b in ps.sin_coeffs.items():
+            e += b * np.sum(np.sin(np.radians(n * block)), axis=1)
+        total = e if total is None else total + e
+    if total is None:
+        raise KeyError("no angles supplied for any parameter set")
+    total = total + result.constant
+    if e_mm is not None:
+        total = total + np.asarray(e_mm, dtype=float).ravel()
+    return total
+
+
+def rmse_relative(a: Sequence[float], b: Sequence[float]) -> float:
+    """RMSE of two energy profiles after removing their means.
+
+    The fitted energy carries the unexportable constant ``c0`` while the
+    exported AMBER energy carries ``sum(PK)``, so the two differ by a
+    constant *by construction*.  Every comparison between them -- round-trip
+    tests, frcmod validation, RMSE against a reference surface computed with a
+    different zero -- must therefore be done on relative energies.
+    """
+    x = np.asarray(a, dtype=float).ravel()
+    y = np.asarray(b, dtype=float).ravel()
+    if x.shape != y.shape:
+        raise ValueError(f"shape mismatch: {x.shape} vs {y.shape}")
+    d = (x - x.mean()) - (y - y.mean())
+    return float(np.sqrt(np.mean(d * d)))
+
+
+def _type_string(ps: ParameterSet) -> str:
+    """``c3-c3-c3-oh`` in AMBER's 2-character-per-type frcmod field.
+
+    AMBER reads the atom types as ``(A2,1X)`` x 4, i.e. exactly 11
+    characters, so types are padded and -- since an AMBER/GAFF atom type is
+    at most two characters -- truncated to two.
+    """
+    if ps.atom_types is not None:
+        types = [str(t) for t in ps.atom_types]
+    else:
+        types = ps.quartet_key.split("-")
+    if len(types) != 4:
+        types = (types + ["X"] * 4)[:4]
+    return "-".join(f"{t[:2]:<2s}" for t in types)
+
+
+def frcmod_dihe_lines(
+    parameter_sets: Mapping[str, ParameterSet],
+    *,
+    idivf: Optional[int] = None,
+) -> List[str]:
+    """The ``DIHE`` lines of a frcmod, in AMBER's convention.
+
+    ``IDIVF  PK  PHASE  PN``, with ``PN`` **negative on every term of a type
+    except the last** (that is how AMBER knows the series continues), ``PK``
+    positive, and ``PHASE`` in ``[0, 360)``.
+
+    The atom-type field occupies the first 11 characters (``A2,1X`` x 4), as
+    AMBER's fixed-format reader requires; the numbers after it are written
+    with more digits than a hand-made frcmod so that a text round trip costs
+    ~1e-7 kcal/mol rather than ~1e-5.
+    """
+    lines: List[str] = []
+    for key in sorted(parameter_sets):
+        ps = parameter_sets[key]
+        terms = sorted(ps.terms, key=lambda t: t.periodicity)
+        if not terms:
+            continue
+        type_str = _type_string(ps)
+        for i, t in enumerate(terms):
+            pn = t.periodicity if i == len(terms) - 1 else -t.periodicity
+            div = idivf if idivf is not None else t.idivf
+            lines.append(
+                f"{type_str} {div:>4d} {t.pk:>13.7f} {t.phase:>13.6f} {float(pn):>6.1f}"
+            )
+    return lines
+
+
+def to_frcmod(
+    result: FitResult,
+    *,
+    title: Optional[str] = None,
+    idivf: Optional[int] = None,
+) -> str:
+    """A minimal, loadable frcmod carrying the fitted torsion terms.
+
+    **The fitted constant is not written and cannot be written.**  A frcmod
+    has no constant term, so the exported force field reproduces the fitted
+    energy only up to the constant ``c0 - sum(PK/IDIVF)``.  That constant is
+    stated in the title line, logged at warning level, and must be removed
+    before any RMSE comparison (:func:`rmse_relative`).
+    """
+    sum_pk = sum(t.pk / t.idivf for ps in result.parameter_sets.values() for t in ps.terms)
+    offset = result.constant - sum_pk
+    note = (
+        f"fitted constant c0 = {result.constant:.6f} kcal/mol is NOT exportable; "
+        f"E_fit - E_frcmod = {offset:.6f} kcal/mol (compare relative energies only)"
+    )
+    logger.warning("to_frcmod: %s", note)
+    head = title or "ParametrizANI2 fitted torsion parameters"
+    lines = [f"{head} | {note}", "MASS", "", "BOND", "", "ANGLE", "", "DIHE"]
+    lines += frcmod_dihe_lines(result.parameter_sets, idivf=idivf)
+    lines += ["", "IMPROPER", "", "NONBON", ""]
+    return "\n".join(lines) + "\n"
+
+
+# ==========================================================================
+# 7. basis == "v1": the d = 1 regression path
+# ==========================================================================
+
+
+@dataclass
+class V1FitResult:
+    """Faithful reproduction of ParametrizANI v1's 1-D dihedral fit.
+
+    Reproduces, deliberately and only here:
+
+    * v1's term list ``mult = [0,1,1,2,2,3,6]``,
+      ``offsets = [0,0,120,0,120,0,0]``;
+    * v1's six nested run sequences;
+    * v1's phase convention ``cos(n*phi - offset)`` (the AMBER one);
+    * v1's min-shifting of both profiles (``ref - min(ref)``, and
+      ``mm - min(mm)`` only when ``|min(mm)| > 1e-8``);
+    * v1's ``np.linalg.lstsq(..., rcond=None)`` with **no** column scaling;
+    * v1's "largest term set wins" selection (``best = max_terms - 1``),
+      regardless of RMSE.
+    """
+
+    angles: np.ndarray
+    ref_norm: np.ndarray
+    mm_norm: np.ndarray
+    run_sequences: Tuple[Tuple[int, ...], ...]
+    coefficients: List[np.ndarray]
+    all_rmse: List[float]
+    fitted: List[np.ndarray]
+    best_index: int
+    multiplicities: Tuple[int, ...] = V1_MULTIPLICITIES
+    phase_offsets: Tuple[float, ...] = V1_PHASE_OFFSETS
+
+    @property
+    def best_coeffs(self) -> np.ndarray:
+        return self.coefficients[self.best_index]
+
+    @property
+    def best_rmse(self) -> float:
+        return self.all_rmse[self.best_index]
+
+    @property
+    def best_fit(self) -> np.ndarray:
+        return self.fitted[self.best_index]
+
+    @property
+    def best_sequence(self) -> Tuple[int, ...]:
+        return self.run_sequences[self.best_index]
+
+    def terms(self) -> List[Tuple[int, float, float]]:
+        """``(multiplicity, offset, coefficient)`` of the selected run."""
+        return [
+            (self.multiplicities[j], self.phase_offsets[j], float(c))
+            for j, c in zip(self.best_sequence, self.best_coeffs)
+        ]
+
+    def as_fit_result(
+        self,
+        quartet_key: str = "v1",
+        atom_types: Optional[Tuple[str, str, str, str]] = None,
+        settings: Optional[FitSettings] = None,
+    ) -> FitResult:
+        """Re-express the v1 fit in the ParametrizANI2 contract.
+
+        The identity used is exact:
+        ``c*(1 + cos(n phi - off)) = c + c*cos(off)*cos(n phi)
+        + c*sin(off)*sin(n phi)``, so the v1 coefficients map onto a global
+        constant plus cos/sin pairs without changing the fitted function.
+        The ``mult = 0`` term contributes ``2*c`` to the constant.
+        """
+        cos_c: Dict[int, float] = {}
+        sin_c: Dict[int, float] = {}
+        constant = 0.0
+        for n, off, c in self.terms():
+            if n == 0:
+                constant += c * (1.0 + math.cos(math.radians(-off)))
+                continue
+            constant += c
+            cos_c[n] = cos_c.get(n, 0.0) + c * math.cos(math.radians(off))
+            sin_c[n] = sin_c.get(n, 0.0) + c * math.sin(math.radians(off))
+        settings = settings or FitSettings(basis="v1")
+        terms = amber_terms_from_coefficients(
+            cos_c, sin_c, pk_tol=settings.export_pk_tol, idivf=settings.idivf
+        )
+        ps = ParameterSet(
+            quartet_key=quartet_key,
+            atom_types=atom_types,
+            terms=terms,
+            cos_coeffs=cos_c,
+            sin_coeffs=sin_c,
+        )
+        resid = self.ref_norm - self.best_fit
+        return FitResult(
+            parameter_sets={quartet_key: ps},
+            constant=constant,
+            rmse_train=float(self.best_rmse),
+            rmse_cv=None,
+            n_points=int(self.angles.size),
+            n_params=int(self.best_coeffs.size),
+            rank=int(self.best_coeffs.size),
+            condition_number=float("nan"),
+            rank_deficient=False,
+            warnings=[
+                "basis='v1' compatibility mode: v1's min-shifting, its "
+                "(1+cos) basis and its 'largest term set wins' selection are "
+                "reproduced on purpose; this is NOT the default path",
+            ],
+            term_sets={quartet_key: sorted(cos_c)},
+            residuals=resid,
+            settings=settings,
+            coefficients=self.best_coeffs,
+            column_labels=[
+                f"v1 n={n} off={off:g}" for n, off, _ in self.terms()
+            ],
+            fitted=self.best_fit,
+            n_dropped={},
+        )
+
+    def frcmod_block_v1(
+        self,
+        atom_types: Optional[Sequence[str]] = None,
+        idivf: int = 1,
+    ) -> str:
+        """Byte-compatible copy of v1's ``_format_frcmod_params`` output.
+
+        Kept **only** to document v1's two export quirks, both reproduced
+        here on purpose and neither reproduced by :func:`to_frcmod`:
+
+        1. terms with ``periodicity <= 0`` are skipped, so v1's ``mult = 0``
+           coefficient (13.399 on ``qm.dat``, i.e. a 26.8 kcal/mol constant)
+           never reaches the force field;
+        2. ``PK`` is written with the fitted sign, so v1 emits **negative**
+           ``PK`` values.
+        """
+        types = list(atom_types) if atom_types else ["X", "X", "X", "X"]
+        type_str = "-".join(str(t) for t in types[:4])
+        lines = ["DIHE"]
+        valid = [(n, off, c) for n, off, c in self.terms() if n > 0]
+        for idx, (n, off, c) in enumerate(valid):
+            pn = -abs(n) if idx < len(valid) - 1 else abs(n)
+            lines.append(f"{type_str}   {idivf}   {c:10.4f}  {off:8.2f}  {pn:6.1f}")
+        return "\n".join(lines)
+
+
+def fit_v1_profile(
+    angles_deg: Sequence[float],
+    e_ref: Sequence[float],
+    e_mm: Optional[Sequence[float]] = None,
+    *,
+    weights: Optional[Sequence[float]] = None,
+    max_terms: int = 6,
+    run_sequences: Tuple[Tuple[int, ...], ...] = V1_RUN_SEQUENCES,
+    multiplicities: Sequence[int] = V1_MULTIPLICITIES,
+    phase_offsets: Sequence[float] = V1_PHASE_OFFSETS,
+    phase_shifts: Sequence[int] = V1_PHASE_SHIFTS,
+) -> V1FitResult:
+    """ParametrizANI v1's 1-D fit, reproduced exactly (the regression path).
+
+    Everything v1 does is kept, including the parts ParametrizANI2 does not
+    do by default: the min-shifting of both profiles, the ``(1 + cos)`` basis
+    whose constants are collinear, ``rcond=None``, rows multiplied by ``w``
+    (not ``sqrt(w)``), and "largest term set wins".
+
+    Parameters
+    ----------
+    max_terms
+        How many of the six nested run sequences to evaluate.  As in v1 it
+        also *selects* the answer: the ``max_terms``-th run is the result.
+    """
+    phi = np.asarray(angles_deg, dtype=float).ravel()
+    ref = np.asarray(e_ref, dtype=float).ravel()
+    mm = np.zeros_like(ref) if e_mm is None else np.asarray(e_mm, dtype=float).ravel()
+    if phi.shape != ref.shape or phi.shape != mm.shape:
+        raise ValueError(
+            f"shape mismatch: angles {phi.shape}, e_ref {ref.shape}, e_mm {mm.shape}"
+        )
+    if not (np.all(np.isfinite(phi)) and np.all(np.isfinite(ref)) and np.all(np.isfinite(mm))):
+        raise ValueError("non-finite input")
+    n = phi.size
+    w = np.ones(n) if weights is None else np.asarray(weights, dtype=float).ravel()
+
+    max_terms = min(int(max_terms), len(run_sequences))
+    if max_terms < 1:
+        raise ValueError("max_terms must be >= 1")
+
+    # v1's energy reference: shift ref by its own minimum, and mm by its own
+    # minimum only when that minimum is not already ~0.
+    ref_norm = ref - np.min(ref)
+    mm_min = float(np.min(mm))
+    mm_norm = mm - mm_min if abs(mm_min) > V1_SMALL_REAL else mm.copy()
+
+    coeffs_all: List[np.ndarray] = []
+    rmse_all: List[float] = []
+    fitted_all: List[np.ndarray] = []
+
+    for sequence in run_sequences[:max_terms]:
+        cols = []
+        for j in sequence:
+            nm = int(multiplicities[j])
+            off = math.radians(float(phase_offsets[j]))
+            sgn = 1.0 if phase_shifts[j] == 1 else -1.0
+            cols.append(1.0 + sgn * np.cos(nm * np.radians(phi) - off))
+        A = np.column_stack(cols)
+        # v1 multiplies rows by w (not sqrt(w)): reproduced here on purpose.
+        Aw = A * w[:, None]
+        bw = (ref_norm - mm_norm) * w
+        coeffs, _res, _rank, _sv = np.linalg.lstsq(Aw, bw, rcond=None)
+        fitted = mm_norm + A @ coeffs
+        coeffs_all.append(coeffs)
+        fitted_all.append(fitted)
+        rmse_all.append(float(np.sqrt(np.mean((fitted - ref_norm) ** 2))))
+
+    return V1FitResult(
+        angles=phi,
+        ref_norm=ref_norm,
+        mm_norm=mm_norm,
+        run_sequences=tuple(run_sequences[:max_terms]),
+        coefficients=coeffs_all,
+        all_rmse=rmse_all,
+        fitted=fitted_all,
+        best_index=max_terms - 1,
+        multiplicities=tuple(multiplicities),
+        phase_offsets=tuple(float(o) for o in phase_offsets),
+    )
+
+
+def _fit_v1_from_data(data: FitData, settings: FitSettings) -> FitResult:
+    """``FitSettings(basis="v1")`` dispatch: d = 1, one torsion, no sharing."""
+    if len(data.angles) != 1:
+        raise ValueError(
+            "basis='v1' is a d=1 compatibility mode; it cannot fit "
+            f"{len(data.angles)} parameter sets simultaneously"
+        )
+    key = data.keys[0]
+    block = data.angles[key]
+    if block.shape[1] != 1:
+        raise ValueError(
+            "basis='v1' cannot use shared torsion instances "
+            f"({block.shape[1]} instances in group {key!r})"
+        )
+    v1 = fit_v1_profile(
+        block[:, 0],
+        data.e_ref,
+        data.e_mm,
+        weights=data.weights,
+        max_terms=settings.v1_max_terms,
+    )
+    return v1.as_fit_result(
+        quartet_key=key, atom_types=data.atom_types.get(key), settings=settings
+    )
+
+
+# ==========================================================================
+# 8. the legacy rotprof.py fit, solved properly (for the comparison tests)
+# ==========================================================================
+
+
+def legacy_rotprof_fit(
+    phis_deg: np.ndarray,
+    e_ref: Sequence[float],
+    e_mm: Sequence[float],
+    sequence: Sequence[int],
+    *,
+    weights: Optional[Sequence[float]] = None,
+    mult0_rule: str = "first",
+    convention: str = "rotprof",
+    multiplicities: Sequence[int] = V1_MULTIPLICITIES,
+    offsets: Sequence[float] = V1_PHASE_OFFSETS,
+    phase_shifts: Sequence[int] = V1_PHASE_SHIFTS,
+    rcond: float = 1e-10,
+    quiet: bool = True,
+) -> Tuple[SolveResult, np.ndarray, List[str]]:
+    """``rotprof.py``'s basis and weighting, solved with scaled ``lstsq``.
+
+    Used to show that the replacement numerics reproduce the old
+    normal-equations + Gauss-Jordan coefficients on well-conditioned data,
+    and to diagnose the configurations where the old code silently fell back
+    to a pseudo-inverse.  Column order matches ``rotprof.py``'s ``coeff_map``
+    (dihedral-major, term index ascending).
+
+    ``rotprof.py`` builds ``A^T W A`` and ``A^T W y`` with ``W`` applied once,
+    i.e. it minimises ``sum w r^2`` -- the same objective as the ``sqrt(w)``
+    row scaling used here (and *not* what v1 does).
+
+    Returns
+    -------
+    (solve_result, design_matrix, column_labels)
+    """
+    A, labels = legacy_design_matrix(
+        phis_deg,
+        sequence,
+        multiplicities=multiplicities,
+        offsets=offsets,
+        phase_shifts=phase_shifts,
+        convention=convention,
+        mult0_rule=mult0_rule,
+    )
+    y = np.asarray(e_ref, dtype=float).ravel() - np.asarray(e_mm, dtype=float).ravel()
+    sol = solve_lls(
+        A, y, weights, rcond=rcond, labels=labels, quiet=quiet,
+        context="legacy rotprof fit",
+    )
+    return sol, A, labels

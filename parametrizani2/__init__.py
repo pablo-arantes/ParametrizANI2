@@ -26,9 +26,31 @@ from .types import (  # noqa: F401
     periodic_distance,
     wrap_deg,
 )
+from .basis import (  # noqa: F401
+    GAFF_PERIODICITIES,
+    HOPKINS_PERIODICITIES,
+    BasisColumn,
+    TorsionBasis,
+    nested_term_sequences,
+)
+from .fitting import (  # noqa: F401
+    FitData,
+    amber_correction,
+    build_fit_data,
+    cv_rmse,
+    fit,
+    fit_data_from_arrays,
+    fit_surface,
+    fit_v1_profile,
+    fitted_energies,
+    rmse_relative,
+    solve_lls,
+    to_frcmod,
+)
 
 __all__ = [
     "__version__",
+    # shared contracts
     "DihedralSpec",
     "TorsionInstance",
     "SamplePoint",
@@ -38,4 +60,23 @@ __all__ = [
     "FitSettings",
     "wrap_deg",
     "periodic_distance",
+    # basis
+    "BasisColumn",
+    "TorsionBasis",
+    "GAFF_PERIODICITIES",
+    "HOPKINS_PERIODICITIES",
+    "nested_term_sequences",
+    # fitting engine
+    "FitData",
+    "fit",
+    "fit_surface",
+    "fit_data_from_arrays",
+    "build_fit_data",
+    "solve_lls",
+    "cv_rmse",
+    "fitted_energies",
+    "amber_correction",
+    "rmse_relative",
+    "to_frcmod",
+    "fit_v1_profile",
 ]
