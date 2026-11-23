@@ -349,6 +349,28 @@ run 6 coeffs: 13.3994021651  -0.0998976926  -0.0042753956  -13.9554717043  0.372
 best RMSE: 0.941050914286
 ```
 
+Frozen baselines live in **`benchmarks/v1_baseline/`** (see its README),
+covering both the `qm.dat`/`mm.dat` fit and the full vinyl-acetate workflow.
+
+**Which v1?** The `parametrizani` 1.0.0 installed in the env is a local dev
+copy (`~/Downloads/parametrizani_package_v3/`) that has **diverged** from the
+GitHub repo: the dev copy has an adiabatic warm-start scan
+(`minimize_scan(sequential=True)`, plus a warm-start inlet in
+`calculate_energy(atoms=...)`), while the GitHub copy has the ring-aware
+conformer path. **`dihedral_optimizer.py` is byte-identical in both**, so the
+`d = 1` fit regression is unambiguous; the full-workflow *energies* are not,
+and baselines were taken against the GitHub copy as the published v1. The dev
+copy's warm-start docstring is also independent evidence that the
+local-minimum/hysteresis failure mode is real and already bit v1 in 1D - see
+§4(b) and §11.2.
+
+Captured full-workflow baseline (vinyl acetate, 30 deg, `max_terms=4`): fit
+RMSE **0.4474** kcal/mol but end-to-end verification RMSE **0.7450** kcal/mol.
+That 0.30 kcal/mol gap *in v1* is the context for ParametrizANI2's <= 0.05
+kcal/mol end-to-end target, and Phase 3 item 3 must separate its causes
+(relaxation differences, sibling-quartet zeroing, restraint contamination, the
+dropped constant) rather than average them.
+
 Two v1 behaviours this exposes, to be reported rather than reproduced in the
 default path:
 
