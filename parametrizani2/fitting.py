@@ -92,6 +92,7 @@ __all__ = [
     "SolveResult",
     "solve_lls",
     "FitData",
+    "InstanceKeyingError",
     "fit_data_from_arrays",
     "build_fit_data",
     "preprocess",
@@ -456,6 +457,166 @@ def fit_data_from_arrays(
     return FitData(angles=angles, e_ref=ref, e_mm=mm, weights=w, atom_types=types)
 
 
+class InstanceKeyingError(ValueError):
+    """The ``TorsionInstance`` list does not match the stored angles.
+
+    ``SamplePoint.angles_instances`` is a ``{position: angle}`` dict keyed by
+    index into a ``TorsionInstance`` list that the point does **not** carry
+    (DESIGN 5.2).  Handing a refit a different list of the same length is
+    therefore undetectable from the dict alone, and silently assigns every
+    measured angle to the wrong parameter set.  Phase 3 measured it: a
+    permuted 18-instance list on 1-butanol takes the true full-grid RMSE
+    from 0.38 to 17.34 kcal/mol while the training RMSE moves by 0.01, and
+    on CH3CH2SSCH2OH from 1.97 to 66.99 with a training RMSE that is
+    *lower* than the correct fit's.
+
+    Raised before any fitting happens.
+    """
+
+
+def _verify_instance_keying(
+    points: Sequence[SamplePoint],
+    specs: Sequence[DihedralSpec],
+    instances: Sequence[TorsionInstance],
+    settings: FitSettings,
+) -> None:
+    """Cross-check a ``shared``-mode instance list against the data.
+
+    Each driven dihedral must appear in the instance list, and the angle
+    stored at its position must equal the driven angle measured on the same
+    geometry.  Both numbers come from the same geometry measured by the same
+    code, so they agree exactly when the list is right.
+
+    This catches a permuted list, a truncated or extended list, and a list
+    from a different molecule.  It cannot catch a permutation that leaves
+    every driven position fixed *and* only swaps non-driven instances that
+    share a quartet key -- such a swap is harmless, because those instances
+    enter the design matrix as a sum.  A swap of non-driven instances across
+    *different* keys with all driven positions fixed is the one residual
+    gap; keying ``angles_instances`` by the ``(i,j,k,l)`` tuple would close
+    it entirely.
+    """
+    mode = getattr(settings, "verify_instance_keying", "raise")
+    if mode == "off":
+        return
+    if mode not in ("raise", "warn"):
+        raise ValueError(
+            "verify_instance_keying must be 'raise', 'warn' or 'off', got "
+            f"{mode!r}"
+        )
+    if settings.angle_source == "target":
+        return  # 'target' is a request, not a measured geometry
+
+    tol = float(getattr(settings, "instance_keying_tol_deg", 1.0))
+
+    # (a) the dict's own key range pins the length of the list that wrote it.
+    # build_fit_data requires every position 0..n-1 to be present, so the
+    # highest key seen must be exactly len(instances) - 1.  This catches a
+    # truncated or extended list even when the driven positions happen to
+    # survive -- which they do when the dropped instance is at the end.
+    seen = {
+        int(k)
+        for p in points
+        if p.ok and p.angles_instances
+        for k in p.angles_instances
+    }
+    if seen:
+        implied = max(seen) + 1
+        if implied != len(instances):
+            message = (
+                f"the TorsionInstance list has {len(instances)} entries but "
+                f"SamplePoint.angles_instances is keyed up to position "
+                f"{max(seen)}, implying a list of {implied}. "
+                "angles_instances is keyed by POSITION in the instance list "
+                "(DESIGN 5.2), so these are not the same list and the fit "
+                "would mis-assign measured angles to parameter sets."
+            )
+            if mode == "raise":
+                raise InstanceKeyingError(message)
+            logger.error("%s", message)
+            warnings.warn(message, RuntimeWarning, stacklevel=3)
+            return
+
+    by_indices: Dict[Tuple[int, ...], int] = {}
+    for pos, inst in enumerate(instances):
+        idx = tuple(int(i) for i in inst.indices)
+        by_indices.setdefault(idx, pos)
+        by_indices.setdefault(tuple(reversed(idx)), pos)
+
+    positions: List[Optional[int]] = []
+    missing: List[str] = []
+    for spec in specs:
+        idx = tuple(int(i) for i in spec.indices)
+        pos = by_indices.get(idx)
+        positions.append(pos)
+        if pos is None:
+            missing.append(f"{spec.name or idx} {idx}")
+    if missing:
+        message = (
+            "the TorsionInstance list does not contain the driven dihedral(s) "
+            + ", ".join(missing)
+            + f"; the list has {len(instances)} instance(s). "
+            "SamplePoint.angles_instances is keyed by position in this list, "
+            "so a list that does not contain the driven torsions cannot be "
+            "the list that measured them (DESIGN 5.2)."
+        )
+        if mode == "raise":
+            raise InstanceKeyingError(message)
+        logger.error("%s", message)
+        warnings.warn(message, RuntimeWarning, stacklevel=3)
+        return
+
+    source_name = "angles_mm" if settings.angle_source == "mm" else "angles_ref"
+    n_checked = 0
+    worst = 0.0
+    worst_detail = ""
+    for p in points:
+        if not p.ok or not p.angles_instances:
+            continue
+        driven = p.angles_mm if settings.angle_source == "mm" else p.angles_ref
+        if driven is None or len(driven) != len(specs):
+            continue
+        for k, pos in enumerate(positions):
+            stored = p.angles_instances.get(int(pos))  # type: ignore[arg-type]
+            if stored is None or not math.isfinite(float(stored)):
+                continue
+            delta = abs(float(wrap_deg(float(stored) - float(driven[k]))))
+            n_checked += 1
+            if delta > worst:
+                worst = delta
+                worst_detail = (
+                    f"point {p.point_id}, driven dihedral {k} "
+                    f"({specs[k].name or specs[k].indices}) at instance "
+                    f"position {pos}: {source_name}={driven[k]:.4f} deg but "
+                    f"angles_instances[{pos}]={float(stored):.4f} deg"
+                )
+    if n_checked and worst > tol:
+        message = (
+            "the TorsionInstance list is not the list that measured "
+            "SamplePoint.angles_instances: the angle stored at a driven "
+            f"torsion's position disagrees with {source_name} by {worst:.4f} "
+            f"deg (tolerance {tol} deg).\n  {worst_detail}\n"
+            "angles_instances is keyed by POSITION in the instance list "
+            "(DESIGN 5.2), so this fit would assign measured angles to the "
+            "wrong parameter sets. The training RMSE does not reveal it: on "
+            "1-butanol a permuted list moves the true full-grid RMSE from "
+            "0.38 to 17.34 kcal/mol while the training RMSE moves by 0.01.\n"
+            "Pass the instance list that produced the points (a PointStore "
+            "records it), or refit with design_mode='nominal'."
+        )
+        if mode == "raise":
+            raise InstanceKeyingError(message)
+        logger.error("%s", message)
+        warnings.warn(message, RuntimeWarning, stacklevel=3)
+    elif not n_checked:
+        logger.warning(
+            "shared-mode instance keying could NOT be verified: no point "
+            "carried both angles_instances and %s. The fit is only correct if "
+            "the instance list is the one that measured those angles "
+            "(DESIGN 5.2).", source_name,
+        )
+
+
 def build_fit_data(
     points: Sequence[SamplePoint],
     specs: Sequence[DihedralSpec],
@@ -476,6 +637,14 @@ def build_fit_data(
         ``mm`` (default), ``ref`` or ``target``: which geometry the angles are
         measured on.  The series corrects ``E_MM``, so by default it is
         evaluated where ``E_MM`` was evaluated.
+
+    In ``shared`` mode the instance list is **cross-checked against the
+    data** before anything is fitted (``settings.verify_instance_keying``):
+    ``angles_instances`` is keyed by position in a list the points do not
+    carry, so a list of the right length but the wrong order silently
+    mis-assigns every measured angle.  See
+    :attr:`~parametrizani2.types.FitSettings.verify_instance_keying` for the
+    measured consequences.
     """
     settings = settings or FitSettings()
     if settings.design_mode not in ("shared", "nominal"):
@@ -502,6 +671,8 @@ def build_fit_data(
                 "instance list must contain every torsion that receives the "
                 "fitted parameters, including the driven ones"
             )
+        # only once the keys line up is it worth checking the positions
+        _verify_instance_keying(points, specs, instances, settings)
 
     dropped: Dict[str, int] = {}
     rows: List[np.ndarray] = []

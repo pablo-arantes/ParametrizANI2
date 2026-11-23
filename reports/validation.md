@@ -122,3 +122,147 @@ unambiguous, as `benchmarks/v1_baseline/README.md` says.
 Artifacts: `benchmarks/validation/v1_regression.py`,
 `reports/data/v1_regression.json`, `tests/test_validation_v1_regression.py`
 (12 tests).
+
+---
+
+## 5a. The DESIGN 6.1 zeroing invariant — **holds, but the invariant as written is wrong**
+
+### What was and was not already checked
+
+DESIGN 6.1 says "Nothing checks this yet". That is **out of date**: `mm.py`
+*does* assert a term-level invariant at build time and raises
+`ZeroingMismatchError` by default (`MMSettings.on_zeroing_mismatch="raise"`).
+What was genuinely unchecked is the loop to the **actually written frcmod**:
+`mm.py` compares against `TorsionInventory.zero_targets()`, the *predicted*
+set, while `topology.update_frcmod` is a separate code path and is the thing
+that ships. This report closes that loop.
+
+### Correction: `FrcmodUpdate.zeroed_quartets` is not the right-hand side
+
+The invariant as stated in DESIGN 6.1 and in the Phase 3 brief — "the set
+`mm.py` zeroes must equal `topology.FrcmodUpdate.zeroed_quartets`" — is
+**incomplete, and is False on all three molecules even when everything is
+correct**. `update_frcmod` reports the *fitted* quartets separately in
+`FrcmodUpdate.fitted_quartets`, because they receive fitted terms rather than
+an explicit zero line. Their GAFF energy is removed just the same. The correct
+right-hand side is the union:
+
+```
+mm.zeroed_quartet_keys  ==  FrcmodUpdate.zeroed_quartets | FrcmodUpdate.fitted_quartets
+```
+
+A Phase 3 assertion written literally as the brief spells it would have failed
+spuriously on every molecule. `test_the_invariant_is_the_union_with_the_fitted_quartets`
+pins the distinction in both directions.
+
+### Result, per torsion term (the default `zeroing="atom_types"` path)
+
+| molecule | proper terms | frcmod zeroes | + fitted | = GAFF removed | `mm.py` zeroed | equal? |
+|---|---|---|---|---|---|---|
+| 1-butanol | 30 | 25 | 2 | **27** | **27** | yes |
+| CH3CH2SSCH2OH | 19 | 4 | 3 | **7** | **7** | yes |
+| butane | 27 | 26 | 1 | **27** | **27** | yes |
+
+The butanol numbers reproduce DESIGN 6.1's text exactly (27 of 30 terms; 25 is
+that figure minus the two driven instances). The per-term count is
+**recomputed independently** in `benchmarks/validation/zeroing.py` from the
+documented rule rather than read off `mm.py`'s own counter, so the test is a
+cross-check and not a restatement.
+
+### The key-set formulation is demonstrably too weak
+
+Switching to `zeroing="atom_indices"` (v1's index-level behaviour) keeps the
+quartet **key** sets identical and breaks the **term** sets:
+
+| molecule | keys equal? | `mm.py` terms | required | terms left carrying GAFF |
+|---|---|---|---|---|
+| 1-butanol | **yes** (7 == 7) | 18 | 27 | **9** |
+| butane | **yes** (3 == 3) | 9 | 27 | **18** |
+| CH3CH2SSCH2OH | yes (5 == 5) | 7 | 7 | 0 |
+
+The butanol figure of **9 terms** confirms DESIGN 6.1's claim precisely. Butane
+is worse (18) and was not previously quoted. CH3CH2SSCH2OH does **not** expose
+the weakness at all, because each fitted type bond there carries exactly one
+instance — so a validation suite that tested only the 3D system would have
+concluded the key-set comparison was adequate. That is pinned as a test too.
+
+Artifacts: `benchmarks/validation/zeroing.py`,
+`reports/data/zeroing_audit.json`, `tests/test_validation_zeroing.py`
+(14 tests).
+
+---
+
+## 5b. `SamplePoint.angles_instances` positional keying — **a real silent-corruption bug; fixed**
+
+### Confirmed, and worse than DESIGN 5.2 describes
+
+The instance-count mismatch is real: the grids store **18** instances per
+butanol point and `topology.build_torsion_inventory` yields **30**; for
+CH3CH2SSCH2OH it is **7** against **19**. (The two lists are different *sets*,
+not just different orders: the grid stores every torsion on a driven central
+bond, the inventory every proper torsion in the molecule.)
+
+DESIGN 5.2 says a refit "can silently drop to `nominal`". It is worse than
+that. Measured on 120 randomly chosen grid nodes, `shared` mode, before the
+fix:
+
+| instance list handed to the refit | outcome | full-grid RMSE | training RMSE |
+|---|---|---|---|
+| **correct** (18, butanol) | — | **0.3836** | 0.2906 |
+| longer (30, from `build_torsion_inventory`) | raised `ValueError` | — | — |
+| **shorter** (17, last dropped) | **silent, 0 warnings** | **4.3451** | 0.2802 (**lower**) |
+| **same length, permuted** (18) | **silent, 0 warnings** | **17.3436** | 0.3040 |
+| **correct** (7, ccssco) | — | **1.9745** | 1.8578 |
+| longer (19) | raised `ValueError` | — | — |
+| **shorter** (6) | **silent** | 1.9752 | 1.8533 (**lower**) |
+| **same length, permuted** (7) | **silent** | **66.9949** | 1.3115 (**lower**) |
+
+The decisive observation: **in three of the four silent cases the training
+RMSE is *lower* than the correct fit's**, while the true error is 11x to 34x
+worse. No in-fit diagnostic — training RMSE, CV RMSE, rank, condition number —
+can detect this. It is the same failure shape DESIGN 3.4 identifies for
+`nominal` mode, and it is reachable from the shipped CLI, because
+`cli._final_fit` de-duplicates its candidate instance lists **by length**,
+i.e. it treats "same length" as "same list".
+
+### Fix: made loud
+
+I added `FitSettings.verify_instance_keying` (default **`"raise"`**) and a
+cross-check in `fitting.build_fit_data` that needs no new metadata:
+
+1. the highest position present in `angles_instances` must be exactly
+   `len(instances) - 1` (catches truncation and extension);
+2. every driven dihedral must appear in the instance list, and the angle
+   stored at its position must equal the driven angle measured on the **same**
+   geometry (catches permutation and a list from another molecule).
+
+Clause 2 is exact on real data: across all three grids the driven angle and the
+instance angle at the driven position agree to **0.0 deg**, so the 1 deg
+default tolerance is pure slack. All eight hazard cases in the table above now
+raise `InstanceKeyingError` before anything is fitted. `InstanceKeyingError`
+subclasses `ValueError`, so the CLI's existing `except ValueError` fallback to
+`nominal` still works unchanged.
+
+**Residual gap, stated honestly:** a permutation that leaves every driven
+position fixed *and* only swaps non-driven instances belonging to **different**
+quartet keys would still pass. Swaps within one key are harmless (the column is
+a sum). Keying `angles_instances` by the `(i,j,k,l)` tuple instead of by
+position would close the class entirely, and remains the right structural fix;
+the guard is a cheap net under the existing contract, not a replacement for it.
+
+Artifacts: `benchmarks/validation/instance_keying.py`,
+`reports/data/instance_keying.json`,
+`tests/test_validation_instance_keying.py` (13 tests), and the guard in
+`parametrizani2/fitting.py` + `parametrizani2/types.py`.
+
+### A related loader inconsistency, found in passing
+
+`benchmarks/ground_truth/loader.GroundTruthGrid.as_points()` always fills
+`angles_instances` from `angles_instances_mm`, regardless of which geometry the
+caller intends to fit on. A `shared` + `angle_source="ref"` fit built from
+`as_points()` therefore mixes **reference**-side driven angles with
+**MM**-side instance angles. My own analysis code works around this
+(`benchmarks/validation/gtfit.angle_blocks` selects the matching table), and
+the new keying guard now *detects* the mix rather than letting it through. It
+is a benchmark-loader limitation, not a package bug, but it would silently
+corrupt any `ref`-mode shared refit written the obvious way.

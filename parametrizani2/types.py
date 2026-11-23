@@ -309,6 +309,27 @@ class FitSettings:
     #: (average their energies) or "off"
     dedup_mode: str = "first"
 
+    # ---- shared-mode instance keying (DESIGN 5.2) -----------------------
+    #: ``SamplePoint.angles_instances`` is keyed by **position** in a
+    #: ``TorsionInstance`` list that the point does not carry, so a refit
+    #: handed a different list of the same length silently assigns measured
+    #: angles to the wrong parameter sets.  Phase 3 measured the damage: on
+    #: 1-butanol a permuted 18-instance list raises the true (full-grid)
+    #: RMSE from 0.38 to 17.34 kcal/mol while the *training* RMSE barely
+    #: moves, and on CH3CH2SSCH2OH from 1.97 to 66.99 with a training RMSE
+    #: that is actually **lower** than the correct fit's.  No training
+    #: diagnostic can catch it.
+    #:
+    #: So ``build_fit_data`` cross-checks the list against the data: each
+    #: driven dihedral must be present in the instance list, and the angle
+    #: stored at its position must equal the driven angle measured on the
+    #: same geometry.  ``"raise"`` (default), ``"warn"`` or ``"off"``.
+    verify_instance_keying: str = "raise"
+    #: tolerance (degrees) of that cross-check.  The two numbers are
+    #: measured on the same geometry by the same code, so they agree
+    #: exactly in practice; 1 deg is pure slack.
+    instance_keying_tol_deg: float = 1.0
+
     # ---- export ---------------------------------------------------------
     #: terms with pk below this (kcal/mol) are not written to the frcmod
     export_pk_tol: float = 1.0e-10

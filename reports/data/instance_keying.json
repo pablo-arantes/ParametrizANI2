@@ -1,0 +1,109 @@
+{
+  "audits": [
+    {
+      "molecule": "butanol",
+      "n_points_fitted": 120,
+      "n_instances_stored_with_the_grid": 18,
+      "cases": {
+        "longer_list_from_build_torsion_inventory": {
+          "n_instances": 30,
+          "raised": "InstanceKeyingError: the TorsionInstance list has 30 entries but SamplePoint.angles_instances is keyed up to position 17, implying a list of 18. angles_instances is keyed by POSITION in the instance list (DESIGN 5.2), so these are not the same list and the fit would mis-assign measured angles to parameter sets.",
+          "silent": false
+        },
+        "shorter_list_one_instance_dropped": {
+          "n_instances": 17,
+          "raised": "InstanceKeyingError: the TorsionInstance list has 17 entries but SamplePoint.angles_instances is keyed up to position 17, implying a list of 18. angles_instances is keyed by POSITION in the instance list (DESIGN 5.2), so these are not the same list and the fit would mis-assign measured angles to parameter sets.",
+          "silent": false
+        },
+        "same_length_permuted": {
+          "n_instances": 18,
+          "permutation": [
+            2,
+            10,
+            3,
+            12,
+            0,
+            4,
+            7,
+            5,
+            16,
+            13,
+            14,
+            11,
+            6,
+            9,
+            17,
+            8,
+            1,
+            15
+          ],
+          "raised": "InstanceKeyingError: the TorsionInstance list is not the list that measured SamplePoint.angles_instances: the angle stored at a driven torsion's position disagrees with angles_mm by 5.4508 deg (tolerance 1.0 deg).\n  point 307, driven dihedral 1 (C-C-C-O) at instance position 13: angles_mm=104.3901 deg but angles_instances[13]=98.9393 deg\nangles_instances is keyed by POSITION in the instance list (DESIGN 5.2), so this fit would assign measured angles to the wrong parameter sets. The training RMSE does not reveal it: on 1-butanol a permuted list moves the true full-grid RMSE from 0.38 to 17.34 kcal/mol while the training RMSE moves by 0.01.\nPass the instance list that produced the points (a PointStore records it), or refit with design_mode='nominal'.",
+          "silent": false
+        }
+      },
+      "n_instances_from_build_torsion_inventory": 30,
+      "reference": {
+        "rmse_vs_full_grid": 0.38360845826403406,
+        "n_parameter_sets": 7,
+        "n_terms": 10,
+        "train_rmse": 0.2905541321417052,
+        "keys": [
+          "c3-c3-c3-c3",
+          "c3-c3-c3-h1",
+          "c3-c3-c3-hc",
+          "c3-c3-c3-oh",
+          "h1-c3-c3-hc",
+          "hc-c3-c3-hc",
+          "hc-c3-c3-oh"
+        ]
+      },
+      "cli_dedups_candidates_by_length": true
+    },
+    {
+      "molecule": "ccssco",
+      "n_points_fitted": 120,
+      "n_instances_stored_with_the_grid": 7,
+      "cases": {
+        "longer_list_from_build_torsion_inventory": {
+          "n_instances": 19,
+          "raised": "InstanceKeyingError: the TorsionInstance list has 19 entries but SamplePoint.angles_instances is keyed up to position 6, implying a list of 7. angles_instances is keyed by POSITION in the instance list (DESIGN 5.2), so these are not the same list and the fit would mis-assign measured angles to parameter sets.",
+          "silent": false
+        },
+        "shorter_list_one_instance_dropped": {
+          "n_instances": 6,
+          "raised": "InstanceKeyingError: the TorsionInstance list has 6 entries but SamplePoint.angles_instances is keyed up to position 6, implying a list of 7. angles_instances is keyed by POSITION in the instance list (DESIGN 5.2), so these are not the same list and the fit would mis-assign measured angles to parameter sets.",
+          "silent": false
+        },
+        "same_length_permuted": {
+          "n_instances": 7,
+          "permutation": [
+            2,
+            4,
+            3,
+            6,
+            5,
+            0,
+            1
+          ],
+          "raised": "InstanceKeyingError: the TorsionInstance list is not the list that measured SamplePoint.angles_instances: the angle stored at a driven torsion's position disagrees with angles_mm by 179.7912 deg (tolerance 1.0 deg).\n  point 4643, driven dihedral 0 (C-C-S-S) at instance position 5: angles_mm=100.4237 deg but angles_instances[5]=-79.7851 deg\nangles_instances is keyed by POSITION in the instance list (DESIGN 5.2), so this fit would assign measured angles to the wrong parameter sets. The training RMSE does not reveal it: on 1-butanol a permuted list moves the true full-grid RMSE from 0.38 to 17.34 kcal/mol while the training RMSE moves by 0.01.\nPass the instance list that produced the points (a PointStore records it), or refit with design_mode='nominal'.",
+          "silent": false
+        }
+      },
+      "n_instances_from_build_torsion_inventory": 19,
+      "reference": {
+        "rmse_vs_full_grid": 1.9745031393814958,
+        "n_parameter_sets": 5,
+        "n_terms": 8,
+        "train_rmse": 1.8578312229992877,
+        "keys": [
+          "c3-c3-ss-ss",
+          "c3-ss-ss-c3",
+          "h1-c3-ss-ss",
+          "h2-c3-ss-ss",
+          "oh-c3-ss-ss"
+        ]
+      },
+      "cli_dedups_candidates_by_length": true
+    }
+  ]
+}

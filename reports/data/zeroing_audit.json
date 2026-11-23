@@ -1,0 +1,681 @@
+{
+  "audits": [
+    {
+      "molecule": "butanol",
+      "zeroing_mode": "atom_types",
+      "n_proper_torsion_terms": 30,
+      "n_improper_terms": 0,
+      "n_instances_in_inventory": 30,
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-oh"
+      ],
+      "mm_error": null,
+      "mm_checked": true,
+      "mm_zeroed_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "mm_n_zeroed_terms": 27,
+      "mm_n_terms_on_zero_targets": 27,
+      "frcmod_zeroed_quartets": [
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "frcmod_fitted_quartets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-oh"
+      ],
+      "frcmod_gaff_removed_quartets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "frcmod_added_zero_quartets": [
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "frcmod_zeroed_wildcards": [],
+      "inventory_zero_targets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "n_terms_the_frcmod_zeroes": 25,
+      "n_terms_carrying_fitted_quartets": 2,
+      "n_terms_gaff_removed_by_frcmod": 27,
+      "n_terms_on_inventory_zero_targets": 27,
+      "key_sets_equal": true,
+      "key_sets_equal_naive_zeroed_only": false,
+      "term_counts_equal": true,
+      "n_terms_independently_recomputed": 27,
+      "independent_count_matches_mm": true,
+      "n_terms_left_alive_by_mm": 0,
+      "terms_left_alive_by_mm": [],
+      "n_terms_over_zeroed_by_mm": 0,
+      "terms_over_zeroed_by_mm": [],
+      "frcmod_warnings": [],
+      "frcmod_dihe_zero_lines": [
+        "c3-c3-c3-c3   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "c3-c3-c3-oh   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "c3-c3-c3-h1   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "h1-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "hc-c3-c3-oh   1   0.0000        0.0000           1.000      PANI2 zeroed"
+      ]
+    },
+    {
+      "molecule": "butanol",
+      "zeroing_mode": "atom_indices",
+      "n_proper_torsion_terms": 30,
+      "n_improper_terms": 0,
+      "n_instances_in_inventory": 30,
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-oh"
+      ],
+      "mm_error": null,
+      "mm_checked": true,
+      "mm_zeroed_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "mm_n_zeroed_terms": 18,
+      "mm_n_terms_on_zero_targets": 27,
+      "frcmod_zeroed_quartets": [
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "frcmod_fitted_quartets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-oh"
+      ],
+      "frcmod_gaff_removed_quartets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "frcmod_added_zero_quartets": [
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "frcmod_zeroed_wildcards": [],
+      "inventory_zero_targets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-h1",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "h1-c3-c3-hc",
+        "hc-c3-c3-hc",
+        "hc-c3-c3-oh"
+      ],
+      "n_terms_the_frcmod_zeroes": 25,
+      "n_terms_carrying_fitted_quartets": 2,
+      "n_terms_gaff_removed_by_frcmod": 27,
+      "n_terms_on_inventory_zero_targets": 27,
+      "key_sets_equal": true,
+      "key_sets_equal_naive_zeroed_only": false,
+      "term_counts_equal": false,
+      "n_terms_independently_recomputed": 18,
+      "independent_count_matches_mm": true,
+      "n_terms_left_alive_by_mm": 9,
+      "terms_left_alive_by_mm": [
+        {
+          "quartet": [
+            5,
+            0,
+            1,
+            2
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            6,
+            0,
+            1,
+            2
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            7,
+            0,
+            1,
+            2
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            5,
+            0,
+            1,
+            8
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            5,
+            0,
+            1,
+            9
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            6,
+            0,
+            1,
+            8
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            6,
+            0,
+            1,
+            9
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            7,
+            0,
+            1,
+            8
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            7,
+            0,
+            1,
+            9
+          ],
+          "key": "hc-c3-c3-hc"
+        }
+      ],
+      "n_terms_over_zeroed_by_mm": 0,
+      "terms_over_zeroed_by_mm": [],
+      "frcmod_warnings": [],
+      "frcmod_dihe_zero_lines": [
+        "c3-c3-c3-c3   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "c3-c3-c3-oh   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "c3-c3-c3-h1   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "h1-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "hc-c3-c3-oh   1   0.0000        0.0000           1.000      PANI2 zeroed"
+      ]
+    },
+    {
+      "molecule": "ccssco",
+      "zeroing_mode": "atom_types",
+      "n_proper_torsion_terms": 19,
+      "n_improper_terms": 0,
+      "n_instances_in_inventory": 19,
+      "driven_quartet_keys": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "oh-c3-ss-ss"
+      ],
+      "mm_error": null,
+      "mm_checked": true,
+      "mm_zeroed_quartet_keys": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss",
+        "oh-c3-ss-ss"
+      ],
+      "mm_n_zeroed_terms": 7,
+      "mm_n_terms_on_zero_targets": 7,
+      "frcmod_zeroed_quartets": [
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss"
+      ],
+      "frcmod_fitted_quartets": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "oh-c3-ss-ss"
+      ],
+      "frcmod_gaff_removed_quartets": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss",
+        "oh-c3-ss-ss"
+      ],
+      "frcmod_added_zero_quartets": [
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss"
+      ],
+      "frcmod_zeroed_wildcards": [],
+      "inventory_zero_targets": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss",
+        "oh-c3-ss-ss"
+      ],
+      "n_terms_the_frcmod_zeroes": 4,
+      "n_terms_carrying_fitted_quartets": 3,
+      "n_terms_gaff_removed_by_frcmod": 7,
+      "n_terms_on_inventory_zero_targets": 7,
+      "key_sets_equal": true,
+      "key_sets_equal_naive_zeroed_only": false,
+      "term_counts_equal": true,
+      "n_terms_independently_recomputed": 7,
+      "independent_count_matches_mm": true,
+      "n_terms_left_alive_by_mm": 0,
+      "terms_left_alive_by_mm": [],
+      "n_terms_over_zeroed_by_mm": 0,
+      "terms_over_zeroed_by_mm": [],
+      "frcmod_warnings": [],
+      "frcmod_dihe_zero_lines": [
+        "c3-c3-ss-ss   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "c3-ss-ss-c3   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "oh-c3-ss-ss   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "h1-c3-ss-ss   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "h2-c3-ss-ss   1   0.0000        0.0000           1.000      PANI2 zeroed"
+      ]
+    },
+    {
+      "molecule": "ccssco",
+      "zeroing_mode": "atom_indices",
+      "n_proper_torsion_terms": 19,
+      "n_improper_terms": 0,
+      "n_instances_in_inventory": 19,
+      "driven_quartet_keys": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "oh-c3-ss-ss"
+      ],
+      "mm_error": null,
+      "mm_checked": true,
+      "mm_zeroed_quartet_keys": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss",
+        "oh-c3-ss-ss"
+      ],
+      "mm_n_zeroed_terms": 7,
+      "mm_n_terms_on_zero_targets": 7,
+      "frcmod_zeroed_quartets": [
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss"
+      ],
+      "frcmod_fitted_quartets": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "oh-c3-ss-ss"
+      ],
+      "frcmod_gaff_removed_quartets": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss",
+        "oh-c3-ss-ss"
+      ],
+      "frcmod_added_zero_quartets": [
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss"
+      ],
+      "frcmod_zeroed_wildcards": [],
+      "inventory_zero_targets": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss",
+        "oh-c3-ss-ss"
+      ],
+      "n_terms_the_frcmod_zeroes": 4,
+      "n_terms_carrying_fitted_quartets": 3,
+      "n_terms_gaff_removed_by_frcmod": 7,
+      "n_terms_on_inventory_zero_targets": 7,
+      "key_sets_equal": true,
+      "key_sets_equal_naive_zeroed_only": false,
+      "term_counts_equal": true,
+      "n_terms_independently_recomputed": 7,
+      "independent_count_matches_mm": true,
+      "n_terms_left_alive_by_mm": 0,
+      "terms_left_alive_by_mm": [],
+      "n_terms_over_zeroed_by_mm": 0,
+      "terms_over_zeroed_by_mm": [],
+      "frcmod_warnings": [],
+      "frcmod_dihe_zero_lines": [
+        "c3-c3-ss-ss   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "c3-ss-ss-c3   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "oh-c3-ss-ss   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "h1-c3-ss-ss   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "h2-c3-ss-ss   1   0.0000        0.0000           1.000      PANI2 zeroed"
+      ]
+    },
+    {
+      "molecule": "butane",
+      "zeroing_mode": "atom_types",
+      "n_proper_torsion_terms": 27,
+      "n_improper_terms": 0,
+      "n_instances_in_inventory": 27,
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3"
+      ],
+      "mm_error": null,
+      "mm_checked": true,
+      "mm_zeroed_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "mm_n_zeroed_terms": 27,
+      "mm_n_terms_on_zero_targets": 27,
+      "frcmod_zeroed_quartets": [
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "frcmod_fitted_quartets": [
+        "c3-c3-c3-c3"
+      ],
+      "frcmod_gaff_removed_quartets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "frcmod_added_zero_quartets": [
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "frcmod_zeroed_wildcards": [],
+      "inventory_zero_targets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "n_terms_the_frcmod_zeroes": 26,
+      "n_terms_carrying_fitted_quartets": 1,
+      "n_terms_gaff_removed_by_frcmod": 27,
+      "n_terms_on_inventory_zero_targets": 27,
+      "key_sets_equal": true,
+      "key_sets_equal_naive_zeroed_only": false,
+      "term_counts_equal": true,
+      "n_terms_independently_recomputed": 27,
+      "independent_count_matches_mm": true,
+      "n_terms_left_alive_by_mm": 0,
+      "terms_left_alive_by_mm": [],
+      "n_terms_over_zeroed_by_mm": 0,
+      "terms_over_zeroed_by_mm": [],
+      "frcmod_warnings": [],
+      "frcmod_dihe_zero_lines": [
+        "c3-c3-c3-c3   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed"
+      ]
+    },
+    {
+      "molecule": "butane",
+      "zeroing_mode": "atom_indices",
+      "n_proper_torsion_terms": 27,
+      "n_improper_terms": 0,
+      "n_instances_in_inventory": 27,
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3"
+      ],
+      "mm_error": null,
+      "mm_checked": true,
+      "mm_zeroed_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "mm_n_zeroed_terms": 9,
+      "mm_n_terms_on_zero_targets": 27,
+      "frcmod_zeroed_quartets": [
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "frcmod_fitted_quartets": [
+        "c3-c3-c3-c3"
+      ],
+      "frcmod_gaff_removed_quartets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "frcmod_added_zero_quartets": [
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "frcmod_zeroed_wildcards": [],
+      "inventory_zero_targets": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "n_terms_the_frcmod_zeroes": 26,
+      "n_terms_carrying_fitted_quartets": 1,
+      "n_terms_gaff_removed_by_frcmod": 27,
+      "n_terms_on_inventory_zero_targets": 27,
+      "key_sets_equal": true,
+      "key_sets_equal_naive_zeroed_only": false,
+      "term_counts_equal": false,
+      "n_terms_independently_recomputed": 9,
+      "independent_count_matches_mm": true,
+      "n_terms_left_alive_by_mm": 18,
+      "terms_left_alive_by_mm": [
+        {
+          "quartet": [
+            1,
+            2,
+            3,
+            11
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            1,
+            2,
+            3,
+            12
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            1,
+            2,
+            3,
+            13
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            4,
+            0,
+            1,
+            2
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            5,
+            0,
+            1,
+            2
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            6,
+            0,
+            1,
+            2
+          ],
+          "key": "c3-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            4,
+            0,
+            1,
+            7
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            4,
+            0,
+            1,
+            8
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            5,
+            0,
+            1,
+            7
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            5,
+            0,
+            1,
+            8
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            6,
+            0,
+            1,
+            7
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            6,
+            0,
+            1,
+            8
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            9,
+            2,
+            3,
+            11
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            9,
+            2,
+            3,
+            12
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            9,
+            2,
+            3,
+            13
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            10,
+            2,
+            3,
+            11
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            10,
+            2,
+            3,
+            12
+          ],
+          "key": "hc-c3-c3-hc"
+        },
+        {
+          "quartet": [
+            10,
+            2,
+            3,
+            13
+          ],
+          "key": "hc-c3-c3-hc"
+        }
+      ],
+      "n_terms_over_zeroed_by_mm": 0,
+      "terms_over_zeroed_by_mm": [],
+      "frcmod_warnings": [],
+      "frcmod_dihe_zero_lines": [
+        "c3-c3-c3-c3   1   0.2500        0.0000           3.000      PANI2 fit (relative E only)",
+        "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+        "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed"
+      ]
+    }
+  ]
+}
