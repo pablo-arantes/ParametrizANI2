@@ -1,0 +1,455 @@
+# ParametrizANI2 - Design
+
+**Status:** Phase 0 draft, awaiting review. Last updated 2026-11-23.
+
+Fit `d >= 1` torsions **simultaneously** on the full `d`-dimensional dihedral
+surface, sampling that surface **sparsely and randomly** instead of scanning it
+exhaustively.
+
+Credits: Rotational Profiler (Rusu *et al.*) for the analytic LLS torsion fit;
+C. Hopkins, PhD thesis, University of Florida, Ch. 3 (Roitberg group) for the
+sparse n-dimensional sampling idea and its convergence guidelines;
+ParametrizANI v1 (Arantes *et al.*, JCIM 2025, doi:10.1021/acs.jcim.5c01957)
+for the backends, MM machinery and export paths that are generalized here.
+
+---
+
+## 1. The problem and the claim
+
+A relaxed grid scan of `d` torsions at step `h` costs `(360/h)^d` constrained
+reference optimizations: at `h = 10` deg that is 36 for `d=1`, 1,296 for `d=2`
+and **46,656** for `d=3`. This is why simultaneous fits of three or more
+torsions are essentially absent from the literature.
+
+The claim we implement and test: *points chosen at random off the
+`d`-dimensional grid, with an analytic refit after each new point, converge to
+the full-grid parameters with a number of points that grows roughly linearly
+in `d`.* From the thesis: `2*d*nmax` points is the hard minimum (the parameter
+count), `4*d*nmax` reliably beats default GAFF, `6*d*nmax` gives reasonable
+parameters without exception; converged fits land within ~0.1 kcal/mol RMSE of
+the full-scan fit after ~60-70 points for `d=2` (vs 5,184) and ~100-120 for
+`d=3` (vs 5,832).
+
+### What couples the dihedrals
+
+Physics stays the **AMBER/GAFF additive** torsion form. Each fitted parameter
+set gets its own Fourier series; **there are no cross terms**:
+
+```
+E_fit(phi_1..phi_d) = C + E_MM^zeroed(phi_1..phi_d) + sum_q sum_{n in N_q} A_{q,n} cos(n*phi_q - delta_{q,n})
+```
+
+The coupling that makes the joint fit different from `d` separate 1D fits
+enters through two channels only:
+
+1. **`E_MM^zeroed`** - the full MM energy with the fitted torsions removed
+   still contains 1-4 electrostatics, van der Waals and angle/bond strain that
+   depend on *all* the torsions at once.
+2. **Geometry relaxation** - the constrained optimization at `(phi_1..phi_d)`
+   relaxes every other degree of freedom, and the result depends on the whole
+   vector, not on one angle at a time.
+
+An optional, **off-by-default** CMAP-style 2D grid correction is kept as a
+clearly separated stretch goal (§11), only if time allows.
+
+---
+
+## 2. Architecture
+
+```
+                 SMILES / SDF / mol2 / PDB
+                            |
+                 [topology.py]  antechamber -> mol2 (+AM1-BCC) -> parmchk2 -> frcmod -> tleap -> prmtop
+                            |
+            DihedralSpec[]  (indices, GAFF type quartets, ring flag)
+            TorsionInstance[] (every torsion in the molecule, mapped to a parameter set)
+                            |
+        +-------------------+--------------------------------------+
+        |                   driver.py  (active loop)               |
+        |                                                          |
+        |  sampling.py  -> next batch of target points phi*        |
+        |        |                                                 |
+        |  conformers.py -> geometry at phi* (warm start / RDKit)  |
+        |        |                                                 |
+        |  reference.py -> ASE FixInternals constrained opt        |
+        |                  (ANI-2x | AIMNet2 | MACE | xTB)         |
+        |                  -> E_ref, relaxed geometry, achieved angles
+        |        |                                                 |
+        |  mm.py        -> OpenMM restrained minimization with all |
+        |                  target torsions zeroed                  |
+        |                  -> E_MM (restraint energy removed)      |
+        |        |                                                 |
+        |  store.py     -> append SamplePoint to results table     |
+        |        |         (checkpoint; every point, incl. failures)|
+        |        |                                                 |
+        |  fitting.py   -> refit, CV RMSE, convergence test        |
+        +----------------------------------------------------------+
+                            |
+          topology.py (frcmod / AMBER / GROMACS / OpenMM)
+          plots.py    (heatmaps, slices, RMSE-vs-N)
+          cli.py, notebooks/ParametrizANI2.ipynb
+```
+
+### Module list
+
+| module | responsibility | owner (phase) |
+|---|---|---|
+| `types.py` | shared dataclasses, angle wrapping (**written, committed**) | coordinator |
+| `basis.py` | term definitions, design-matrix column construction | Agent B |
+| `fitting.py` | LLS engine, rank/conditioning, CV model selection, export to AMBER terms | Agent B |
+| `conformers.py` | geometry at a target n-D point, with fallbacks and ring handling | Agent A -> Phase 2.1 |
+| `reference.py` | n-D constrained reference optimization, all v1 backends | Phase 2.2 |
+| `mm.py` | n-D OpenMM restrained minimization + torsion zeroing | Phase 2.2 |
+| `sampling.py` | `grid-random`, `sobol`, `continuous-random` | Agent C |
+| `driver.py` | active loop, batches, checkpoint/resume, convergence | Agent C |
+| `store.py` | results table (Parquet/NPZ + JSON sidecar) | Agent C |
+| `topology.py` | frcmod for several quartets; AMBER/GROMACS/OpenMM export | Phase 2.5 |
+| `plots.py` | 2D heatmaps, 3D slices, convergence curves, sampled-point overlays | Phase 2.5 |
+| `cli.py` | `parametrizani2 fit --smiles ... --dihedrals "8,9,10,15;9,10,15,16"` | Phase 2.5 |
+
+---
+
+## 3. The fitting engine
+
+### 3.1 Basis and the collinearity fix
+
+v1 and `rotprof.py` both build columns of the form `(1 + cos(n*phi - delta))`.
+Every such column contains a constant, so **the constants of all active terms
+are mutually collinear**; a `mult=0` term on more than one dihedral is exactly
+singular. `rotprof.py` papers over this by keeping `mult=0` only on dihedral 1
+(asymmetric and arbitrary); `rotprof_new.py` drops it entirely, which leaves
+the energy offset only partly fittable.
+
+ParametrizANI2 instead uses
+
+* **one global constant column**, and
+* **pure cosine/sine columns**, two per periodicity `n` per parameter set:
+
+```
+E_corr(phi) = c0 + sum_q sum_n [ a_{q,n} cos(n*phi_q) + b_{q,n} sin(n*phi_q) ]
+```
+
+with the AMBER export `A = hypot(a, b) >= 0`, `delta = atan2(b, a)`, giving
+`A*cos(n*phi - delta)` exactly. **`PK` is positive by construction.**
+
+This also removes the duplicate-column hazard: `cos(3*phi - 360) = cos(3*phi)`,
+so an offset-120 column at `n = 3` or `n = 6` is *identical* to its offset-0
+partner. In the specific basis `rotprof.py` ships
+(`mult=[0,1,1,2,2,3,6]`, `offsets=[0,0,120,0,120,0,0]`) those duplicates are
+never actually activated, so this is a latent hazard rather than a live bug -
+but with a cos/sin pair per periodicity it cannot arise at all. The 0/120 pair
+is just a clumsy spelling of a free phase.
+
+**Phase conventions differ between v1 and `rotprof.py` and this matters.**
+v1 computes `cos(n*phi - offset)`; `rotprof.py` computes `cos(n*(phi - offset))`.
+At `n=2, offset=120` these are `cos(2phi - 120)` and `cos(2phi - 240)`. v1's is
+the AMBER convention (and is why v1 can write `phase` straight into a frcmod).
+They nevertheless span the *same* function space when both members of a pair
+are active, so fitted curves and RMSE agree; only the raw coefficient split
+differs. In v1's six run sequences the `mult=2, offset=120` term is **never
+activated**, so the spans coincide term-for-term - which is what makes the
+`d=1` regression to 1e-6 achievable (§7).
+
+Defaults:
+
+| basis | periodicities `N` | free params per quartet | note |
+|---|---|---|---|
+| **`gaff` (default)** | `{1,2,3,4,6}` | 10 (asymmetric) / 5 (symmetric) | GAFF periodicities; `|N| = 5 = nmax`, so `2*d*nmax` matches the thesis exactly |
+| `hopkins` | `{1,2,3,4,5}` | 10 / 5 | thesis's `nmax = 5` |
+| `v1` | v1 term list + run sequences | - | `d = 1` regression only |
+
+`phase_mode`:
+* `asymmetric` (default) - cos+sin, free phase, as Rotational Profiler.
+* `symmetric` - cos only, `PHASE in {0, 180}` via the sign of `a`; better
+  transferability across stereoisomers.
+
+### 3.2 Numerics
+
+`np.linalg.lstsq` on a **column-scaled** design matrix (each column divided by
+its 2-norm, coefficients unscaled afterwards). Report `rank`, `cond`, and warn
+loudly on rank deficiency. `scipy.linalg.qr` with pivoting is the fallback for
+diagnosing *which* columns are dependent. The hand-written Gauss-Jordan inverse
+of normal equations in `rotprof.py` is dropped; a test asserts the new
+coefficients match the old code on well-conditioned data.
+
+`rcond` is set explicitly (not `None`) and recorded.
+
+### 3.3 Energy reference
+
+v1 and `rotprof.py` shift each profile by its own minimum. In an incremental
+loop **the minimum moves as points are added**, so the shift is not a constant
+and the "same" fit changes meaning between iterations. With a global constant
+column, **no shifting is needed or done**: absolute `E_ref` and `E_MM` go in and
+`c0` absorbs the offset.
+
+Consequence to document prominently: `E_fit` includes `c0`, while the exported
+AMBER energy is `sum_q sum_n A_{q,n} (1 + cos(...))`, whose constant part is
+`sum A`. So `E_fit - E_amber = c0 - sum A = const`. **All round-trip and RMSE
+comparisons are done on relative energies** (after subtracting a common
+reference), never on absolute ones.
+
+### 3.4 Design matrix: `shared` (default) vs `nominal`
+
+* `nominal` - one column per fitted dihedral using its **requested** scan
+  angle. This is what v1 and `rotprof.py` do. Kept for comparison.
+* **`shared` (default after validation)** - for each *parameter set* (one per
+  atom-type quartet) the column is the **sum over every torsion instance in the
+  molecule that will receive those parameters**, with angles **measured from
+  the relaxed geometry**:
+
+  ```
+  column_a[m, q, n] = sum_{i in instances(q)} cos(n * phi_i(geom_m))
+  column_b[m, q, n] = sum_{i in instances(q)} sin(n * phi_i(geom_m))
+  ```
+
+  This is the physically correct basis: it handles symmetric molecules (methyl
+  groups contribute three instances), several quartets sharing a central bond,
+  and non-restrained torsions that move during relaxation. `IDIVF = 1` is the
+  natural companion since the sum is over instances explicitly.
+
+**`angle_source`** selects which geometry the angles are measured on:
+`mm` (default), `ref`, or `target`. Rationale: the series corrects `E_MM`, so
+it must be evaluated where `E_MM` was evaluated. Because the reference and MM
+sides relax independently from the same start, their achieved angles differ
+slightly; the size of that difference is a reported diagnostic and `ref` vs
+`mm` is an explicit Phase 3 comparison.
+
+### 3.5 Tied parameters
+
+Two fitted dihedrals whose canonical type quartet is the same are **one
+parameter set**, sharing one column group (`DihedralSpec.quartet_key`, reversal
+invariant: `a-b-c-d == d-c-b-a`). The fit therefore has fewer parameters than
+`2 * d * nmax` in that case, and the reported parameter count reflects it.
+
+### 3.6 Periodic duplicates
+
+All angles are wrapped to `[-180, 180)` on entry (`types.wrap_deg`, `+180 ->
+-180`). Points whose wrapped `d`-vectors agree within `dedup_tol_deg = 1e-6`
+are collapsed to one, so a `-180`/`+180` pair is never double-counted. Grid
+sampling draws from the canonical node set, so the collision cannot be created
+in the first place.
+
+### 3.7 Weights
+
+`uniform` (default); `boltzmann` with `w = exp(-(E_ref - E_ref_min)/kT)`,
+`kT = 0.593` kcal/mol (298.15 K); plus an optional `energy_cap` that **drops**
+points above `X` kcal/mol above the minimum. Weighted LLS multiplies rows by
+`sqrt(w)` - note v1 multiplies by `w`, which effectively minimizes
+`sum w^2 r^2`; harmless at uniform weights, wrong otherwise, and reported.
+
+### 3.8 Model selection
+
+Nested term sets per parameter set (the run-sequence idea, kept, but **per
+dihedral**), scored by **k-fold CV RMSE** (`k = 5`, shuffled, fixed seed), not
+training RMSE. v1 always takes the largest term set by index regardless of
+RMSE; that is retained only in `basis="v1"` mode.
+
+---
+
+## 4. Conformer generation for n-D points
+
+The open question Agent A settles **by benchmark**:
+
+* **(a) RDKit sequential** - ETKDG embed, `SetDihedralDeg` per dihedral in
+  turn, verify all `d` values, then MMFF minimization with
+  `MMFFAddTorsionConstraint` on all `d` torsions.
+* **(b) Warm start / "gentle twisting"** - start from the nearest
+  already-optimized point in dihedral space (periodic distance), drive to the
+  target in steps of `<= 15` deg with MM restraints on all `d` torsions. This
+  is what the thesis does when running from scratch.
+* **(c) Multi-start** - (a) or (b) from several seeds / rotamers (OH, methyl),
+  keep the lowest energy after the reference optimization.
+* **(d) TorsionDrive / geomeTRIC** wavefront propagation - benchmark only, on a
+  coarse full grid, if installable.
+
+Measured per strategy: final dihedral error; failure rate (embedding, clashes,
+ring problems, chirality/stereo flips); **energy hysteresis** - the same target
+reached from different starts must give the same energy, and the hysteresis
+distribution in kcal/mol is reported because hysteresis corrupts the fit
+directly; and time per point.
+
+`SetDihedralDeg` on one bond is expected to leave other acyclic dihedrals
+unchanged - **this is verified, not assumed**.
+
+---
+
+## 5. Sampling and the active loop
+
+Modes: **`grid-random` (default)** - without replacement from the `d`-dimensional
+grid, **step 15 deg** (24 nodes per dimension); `sobol` - low-discrepancy on the
+same grid, to test whether better spread converges faster;
+`continuous-random` - uniform on the torus.
+
+| knob | default | why |
+|---|---|---|
+| grid step | 15 deg | thesis uses 5-20 deg; 15 is 24^d nodes, dense enough that grid discretization is not the error floor |
+| `n_min` before first fit | `2 * n_free_params` | = `2*(1 + 10d)` with the `gaff` basis, i.e. ~`4*d*nmax`, the thesis's "comfortable" threshold |
+| batch size `b` | 4 | points in a batch are independent -> multiprocessing |
+| convergence tol | 0.05 kcal/mol | max change of the analytic torsion correction over the **full grid**, over the last `k` additions |
+| `k` | 5 | |
+| hard cap | `30 * d * nmax` (= `6*d*nmax` x 5) | safety stop |
+
+Convergence requires **both** the correction-change test **and** that CV RMSE
+has stopped improving. The reported point counts are always set against the
+`4*d*nmax` and `6*d*nmax` guidelines.
+
+**Checkpointing.** Every computed point - geometry, both energies, achieved
+angles, all instance angles, and failures with reasons - is appended to a
+results table (`store.py`). A run resumes from it, and a *refit with different
+settings costs nothing*: no reference calculation is repeated.
+
+Failed points are **logged and excluded**, never fitted as NaN or as garbage
+(`SamplePoint.ok=False` plus a reason; the driver counts and reports them).
+
+---
+
+## 6. Reference and MM sides
+
+**Reference** (`reference.py`): generalizes v1's `_apply_dihedral_constraint`
+from one dihedral to `d` via a single `FixInternals(dihedrals_deg=[...])` with
+all `d` entries, then BFGS. Backends unchanged from v1: TorchANI ANI-2x
+(default), AIMNet2, MACE, GFN2-xTB. Defaults: `fmax = 0.01` eV/A,
+`steps = 500`. Non-convergence is a logged failure, not a silently used point.
+
+**MM** (`mm.py`): generalizes v1's `minimize_scan`. For **each** fitted
+dihedral, every torsion sharing its central bond is zeroed (`k = 0`), matching
+what the frcmod modification will do. `CustomTorsionForce` restraints
+`k*(1-cos(theta - theta0))` on all `d` torsions, `k = 1000` kJ/mol,
+`tolerance = 0.001` kJ/mol/nm.
+
+Two fixes relative to v1, both of which affect the fitted numbers:
+
+1. **The restraint energy is removed from `E_MM`.** v1 reports the total
+   potential energy, which includes the restraint penalty. With `d` restraints
+   and more strain in n-D this contaminates `E_MM`. The restraint force gets
+   its own force group and is subtracted; the penalty is kept as a diagnostic
+   (a large penalty means the point was not reached and is flagged).
+2. **`constraints=HBonds` is dropped** (`constraints=None`), so the MM energy
+   is evaluated on the same unconstrained-X-H surface as the reference.
+
+Achieved angles are measured and stored on both sides.
+
+---
+
+## 7. `d = 1` must stay a special case
+
+Hard requirement: on v1's `examples/qm.dat` + `mm.dat`, `ani.dat`, and the v1
+full workflow, ParametrizANI2 must reproduce v1's fitted parameters and RMSE
+to **1e-6**. A `basis="v1"` compatibility mode reproduces v1's term list, its
+six run sequences, its `cos(n*phi - offset)` convention, its min-shifting and
+its "largest term set wins" selection.
+
+Captured v1 baseline (`examples/qm.dat` + `mm.dat`, `max_terms=6`), now the
+regression target:
+
+```
+run RMSE: 15.1485146183  0.9832011437  0.9503921376  0.9436546957  0.9410542761  0.9410509143
+run 6 coeffs: 13.3994021651  -0.0998976926  -0.0042753956  -13.9554717043  0.3725592957  -0.1088336021
+best RMSE: 0.941050914286
+```
+
+Two v1 behaviours this exposes, to be reported rather than reproduced in the
+default path:
+
+* The `mult=0` coefficient (13.399) is **dropped** from the frcmod because
+  `_format_frcmod_params` skips `periodicity <= 0`. A ~26.8 kcal/mol constant
+  therefore never reaches the force field. Physically harmless (it shifts all
+  conformers equally) but it means **v1's frcmod does not reproduce v1's
+  `E_fit` except up to a constant** - the same caveat as §3.3.
+* v1 writes **negative `PK`** (-13.9555, -0.0999). Legal in AMBER, but
+  `PK >= 0` with the phase folded in is cleaner and is what ParametrizANI2 does
+  by default.
+
+---
+
+## 8. Test molecule set
+
+| system | SMILES | `d` | torsions | role |
+|---|---|---|---|---|
+| butane | `CCCC` | 1 | C-C-C-C | thesis 1D; ground truth at 10 deg (36 pts) |
+| N-methylformamide | `O=CNC` | 1 | O=C-N-C | thesis 1D, amide |
+| H-S-S-H | `SS` | 1 | H-S-S-H | thesis 1D, disulfide |
+| **1-butanol** | `CCCCO` | 2 | C-C-C-C, C-C-C-O | thesis 2D headline; ground truth 15 deg (576 pts) |
+| **CH3CH2SSCH2OH** | `CCSSCO` | 2, 3 | C-C-S-S, C-S-S-C, S-S-C-O | thesis 2D and 3D; ground truth 20 deg (5,832 pts) |
+| toluene-like / ring case | e.g. `C1CCCCC1C` | 2 | one torsion inside a ring | ring code path for `d > 1` |
+
+Timing measured on this machine: one constrained ANI-2x optimization of
+1-butanol (15 atoms) takes **0.68 s** on CPU, so the ground-truth grids are
+minutes of wall time across 11 cores, not hours. 20 deg is therefore used for
+the 3D grid rather than the fallback 30 deg.
+
+---
+
+## 9. Validation plan (Phase 3, by an agent that wrote no code)
+
+1. **v1 regression (`d = 1`)** - 1e-6 or a documented explanation.
+2. **Hopkins-style convergence study** - 1-butanol (2D) and CH3CH2SSCH2OH (3D),
+   20 independent runs per mode (`grid-random`, `sobol`), built up from the
+   minimum point count. Mean +- SD RMSE vs `N`, where RMSE is the fitted MM
+   surface against the ANI-2x **full ground-truth grid**. Mark the full-grid
+   fit and the default GAFF2 RMSE. Report the `N` at which each run beats
+   GAFF2 and the `N` within 0.1 kcal/mol of the full-grid fit; compare with
+   `4*d*nmax` and `6*d*nmax`.
+3. **End-to-end check** - write the frcmod, rebuild the prmtop with `tleap`,
+   re-run restrained MM minimizations at **held-out** points with the new
+   parameters, confirm the energies reproduce `E_fit` to <= 0.05 kcal/mol
+   (relative energies, per §3.3), with relaxation differences reported
+   separately rather than hidden.
+4. **Joint vs separate** - the joint 2D/3D fit against fitting each dihedral
+   separately from 1D scans (the v1 approach), both scored on the full
+   ground-truth surface. This is the scientific claim of the project and is
+   reported honestly **even if the gain is small or absent**.
+5. **Silent-failure audit** - every non-converged point logged and excluded;
+   no NaN or garbage anywhere in a fit.
+
+---
+
+## 10. Environment
+
+Reusing the existing `parametrizani_package` conda env rather than building a
+new one: it already has Python 3.12.13, AmberTools 24.8 (`antechamber`,
+`parmchk2`, `tleap`, `sqm`), OpenMM 8.5.1, openmmforcefields 0.16.0, RDKit
+2025.09.5, ParmEd 4.3.1, ASE 3.28.0, CPU PyTorch 2.8.0, TorchANI 2.8.0,
+mace-torch 0.3.16, xtb 6.7.1, NumPy 2.4.6, SciPy 1.17.1, matplotlib, pandas,
+and **ParametrizANI v1 1.0.0 itself** (needed for the regression). `pytest`
+and `pypdf` were added. Python 3.12 >= the 3.10 floor; say the word if you want
+a fresh 3.11 env instead.
+
+```
+PANI2_PY=/Users/pabloarantes/miniforge3/envs/parametrizani_package/bin/python
+```
+
+Optional and not yet installed: `geometric`, `torsiondrive` (Agent A, benchmark
+(d) only - skipped cleanly if absent).
+
+---
+
+## 11. Open questions and deliberate limitations
+
+1. **`angle_source` = `mm` vs `ref`.** The reference and MM sides relax
+   independently from the same starting geometry, so their achieved angles and
+   their *other* internal coordinates differ. Strictly, `E_ref` and `E_MM`
+   should be compared at one geometry. Options: (i) relax both independently
+   (v1 behaviour, default, cheapest); (ii) single-point `E_MM` at the
+   reference-relaxed geometry (removes the inconsistency, but then `E_MM` is
+   not at an MM minimum and the fit inherits MM strain). Both are implemented;
+   Phase 3 reports the difference. **This is the largest physics judgement
+   call in the project and it is not yet settled.**
+2. **Hysteresis.** If the geometry at a target point depends on how it was
+   reached, the surface is multi-valued and the fit is corrupted. Agent A
+   quantifies it; the warm-start strategy is the most exposed and multi-start
+   is the mitigation.
+3. **Ring torsions for `d > 1`.** v1 has a ring path for one dihedral. Driving
+   two coupled torsions inside the same ring is geometrically over-constrained;
+   the plan is to detect it and refuse rather than produce nonsense. What v1's
+   ring path needs for `d > 1` is an explicit Agent A question.
+4. **`nmax` and transferability.** The default `gaff` basis with free phase
+   gives 10 parameters per quartet. That fits well and transfers poorly across
+   stereoisomers; `phase_mode="symmetric"` (5 per quartet) is the transferable
+   option. No automatic choice is made.
+5. **CMAP.** An optional off-by-default 2D grid correction would capture the
+   coupling the additive form cannot. Clearly separated, stretch goal, and it
+   leaves the AMBER additive form behind - so it is not part of the claim.
+6. **Charges.** AM1-BCC via antechamber, as v1. Charges are *not* refitted, so
+   any charge error is absorbed into the torsion terms. Known limitation,
+   shared with v1.
