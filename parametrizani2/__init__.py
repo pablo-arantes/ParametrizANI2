@@ -15,6 +15,7 @@ Credits
 
 __version__ = "0.1.0.dev0"
 
+from . import basis, fitting, topology  # noqa: F401
 from .types import (  # noqa: F401
     DihedralSpec,
     FitResult,
@@ -50,6 +51,9 @@ from .fitting import (  # noqa: F401
 
 __all__ = [
     "__version__",
+    "basis",
+    "fitting",
+    "topology",
     # shared contracts
     "DihedralSpec",
     "TorsionInstance",

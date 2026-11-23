@@ -423,6 +423,64 @@ Two fixes relative to v1, both of which affect the fitted numbers:
 
 Achieved angles are measured and stored on both sides.
 
+### 6.1 The type-level zeroing invariant (cross-module, currently unchecked)
+
+Zeroing is unavoidably at the level of atom **types**, not atom indices. Zeroing
+a fitted central bond removes GAFF torsion energy from *every* instance of
+*every* quartet on that type pair - for 1-butanol at `d = 2` that is **25 of the
+molecule's 30 torsions**. The fit is only correct if `mm.py` zeroes **exactly
+the same set** that `topology.py` zeroes in the frcmod. If the two sets differ,
+`E_MM` is missing energy the force field still contains (or vice versa) and the
+fitted series silently absorbs the difference.
+
+`topology.FrcmodUpdate.zeroed_quartets` and
+`topology.TorsionInventory.zero_targets()` exist precisely so the two sides can
+be asserted equal. **Nothing checks this yet.** It is the single most important
+invariant between the MM side and the export side, and it is assigned to
+Phase 3 item 5 as a hard assertion, plus a runtime check in the driver.
+
+A related v1 bug makes the risk concrete: v1's `_contains_central_pattern`
+matches the **outer** bond as well as the central one (its loop tests both
+`types[1]-types[2]` and `types[2]-types[3]`), so in v1, fitting the `C-C-O-H`
+torsion of 1-butanol also zeroes `c3-c3-c3-oh`, whose central bond is `c3-c3`.
+That is torsion energy removed from the force field that `minimize_scan` never
+removed from `E_MM`. ParametrizANI2 matches the central bond only.
+
+### 3.10 AMBER export pitfalls established in Phase 1
+
+* **`PN` signs: `tleap` and ParmEd disagree.** A three-term series written with
+  all-**positive** `PN` is read as **three** terms by `tleap` but as **one** by
+  ParmEd. Since the GROMACS and OpenMM exports both go *through* ParmEd, a wrong
+  sign silently truncates those outputs while the prmtop itself looks correct.
+  All but the last term of a type must carry a negative `PN`; a test pins this
+  and will notice if ParmEd ever changes behaviour.
+* **A frcmod wildcard does not override a specific `gaff2.dat` entry**, and a
+  wildcard zero can be *appended* as an extra term rather than replacing one.
+  Zeroing therefore requires an explicit specific zero line per molecular
+  quartet (v1's approach, kept). Without a torsion inventory that set is
+  unknowable, so `update_frcmod` warns loudly when called without one.
+* **`tleap` can exit 0 after a `Fatal Error`.** The log banner, `Errors = N`,
+  and the expected output files are all checked.
+* `PK = 0` records *do* survive into the prmtop, and must - AMBER builds its
+  1-4 pair list from the dihedral list.
+* Two further latent v1 bugs: `_zero_out_line` corrupts a correctly padded
+  11-character type field (it splits on whitespace, and the field contains
+  spaces - it only works because `update_frcmod` first does a whole-file
+  `' -' -> '-'` replace, so the two behaviours are coupled and either alone is
+  broken); and IMPROPER records can suppress a needed zero line, because v1
+  builds its "already present" set from every output line while AMBER writes
+  impropers with the central atom third, colliding with proper-torsion spelling.
+
+Measured round-trip accuracy (1-butanol, `d = 2`, two quartets injected
+together): `ParameterSet -> frcmod -> ParameterSet` exact (0 in both `PK` and
+`PHASE`); `frcmod -> tleap -> prmtop` exact in `PK` and `7.7e-05` deg in
+`PHASE` (AMBER's radian conversion); OpenMM's torsion force vs the analytic
+`sum PK(1+cos(n phi - phase))` agrees to **1.02e-06 kcal/mol on relative
+energies** against a 1e-4 target; and ParmEd+our `measure_dihedral` vs OpenMM
+agrees to `4.4e-16` over all 30 instances, which also validates the dihedral
+sign convention. The unexportable constant for that example is
+`sum PK/IDIVF = 3.5573` kcal/mol - §3.3 made visible as a measurement.
+
 ---
 
 ## 7. `d = 1` must stay a special case
@@ -527,7 +585,10 @@ the 3D grid rather than the fallback 30 deg.
    ground-truth surface. This is the scientific claim of the project and is
    reported honestly **even if the gain is small or absent**.
 5. **Silent-failure audit** - every non-converged point logged and excluded;
-   no NaN or garbage anywhere in a fit.
+   no NaN or garbage anywhere in a fit. **Plus the §6.1 zeroing invariant as a
+   hard assertion**: the set of quartets `mm.py` zeroes when computing `E_MM`
+   must equal `FrcmodUpdate.zeroed_quartets`, compared as sets and failing the
+   suite if they differ.
 
 ---
 
