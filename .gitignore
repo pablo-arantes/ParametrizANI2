@@ -26,3 +26,4 @@ PREP.INF
 
 # Agent worktrees
 .claude/worktrees/
+.DS_Store
