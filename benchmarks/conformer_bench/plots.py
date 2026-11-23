@@ -197,25 +197,54 @@ def fig_ring_grid(ring: Dict, path: str):
     plt.close(fig)
 
 
-def fig_ring_coupling(cp: Dict, path: str):
+def fig_ring_coupling(cp: Dict, path: str, manifold: Optional[List[Dict]] = None,
+                      size_scan: Optional[List[Dict]] = None):
     plt = _mpl()
     A = np.array([r["achieved"] for r in cp["rows"]], float)
-    t = np.array([r["target"] for r in cp["rows"]], float)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.0))
+    err = np.array([r["err"] for r in cp["rows"]], float)
+    dcol = int(cp.get("driven_column", 0))
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.2))
+
     for j in range(A.shape[1]):
-        axes[0].plot(A[:, 0], A[:, j], ".", ms=4,
-                     label=f"ring torsion {j}" + (" (driven)" if j == 0 else ""))
-    axes[0].set_xlabel("driven ring torsion (deg)")
-    axes[0].set_ylabel("other ring torsions (deg)")
-    axes[0].set_title(f"{cp['system']}: ring torsions are not independent")
+        axes[0].plot(A[:, dcol], A[:, j], "." if j != dcol else "x", ms=5,
+                     label=f"torsion {j}" + (" (driven)" if j == dcol else ""))
+    axes[0].set_xlabel("driven ring torsion, achieved (deg)")
+    axes[0].set_ylabel("ring torsions (deg)")
+    axes[0].set_title(f"{cp['system']}: driving one ring torsion drags the\n"
+                      f"others (max |corr| = {cp['max_abs_corr_other']:.2f}); "
+                      f"worst miss {cp['max_target_err']:.0f} deg")
     axes[0].legend(fontsize=6, ncol=2)
-    sv = np.asarray(cp["singular_values"], float)
-    axes[1].semilogy(np.arange(1, sv.size + 1), sv / sv[0], "o-")
-    axes[1].axhline(0.05, color="tab:red", ls="--", lw=1)
-    axes[1].set_xlabel("component")
-    axes[1].set_ylabel("singular value / largest")
-    axes[1].set_title(f"effective dimensionality of the ring manifold = "
-                      f"{cp['effective_rank']}")
+
+    ax = axes[1]
+    if manifold:
+        for m in manifold:
+            D = np.asarray(m["driven_values"], float)
+            ax.plot(D[:, 0], D[:, 1], ".", ms=4, alpha=0.5,
+                    label=f"{m['system']} ({m['coverage_frac']:.0%} of the torus)")
+        ax.set_xlim(-180, 180)
+        ax.set_ylim(-180, 180)
+        ax.set_xticks([-180, -90, 0, 90, 180])
+        ax.set_yticks([-180, -90, 0, 90, 180])
+        ax.legend(fontsize=6)
+    ax.set_xlabel("driven torsion 1 (deg)")
+    ax.set_ylabel("driven torsion 2 (deg)")
+    ax.set_title("Where an unrestrained MMFF ensemble actually lands\n"
+                 "(600 conformers, no restraints, no driving)")
+
+    ax = axes[2]
+    if size_scan:
+        x = [r["ring_size"] for r in size_scan]
+        ax.plot(x, [r["coverage"] for r in size_scan], "o-", label="all conformers")
+        ax.plot(x, [r["coverage_within_window"] for r in size_scan], "s--",
+                label="within 10 kcal/mol")
+        for r in size_scan:
+            ax.annotate(r["label"].split(" (")[0], (r["ring_size"], r["coverage"]),
+                        fontsize=6, textcoords="offset points", xytext=(4, 5))
+        ax.set_ylim(0, 1)
+        ax.legend(fontsize=7)
+    ax.set_xlabel("ring size")
+    ax.set_ylabel("reachable fraction of the 2D torus")
+    ax.set_title("Two adjacent endocyclic torsions never span the torus")
     fig.tight_layout()
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
@@ -321,6 +350,8 @@ def make_all(bundle: Dict, out_dir: str) -> List[str]:
         made.append(p)
     if bundle.get("ring_coupling"):
         p = os.path.join(out_dir, "ring_coupling.png")
-        fig_ring_coupling(bundle["ring_coupling"], p)
+        fig_ring_coupling(bundle["ring_coupling"], p,
+                          manifold=bundle.get("ring_manifold"),
+                          size_scan=bundle.get("ring_size_scan"))
         made.append(p)
     return made

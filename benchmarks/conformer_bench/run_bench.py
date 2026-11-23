@@ -45,7 +45,8 @@ def stage_probes(work: str) -> Dict:
 
     from .probes import (ani_noise_floor, ase_vs_rdkit_rotation,
                          measure_pull_range, nearest_neighbour_distances,
-                         verify_set_dihedral)
+                         stereo_probe, verify_set_dihedral)
+    from .ring import ring_size_scan
     from .systems import SYSTEMS
 
     out: Dict[str, object] = {}
@@ -92,6 +93,24 @@ def stage_probes(work: str) -> Dict:
     for d in (1, 2, 3, 4):
         nn.extend(nearest_neighbour_distances(d, n_points=(20, 40, 60, 80, 120, 200, 400)))
     out["nn"] = nn
+
+    print("[probes] chirality / stereo check on (R)-2-butanol")
+    sp = stereo_probe(n_targets=8)
+    sp["rows"] = sp["rows"][:4]
+    print(f"   stereocentres {sp['potential_stereocenters']}, input CIP "
+          f"{sp['cip_of_input']}; mirrored control detected = "
+          f"{sp['mirror_detected']} ({sp['mirror_problems']}); "
+          f"{sp['n_ref_stereo_changed']}/{sp['n_points']} real points flipped")
+    out["stereo"] = sp
+
+    print("[probes] reachable fraction of a 2D torus vs ring size")
+    rs = ring_size_scan()
+    for r in rs:
+        print(f"   {r['label']:32s} ring {r['ring_size']:2d}: "
+              f"{r['occupied']}/{r['total']} bins = {r['coverage']:.1%} "
+              f"({r['coverage_within_window']:.1%} within 10 kcal/mol)")
+    out["ring_size_scan"] = rs
+
     _dump(out, os.path.join(work, "probes.json"))
     return out
 
