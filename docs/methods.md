@@ -1,0 +1,298 @@
+# Methods and settings
+
+Every scientific knob, its default, and why. The defaults in this page are read
+from the dataclasses that own them -- `FitSettings`, `SamplingSettings`,
+`ActiveLoopSettings`, `ConvergenceSettings` -- so `parametrizani2 info
+--defaults` and `--help` cannot drift from the code.
+
+---
+
+## The model
+
+```
+E_fit(phi_1..phi_d) = c0 + E_MM_zeroed(phi_1..phi_d)
+                      + sum_q sum_{n in N_q} A_{q,n} cos(n*phi_q - delta_{q,n})
+```
+
+* `q` runs over **atom-type quartets** (parameter sets), not over driven
+  torsions. Two driven torsions whose canonical quartet is the same are **one
+  parameter set** sharing one column group, so the fit has fewer parameters
+  than `2*d*nmax` in that case, and the reported parameter count reflects it.
+* `N_q` is the periodicity set chosen by the model search.
+* There are **no cross terms**. The coupling that makes a joint fit different
+  from `d` separate 1-D fits comes from `E_MM_zeroed` (which depends on all the
+  torsions at once) and from geometry relaxation (which depends on the whole
+  vector).
+
+Internally the fit is linear in a cos/sin basis and exported to AMBER form:
+
+```
+E_corr(phi) = c0 + sum_q sum_n [ a_{q,n} cos(n*phi_q) + b_{q,n} sin(n*phi_q) ]
+A = hypot(a, b) >= 0        delta = atan2(b, a)
+```
+
+so `PK` is **positive by construction** and the phase is free.
+
+## The energy reference
+
+!!! danger "The fitted constant is not exportable"
+    `E_fit` includes the fitted `c0`. The exported AMBER energy is
+    `sum_q sum_n A_{q,n} (1 + cos(...))`, whose constant part is `sum A`. So
+
+    ```
+    E_fit - E_amber = c0 - sum A = const
+    ```
+
+    **by construction**. Every round-trip check, RMSE and figure in this
+    package is therefore computed on **relative** energies, after subtracting a
+    common reference. For 1-butanol at `d = 2` the unexportable constant is
+    3.5573 kcal/mol.
+
+Nothing is shifted by its own minimum. v1 shifts each profile by its minimum,
+which in an incremental loop is not a constant -- the minimum moves as points
+are added, so the "same" fit changes meaning between iterations. Absolute
+`E_ref` and `E_MM` go in and `c0` absorbs the offset.
+
+## The basis
+
+| `basis` | periodicities | free parameters per quartet | note |
+|---|---|---|---|
+| **`gaff`** (default) | `{1, 2, 3, 4, 6}` | 10 asymmetric / 5 symmetric | the GAFF periodicities. `nmax = 5`, so `2*d*nmax` matches the thesis exactly |
+| `hopkins` | `{1, 2, 3, 4, 5}` | 10 / 5 | the thesis's `nmax = 5` |
+| `v1` | v1's term list and run sequences | -- | `d = 1` regression only |
+
+`--periodicities 1,3` overrides the set explicitly.
+
+### `phase_mode`
+
+| value | columns | parameters per quartet | when |
+|---|---|---|---|
+| **`asymmetric`** (default) | cos + sin, free phase | 10 | best fit. This is what Rotational Profiler does. |
+| `symmetric` | cos only, `PHASE in {0, 180}` via the sign of `a` | 5 | **better transferability across stereoisomers** |
+
+No automatic choice is made between them. The free-phase form fits well and
+transfers poorly; the symmetric form is the transferable option.
+
+## The design matrix
+
+| `design_mode` | column for parameter set `q` |
+|---|---|
+| **`shared`** (default) | `sum over every torsion instance carrying q` of `cos(n*phi_i)` and `sin(n*phi_i)`, with the angles **measured on the relaxed geometry** |
+| `nominal` | one column per *driven* dihedral, using its requested scan angle. What v1 and `rotprof.py` do; kept for comparison. |
+
+`shared` is the physically correct basis: it handles symmetric molecules (a
+methyl contributes three instances), several quartets sharing a central bond,
+and non-restrained torsions that move during relaxation.
+
+!!! warning "`nominal` can export wrong parameters with a perfect training RMSE"
+    With three rigidly offset instances of one quartet, `nominal` fits the
+    *training* surface just as well as `shared` (both ~5e-15) but its exported
+    parameters are wrong by **1.33 kcal/mol** once applied to all three -- an
+    error **no training RMSE would ever reveal**. With an instance that relaxes
+    non-rigidly, `nominal` cannot fit at all (0.60 against 2.4e-15).
+
+`shared` needs the `TorsionInstance` list
+(`topology.build_torsion_inventory`) and `SamplePoint.angles_instances`. The
+driver's in-loop fitter only knows the driven torsions, so it fits `nominal`
+and the final, exported fit is done separately with the inventory in hand. Any
+fallback is recorded in `FitResult.warnings` and in `run.json`, never silent.
+
+`IDIVF = 1` is the natural companion to `shared`, since the sum over instances
+is explicit.
+
+### `angle_source`
+
+Which geometry the angles are measured on: **`mm`** (default), `ref` or
+`target`. The series corrects `E_MM`, so it must be evaluated where `E_MM` was
+evaluated. The reference and MM sides relax independently from the same start,
+so their achieved angles differ slightly; the size of that difference is a
+reported diagnostic.
+
+## Weights and capping
+
+| `weight_mode` | `w` |
+|---|---|
+| **`uniform`** (default) | 1 |
+| `boltzmann` | `exp(-(E_ref - E_ref_min) / kT)`, `kT = 0.593` kcal/mol (298.15 K) |
+
+Weighted least squares multiplies rows by `sqrt(w)`, so it minimizes
+`sum w r^2`. (v1 multiplies by `w` and so minimizes `sum w^2 r^2` -- harmless
+at uniform weights, wrong otherwise.)
+
+`energy_cap` **drops** points more than `X` kcal/mol above the minimum. No cap
+by default. **A cap is mandatory, not optional, for ring torsions**: the
+reachable set spans 88 kcal/mol on cyclohexylmethanol.
+
+## Model selection
+
+Scored by **k-fold CV RMSE** (`n_folds = 5`, shuffled, fixed `random_state`),
+**never** training RMSE.
+
+| `term_search` | what it does |
+|---|---|
+| **`greedy`** (default) | forward stepwise over `(quartet, periodicity)` pairs, admitting a term only when it improves CV RMSE by at least `cv_tol` |
+| `ladder` | climb the pre-ordered nested ladders -- v1's run sequences |
+| `exhaustive` | the product of the per-quartet ladders |
+| `none` | use the full basis, no selection |
+
+The ladder is a trap, because it is **pre-ordered**: a useful term can sit
+behind a useless one and never be reached. On a clean 3-fold profile that also
+has an `n = 2` component, the rung `(3,) -> (1,3)` buys nothing, the climb
+stops, and `n = 2` is never tried -- CV RMSE **0.576 (ladder) against 0.008
+(forward stepwise)**. At `6*d*nmax` points the better search costs 4.5 / 19 /
+78 ms for `d = 1 / 2 / 3`.
+
+`cv_tol = 1e-4` kcal/mol is the shipped default and **is the main lever on how
+long a run takes** -- see
+[the stopping rule](sampling.md#the-number-that-is-not-cheap).
+
+## Numerics
+
+| knob | default | why |
+|---|---|---|
+| `rcond` | `1e-10` | on the **column-scaled** matrix, and **never `None`**: the NumPy default depends on the matrix shape and the machine epsilon, which makes rank decisions irreproducible |
+| `cond_warn` | `1e8` | warn on a formally full-rank but ill-conditioned matrix |
+| `on_rank_deficient` | `warn` | or `raise` |
+| zero-column guard | `1e-12 x largest norm` | without it, column scaling promotes an aliased column of norm ~1e-15 to unit norm and hands rounding noise a large coefficient |
+
+`scipy.linalg.qr` with pivoting diagnoses *which* columns are dependent, and
+their labels appear in `FitResult.dependent_columns`.
+
+## Periodic de-duplication
+
+All angles are wrapped to `[-180, 180)` on entry (`types.wrap_deg`, with
+`+180 -> -180`), so the two names of the same grid node collapse onto one.
+Points whose wrapped `d`-vectors agree within `dedup_tol_deg = 1e-6` are
+collapsed (`dedup_mode`: `first`, `mean` or `off`), so a `-180`/`+180` pair is
+never double-counted. Grid sampling draws from the canonical node set, so the
+collision cannot be created in the first place.
+
+## The reference side
+
+One `ase.constraints.FixInternals(dihedrals_deg=[...])` holding **all `d`**
+dihedrals, then BFGS.
+
+| knob | default |
+|---|---|
+| backend | `ani2x` (TorchANI ANI-2x) |
+| `fmax` | 0.01 eV/A |
+| `steps` | 500 |
+| device | `cpu` |
+
+Backends, unchanged from v1:
+
+| value | model | level of theory |
+|---|---|---|
+| `ani2x` | ANI-2x (default) | wB97X/6-31G* |
+| `ani1x` | ANI-1x | wB97X/6-31G* |
+| `ani1ccx` | ANI-1ccx | CCSD(T)/CBS |
+| `ani2xr`, `ani2dr`, `ani2xr_snn`, `ani_mbis` | the 2x-dataset ANI models | B97-3c |
+| `wb97m_d3` | AIMNet2 | wB97M-D3 |
+| `b97_3c` | AIMNet2 | B97-3c |
+| `mace` | MACE-OFF (medium) | DFT (SPICE) |
+| `xtb` | GFN2-xTB | GFN2-xTB |
+
+!!! danger "Non-convergence is a hard failure"
+    A diverging SHAKE iteration inside `FixInternals` **does not raise**: ASE
+    emits a `RuntimeWarning: overflow`, continues with NaN coordinates, and
+    because `nan > tol` is `False` the optimizer reports success. Both sides
+    therefore assert finite coordinates **and** finite energies after every
+    optimization, and a non-converged point is a logged
+    `SamplePoint(ok=False, reason=...)`, never a silently used point. At 45 deg
+    on `d = 3`, `FixInternals` can return dihedrals correct to 1e-8 with an
+    energy **62 kcal/mol too high**.
+
+## The MM side
+
+OpenMM restrained minimization with the fitted torsions zeroed.
+
+| knob | default | note |
+|---|---|---|
+| restraint | `CustomTorsionForce`, `k*(1 - cos(theta - theta0))` on all `d` torsions | |
+| `force_constant` | 1000 kJ/mol | |
+| `tolerance` | 0.001 kJ/mol/nm | |
+| `mm_mode` | `relax` | minimize independently -- v1's behaviour and the approved default. `single_point_at_reference` removes the two-geometry inconsistency but leaves `E_MM` off an MM minimum, so the fit absorbs MM strain. |
+| `position_constraints` | off | v1's constraints on non-driven atoms measurably hurt acyclic systems (p95 1.69 vs 1.50, 3.70 vs 2.78); for ring torsions only |
+| `constraints` | `None` | `HBonds` is **dropped**, so `E_MM` is on the same unconstrained X-H surface as the reference |
+| `zero_scope` | `central_bond` | |
+
+**The restraint energy is removed from `E_MM`.** It gets its own force group
+and is subtracted; the penalty is kept as a diagnostic, and a large penalty
+flags a point whose target was not reached.
+
+### The type-level zeroing invariant
+
+Zeroing is unavoidably at the level of atom **types**, not atom indices.
+Zeroing a fitted central bond removes GAFF torsion energy from *every* instance
+of *every* quartet on that type pair -- for 1-butanol at `d = 2` that is **25
+of the molecule's 30 torsions**.
+
+!!! warning "The two zeroed sets must be equal"
+    The fit is correct only if the MM side zeroes **exactly the same set** the
+    frcmod zeroes. If they differ, `E_MM` is missing energy the force field
+    still contains (or vice versa) and the fitted series silently absorbs the
+    difference. `topology.FrcmodUpdate.zeroed_quartets` and
+    `topology.TorsionInventory.zero_targets()` exist precisely so the two sides
+    can be compared as sets. The notebook checks it explicitly and prints
+    `ZEROING INVARIANT VIOLATED` with the symmetric difference if they disagree.
+
+The concrete risk: v1's `_contains_central_pattern` matches the **outer** bond
+as well as the central one, so in v1, fitting the `C-C-O-H` torsion of
+1-butanol also zeroes `c3-c3-c3-oh`, whose central bond is `c3-c3`.
+ParametrizANI2 matches the central bond only.
+
+## Conformer generation
+
+| knob | default | note |
+|---|---|---|
+| strategy | `multistart` | RDKit sequential embedding from `n_starts` genuinely different starts, keeping the lowest `E_ref` |
+| `n_starts` | 4 | enough at `d = 2` (0.001 kcal/mol from the best branch); 0.066 at `d = 3`, so it should scale with the number of non-driven rotamers |
+| `warm_step_deg` | 15 | the maximum step when driving from a neighbour |
+
+`SetDihedralDeg` on one bond leaves other **acyclic** dihedrals unchanged --
+verified, and it holds exactly: across 24 embeddings per system, other torsions
+move by <= 1.1e-13 deg, bond lengths by <= 1.3e-15 A, the target is hit to
+5.7e-14 deg, and sequential application is order-independent to machine
+precision. Torsions sharing the central bond *do* move, by up to 180 deg, and
+must -- which matters for the `shared` design matrix: sibling columns are
+**determined**, not free.
+
+See [what is new](whats-new.md#conformer-generation-at-an-arbitrary-n-d-point)
+for the measured policy comparison, and why warm start alone is a trap.
+
+## Molecule preparation and charges
+
+| knob | default |
+|---|---|
+| `force_field` | `gaff2` |
+| `charge_method` | `bcc` (AM1-BCC), as v1 |
+| `residue_name` | `MOL` |
+
+!!! note "Charges are not refitted"
+    Any AM1-BCC charge error is absorbed into the torsion terms. A known
+    limitation, shared with v1.
+
+## Export
+
+| format | path |
+|---|---|
+| AMBER | `frcmod -> tleap -> prmtop` + `inpcrd`, `pdb`, `lib` |
+| GROMACS | via ParmEd: `system.top`, `system.gro`, `system.pdb` |
+| OpenMM | via ParmEd: `system.xml`, `system.pdb` |
+
+`PK` is written with 4 decimals (1e-4 kcal/mol, which keeps AMBER's 54-column
+layout), `PHASE` likewise, and terms below `export_pk_tol = 1e-10` are not
+written. All but the last term of a type carries a **negative `PN`** -- a
+multi-term series with all-positive `PN` is read as several terms by `tleap`
+but as **one** by ParmEd, and the GROMACS and OpenMM exports both go *through*
+ParmEd.
+
+## Where each default lives
+
+```bash
+parametrizani2 info --defaults            # human-readable
+parametrizani2 info --defaults --json     # machine-readable
+```
+
+and in a run, `<out>/settings.json` records the fully resolved settings, the
+environment, and the exact `argv`.
