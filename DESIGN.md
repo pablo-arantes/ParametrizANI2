@@ -459,6 +459,20 @@ continuous path, so "adiabatic" is not well defined; and the 1D safeguard
 becomes an n-D liability - in 1D the error it prevents is a visible spike, in
 n-D it is a smooth, invisible, target-dependent offset.
 
+**`n_starts = 4` is validated at `d = 2` but NOT at `d = 3`** (0.066 mean,
+0.347 p95 gap, best branch at 78% of targets). The 8/16-start sweep to find the
+knee is the first follow-up.
+
+**And the obvious explanation for that shortfall is wrong.** It is tempting to
+blame the non-driven rotamer count, but CCSSCO and butanol have the *same*
+effective count: automatic discovery finds **one** asymmetric rotor on each
+(the other is a methyl, whose 120 deg period makes three of four presets the
+same conformer), and the benchmark preset only the hydroxyl on both. So the
+`d = 3` deficit comes from somewhere else - most likely simply that the number
+of distinct branches grows with `d` while `n_starts` did not.
+`conformers.recommended_n_starts` exists but its own docstring says it cannot
+be trusted at `d >= 3`. Open question, assigned to Phase 3.
+
 ---
 
 ## 5. Sampling and the active loop
@@ -575,8 +589,17 @@ with `ok=True` and a NaN energy. This was hit for real on the ring system.
 energies after every optimization and fail the point loudly otherwise.
 
 **v1's position constraints measurably hurt acyclic systems** (`delta` p95 1.69
-vs 1.50, and 3.70 vs 2.78) and are therefore **off by default**, enabled only
-for ring torsions.
+vs 1.50, and 3.70 vs 2.78) and are therefore **off by default**.
+
+*An earlier draft said "enabled only for ring torsions", which contradicted
+§11.3 item 2 - that asks for v1's split to be **rethought** precisely because
+its strict `(0.05, 200)` on non-ring atoms pins an acyclic driven torsion's
+terminals so the ring cannot relax against it. Enabling v1's split for rings
+would re-enable the thing §11.3 wants fixed.* Resolved with a third mode,
+**`"ring_relaxed"`**: weak constraints on ring atoms that are *not* part of a
+driven torsion, nothing else pinned. `"auto"` selects it for rings, `"off"` for
+acyclic systems, and `"v1"` remains available for comparison. **This is an
+interpretation, not a measurement - Phase 3 compares the three modes.**
 
 **The MM side has its own hysteresis, and it is larger than the reference
 side's.** At `d=3`, warm start shows `E_ref` hysteresis 0.001 but `E_MM`
@@ -589,9 +612,21 @@ is a surface with less structure to hold them. Independent relaxation (the
 
 Zeroing is unavoidably at the level of atom **types**, not atom indices. Zeroing
 a fitted central bond removes GAFF torsion energy from *every* instance of
-*every* quartet on that type pair - for 1-butanol at `d = 2` that is **25 of the
-molecule's 30 torsions**. The fit is only correct if `mm.py` zeroes **exactly
-the same set** that `topology.py` zeroes in the frcmod. If the two sets differ,
+*every* quartet on that type pair - for 1-butanol at `d = 2` that is **27 of the
+molecule's 30 torsion terms** (both driven central bonds are `c3-c3`, so only
+the three about `c3-oh` survive; 25 is that figure minus the two driven
+instances, and the earlier wording here conflated the two). The fit is only
+correct if `mm.py` zeroes **exactly the same set** that `topology.py` zeroes in
+the frcmod.
+
+**Stated per *term*, not per quartet key - Phase 2 showed the key-set version is
+too weak.** Comparing *quartet keys* is insufficient: on 1-butanol, v1's
+index-level zeroing matches the same seven keys as `topology.zero_targets()` and
+still leaves **nine torsion terms** (those about the `C0-C1` bond) carrying GAFF
+energy that the frcmod removes. `mm.ZeroingReport` therefore exposes
+`n_zeroed_terms` and `n_terms_on_zero_targets` alongside the key sets, and
+`mm.py` asserts term-level equality at runtime. **Phase 3 must assert the term
+counts, not only the key sets.** If the two sets differ,
 `E_MM` is missing energy the force field still contains (or vice versa) and the
 fitted series silently absorbs the difference.
 
@@ -826,6 +861,28 @@ Optional and not yet installed: `geometric`, `torsiondrive` (Agent A, benchmark
 5. **CMAP.** An optional off-by-default 2D grid correction would capture the
    coupling the additive form cannot. Clearly separated, stretch goal, and it
    leaves the AMBER additive form behind - so it is not part of the claim.
-6. **Charges.** AM1-BCC via antechamber, as v1. Charges are *not* refitted, so
+6. **A probable ~27x unit bug in v1's AIMNet2 path** (reported, not executable
+   here - no `.jpt` model file on this machine, so this rests on code reading).
+   v1 converts all four backends to kcal/mol, and three of the four take their
+   energy from `atoms.get_potential_energy()`, whose ASE contract is **eV**:
+   `_calc_mace` and `_calc_xtb` correctly multiply by `23.0609`.
+   `_calc_torchani` is also correct, but for a different reason - it bypasses
+   the ASE wrapper and evaluates the **raw TorchANI model**, which returns
+   Hartree, so `HARTREE_TO_KCAL` is right there.
+   `_calc_aimnet2` takes the ASE route (eV) **and** applies
+   `HARTREE_TO_KCAL`, which would overestimate by
+   `627.5094740631 / 23.0609 = 27.2x`. It even reuses the variable name
+   `energy_hartree` from the TorchANI branch, which is the signature of a
+   copy-paste that did not notice the energy *source* had changed from the raw
+   model to the ASE calculator. v1's own `AIMNet2Calculator` stores the model
+   output unconverted, faithfully following the upstream AIMNet2 ASE
+   calculator - which is correct **because those models emit eV**. Since every
+   profile is reported as a *relative* energy and a constant factor does not
+   cancel under subtraction, this would scale AIMNet2 barriers by 27x.
+   ParametrizANI2 makes `energy_unit` explicit, defaulting to `"eV"`, with
+   `"hartree"` available to reproduce v1. **Worth checking against a real
+   model file before anyone trusts a v1 AIMNet2 number.**
+
+7. **Charges.** AM1-BCC via antechamber, as v1. Charges are *not* refitted, so
    any charge error is absorbed into the torsion terms. Known limitation,
    shared with v1.

@@ -137,6 +137,11 @@ class ReferenceOutcome:
     e_ref: Optional[float] = None               # kcal/mol, absolute
     positions: Optional[np.ndarray] = None      # (natoms, 3) Angstrom
     angles: Optional[Tuple[float, ...]] = None  # achieved, degrees
+    #: Angle of EVERY torsion instance, measured on the relaxed reference
+    #: geometry, keyed by index into the ``TorsionInstance`` list.  Needed for
+    #: an ``angle_source="ref"`` fit; the MM side fills the corresponding
+    #: typed field on ``SamplePoint``.
+    angles_instances: Optional[Dict[int, float]] = None
     reason: str = ""
     meta: Dict[str, Any] = field(default_factory=dict)
 
@@ -260,6 +265,20 @@ class PointComputer:
             point.wall_time = time.time() - t0
             return point
 
+        # A generator may expose diagnostics about the geometry it chose -
+        # most importantly ``branch_gap``, the energy gap to the lowest branch
+        # found at this target, which is the metric the Phase 1 benchmark
+        # showed to be decisive for conformer quality (DESIGN section 4.1) and
+        # which is free at every multi-start point.  ``GeometrySource`` returns
+        # only coordinates, so it is pulled off the generator here, duck-typed
+        # and strictly optional.
+        gen_meta = getattr(getattr(self.geometry, "last_result", None), "meta", None)
+        if isinstance(gen_meta, dict):
+            point.meta.update(
+                {f"gen_{k}": v for k, v in gen_meta.items()
+                 if isinstance(v, (int, float, str, bool, type(None)))}
+            )
+
         try:
             ref = self.reference.optimize(tgt, np.asarray(positions, dtype=float))
         except Exception as exc:  # noqa: BLE001
@@ -271,6 +290,11 @@ class PointComputer:
         point.angles_ref = ref.angles
         point.geom_ref = ref.positions
         point.meta.update({f"ref_{k}": v for k, v in (ref.meta or {}).items()})
+        if ref.angles_instances is not None:
+            # stored as a position-keyed list: store._jsonable stringifies dict keys
+            point.meta["ref_angles_instances"] = [
+                ref.angles_instances[i] for i in sorted(ref.angles_instances)
+            ]
         if not ref.ok:
             point.ok = False
             point.reason = f"reference:{ref.reason or 'not converged'}"
