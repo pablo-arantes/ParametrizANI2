@@ -305,9 +305,19 @@ restores the run-sequence behaviour in one argument and is still what the
 
 ### 3.9 The sampling grid step decides which periodicities are identifiable
 
-A Phase 1 finding that was not on anyone's list and that **justifies the 15 deg
-default in §5 after the fact**. Identifiability is set by the *grid*, not by the
-basis: a step `h` aliases periodicity `n` when
+A Phase 1 finding that was not on anyone's list. Identifiability is set by the
+*grid*, not by the basis.
+
+**Correction to an earlier draft of this section, which claimed 15 deg was the
+identifiability floor: it is not.** The coarsest alias-free step for the `gaff`
+basis is **24 deg** (18, 20 and 24 are all clean), verified by measuring the
+rank of the actual design matrix on each grid. So identifiability does *not*
+single out 15 deg; the justification for the 15 deg default is **resolution**
+(§5), and identifiability merely confirms it is safe, with margin. What the
+analysis does rule out is the conventional coarser choices: 30, 36, 40, 45 and
+60 deg all alias.
+
+A step `h` aliases periodicity `n` when
 
 * `n*h` is a multiple of **180 deg** - then `sin(n*phi) = 0` at *every* node, so
   the **phase** of that periodicity is unidentifiable (one lost rank per
