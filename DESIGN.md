@@ -319,16 +319,30 @@ Worked out for the default `gaff` basis `{1,2,3,4,6}`:
 |---|---|---|
 | 60 deg | `cos(6phi) = 1` (= the constant), `sin(3phi) = 0`, `cos(4phi) = cos(2phi)` | `1 + 5d` |
 | 30 deg | `sin(6phi) = 0` -> n=6 phase lost | `1 + 9d` |
+| 45 deg | `sin(4phi) = 0`, `cos(6phi) = cos(2phi)` | `1 + 7d` |
+| 36 deg | `cos(6phi) = cos(4phi)` | `1 + 8d` |
+| **24 deg** | nothing - **the coarsest step that supports the full basis** | full |
 | 20 deg | nothing | full |
-| **15 deg** | nothing - **the minimum step that supports the full basis incl. n=6** | full |
+| **15 deg** (default) | nothing, with margin | full |
 
 The `1 + 5d` prediction at 60 deg is exactly the measured rank (16) of the
-31-column fit to `ref_3d.dat`, which is how this was found.
+31-column fit to `ref_3d.dat`, which is how this was found. The general rule
+needs a third clause for the 36/45 deg cases: `n` and `n'` share a column when
+`(n ± n')*h` is a multiple of 360 deg. `sampling.alias_report` implements all
+three clauses, and a test asserts the predicted rank loss equals the rank loss
+`fitting.solve_lls` actually measures, for `d = 1` and `d = 3` at 15, 30 and
+60 deg.
 
 Consequences, all implemented:
 
-1. The **15 deg sampling default is the identifiability floor**, not a guess.
-   A coarser step must warn, naming the periodicities it aliases.
+1. The **15 deg sampling default is alias-free with margin**: the
+   identifiability floor for the `gaff` basis is 24 deg, so 15 deg is a safe
+   default rather than a knife edge, and the first *conventional* coarser
+   choice (30 deg) is the one that breaks. `sampling.coarsest_alias_free_step`
+   computes the floor for any basis (30 deg for `hopkins` `{1,2,3,4,5}`).
+   A coarser step warns by default, naming the periodicities it aliases, and
+   `SamplingSettings.on_alias="raise"` refuses outright; there is no silent
+   option.
 2. The **20 deg** 3-D ground-truth grid is safe.
 3. The **convergence metric** in §5 is evaluated on a **5 deg** grid regardless
    of the sampling step - on a coarse grid it would be blind to precisely the
