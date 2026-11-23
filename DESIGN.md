@@ -495,6 +495,51 @@ Convergence requires **both** the correction-change test **and** that CV RMSE
 has stopped improving. The reported point counts are always set against the
 `4*d*nmax` and `6*d*nmax` guidelines.
 
+### 5.2 The loop converges on a *nominal* model; the shipped fit is *shared*
+
+A structural limitation found when the CLI was wired up, and it is **not** a
+missing argument that can simply be threaded through.
+
+`driver.ProductionFitter` forces `design_mode="nominal"`. The reason is not
+that the driver lacks the `TorsionInstance` list - it could be given one - but
+that the **convergence metric cannot be evaluated in `shared` mode on an
+analytic grid at all**. `shared` columns are sums over *every* torsion
+instance, using angles **measured on the relaxed geometry** (§3.4). At a
+hypothetical grid node that has never been computed, the angles of the
+non-driven instances are unknown and unknowable without doing the chemistry.
+So the in-loop metric is necessarily a **nominal-mode proxy** for the model
+that actually ships.
+
+The two models are not close. On butanol `d = 2`, all 576 ground-truth points:
+
+| mode | parameters | RMSE vs ANI-2x |
+|---|---|---|
+| `nominal` (what the loop converges on) | 15 | 0.3951 |
+| **`shared`** (what is exported) | **37** | **0.3254** |
+| default GAFF2 | - | 0.7538 |
+
+They also select *different term sets per quartet*. `shared` is both more
+accurate and the physically correct basis (§3.4 shows `nominal` parameters are
+wrong by 1.33 kcal/mol once applied to all instances), so it stays the export
+default - but it means **the stopping decision is made on a different model
+from the one delivered**, which is a real gap in the method as implemented.
+
+Options, none yet chosen: (i) accept it and verify empirically that a
+nominal-mode stop also certifies the shared-mode fit; (ii) evaluate the metric
+on the **computed points** rather than a grid, where instance angles are known
+(a change to the brief's "analytically on the full grid"); (iii) track the
+change in fitted *parameters* instead of the surface. **Assigned to Phase 3**,
+which must at minimum quantify whether (i) holds.
+
+A related silent-fallback hazard, same area: `SamplePoint.angles_instances` is
+keyed by **position** in an instance list that nothing carries alongside it.
+The ground-truth grids store 18 instances per butanol point while
+`topology.build_torsion_inventory` yields 30 for the same molecule - both
+defensible, not interchangeable - so a refit can **silently drop to `nominal`**
+unless it reconstructs the identical list. Keying by the `(i,j,k,l)` tuple, or
+making the instance list a required `PointStore` metadata key, would remove the
+whole class. Phase 3's silent-failure audit covers it.
+
 ### 5.1 The stopping rule, not the sampling, sets the cost of a run
 
 Phase 1's most consequential negative result, and it changes how the project's
