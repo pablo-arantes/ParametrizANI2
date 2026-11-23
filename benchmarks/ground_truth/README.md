@@ -36,6 +36,21 @@ survive into the prmtop (element by element, against `ATOMIC_NUMBER`);
 18x18x18 = 5,832 grid — the 30 deg fallback was not needed
 (C. Hopkins, PhD thesis, University of Florida, Ch. 3).
 
+### Why these steps, and why not 30 deg
+
+The grid step decides which Fourier terms a fit can identify at all, whatever
+the basis: on nodes `phi_k = -180 + k*h`, `sin(n*phi)` is identically zero
+when `n*h` is a multiple of 180, and `cos(n*phi)` becomes the constant column
+when `n*h` is a multiple of 360. `parametrizani2.sampling.alias_report`
+checks a step against a basis, and `coarsest_alias_free_step` gives **24 deg**
+for the default `gaff` periodicities `{1,2,3,4,6}`.
+
+All three steps here (10, 15, 20 deg) are therefore alias-free for the full
+default basis. The 30 deg fallback for `ccssco` would **not** have been: it
+kills the `n = 6` phase, costing one column per parameter set no matter how
+many points are added. That is a second, independent reason the 20 deg grid
+was worth the wall time.
+
 ## What is computed at every node
 
 Three numbers per node, all kcal/mol:

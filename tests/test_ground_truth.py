@@ -83,6 +83,20 @@ def test_grid_covers_every_node_exactly_once():
 
 
 @needs_grids
+def test_every_committed_grid_step_is_alias_free_for_the_default_basis():
+    """A grid whose step aliases the basis cannot support the fit it is for."""
+    from benchmarks.ground_truth.loader import available, load_ground_truth
+    from parametrizani2.sampling import alias_report
+    from parametrizani2.types import FitSettings
+
+    periodicities = FitSettings().periodicities
+    for name in available(GT_DIR):
+        gt = load_ground_truth(name, root=GT_DIR)
+        report = alias_report(gt.step_deg, periodicities)
+        assert report.clean, f"{name}: {report.message()}"
+
+
+@needs_grids
 def test_both_mm_surfaces_and_the_restraint_diagnostic_are_present():
     from benchmarks.ground_truth.loader import load_ground_truth
 
