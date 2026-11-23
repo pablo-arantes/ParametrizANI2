@@ -298,8 +298,10 @@ by at least `cv_tol = 1e-4` kcal/mol. The ladder is kept as
 ladders) and `"none"` (full basis). Cost at `6*d*nmax` points is 4.5 / 19 / 78
 ms for `d = 1 / 2 / 3`, so the better search is free.
 
-*This is a deliberate deviation from the original brief, flagged for review -
-`term_search="ladder"` restores the requested behaviour in one argument.*
+*This was a deliberate deviation from the original brief.* **APPROVED by Pablo
+2026-11-23: forward stepwise ships as the default.** `term_search="ladder"`
+restores the run-sequence behaviour in one argument and is still what the
+`basis="v1"` regression path uses.
 
 ### 3.9 The sampling grid step decides which periodicities are identifiable
 
