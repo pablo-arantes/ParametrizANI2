@@ -171,6 +171,10 @@ class RestrainedMinimizer:
         e_res = st_r.getPotentialEnergy().value_in_unit(unit.kilocalorie_per_mole)
         P = np.asarray(st.getPositions().value_in_unit(unit.angstrom), float)
 
+        if not np.all(np.isfinite(P)):
+            res.reason = "mm_geometry_not_finite"
+            res.wall_time = time.time() - t0
+            return res
         res.positions = P
         res.e_total_kcal = float(e_tot)
         res.e_restraint_kcal = float(e_res)
@@ -186,7 +190,7 @@ class RestrainedMinimizer:
                 res.wall_time = time.time() - t0
                 return res
 
-        if not np.isfinite(res.e_kcal):
+        if not (np.isfinite(res.e_kcal) and np.isfinite(res.max_err)):
             res.reason = "mm_energy_nan"
         elif res.max_err > tol_deg:
             res.reason = "mm_target_not_reached"

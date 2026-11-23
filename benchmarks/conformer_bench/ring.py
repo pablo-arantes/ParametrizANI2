@@ -33,7 +33,81 @@ from parametrizani2.types import wrap_deg
 from .geometry import compare_structures, dihedral_deg, fingerprint, potential_stereocenters
 from .systems import SYSTEMS, BenchSystem, build_topology
 
-__all__ = ["ring_torsions", "ring_coupling_probe", "ring_grid_study"]
+__all__ = ["ring_torsions", "ring_coupling_probe", "ring_manifold_probe",
+           "ring_size_scan", "ring_grid_study"]
+
+# v1's ring path was validated on Z-cyclooctene (see
+# tests/test_ring_dihedral_scan.py in the v1 clone), which is a floppy
+# 8-membered ring.  A 6-ring is a much stiffer object, so that test does not
+# establish that the ring path works in general.  This is the ring-size series
+# that settles it.
+RING_SERIES = (
+    ("cyclohexane", "C1CCCCC1"),
+    ("cyclohexylmethanol", "OCC1CCCCC1"),
+    ("cycloheptane", "C1CCCCCC1"),
+    ("Z-cyclooctene (v1's test case)", "C1=CCCCCCC1"),
+    ("cyclooctane", "C1CCCCCCC1"),
+    ("cyclododecane", "C1CCCCCCCCCCC1"),
+)
+
+
+def ring_size_scan(
+    series: Sequence[Tuple[str, str]] = RING_SERIES,
+    n_conf: int = 600,
+    bin_step: float = 30.0,
+    seed: int = 0xF00D,
+    energy_window: float = 10.0,
+) -> List[Dict[str, object]]:
+    """How much of the 2D torus can two *adjacent endocyclic* torsions reach,
+    as a function of ring size?
+
+    Unrestrained ETKDG + MMFF ensemble, so this is the geometry of the ring
+    talking, not the behaviour of any particular generator.
+    """
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
+
+    nb = int(360 / bin_step)
+    out = []
+    for label, smi in series:
+        mol = Chem.AddHs(Chem.MolFromSmiles(smi))
+        rts = ring_torsions(mol)
+        pair = []
+        for q in rts:
+            b = mol.GetBondBetweenAtoms(int(q[1]), int(q[2]))
+            if b.GetBondType() == Chem.BondType.SINGLE and not b.GetIsAromatic():
+                pair.append(q)
+            if len(pair) == 2:
+                break
+        ps = AllChem.ETKDGv3()
+        ps.randomSeed = int(seed)
+        ps.pruneRmsThresh = -1.0
+        ps.useRandomCoords = True
+        AllChem.EmbedMultipleConfs(mol, numConfs=int(n_conf), params=ps)
+        conv = AllChem.MMFFOptimizeMoleculeConfs(mol, maxIters=5000)
+        V, E = [], []
+        for c, (nc, e) in zip(mol.GetConformers(), conv):
+            if nc:
+                continue
+            P = c.GetPositions()
+            V.append([dihedral_deg(P, q) for q in pair])
+            E.append(float(e))
+        V = np.asarray(V, float)
+        E = np.asarray(E, float)
+        idx = ((V + 180.0) // bin_step).astype(int) % nb
+        occ = {tuple(r) for r in idx}
+        keep = E <= E.min() + energy_window
+        occ_w = {tuple(r) for r in idx[keep]}
+        out.append(dict(
+            label=label, smiles=smi, ring_size=len(rts), n_conf=int(V.shape[0]),
+            pair=[list(q) for q in pair],
+            mmff_range=float(E.max() - E.min()),
+            occupied=len(occ), total=nb ** 2, coverage=len(occ) / nb ** 2,
+            occupied_within_window=len(occ_w),
+            coverage_within_window=len(occ_w) / nb ** 2,
+            energy_window=energy_window, bin_step=bin_step,
+        ))
+    return out
 
 
 def ring_torsions(mol) -> List[Tuple[int, int, int, int]]:
@@ -82,20 +156,106 @@ def ring_coupling_probe(
                          achieved=[dihedral_deg(P, q) for q in rts],
                          err=float(abs(wrap_deg(ang[0] - tgt)))))
     A = np.array([r["achieved"] for r in rows], float)
-    # correlation of each other ring torsion with the driven one
+    # which column of `rts` is the driven torsion (reversal invariant)
+    dcol = 0
+    for j, q in enumerate(rts):
+        if tuple(q) == driven[0] or tuple(reversed(q)) == driven[0]:
+            dcol = j
+            break
     corr = []
     for j in range(A.shape[1]):
-        c = np.corrcoef(np.sin(np.radians(A[:, 0])), np.sin(np.radians(A[:, j])))[0, 1]
+        c = np.corrcoef(np.sin(np.radians(A[:, dcol])),
+                        np.sin(np.radians(A[:, j])))[0, 1]
         corr.append(float(c))
-    # rank of the manifold spanned by the ring-torsion vectors
-    X = np.column_stack([np.cos(np.radians(A)), np.sin(np.radians(A))])
+    return dict(system=system_name, ring_torsions=[list(q) for q in rts],
+                driven=list(driven[0]), driven_column=dcol,
+                rows=rows, corr_with_driven=corr,
+                max_target_err=float(max(r["err"] for r in rows)),
+                max_abs_corr_other=float(max(abs(c) for j, c in enumerate(corr)
+                                             if j != dcol)))
+
+
+# --------------------------------------------------------------------------
+# the accessible set of ring-torsion pairs
+# --------------------------------------------------------------------------
+
+
+def ring_manifold_probe(
+    system_name: str = "ring_both", n_conf: int = 600, seed: int = 0
+) -> Dict[str, object]:
+    """Dimensionality of the *accessible* ring-torsion manifold.
+
+    Sample independent ETKDG + MMFF conformers - no restraints, no driving -
+    and look at where the ring torsions actually land.  If the pair the
+    ``ring_both`` system wants to drive only ever lands on a thin curve, then
+    asking for an arbitrary ``(phi_1, phi_2)`` on the full torus is asking for
+    geometries the ring does not have, and no amount of restraint tuning fixes
+    that.
+
+    ``coverage_frac`` is the fraction of a 30-degree-binned 2D torus that the
+    ensemble ever visits, which is directly comparable with the grid study's
+    ``frac_reachable``.
+    """
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
+
+    sys_ = SYSTEMS[system_name]
+    base = sys_.mol(embed_seed=None, mmff=False)
+    rts = ring_torsions(base)
+    driven = [tuple(int(i) for i in q) for q in sys_.dihedral_indices]
+
+    mol = Chem.Mol(base)
+    ps = AllChem.ETKDGv3()
+    ps.randomSeed = int(seed) if int(seed) else 0xF00D
+    ps.pruneRmsThresh = -1.0
+    # without useRandomCoords ETKDG returns the *same* embedding n_conf times
+    # for a small ring, which would make this probe meaningless
+    ps.useRandomCoords = True
+    AllChem.EmbedMultipleConfs(mol, numConfs=int(n_conf), params=ps)
+    conv = AllChem.MMFFOptimizeMoleculeConfs(mol, maxIters=5000)
+
+    ring_vals, driven_vals, energies = [], [], []
+    for c, (nc, e) in zip(mol.GetConformers(), conv):
+        if nc:                       # MMFF did not converge for this conformer
+            continue
+        P = c.GetPositions()
+        ring_vals.append([dihedral_deg(P, q) for q in rts])
+        driven_vals.append([dihedral_deg(P, q) for q in driven])
+        energies.append(float(e))
+    R = np.asarray(ring_vals, float)
+    D = np.asarray(driven_vals, float)
+    E = np.asarray(energies, float)
+
+    X = np.column_stack([np.cos(np.radians(R)), np.sin(np.radians(R))])
     X = X - X.mean(axis=0)
     sv = np.linalg.svd(X, compute_uv=False)
-    return dict(system=system_name, ring_torsions=[list(q) for q in rts],
-                rows=rows, corr_with_driven=corr,
-                singular_values=[float(x) for x in sv],
-                effective_rank=int(np.sum(sv > 0.05 * sv[0])),
-                max_target_err=float(max(r["err"] for r in rows)))
+    var = sv ** 2 / np.sum(sv ** 2)
+    cum = np.cumsum(var)
+
+    step = 30.0
+    nb = int(360 / step)
+    idx = ((D + 180.0) // step).astype(int) % nb
+    occupied = {tuple(r) for r in idx}
+    # only conformers within 10 kcal/mol of the best are physically relevant
+    keep = E <= (E.min() + 10.0) if E.size else np.zeros(0, bool)
+    occ10 = {tuple(r) for r in idx[keep]} if E.size else set()
+    return dict(
+        system=system_name, n_conf=int(R.shape[0]),
+        ring_torsions=[list(q) for q in rts], driven=[list(q) for q in driven],
+        explained_variance=[float(v) for v in var],
+        n_dims_for_95pct=int(np.searchsorted(cum, 0.95) + 1),
+        n_dims_for_99pct=int(np.searchsorted(cum, 0.99) + 1),
+        driven_values=D.tolist(),
+        mmff_energies=E.tolist(),
+        mmff_range=float(E.max() - E.min()) if E.size else float("nan"),
+        coverage_frac=float(len(occupied)) / (nb ** D.shape[1]),
+        occupied_bins=len(occupied), total_bins=nb ** D.shape[1],
+        coverage_frac_within_10kcal=float(len(occ10)) / (nb ** D.shape[1]),
+        occupied_bins_within_10kcal=len(occ10),
+        marginal_bins=[int(len(set(idx[:, j].tolist()))) for j in range(D.shape[1])],
+        n_bins_per_axis=nb,
+        bin_step=step,
+    )
 
 
 # --------------------------------------------------------------------------

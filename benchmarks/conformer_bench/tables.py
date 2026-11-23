@@ -70,16 +70,17 @@ def table_failures(summaries: List[Dict]) -> str:
 
 
 def table_hysteresis(summaries: List[Dict]) -> str:
-    out = ["| system | d | strategy | E_ref mean | E_ref median | E_ref p95 | E_ref max | "
-           "delta median | delta p95 | delta max | groups |",
-           "|---|---|---|---|---|---|---|---|---|---|---|"]
+    out = ["| system | d | strategy | E_ref median | E_ref p95 | E_ref max | "
+           "E_MM median | E_MM p95 | delta median | delta p95 | delta max | groups |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for s in summaries:
         for k in [x for x in _ORDER if x in s["per_strategy"]]:
             v = s["per_strategy"][k]
             out.append(
-                f"| {s['system']} | {s['d']} | {_LABEL[k]} | {_f(v['hyst_ref_mean'])} | "
+                f"| {s['system']} | {s['d']} | {_LABEL[k]} | "
                 f"{_f(v['hyst_ref_median'])} | {_f(v['hyst_ref_p95'])} | "
-                f"{_f(v['hyst_ref_max'])} | {_f(v['hyst_delta_median'])} | "
+                f"{_f(v['hyst_ref_max'])} | {_f(v.get('hyst_mm_median'))} | "
+                f"{_f(v.get('hyst_mm_p95'))} | {_f(v['hyst_delta_median'])} | "
                 f"{_f(v['hyst_delta_p95'])} | {_f(v['hyst_delta_max'])} | "
                 f"{v['n_hyst_groups']} |")
     return "\n".join(out)
@@ -108,6 +109,19 @@ def table_time(summaries: List[Dict]) -> str:
             out.append(f"| {s['system']} | {_LABEL[k]} | {_f(v['time_mean'], 2)} | "
                        f"{_f(v['time_median'], 2)} | {_f(v['time_p95'], 2)} | "
                        f"{_f(v.get('mean_start_distance'), 1)} |")
+    return "\n".join(out)
+
+
+def table_policies(summaries: List[Dict]) -> str:
+    out = ["| system | policy | ref opts per point | targets covered | "
+           "mean gap to best branch | sd | p95 | max | fraction on the best branch |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    for s in summaries:
+        for label, v in s.get("policies", {}).items():
+            out.append(f"| {s['system']} | {label} | {v['cost']} | "
+                       f"{v['coverage']}/{v['n_targets']} | {_f(v['gap_mean'])} | "
+                       f"{_f(v['gap_sd'])} | {_f(v['gap_p95'])} | {_f(v['gap_max'])} | "
+                       f"{_f(v['frac_on_best_branch'], 2)} |")
     return "\n".join(out)
 
 
@@ -191,6 +205,67 @@ def table_ase_vs_rdkit(rows: List[Dict]) -> str:
     return "\n".join(out)
 
 
+def table_anchor_quality(runs: List[Dict]) -> str:
+    if not runs:
+        return "_not run_"
+    out = ["| system | anchor pool | anchors | mean pool E_ref (kcal/mol) | "
+           "gap to best branch: mean | sd | max | fraction on the best branch | failures |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    for r in runs:
+        for label, v in r["pools"].items():
+            out.append(f"| {r['system']} | {label} | {v['n_anchors']} | "
+                       f"{_f(v['pool_e_mean'], 3)} | {_f(v['gap_mean'])} | "
+                       f"{_f(v['gap_sd'])} | {_f(v['gap_max'])} | "
+                       f"{_f(v['frac_on_best_branch'], 2)} | "
+                       f"{v['n_fail']}/{v['n_targets']} |")
+    return "\n".join(out)
+
+
+def table_ring_manifold(mps: List[Dict]) -> str:
+    if not mps:
+        return "_not run_"
+    out = ["| system | converged MMFF conformers | MMFF energy range (kcal/mol) | "
+           "driven pair: occupied 30-deg bins | fraction of the torus | "
+           "per-axis bins (of 12) | ring-manifold directions for 95% variance (of 12) |",
+           "|---|---|---|---|---|---|---|"]
+    for m in mps:
+        out.append(f"| {m['system']} | {m['n_conf']} | {_f(m['mmff_range'], 1)} | "
+                   f"{m['occupied_bins']}/{m['total_bins']} | "
+                   f"{_f(m['coverage_frac'], 3)} | {m['marginal_bins']} | "
+                   f"{m['n_dims_for_95pct']} |")
+    return "\n".join(out)
+
+
+def table_ring_size(rows: List[Dict]) -> str:
+    if not rows:
+        return "_not run_"
+    out = ["| ring | SMILES | ring size | conformers | MMFF range (kcal/mol) | "
+           "occupied 30-deg bins of 144 | fraction of the 2D torus | "
+           "within 10 kcal/mol of the best |",
+           "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        out.append(f"| {r['label']} | `{r['smiles']}` | {r['ring_size']} | "
+                   f"{r['n_conf']} | {_f(r['mmff_range'], 1)} | "
+                   f"{r['occupied']}/{r['total']} | {_f(r['coverage'], 3)} | "
+                   f"{_f(r['coverage_within_window'], 3)} |")
+    return "\n".join(out)
+
+
+def table_stereo(sp: Dict) -> str:
+    if not sp:
+        return "_not run_"
+    return (
+        f"- molecule: `{sp['smiles']}` ({sp['system']}), "
+        f"potential stereocentres {sp['potential_stereocenters']}, "
+        f"input CIP {sp['cip_of_input']}\n"
+        f"- positive control (geometry mirrored by hand): detected = "
+        f"**{sp['mirror_detected']}**, reported as `{sp['mirror_problems']}`\n"
+        f"- {sp['n_points']} real points through generate + reference optimization: "
+        f"{sp['n_gen_stereo_changed']} generator stereo changes, "
+        f"{sp['n_ref_stereo_changed']} post-optimization stereo changes"
+    )
+
+
 def table_noise(nf: List[Dict]) -> str:
     out = ["| system | model dtype | samples | energy spread under rigid motion (kcal/mol) |",
            "|---|---|---|---|"]
@@ -212,6 +287,7 @@ def main(argv=None):
         ("3. Energy hysteresis (kcal/mol)", table_hysteresis(s)),
         ("3b. Branch gap: how far above the best branch found", table_branch(s)),
         ("4. Wall time per point", table_time(s)),
+        ("Cost vs accuracy of generate-and-keep policies", table_policies(s)),
         ("SetDihedralDeg verification (max |change| in degrees)",
          table_setdihedral(b.get("setdihedral", []))),
         ("Reference-optimizer pull range", table_pull(b.get("pull_range", []))),
@@ -219,7 +295,15 @@ def main(argv=None):
          table_ase_vs_rdkit(b.get("ase_vs_rdkit", []))),
         ("Reference potential noise floor", table_noise(b.get("noise_floor", []))),
         ("Nearest-neighbour warm-start distance", table_nn(b.get("nn", []))),
-        ("Ring grids", table_ring(b.get("ring_summary", {}))),
+        ("Does the warm start inherit its anchor pool's branch?",
+         table_anchor_quality(b.get("anchor_quality", []))),
+        ("Chirality / stereo check, on a molecule that has a stereocentre",
+         table_stereo(b.get("stereo", {}))),
+        ("Accessible ring-torsion manifold (no restraints, no driving)",
+         table_ring_manifold(b.get("ring_manifold", []))),
+        ("Two adjacent endocyclic torsions: reachable fraction of the 2D torus "
+         "vs ring size", table_ring_size(b.get("ring_size_scan", []))),
+        ("Ring grids under forcing", table_ring(b.get("ring_summary", {}))),
         ("(d) TorsionDrive wavefront propagation", table_td(b.get("td", {}))),
     ]
     for title, body in blocks:

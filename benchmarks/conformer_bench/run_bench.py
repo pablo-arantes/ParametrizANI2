@@ -120,14 +120,26 @@ def stage_main(work: str, n_targets: int, n_starts: int, n_anchors: int,
 
 
 def stage_ring(work: str, grid_step: float, n_workers: int) -> Dict:
-    from .ring import ring_coupling_probe, ring_grid_study, summarize_ring
+    from .ring import (ring_coupling_probe, ring_grid_study, ring_manifold_probe,
+                       summarize_ring)
 
-    print("[ring] coupling probe")
+    print("[ring] accessible-manifold probe (no restraints, no driving)")
+    mps = []
+    for name in ("ring_both", "ring_mixed"):
+        mp = ring_manifold_probe(name, n_conf=600)
+        mps.append(mp)
+        print(f"   {name}: {mp['n_conf']} MMFF conformers spanning "
+              f"{mp['mmff_range']:.1f} kcal/mol; the driven pair occupies "
+              f"{mp['occupied_bins']}/{mp['total_bins']} 30-deg bins "
+              f"({mp['coverage_frac']:.1%} of the torus); per-axis bins "
+              f"{mp['marginal_bins']} of {mp['n_bins_per_axis']}; ring manifold "
+              f"needs {mp['n_dims_for_95pct']} of 12 directions for 95% variance")
+
+    print("[ring] coupling probe: drive one endocyclic torsion, watch the rest")
     cp = ring_coupling_probe("ring_both", work_dir=os.path.join(work, "ring"))
-    print(f"   effective rank of the ring-torsion manifold = {cp['effective_rank']}"
-          f" (of {2*len(cp['ring_torsions'])} cos/sin columns)")
-    print(f"   corr(sin) with driven: "
-          + " ".join(f"{c:+.2f}" for c in cp["corr_with_driven"]))
+    print(f"   driven {cp['driven']}; max |corr| with another ring torsion = "
+          f"{cp['max_abs_corr_other']:.2f}; worst |achieved-target| over the "
+          f"sweep = {cp['max_target_err']:.1f} deg")
     print("[ring] 2D grids")
     rg = ring_grid_study(work_dir=os.path.join(work, "ring"), grid_step=grid_step,
                          n_workers=n_workers)
@@ -136,9 +148,29 @@ def stage_ring(work: str, grid_step: float, n_workers: int) -> Dict:
         print(f"   {k:28s} reachable={v['frac_reachable']:.2f} "
               f"gen_err_med={v['gen_err_median']:.1f} "
               f"E_range={v['e_range']:.1f} kcal/mol")
-    out = dict(ring_coupling=cp, ring_grid=rg, ring_summary=sr)
+    out = dict(ring_coupling=cp, ring_grid=rg, ring_summary=sr,
+               ring_manifold=mps)
     _dump(out, os.path.join(work, "ring.json"))
     return out
+
+
+def stage_anchors(work: str) -> Dict:
+    """Does the warm start inherit its anchor pool's branch?"""
+    from .anchor_quality import compare_pools
+
+    out = []
+    for name in ("butanol", "ssdisulfide"):
+        print(f"[anchors] {name}")
+        r = compare_pools(name, work=work)
+        for label, v in r["pools"].items():
+            print(f"   {label:24s} gap to best branch: mean {v['gap_mean']:+.3f} "
+                  f"sd {v['gap_sd']:.3f} max {v['gap_max']:.3f}; "
+                  f"on best branch {v['frac_on_best_branch']:.0%}; "
+                  f"pool mean E {v['pool_e_mean']:.3f}")
+        out.append(r)
+    res = dict(anchor_quality=out)
+    _dump(res, os.path.join(work, "anchors.json"))
+    return res
 
 
 def stage_td(work: str, grid_spacing: int) -> Dict:
@@ -175,6 +207,7 @@ def stage_report(work: str, figdir: str) -> Dict:
     bundle.update(_load(work, "probes.json"))
     bundle.update(_load(work, "main.json"))
     bundle.update(_load(work, "ring.json"))
+    bundle.update(_load(work, "anchors.json"))
     td = _load(work, "td.json")
     if td:
         bundle["td"] = td
@@ -189,7 +222,8 @@ def stage_report(work: str, figdir: str) -> Dict:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", default="all",
-                    choices=["all", "probes", "main", "ring", "td", "report"])
+                    choices=["all", "probes", "main", "ring", "anchors", "td",
+                             "report"])
     ap.add_argument("--work", default="work/conformer_bench")
     ap.add_argument("--figdir", default="reports/figures")
     ap.add_argument("--n-targets", type=int, default=24)
@@ -208,6 +242,8 @@ def main(argv=None):
         stage_main(a.work, a.n_targets, a.n_starts, a.n_anchors, a.workers)
     if a.stage in ("all", "ring"):
         stage_ring(a.work, a.ring_grid_step, a.workers)
+    if a.stage in ("all", "anchors"):
+        stage_anchors(a.work)
     if a.stage in ("all", "td"):
         stage_td(a.work, a.td_spacing)
     if a.stage in ("all", "report"):

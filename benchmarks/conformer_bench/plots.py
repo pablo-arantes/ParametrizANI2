@@ -221,6 +221,41 @@ def fig_ring_coupling(cp: Dict, path: str):
     plt.close(fig)
 
 
+def fig_policies(summaries: List[Dict], path: str):
+    """Cost (reference optimizations per surface point) against how far the
+    kept point sits above the lowest branch anyone found."""
+    plt = _mpl()
+    fig, ax = plt.subplots(figsize=(8.0, 4.6))
+    markers = ["o", "s", "^", "D"]
+    for j, s in enumerate(summaries):
+        pol = s.get("policies", {})
+        if not pol:
+            continue
+        labels = list(pol)
+        c = np.array([pol[k]["cost"] for k in labels], float)
+        g = np.array([pol[k]["gap_mean"] for k in labels], float)
+        e = np.array([pol[k]["gap_p95"] for k in labels], float)
+        ax.errorbar(c + 0.04 * j, np.maximum(g, 3e-4),
+                    yerr=[np.zeros_like(g), np.maximum(e - g, 0)],
+                    fmt=markers[j % len(markers)], ms=6, capsize=3,
+                    label=s["system"], alpha=0.85, lw=1)
+        for k, x, y in zip(labels, c, g):
+            if j == 0:
+                ax.annotate(k, (x, max(y, 3e-4)), fontsize=6,
+                            textcoords="offset points", xytext=(6, 4))
+    ax.set_yscale("log")
+    ax.axhline(0.05, color="tab:red", ls="--", lw=1)
+    ax.text(0.02, 0.056, "0.05 kcal/mol convergence tolerance", color="tab:red",
+            fontsize=7, transform=ax.get_yaxis_transform())
+    ax.set_xlabel("reference optimizations per surface point")
+    ax.set_ylabel("gap to the best branch found (kcal/mol)\nmean, whisker to p95")
+    ax.set_title("Cost vs accuracy of generate-and-keep policies")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
 def fig_setdihedral(reports: List[Dict], path: str):
     plt = _mpl()
     fig, ax = plt.subplots(figsize=(8.0, 4.0))
@@ -268,6 +303,10 @@ def make_all(bundle: Dict, out_dir: str) -> List[str]:
         p = os.path.join(out_dir, "time_and_failures.png")
         fig_time_and_err(summaries, p)
         made.append(p)
+        if any(s.get("policies") for s in summaries):
+            p = os.path.join(out_dir, "policy_cost_accuracy.png")
+            fig_policies(summaries, p)
+            made.append(p)
         if bundle.get("nn"):
             p = os.path.join(out_dir, "warm_start_distance.png")
             fig_warm_distance(summaries, bundle["nn"], p)

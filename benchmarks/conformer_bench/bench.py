@@ -469,4 +469,51 @@ def summarize(res: Dict[str, object]) -> Dict[str, object]:
             cost_factor=float(res["n_starts"]),
         )
     out["multistart"] = ms
+    out["policies"] = policy_table(res, best_at_target)
+    return out
+
+
+# the policies worth recommending, as sets of (strategy, start index).  Each is
+# scored by replaying the runs that were already done, so the whole cost /
+# accuracy curve costs nothing extra.
+POLICIES: Dict[str, List[Tuple[str, int]]] = {
+    "(a) x1": [("rdkit_seq", 0)],
+    "(a) x2": [("rdkit_seq", 0), ("rdkit_seq", 1)],
+    "(a) x4  = (c) multi-start": [("rdkit_seq", k) for k in range(4)],
+    "(b) warm, nearest only": [("warm_mm", 0)],
+    "(b) warm x4 nearest neighbours": [("warm_mm", k) for k in range(4)],
+    "(b) warm + (a) x1": [("warm_mm", 0), ("rdkit_seq", 0)],
+    "(b) warm + (a) x2": [("warm_mm", 0), ("rdkit_seq", 0), ("rdkit_seq", 1)],
+    "(b) warm + (a) x4": [("warm_mm", 0)] + [("rdkit_seq", k) for k in range(4)],
+}
+
+
+def policy_table(res: Dict[str, object], best_at_target: Dict[int, float]
+                 ) -> Dict[str, object]:
+    """How close to the best branch does each generate-and-keep policy get, and
+    at what cost in reference optimizations per surface point?"""
+    rows = res["rows"]
+    by_key = {(r["strategy"], r["start"], r["target_idx"]): r for r in rows}
+    targets = sorted({r["target_idx"] for r in rows})
+    out: Dict[str, object] = {}
+    for label, members in POLICIES.items():
+        if not all(any(r["strategy"] == s for r in rows) for s, _ in members):
+            continue
+        gaps, cov = [], 0
+        for i in targets:
+            cands = [by_key.get((s, k, i)) for s, k in members]
+            cands = [c for c in cands if c is not None and c.get("ok")]
+            if not cands:
+                continue
+            cov += 1
+            gaps.append(min(c["e_ref"] for c in cands) - best_at_target[i])
+        g = np.asarray(gaps, float)
+        out[label] = dict(
+            cost=len(members), coverage=cov, n_targets=len(targets),
+            gap_mean=float(g.mean()) if g.size else float("nan"),
+            gap_sd=float(g.std()) if g.size else float("nan"),
+            gap_p95=_q(g, 95),
+            gap_max=float(g.max()) if g.size else float("nan"),
+            frac_on_best_branch=float((g < 0.01).mean()) if g.size else float("nan"),
+        )
     return out

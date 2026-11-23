@@ -136,8 +136,22 @@ class ReferenceOptimizer:
 
         P = at.get_positions()
         res.positions = P
+        # A diverging FixInternals SHAKE iteration does not raise: it overflows
+        # and leaves NaN/inf coordinates behind (ASE emits RuntimeWarnings from
+        # ase/geometry/geometry.py and carries on).  NaN then propagates into
+        # the achieved angles, and `nan > tol` is False, so without this guard
+        # a blown-up point would be reported as ok.  This is exactly the
+        # silent-failure class DESIGN section 9.5 forbids.
+        if not np.all(np.isfinite(P)):
+            res.reason = "ref_geometry_not_finite"
+            res.wall_time = time.time() - t0
+            return res
         res.angles = dihedrals_deg(P, self.dihedral_indices)
         res.max_err = max_angle_error(res.angles, target)
+        if not np.isfinite(res.max_err):
+            res.reason = "ref_angle_undefined"
+            res.wall_time = time.time() - t0
+            return res
         try:
             res.e_kcal = float(at.get_potential_energy()) * EV_TO_KCAL
         except Exception as exc:  # pragma: no cover
@@ -153,7 +167,9 @@ class ReferenceOptimizer:
                 res.wall_time = time.time() - t0
                 return res
 
-        if not res.converged:
+        if not np.isfinite(res.e_kcal):
+            res.reason = "ref_energy_not_finite"
+        elif not res.converged:
             res.reason = "ref_not_converged"
         elif res.max_err > tol_deg:
             res.reason = "target_not_reached"

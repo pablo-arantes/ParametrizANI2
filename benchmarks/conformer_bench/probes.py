@@ -29,6 +29,7 @@ from .systems import BenchSystem
 __all__ = [
     "enumerate_torsions",
     "verify_set_dihedral",
+    "stereo_probe",
     "ase_vs_rdkit_rotation",
     "measure_pull_range",
     "ani_noise_floor",
@@ -185,6 +186,89 @@ def verify_set_dihedral(system: BenchSystem, n_trials: int = 24, seed: int = 0) 
                     rep.max_order_spread_rmsd = max(rep.max_order_spread_rmsd, float(rmsd))
         rep.n_trials += 1
     return rep
+
+
+# --------------------------------------------------------------------------
+# the chirality check: does it fire when it should, and does it ever fire
+# spuriously on a molecule that actually has a stereocentre?
+# --------------------------------------------------------------------------
+
+# (R)-2-butanol: C0 C1(*) O2 C3 C4, hydroxyl H at index 9.
+CHIRAL_SYSTEM = BenchSystem(
+    name="r_2_butanol",
+    smiles="C[C@@H](O)CC",
+    dihedral_indices=((0, 1, 3, 4), (3, 1, 2, 9)),
+    dihedral_names=("C-C-C-C", "C-C-O-H"),
+    note="the only test molecule with a real stereocentre",
+    rotamer_torsions=((4, 3, 1, 2),),
+    rotamer_values=((60.0,), (180.0,), (-60.0,), (0.0,)),
+)
+
+
+def stereo_probe(n_targets: int = 8, seed: int = 0, ref_optimizer=None
+                 ) -> Dict[str, object]:
+    """Three things, on a molecule that has a stereocentre:
+
+    1. the detector fires on a deliberately mirrored geometry (positive
+       control - without this, "no stereo flips observed" means nothing);
+    2. :func:`geometry.potential_stereocenters` finds the one real centre;
+    3. running real targets through generate + reference optimization never
+       flips it.
+
+    The three systems in the main benchmark are achiral, so their stereo
+    column is vacuously clean; this is what makes the check meaningful.
+    """
+    from .geometry import (compare_structures, fingerprint,
+                           potential_stereocenters)
+    from .reference import ReferenceOptimizer
+    from .strategies import RdkitSequential
+
+    s = CHIRAL_SYSTEM
+    mol = s.mol(embed_seed=0xC0FFEE, mmff=True)
+    P = mol.GetConformer().GetPositions()
+    fp = fingerprint(mol, P)
+    stereo = potential_stereocenters(mol)
+
+    mirrored = P.copy()
+    mirrored[:, 0] *= -1.0
+    dm = compare_structures(mol, mirrored, fp, parity_atoms=stereo)
+
+    ro = ref_optimizer or ReferenceOptimizer(s.dihedral_indices, n_threads=2)
+    numbers = [a.GetAtomicNum() for a in mol.GetAtoms()]
+    rng = np.random.default_rng(seed)
+    nodes = np.arange(-180.0, 180.0, 15.0)
+    rows = []
+    for _ in range(n_targets):
+        t = tuple(float(x) for x in rng.choice(nodes, size=s.d))
+        for k in range(2):
+            g = RdkitSequential(s, seed=1000 + 97 * k, rotamer=k)(t, None)
+            if g.positions is None:
+                rows.append(dict(target=list(t), start=k, ok=False,
+                                 reason=g.reason))
+                continue
+            r = ro.run(numbers, g.positions, t, mol=mol,
+                       ref_fingerprint=fingerprint(mol, g.positions))
+            d = (compare_structures(mol, r.positions, fp, parity_atoms=stereo)
+                 if r.positions is not None else None)
+            rows.append(dict(
+                target=list(t), start=k, ok=bool(r.ok), reason=r.reason,
+                gen_stereo_changed=bool(
+                    compare_structures(mol, g.positions, fp,
+                                       parity_atoms=stereo).stereo_changed),
+                ref_stereo_changed=bool(d.stereo_changed) if d else None,
+                ref_stereocenter_flips=int(d.n_parity_flips) if d else None,
+            ))
+    return dict(
+        system=s.name, smiles=s.smiles,
+        potential_stereocenters=sorted(stereo),
+        cip_of_input=[list(x) for x in fp.cip_atoms],
+        mirror_detected=bool(dm.stereo_changed or dm.n_parity_flips > 0),
+        mirror_problems=dm.problems,
+        n_points=len(rows),
+        n_gen_stereo_changed=sum(1 for r in rows if r.get("gen_stereo_changed")),
+        n_ref_stereo_changed=sum(1 for r in rows if r.get("ref_stereo_changed")),
+        rows=rows,
+    )
 
 
 # --------------------------------------------------------------------------

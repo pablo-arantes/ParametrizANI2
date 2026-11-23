@@ -73,6 +73,17 @@ def test_angle_error_wraps_across_the_branch_cut():
     assert np.allclose(angle_error((-180.0, 0.0), (180.0, 0.0)), [0.0, 0.0])
 
 
+def test_nan_angles_are_not_silently_accepted():
+    """A diverging FixInternals SHAKE iteration leaves NaN coordinates without
+    raising, and ``nan > tol`` is False.  The guard must reject such a point."""
+    from benchmarks.conformer_bench.geometry import dihedral_deg, max_angle_error
+
+    P = np.array([[np.nan, 0.0, 0.0], [0, 1.0, 0], [0, 0, 1.0], [1.0, 0, 0]])
+    assert math.isnan(dihedral_deg(P, (0, 1, 2, 3)))
+    assert math.isnan(max_angle_error((float("nan"),), (0.0,)))
+    assert not (max_angle_error((float("nan"),), (0.0,)) > 1.0)
+
+
 def test_nearest_neighbour_distance_grows_with_d():
     from benchmarks.conformer_bench.probes import nearest_neighbour_distances
 
