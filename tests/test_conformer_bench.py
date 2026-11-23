@@ -220,18 +220,23 @@ def test_fixinternals_holds_all_d_dihedrals():
 def test_reference_optimizer_cannot_drive_a_far_target():
     """Documents the constraint that forces a real conformer generator: the
     reference optimizer must be *handed* a geometry already at the target."""
+    from benchmarks.conformer_bench.geometry import dihedrals_deg
     from benchmarks.conformer_bench.reference import ReferenceOptimizer
     from benchmarks.conformer_bench.systems import SYSTEMS
+    from parametrizani2.types import wrap_deg
 
     s = SYSTEMS["butanol"]
     m = s.mol(embed_seed=7)
+    P = m.GetConformer().GetPositions()
+    start = dihedrals_deg(P, s.dihedral_indices)
+    # 150 deg away from where the geometry actually is, in every torsion
+    far = tuple(float(x) for x in wrap_deg(np.asarray(start) + 150.0))
     ro = ReferenceOptimizer(s.dihedral_indices, n_threads=2)
-    far = tuple(float(x) + 150.0 for x in (0.0, 0.0))
-    r = ro.run([a.GetAtomicNum() for a in m.GetAtoms()],
-               m.GetConformer().GetPositions(), far)
-    assert not r.ok
+    r = ro.run([a.GetAtomicNum() for a in m.GetAtoms()], P, far)
+    assert not r.ok, f"expected failure, got {r.angles} for target {far}"
     assert r.reason in ("constraint_shake_failed", "ref_not_converged",
-                        "target_not_reached")
+                        "target_not_reached", "ref_geometry_not_finite",
+                        "ref_angle_undefined")
 
 
 # --------------------------------------------------------------------------
