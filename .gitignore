@@ -1,0 +1,25 @@
+# Reference material that must not be committed
+reference/hopkins_chapter3.pdf
+reference/ParametrizANI_v1/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Run artifacts
+work/
+output/
+*.prmtop
+*.inpcrd
+*.rst7
+leap.log
+ANTECHAMBER*
+ATOMTYPE.INF
+sqm.*
+NEWPDB.PDB
+PREP.INF

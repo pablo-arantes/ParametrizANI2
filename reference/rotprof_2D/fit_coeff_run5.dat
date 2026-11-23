@@ -1,0 +1,15 @@
+# Coefficients for Dihedral 1
+Multiplicity	Offset	Coefficient
+0	0	0.4579
+1	0	0.0053
+2	0	-0.4191
+3	0	0.0053
+6	0	-0.0389
+
+# Coefficients for Dihedral 2
+Multiplicity	Offset	Coefficient
+1	0	0.6151
+2	0	0.4980
+3	0	-0.2813
+6	0	0.0240
+

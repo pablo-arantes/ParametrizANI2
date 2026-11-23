@@ -1,0 +1,248 @@
+"""
+Shared data contracts for ParametrizANI2.
+
+This module is the *interface* between the independently developed
+sub-packages (conformers, reference, mm, sampling, driver, fitting,
+topology).  It deliberately has no heavy dependencies beyond numpy so that
+it can be imported anywhere.
+
+All angles are in **degrees**, wrapped to the canonical half-open interval
+[-180, 180).  All energies are in **kcal/mol**.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+__all__ = [
+    "wrap_deg",
+    "periodic_distance",
+    "DihedralSpec",
+    "TorsionInstance",
+    "SamplePoint",
+    "FitTerm",
+    "ParameterSet",
+    "FitResult",
+    "FitSettings",
+]
+
+# --------------------------------------------------------------------------
+# angle helpers (canonical everywhere in the package)
+# --------------------------------------------------------------------------
+
+
+def wrap_deg(x):
+    """Wrap angle(s) in degrees to the half-open interval [-180, 180).
+
+    ``+180`` maps to ``-180`` so that the two names of the same grid node
+    collapse onto one canonical value.  This is what makes periodic
+    de-duplication (and grid sampling without replacement) well defined.
+    """
+    return (np.asarray(x, dtype=float) + 180.0) % 360.0 - 180.0
+
+
+def periodic_distance(a, b):
+    """Euclidean distance in degrees on the periodic torus T^d."""
+    d = wrap_deg(np.asarray(b, dtype=float) - np.asarray(a, dtype=float))
+    return float(np.sqrt(np.sum(d * d)))
+
+
+# --------------------------------------------------------------------------
+# what we are fitting
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class DihedralSpec:
+    """One torsion that is being *driven* and *fitted*.
+
+    Parameters
+    ----------
+    indices
+        0-based atom indices ``(i, j, k, l)`` of the driven torsion.
+    atom_types
+        GAFF/GAFF2 atom-type quartet, e.g. ``("c3", "c3", "c3", "oh")``.
+        This is what identifies the *parameter set*: two DihedralSpecs with
+        the same canonical quartet share one set of fitted parameters
+        (tied parameters).
+    in_ring
+        True if the four atoms lie in a ring; ring torsions cannot be
+        driven freely and need the closure-aware code path.
+    name
+        Human-readable label used in filenames and plots.
+    """
+
+    indices: Tuple[int, int, int, int]
+    atom_types: Optional[Tuple[str, str, str, str]] = None
+    in_ring: bool = False
+    name: str = ""
+
+    @property
+    def central_bond(self) -> Tuple[int, int]:
+        return (self.indices[1], self.indices[2])
+
+    @property
+    def quartet_key(self) -> str:
+        """Canonical, direction-independent key for the atom-type quartet.
+
+        AMBER torsion types are symmetric under reversal, so ``a-b-c-d`` and
+        ``d-c-b-a`` are the same parameter set.  The lexicographically
+        smaller spelling is used as the key.
+        """
+        if self.atom_types is None:
+            return "-".join(str(i) for i in self.indices)
+        fwd = "-".join(self.atom_types)
+        rev = "-".join(reversed(self.atom_types))
+        return min(fwd, rev)
+
+
+@dataclass(frozen=True)
+class TorsionInstance:
+    """A torsion in the molecule that *receives* a fitted parameter set.
+
+    In ``shared`` design-matrix mode the basis column for a parameter set is
+    the sum over every instance carrying that set, not just the driven one.
+    """
+
+    indices: Tuple[int, int, int, int]
+    quartet_key: str
+    idivf: int = 1
+    is_driven: bool = False
+
+
+# --------------------------------------------------------------------------
+# one computed point of the surface
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class SamplePoint:
+    """One computed point on the d-dimensional surface.
+
+    A point is only usable in a fit when ``ok`` is True.  Failures are kept
+    in the table (never dropped silently) with ``ok=False`` and a reason, so
+    that a run can be audited and resumed.
+    """
+
+    point_id: int
+    target: Tuple[float, ...]            # requested dihedral values (deg)
+
+    # reference (ML / QM) side
+    e_ref: Optional[float] = None        # kcal/mol, absolute
+    angles_ref: Optional[Tuple[float, ...]] = None   # achieved, from relaxed geom
+    geom_ref: Optional[np.ndarray] = None            # (natoms, 3) Angstrom
+
+    # MM side (torsions of interest zeroed)
+    e_mm: Optional[float] = None         # kcal/mol, restraint penalty REMOVED
+    e_mm_restraint: Optional[float] = None           # diagnostic
+    angles_mm: Optional[Tuple[float, ...]] = None
+    geom_mm: Optional[np.ndarray] = None
+
+    # all torsion instances measured on the geometry used for the fit,
+    # keyed by instance index into the TorsionInstance list
+    angles_instances: Optional[Dict[int, float]] = None
+
+    ok: bool = False
+    reason: str = ""
+    strategy: str = ""                   # which conformer generator produced it
+    wall_time: float = 0.0
+    meta: Dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def delta(self) -> Optional[float]:
+        """E_ref - E_MM, the quantity the torsion series must reproduce."""
+        if self.e_ref is None or self.e_mm is None:
+            return None
+        return self.e_ref - self.e_mm
+
+
+# --------------------------------------------------------------------------
+# fit results
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class FitTerm:
+    """One fitted Fourier term, already in AMBER frcmod conventions.
+
+    ``E = pk * (1 + cos(periodicity * phi - phase))`` with ``pk >= 0``.
+    """
+
+    periodicity: int
+    pk: float              # kcal/mol, >= 0
+    phase: float           # degrees, [0, 360)
+    idivf: int = 1
+
+
+@dataclass
+class ParameterSet:
+    """All fitted terms for one atom-type quartet."""
+
+    quartet_key: str
+    atom_types: Optional[Tuple[str, str, str, str]]
+    terms: List[FitTerm] = field(default_factory=list)
+    # raw linear coefficients, for round-trip / debugging
+    cos_coeffs: Dict[int, float] = field(default_factory=dict)
+    sin_coeffs: Dict[int, float] = field(default_factory=dict)
+
+    def energy(self, phi_deg):
+        """Evaluate the AMBER torsion energy of this set at angle(s)."""
+        phi = np.asarray(phi_deg, dtype=float)
+        out = np.zeros_like(phi)
+        for t in self.terms:
+            out += (t.pk / t.idivf) * (
+                1.0 + np.cos(np.radians(t.periodicity * phi - t.phase))
+            )
+        return out
+
+
+@dataclass
+class FitResult:
+    """Outcome of one n-dimensional fit."""
+
+    parameter_sets: Dict[str, ParameterSet]
+    constant: float                    # global energy offset, fitted, not exported
+    rmse_train: float
+    rmse_cv: Optional[float] = None
+    n_points: int = 0
+    n_params: int = 0
+    rank: int = 0
+    condition_number: float = float("nan")
+    rank_deficient: bool = False
+    warnings: List[str] = field(default_factory=list)
+    term_sets: Dict[str, List[int]] = field(default_factory=dict)
+    residuals: Optional[np.ndarray] = None
+    settings: Optional["FitSettings"] = None
+
+    def correction(self, angles_by_quartet: Dict[str, np.ndarray]) -> np.ndarray:
+        """Total torsion correction (no constant) for given angles."""
+        total = None
+        for key, phis in angles_by_quartet.items():
+            ps = self.parameter_sets.get(key)
+            if ps is None:
+                continue
+            e = ps.energy(phis)
+            total = e if total is None else total + e
+        return total if total is not None else np.zeros(1)
+
+
+@dataclass
+class FitSettings:
+    """Every scientific knob of the fitting engine, explicit and recorded."""
+
+    basis: str = "gaff"                  # gaff | hopkins | v1
+    periodicities: Tuple[int, ...] = (1, 2, 3, 4, 6)
+    phase_mode: str = "asymmetric"       # asymmetric | symmetric
+    design_mode: str = "shared"          # shared | nominal
+    angle_source: str = "mm"             # mm | ref | target
+    weight_mode: str = "uniform"         # uniform | boltzmann
+    kT: float = 0.593                    # kcal/mol, 298.15 K
+    energy_cap: Optional[float] = None   # drop points above cap (kcal/mol)
+    global_constant: bool = True
+    model_selection: str = "kfold"       # kfold | holdout | fixed
+    n_folds: int = 5
+    random_state: int = 0
+    dedup_tol_deg: float = 1e-6

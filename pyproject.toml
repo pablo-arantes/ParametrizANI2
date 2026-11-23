@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parametrizani2"
+version = "0.1.0.dev0"
+description = "Simultaneous n-dimensional torsion parameterization against ML/QM reference surfaces with sparse random sampling"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Pablo R. Arantes" }]
+keywords = ["force field", "dihedral", "torsion", "parameterization", "AMBER", "GAFF", "machine learning potential"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = ["numpy>=1.23", "scipy>=1.10"]
+
+[project.optional-dependencies]
+chem = ["rdkit", "parmed", "ase", "openmm", "openmmforcefields"]
+ml = ["torch", "torchani"]
+plots = ["matplotlib", "pandas"]
+docs = ["mkdocs", "mkdocs-material", "mkdocstrings[python]"]
+test = ["pytest", "pytest-xdist"]
+
+[project.scripts]
+parametrizani2 = "parametrizani2.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/pablo-arantes/ParametrizANI2"
+
+[tool.setuptools.packages.find]
+include = ["parametrizani2*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+  "slow: long-running test",
+  "needs_rdkit: requires RDKit",
+  "needs_openmm: requires OpenMM",
+  "needs_ambertools: requires antechamber/tleap",
+  "needs_ml: requires a reference ML potential",
+]
