@@ -217,6 +217,23 @@ class FitResult:
     residuals: Optional[np.ndarray] = None
     settings: Optional["FitSettings"] = None
 
+    # ---- diagnostics filled in by fitting.py ----------------------------
+    #: raw linear coefficients, in column order of ``column_labels``
+    coefficients: Optional[np.ndarray] = None
+    column_labels: List[str] = field(default_factory=list)
+    #: labels of the columns a pivoted QR found to be linearly dependent
+    dependent_columns: List[str] = field(default_factory=list)
+    #: E_fit = E_MM + c0 + correction, at the points actually fitted
+    fitted: Optional[np.ndarray] = None
+    #: weighted training RMSE, i.e. sqrt(sum(w r^2) / sum(w))
+    rmse_train_weighted: Optional[float] = None
+    #: points excluded before fitting, by reason (failed, capped, duplicate)
+    n_dropped: Dict[str, int] = field(default_factory=dict)
+    #: (term_sets, cv_score) for every candidate model selection visited
+    selection_trace: List[Tuple[Dict[str, Tuple[int, ...]], float]] = field(
+        default_factory=list
+    )
+
     def correction(self, angles_by_quartet: Dict[str, np.ndarray]) -> np.ndarray:
         """Total torsion correction (no constant) for given angles."""
         total = None
@@ -246,3 +263,44 @@ class FitSettings:
     n_folds: int = 5
     random_state: int = 0
     dedup_tol_deg: float = 1e-6
+
+    # ---- numerics ------------------------------------------------------
+    #: explicit rcond for np.linalg.lstsq on the *column-scaled* matrix.
+    #: Never None: the NumPy default depends on the matrix shape and the
+    #: machine epsilon, which makes rank decisions irreproducible.
+    rcond: float = 1e-10
+    #: condition number (of the column-scaled matrix) above which a warning
+    #: is emitted even though the matrix is formally full rank
+    cond_warn: float = 1.0e8
+    #: "warn" (default) or "raise" when the design matrix is rank deficient
+    on_rank_deficient: str = "warn"
+
+    # ---- model selection ------------------------------------------------
+    #: "greedy" (default, forward stepwise over (quartet, periodicity)),
+    #: "ladder" (climb the pre-ordered nested ladders), "exhaustive"
+    #: (product of the per-quartet ladders) or "none" (use the full basis)
+    term_search: str = "greedy"
+    #: minimum CV-RMSE improvement (kcal/mol) that justifies one more
+    #: parameter; stops the search from buying noise with parameters
+    cv_tol: float = 1.0e-4
+    #: order in which periodicities enter the nested ladder; None means
+    #: basis.default_term_priority (3, then 1, then 2, then the rest)
+    term_priority: Optional[Tuple[int, ...]] = None
+    #: fraction held out when model_selection == "holdout"
+    holdout_frac: float = 0.2
+
+    # ---- periodic de-duplication ---------------------------------------
+    #: "first" (default, keep the first of a duplicate group), "mean"
+    #: (average their energies) or "off"
+    dedup_mode: str = "first"
+
+    # ---- export ---------------------------------------------------------
+    #: terms with pk below this (kcal/mol) are not written to the frcmod
+    export_pk_tol: float = 1.0e-10
+    #: IDIVF written to the frcmod.  1 is the natural value because the
+    #: ``shared`` design mode sums over torsion instances explicitly.
+    idivf: int = 1
+
+    # ---- basis == "v1" compatibility mode -------------------------------
+    #: number of v1 run sequences to evaluate (v1's ``max_terms``)
+    v1_max_terms: int = 6
