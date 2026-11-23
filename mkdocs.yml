@@ -1,0 +1,86 @@
+site_name: ParametrizANI2
+site_description: Simultaneous n-dimensional torsion parameterization with sparse random sampling
+site_author: Pablo R. Arantes
+site_url: https://pablo-arantes.github.io/ParametrizANI2/
+
+repo_name: pablo-arantes/ParametrizANI2
+repo_url: https://github.com/pablo-arantes/ParametrizANI2
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+  icon:
+    repo: fontawesome/brands/github
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Installation: installation.md
+    - Quick Start: quickstart.md
+  - User Guide:
+    - What is new versus v1: whats-new.md
+    - Sampling and convergence: sampling.md
+    - Methods and settings: methods.md
+    - Limitations: limitations.md
+  - API Reference:
+    - Command line (cli): api/cli.md
+    - Shared types (types): api/types.md
+    - Basis (basis): api/basis.md
+    - Fitting engine (fitting): api/fitting.md
+    - Sampling (sampling): api/sampling.md
+    - Active loop (driver): api/driver.md
+    - Results table (store): api/store.md
+    - Topology and export (topology): api/topology.md
+    - Figures (plots): api/plots.md
+    - Conformers (conformers): api/conformers.md
+    - Reference backends (reference): api/reference.md
+    - MM side (mm): api/mm.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            show_source: true
+            show_root_heading: true
+            heading_level: 2
+            docstring_style: numpy
+            show_signature_annotations: true
+            separate_signature: true
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/pablo-arantes/ParametrizANI2

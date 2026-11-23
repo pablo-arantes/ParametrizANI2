@@ -1,0 +1,158 @@
+# Limitations
+
+Read this before you trust a number. None of the items below is visible in a
+training RMSE, which is exactly why they are on their own page.
+
+---
+
+## Two fitted torsions in the same ring are REFUSED
+
+This is not a missing feature. It is a refusal, and the CLI, the Python API and
+the notebook all enforce it.
+
+Four independent lines of evidence:
+
+* **Unrestrained** (600 MMFF conformers) the pair occupies **16 of 144 bins =
+  11% of the 2-D torus**, in isolated clusters, and the six ring torsions need
+  only 4 of 12 cos/sin directions for 95% of the variance.
+* **Ring size does not rescue it:** cyclohexane 5.6%, cycloheptane 11.8%,
+  **Z-cyclooctene (v1's own ring test case) 12.5%**, cyclooctane 16.7%,
+  cyclododecane 53.5% (41.7% within 10 kcal/mol).
+* **Driving one ring torsion** gives a maximum `|corr|` of 0.83 with another and
+  a worst miss of 75 deg -- and past 90 deg the `1 - cos` restraint is
+  *stationary*, so the point is simply lost.
+* **Under forcing**, 12.5% (v1's ring path) to 31% (warm start) of the grid is
+  reachable, spanning **54-70 kcal/mol**.
+
+v1's cyclooctene test shows that its ring path *runs*; it does not show that
+the 2-D surface exists.
+
+**One endocyclic torsion per ring is supported**, and it needs warm start, a
+reachability pre-scan, and `energy_cap` -- the reachable set spans 88 kcal/mol
+on cyclohexylmethanol, so the cap is mandatory, not optional. Mixed
+exocyclic + endocyclic works but barely: on a 30 deg, 144-node grid v1's ring
+path reaches 33% of nodes against **81%** for warm start.
+
+## `n_starts` is validated at `d = 2`, not at `d = 3`
+
+Four multi-start RDKit embeddings leave **0.001 kcal/mol** from the lowest
+branch found at the same target at `d = 2` (on the best branch at 100% of
+targets), but **0.066 kcal/mol** at `d = 3`. The fit tolerance is 0.05.
+
+`n_starts` should scale with the number of **non-driven rotamers**, not sit at a
+fixed 4. Above `d = 2` the default is a reasonable guess, not a measurement.
+Raise it if your molecule has hydroxyls or methyls that are not being driven.
+
+## "Reached a good surface" and "certified convergence" are different numbers
+
+On the 1-butanol 2-D ground truth the fit beats default GAFF2 at the hard
+minimum (`N = 22`) and lands within 0.1 kcal/mol of the full-grid fit at a
+median `N = 34` -- a 17x saving on 576 nodes. **Certifying** convergence by the
+window criterion takes a median `N = 234`, only a 2.5x saving.
+
+This package reports both numbers and **never averages them into one
+headline**. The cause is model churn, not parameter noise, and the lever is
+`FitSettings.cv_tol`; see
+[the stopping rule](sampling.md#the-number-that-is-not-cheap). The looser value
+that cuts certification from 234 to 94 points is **not yet the default**,
+because that measurement is five seeds on one molecule.
+
+## The sampling grid step can silently destroy identifiability
+
+A step that aliases the basis costs rank **permanently** -- no number of extra
+points recovers it. For the default `gaff` basis the floor is 24 deg, so the
+15 deg default is safe; but 30, 36, 40, 45 and 60 deg, all conventional
+choices, **alias**. A coarser step warns by default and `on_alias="raise"`
+refuses. There is deliberately no silent option, but there *is* a warning you
+can ignore.
+
+## The MM side has its own hysteresis, and it is larger than the reference side's
+
+At `d = 3`, warm start shows `E_ref` hysteresis of 0.001 kcal/mol but `E_MM`
+hysteresis of **2.70 at p95**, giving 1.06 kcal/mol in `delta = E_ref - E_MM`.
+Reference-degenerate geometries relax to different minima on the
+*zeroed-torsion* MM surface, which has less structure to hold them. Independent
+relaxation does not address this.
+
+## The reference and MM sides relax independently
+
+They start from the same geometry and relax separately, so their achieved
+angles -- and their *other* internal coordinates -- differ. Strictly, `E_ref`
+and `E_MM` should be compared at one geometry.
+
+This is v1's behaviour and the deliberate default: it keeps continuity with v1
+and gives `E_MM` at a true MM minimum. The alternative,
+`mm_mode="single_point_at_reference"`, removes the two-geometry inconsistency
+but leaves `E_MM` off an MM minimum so the fit absorbs MM strain. It is
+implemented and is **not** the default.
+
+The size of the inconsistency the default introduces is a reported diagnostic,
+not a hidden one.
+
+## Hysteresis is physical, not numerical
+
+ANI-2x energies are bit-identical under random rigid motion in both float32 and
+float64, so the numerical noise floor is ~0. The spread in the energy at a
+"same" target point measures the fact that a `d`-dimensional surface is a
+**projection**: the non-driven hydroxyl and methyl rotamers are hidden
+variables. More precision does not help; more starts do.
+
+## Charges are not refitted
+
+AM1-BCC charges come from `antechamber` and are never refitted, so any charge
+error is absorbed into the torsion terms. A known limitation, shared with v1.
+
+## The free-phase basis transfers poorly
+
+The default `gaff` basis with a free phase gives **10 parameters per quartet**.
+It fits well and transfers poorly across stereoisomers.
+`phase_mode="symmetric"` (5 parameters, `PHASE in {0, 180}`) is the
+transferable option. **No automatic choice is made** between them.
+
+## The fitted constant is not exportable
+
+`E_fit - E_amber` is a constant **by construction**, so an absolute energy from
+this package is meaningless outside it. Every comparison must be on relative
+energies. This is stated in the frcmod title line, warned about by
+`fitting.to_frcmod`, recorded in `run.json` as
+`fitted_constant_not_exportable`, and enforced in every figure.
+
+The same caveat applies to **v1**, where it is undocumented: v1 drops the
+`mult=0` coefficient from its frcmod because `_format_frcmod_params` skips
+`periodicity <= 0`, so on the shipped example a ~26.8 kcal/mol constant never
+reaches the force field.
+
+## No CMAP, and no cross terms
+
+The additive AMBER/GAFF form cannot represent torsion-torsion coupling beyond
+what `E_MM_zeroed` and geometry relaxation already carry. An optional 2-D grid
+correction would capture it, but it leaves the AMBER additive form behind and
+so is **not part of the claim** this package tests.
+
+## The end-to-end gap is the thing to watch
+
+In **v1**, on vinyl acetate at 30 deg, the fit RMSE is 0.4474 kcal/mol but the
+end-to-end verification RMSE -- rebuild the topology, re-run the restrained MM
+minimizations with the new parameters, compare -- is **0.7450 kcal/mol**. That
+0.30 kcal/mol gap, *in v1*, is the context for this package's <= 0.05 kcal/mol
+end-to-end target. Separating its causes (relaxation differences,
+sibling-quartet zeroing, restraint contamination, the dropped constant) rather
+than averaging them is outstanding work.
+
+## `d = 1` versus v1
+
+`basis="v1"` mode reproduces v1's fitted parameters and RMSE to **5e-11**
+against a 1e-6 requirement. But note **which** v1: the `parametrizani` 1.0.0
+installed in the development environment is a local copy that has diverged from
+the GitHub repository. `dihedral_optimizer.py` is byte-identical in both, so
+the `d = 1` *fit* regression is unambiguous; the full-workflow *energies* are
+not, and the baselines were taken against the GitHub copy as the published v1.
+
+## What is not yet asserted
+
+The type-level zeroing invariant -- that the set of quartets the MM side zeroes
+equals `FrcmodUpdate.zeroed_quartets` -- is the single most important invariant
+between the MM side and the export side. The notebook checks it explicitly and
+the pieces to compare are deliberately exposed, but it is **not yet a hard
+assertion in the test suite or a runtime check in the driver**. Until it is,
+check it yourself: the notebook's export step prints the comparison.
