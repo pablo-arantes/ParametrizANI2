@@ -411,6 +411,55 @@ Convergence requires **both** the correction-change test **and** that CV RMSE
 has stopped improving. The reported point counts are always set against the
 `4*d*nmax` and `6*d*nmax` guidelines.
 
+### 5.1 The stopping rule, not the sampling, sets the cost of a run
+
+Phase 1's most consequential negative result, and it changes how the project's
+headline number should be stated.
+
+On the butanol 2-D ground truth the fit **reaches** a good surface very early -
+it beats GAFF2 at the hard minimum `N = 22` and lands within 0.1 kcal/mol of
+the full-grid fit at median `N = 34` (`grid-random`) or `28` (`sobol`), a
+17-21x saving on 576 nodes. But **certifying** that it has converged, by the
+criterion in §5, takes far longer: median `N = 234`, only a 2.5x saving. The
+sampling is cheap; the proof of convergence is expensive.
+
+The cause is **model churn**, not noise in the parameters. The greedy term
+search admits a term on a CV improvement of `cv_tol = 1e-4` kcal/mol, which is
+far below the noise floor, so which terms are "best" keeps flipping as points
+are added - 76, 15, 87, 39 and 77 term-set switches across five seeds. Every
+switch jumps the correction discontinuously, and the window cannot go quiet.
+
+Measured on butanol, five seeds, `grid-random`, batch 2 (full-grid-fit floor
+0.3938 kcal/mol):
+
+| configuration | fires | median N to certify | term switches | RMSE at certification |
+|---|---|---|---|---|
+| criterion exactly as specified | 5/5 | 234 | 15-87 | 0.4004-0.4186 |
+| + window reset on term switch | 5/5 | **234 (identical)** | identical | identical |
+| + reset, `cv_tol = 0.01` | 5/5 | 126 | 15-39 | 0.4087-0.4498 |
+| + reset, `cv_tol = 0.05` | 5/5 | **94** | **2-14** | 0.4264-0.4498 |
+| `corr_statistic="median"` (looser) | 5/5 | 132 | 11-56 | 0.4054-0.4195 |
+
+Two conclusions:
+
+1. **Resetting the window on a term-set switch is a correctness fix with no
+   performance effect.** It is stricter than or equal to the original rule, so
+   it can only delay convergence. It is implemented and on by default because
+   the semantics are right (`window` refits *at a fixed model*), but it is
+   honestly labelled: it changed nothing measurable.
+2. **The lever is `FitSettings.cv_tol`.** Raising it from `1e-4` to `0.05`
+   kcal/mol cuts term switches by an order of magnitude and the certification
+   point from 234 to 94 points, at a cost of ~0.03 kcal/mol in RMSE. A
+   model-selection tolerance of `1e-4` kcal/mol is in any case indefensible on
+   physical grounds - it is far below the accuracy of the reference method -
+   and a looser one also yields fewer parameters, which helps transferability.
+
+**Not changed yet.** This is five seeds on one molecule, and `cv_tol` is a
+fitting default, so Phase 3 settles it across both the 2-D and 3-D ground
+truths before the default moves. Until then the shipped defaults are the
+specified ones, and both numbers - "points to reach a good fit" and "points to
+certify convergence" - are reported separately rather than conflated.
+
 **Checkpointing.** Every computed point - geometry, both energies, achieved
 angles, all instance angles, and failures with reasons - is appended to a
 results table (`store.py`). A run resumes from it, and a *refit with different

@@ -1098,6 +1098,29 @@ class ConvergenceSettings:
     #: do not decay.  Anything other than ``"max"`` is a documented deviation
     #: from the specification and is recorded in ``ConvergenceState.notes``.
     corr_statistic: str = "max"
+    #: Restart the window whenever the fitted **term set** changes.
+    #:
+    #: The window asks "have the parameters of *this* model stopped moving?".
+    #: A greedy term-set switch is a *different model*, so a drift measured
+    #: across it is not parameter drift at all.  Resetting makes the rule mean
+    #: what it says: ``window`` consecutive refits, **at a fixed model**, all
+    #: below ``tol_kcal``.
+    #:
+    #: **This is a correctness fix, not a performance fix.** Resetting is
+    #: stricter than or equal to not resetting -- it can only ever delay
+    #: convergence, never trigger it earlier -- and measured on the butanol
+    #: ground truth it changes nothing at all: identical certification points
+    #: (median N = 234) and identical term-switch counts, because a max-over-
+    #: the-window rule already blocks for ``window`` refits after any jump.
+    #: It is kept because the semantics are right and it costs nothing.
+    #:
+    #: What *does* move the certification point is **model churn**, controlled
+    #: by ``FitSettings.cv_tol``, not by anything in this class.  See
+    #: DESIGN.md section 5.1.
+    #:
+    #: Default True.  ``False`` reproduces the criterion exactly as originally
+    #: specified; Phase 3 reports both.
+    reset_window_on_term_switch: bool = True
 
     def __post_init__(self) -> None:
         if self.corr_statistic not in ("max", "median", "mean"):
@@ -1122,6 +1145,9 @@ class ConvergenceState:
     #: True when the fitted term set differs from the previous refit, so the
     #: measured change is a *model switch* rather than parameters drifting
     term_set_changed: Optional[bool] = None
+    #: True when the term set changed and the window was restarted because of
+    #: it (see ``ConvergenceSettings.reset_window_on_term_switch``).
+    window_reset: bool = False
     corr_ok: Optional[bool] = None
     # criterion 2: CV RMSE plateau
     cv_rmse: Optional[float] = None
@@ -1195,6 +1221,13 @@ class ConvergenceMonitor:
             return full_grid(self.d, self.settings.grid_step_deg), None
         rng = np.random.default_rng(self.settings.seed)
         m = int(self.settings.grid_max_nodes)
+        if n_nodes > np.iinfo(np.int64).max:
+            raise ValueError(
+                f"convergence metric grid has {n_nodes} nodes at d={self.d} with "
+                f"step {s.grid_step_deg} deg, which exceeds int64; this almost "
+                "always means ConvergenceMonitor was constructed with something "
+                "other than the dihedral dimension as its first argument"
+            )
         idx = rng.choice(n_nodes, size=m, replace=False)
         sub = np.array(np.unravel_index(idx, (per_dim,) * self.d)).T
         grid = -180.0 + float(self.settings.grid_step_deg) * sub
@@ -1255,11 +1288,25 @@ class ConvergenceMonitor:
                 state.notes.append(
                     f"only {len(self.corr_changes)} of {s.window} refit changes seen"
                 )
-            if state.term_set_changed and state.corr_change >= s.tol_kcal:
-                state.notes.append(
-                    "the fitted term set changed at this refit, so this change is a "
-                    "model switch rather than parameters drifting"
-                )
+            if state.term_set_changed:
+                if s.reset_window_on_term_switch:
+                    # Discard the window, including this change: it measures a
+                    # model switch, not parameter drift.  The next `window`
+                    # refits at a stable term set start the count afresh.
+                    self.corr_changes.clear()
+                    state.corr_ok = False
+                    state.window_reset = True
+                    state.corr_change_window = None
+                    state.notes.append(
+                        "the fitted term set changed at this refit, so the "
+                        "convergence window was RESET (reset_window_on_term_switch"
+                        "=True); parameter drift is only meaningful at a fixed model"
+                    )
+                elif state.corr_change >= s.tol_kcal:
+                    state.notes.append(
+                        "the fitted term set changed at this refit, so this change "
+                        "is a model switch rather than parameters drifting"
+                    )
         else:
             state.corr_ok = False
             state.notes.append("first fit: no change to compare yet")
