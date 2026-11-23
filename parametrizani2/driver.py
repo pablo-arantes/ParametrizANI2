@@ -1088,6 +1088,22 @@ class ConvergenceSettings:
     require_cv: bool = True
     on_alias: str = "warn"
     seed: int = 0
+    #: how the window of correction changes is reduced to one number.
+    #: ``"max"`` is the **specified** criterion (every one of the last
+    #: ``window`` changes must be below ``tol_kcal``) and is the default.
+    #: ``"median"`` and ``"mean"`` are strictly looser and exist because the
+    #: max-of-k rule turns out not to fire on real data within the hard cap
+    #: (see reports/sampling_and_ground_truth.md): the change series is noisy
+    #: rather than monotone, and discrete term-set switches inject jumps that
+    #: do not decay.  Anything other than ``"max"`` is a documented deviation
+    #: from the specification and is recorded in ``ConvergenceState.notes``.
+    corr_statistic: str = "max"
+
+    def __post_init__(self) -> None:
+        if self.corr_statistic not in ("max", "median", "mean"):
+            raise ValueError(
+                f"corr_statistic must be max|median|mean, got {self.corr_statistic!r}"
+            )
 
 
 @dataclass
@@ -1098,7 +1114,14 @@ class ConvergenceState:
     n_points: int = 0
     # criterion 1: change of the analytic correction on the full grid
     corr_change: Optional[float] = None          # this refit vs the previous one
-    corr_change_window: Optional[float] = None   # max over the last k refits
+    corr_change_window: Optional[float] = None   # the statistic over the last k
+    corr_change_max_window: Optional[float] = None
+    corr_change_median_window: Optional[float] = None
+    corr_change_mean_window: Optional[float] = None
+    corr_statistic: str = "max"
+    #: True when the fitted term set differs from the previous refit, so the
+    #: measured change is a *model switch* rather than parameters drifting
+    term_set_changed: Optional[bool] = None
     corr_ok: Optional[bool] = None
     # criterion 2: CV RMSE plateau
     cv_rmse: Optional[float] = None
@@ -1114,10 +1137,14 @@ class ConvergenceState:
         def fmt(x):
             return "n/a" if x is None else f"{x:.4f}"
 
+        switched = "" if not self.term_set_changed else " TERMS-SWITCHED"
         return (
             f"fits={self.n_fits} N={self.n_points} | "
             f"corr: last={fmt(self.corr_change)} "
-            f"max_window={fmt(self.corr_change_window)} ok={self.corr_ok} | "
+            f"{self.corr_statistic}_window={fmt(self.corr_change_window)} "
+            f"(max={fmt(self.corr_change_max_window)} "
+            f"med={fmt(self.corr_change_median_window)}) "
+            f"ok={self.corr_ok}{switched} | "
             f"cv: rmse={fmt(self.cv_rmse)} improvement={fmt(self.cv_improvement)} "
             f"ok={self.cv_ok} | converged={self.converged}"
         )
@@ -1150,6 +1177,7 @@ class ConvergenceMonitor:
         self.corr_changes: List[float] = []
         self.cv_history: List[Optional[float]] = []
         self.states: List[ConvergenceState] = []
+        self.term_sets: List[Dict[str, Tuple[int, ...]]] = []
 
     def _build_grid(self) -> Tuple[np.ndarray, Optional[str]]:
         # a metric grid that aliases the basis cannot see the aliased terms
@@ -1186,23 +1214,51 @@ class ConvergenceMonitor:
         s = self.settings
         corr = np.asarray(fitter.evaluate(fit, self.grid), dtype=float)
         corr = corr - float(np.mean(corr))      # remove the arbitrary offset
-        state = ConvergenceState(n_fits=len(self.corr_history) + 1, n_points=int(n_points))
+        state = ConvergenceState(
+            n_fits=len(self.corr_history) + 1,
+            n_points=int(n_points),
+            corr_statistic=s.corr_statistic,
+        )
         if self.grid_note:
             state.notes.append(self.grid_note)
+        if s.corr_statistic != "max":
+            state.notes.append(
+                f"corr_statistic={s.corr_statistic!r} is LOOSER than the specified "
+                "max-over-the-window criterion"
+            )
+
+        term_set = {
+            key: tuple(sorted(t.periodicity for t in ps.terms))
+            for key, ps in fit.parameter_sets.items()
+        }
+        if self.term_sets:
+            state.term_set_changed = bool(term_set != self.term_sets[-1])
+        self.term_sets.append(term_set)
 
         if self.corr_history:
             change = float(np.max(np.abs(corr - self.corr_history[-1])))
             self.corr_changes.append(change)
             state.corr_change = change
+            window = self.corr_changes[-s.window:]
+            state.corr_change_max_window = float(np.max(window))
+            state.corr_change_median_window = float(np.median(window))
+            state.corr_change_mean_window = float(np.mean(window))
+            state.corr_change_window = {
+                "max": state.corr_change_max_window,
+                "median": state.corr_change_median_window,
+                "mean": state.corr_change_mean_window,
+            }[s.corr_statistic]
             if len(self.corr_changes) >= s.window:
-                window = self.corr_changes[-s.window:]
-                state.corr_change_window = float(max(window))
                 state.corr_ok = bool(state.corr_change_window < s.tol_kcal)
             else:
-                state.corr_change_window = float(max(self.corr_changes))
                 state.corr_ok = False
                 state.notes.append(
                     f"only {len(self.corr_changes)} of {s.window} refit changes seen"
+                )
+            if state.term_set_changed and state.corr_change >= s.tol_kcal:
+                state.notes.append(
+                    "the fitted term set changed at this refit, so this change is a "
+                    "model switch rather than parameters drifting"
                 )
         else:
             state.corr_ok = False

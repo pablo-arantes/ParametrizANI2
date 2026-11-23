@@ -199,6 +199,169 @@ def test_geometries_are_requested_explicitly():
             load_ground_truth("butane", root=GT_DIR, with_geometries=True)
 
 
+# --------------------------------- the active loop on a real ANI-2x surface
+
+
+class _ReplayComputer:
+    """Serve a stored ground-truth grid through the engine protocols.
+
+    Lets the whole driver -- sampler, batches, store, production fitter,
+    convergence monitor -- run against a *real* ANI-2x surface without
+    recomputing any chemistry.  A node the grid does not have (or a node that
+    failed when the grid was made) comes back as an honest failure.
+    """
+
+    name = "replay"
+
+    def __init__(self, gt):
+        self.gt = gt
+        self._by_target = {
+            tuple(np.round(row, 6)): i for i, row in enumerate(gt.target)
+        }
+        self.mask = gt.mask()
+
+    def _index(self, target):
+        return self._by_target.get(tuple(np.round(np.asarray(target), 6)))
+
+    def geometry_at(self, target, hint=None):
+        i = self._index(target)
+        if i is None:
+            raise KeyError(f"{tuple(target)} is not a node of this grid")
+        if not self.mask[i]:
+            raise RuntimeError(f"node {tuple(target)} failed when the grid was made")
+        return np.zeros((1, 3))
+
+    def optimize(self, target, positions):
+        from parametrizani2.driver import ReferenceOutcome
+
+        i = self._index(target)
+        return ReferenceOutcome(
+            ok=True,
+            e_ref=float(self.gt.e_ref[i]),
+            positions=positions,
+            angles=tuple(float(x) for x in self.gt.angles_ref[i]),
+        )
+
+    def minimize(self, target, positions):
+        from parametrizani2.driver import MMOutcome
+
+        i = self._index(target)
+        return MMOutcome(
+            ok=True,
+            e_mm=float(self.gt.e_mm[i]),
+            e_restraint=float(self.gt.e_mm_restraint[i]),
+            positions=positions,
+            angles=tuple(float(x) for x in self.gt.angles_mm[i]),
+        )
+
+    def computer(self):
+        from parametrizani2.driver import PointComputer
+
+        return PointComputer(self, self, self, strategy="replay")
+
+
+def _run_real_loop(gt, tmp_path, corr_statistic="max", seed=3):
+    from parametrizani2.driver import (
+        ActiveLoop,
+        ActiveLoopSettings,
+        ConvergenceSettings,
+        ProductionFitter,
+    )
+    from parametrizani2.sampling import Sampler, SamplingSettings
+    from parametrizani2.store import PointStore
+
+    fitter = ProductionFitter(gt.d, quartet_keys=gt.quartet_keys)
+    store = PointStore.create(
+        str(tmp_path / f"run-{corr_statistic}-{seed}"),
+        meta={"d": gt.d, "molecule": gt.name, "dihedrals": gt.meta["dihedrals"]},
+        natoms=1,
+    )
+    try:
+        loop = ActiveLoop(
+            gt.d,
+            fitter=fitter,
+            computer=_ReplayComputer(gt).computer(),
+            sampler=Sampler(
+                gt.d, SamplingSettings(grid_step_deg=gt.step_deg, seed=seed)
+            ),
+            store=store,
+            settings=ActiveLoopSettings(batch_size=4),
+            convergence=ConvergenceSettings(corr_statistic=corr_statistic),
+        )
+        res = loop.run()
+    finally:
+        store.close()
+    model = gt.e_mm + fitter.evaluate(res.fit, gt.angles_for_fit("mm"))
+    return res, fitter, gt.rmse_against_reference(model)
+
+
+@needs_grids
+def test_the_active_loop_produces_a_good_fit_on_the_real_butanol_surface(tmp_path):
+    """End to end on real ANI-2x data: sample, fit, beat GAFF2 on the whole grid."""
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    gt = load_ground_truth("butanol", root=GT_DIR)
+    res, fitter, rmse = _run_real_loop(gt, tmp_path)
+
+    assert res.n_failed == 0
+    assert res.n_ok <= res.guidelines["max_points"]
+    # the fitted surface beats default GAFF2 over the WHOLE 576-node grid
+    assert rmse < gt.gaff2_baseline_rmse()
+    # and lands essentially on the full-grid fit
+    full = fitter.fit(gt.as_points())
+    full_rmse = gt.rmse_against_reference(
+        gt.e_mm + fitter.evaluate(full, gt.angles_for_fit("mm"))
+    )
+    assert rmse <= full_rmse + 0.02
+    # a small fraction of the grid, either way
+    assert res.n_ok < gt.n_points
+
+
+@needs_grids
+def test_the_specified_max_criterion_rarely_certifies_on_real_data(tmp_path):
+    """Documents a real Phase 1 finding, rather than asserting a wish.
+
+    On the real ANI-2x surface the change of the fitted correction is a noisy
+    series whose typical value decays below the 0.05 kcal/mol tolerance long
+    before its *maximum over five consecutive refits* does, and discrete
+    term-set switches inject jumps that never decay.  So the specified
+    max-over-the-window rule usually runs to the hard cap even though the
+    surface is already at the full-grid floor.  See
+    reports/sampling_and_ground_truth.md section 6.
+    """
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    gt = load_ground_truth("butanol", root=GT_DIR)
+    res, _fitter, rmse = _run_real_loop(gt, tmp_path, corr_statistic="max", seed=0)
+    assert not res.converged
+    assert "hard cap" in res.stop_reason
+    # ...and yet the fit is already as good as the full-grid one
+    assert rmse < 0.41
+    final = res.final_convergence
+    # the CV criterion is satisfied; it is the correction-change rule that blocks
+    assert final.cv_ok is True
+    assert final.corr_ok is False
+    # the median of the window is well inside the tolerance the max misses
+    assert final.corr_change_median_window < final.corr_change_max_window
+    # and term-set switching is visible in the record
+    assert any(r.convergence.term_set_changed for r in res.history if r.convergence)
+
+
+@needs_grids
+def test_the_median_statistic_certifies_the_same_surface(tmp_path):
+    """The looser (documented, opt-in) statistic stops earlier, at the same RMSE."""
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    gt = load_ground_truth("butanol", root=GT_DIR)
+    res, _f, rmse = _run_real_loop(gt, tmp_path, corr_statistic="median", seed=0)
+    assert res.converged
+    assert res.n_ok < res.guidelines["max_points"]
+    assert rmse < gt.gaff2_baseline_rmse()
+    assert rmse < 0.42
+    # the deviation from the specification is recorded, not silent
+    assert any("LOOSER" in n for n in res.final_convergence.notes)
+
+
 # ------------------------------------------------------- real generation
 
 
