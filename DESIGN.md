@@ -1,6 +1,7 @@
 # ParametrizANI2 - Design
 
-**Status:** Phase 0 draft, awaiting review. Last updated 2026-11-23.
+**Status:** Phase 0 approved by Pablo 2026-11-23; Phase 2 implementation under way.
+Phase 1 investigation reports land in `reports/`. Last updated 2026-11-23.
 
 Fit `d >= 1` torsions **simultaneously** on the full `d`-dimensional dihedral
 surface, sampling that surface **sparsely and randomly** instead of scanning it
@@ -429,12 +430,18 @@ Optional and not yet installed: `geometric`, `torsiondrive` (Agent A, benchmark
 1. **`angle_source` = `mm` vs `ref`.** The reference and MM sides relax
    independently from the same starting geometry, so their achieved angles and
    their *other* internal coordinates differ. Strictly, `E_ref` and `E_MM`
-   should be compared at one geometry. Options: (i) relax both independently
-   (v1 behaviour, default, cheapest); (ii) single-point `E_MM` at the
-   reference-relaxed geometry (removes the inconsistency, but then `E_MM` is
-   not at an MM minimum and the fit inherits MM strain). Both are implemented;
-   Phase 3 reports the difference. **This is the largest physics judgement
-   call in the project and it is not yet settled.**
+   should be compared at one geometry.
+   **DECIDED (Pablo, 2026-11-23): relax both sides independently - v1's
+   behaviour - is the default.** It keeps continuity with v1 and gives `E_MM`
+   at a true MM minimum. `angle_source="mm"` therefore stands as the default:
+   the series corrects `E_MM`, so it is evaluated where `E_MM` was evaluated.
+   The alternative, (ii) a single-point `E_MM` at the reference-relaxed
+   geometry, removes the two-geometry inconsistency but leaves `E_MM` off an MM
+   minimum so the fit absorbs MM strain; it is implemented as
+   `mm_mode="single_point_at_reference"` but is **not** the default. Phase 3
+   quantifies the inconsistency the default introduces (angle spread between
+   the two relaxed geometries, and its energy consequence) and reports it
+   rather than hiding it.
 2. **Hysteresis.** If the geometry at a target point depends on how it was
    reached, the surface is multi-valued and the fit is corrupted. Agent A
    quantifies it; the warm-start strategy is the most exposed and multi-start
