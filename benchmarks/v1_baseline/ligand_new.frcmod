@@ -1,0 +1,24 @@
+Remark line goes here
+MASS
+
+BOND
+
+ANGLE
+
+DIHE
+o-c-ce-c2   1      -3.1681      0.00    -2.0
+o-c-ce-c2   1       0.1051      0.00    -3.0
+o-c-ce-c2   1      -0.0494      0.00     6.0
+c2-ce-c-os   1    0.000       0.000           1.0
+ha-ce-c-o   1    0.000       0.000           1.0
+ha-ce-c-os   1    0.000       0.000           1.0
+
+IMPROPER
+ce-ha-c2-ha         1.1          180.0         2.0          Same as X-X-ca-ha, penalty score= 47.1 (use general term))
+c-c2-ce-ha         1.1          180.0         2.0          Same as X-X-ca-ha, penalty score= 46.8 (use general term))
+ce-o-c-os         1.1          180.0         2.0          Same as X-o-c-o , penalty score= 49.6 (use general term))
+
+NONBON
+
+
+
