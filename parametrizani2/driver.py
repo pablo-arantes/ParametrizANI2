@@ -92,6 +92,7 @@ __all__ = [
     "Fitter",
     "PointComputer",
     "compute_points",
+    "angles_for_point",
     "evaluate_correction_on_angles",
     "MinimalLLSFitter",
     "ProductionFitter",
@@ -515,6 +516,43 @@ def make_pool(
 # ==========================================================================
 
 
+#: fallback chain per ``FitSettings.angle_source``; the correction must be
+#: evaluated where the energy it corrects was evaluated (DESIGN section 3.4),
+#: and a substitution is always visible because the chain is explicit.
+_ANGLE_SOURCE_ORDER = {
+    "mm": ("angles_mm", "angles_ref", "target"),
+    "ref": ("angles_ref", "angles_mm", "target"),
+    "target": ("target",),
+}
+
+
+def angles_for_point(
+    point: SamplePoint, d: int, angle_source: str = "mm"
+) -> Optional[np.ndarray]:
+    """The ``d`` angles of ``point`` to build a design-matrix row from.
+
+    ``mm`` (default) falls back to ``ref`` and then to the requested
+    ``target``; ``ref`` falls back the other way; ``target`` never falls
+    back.  Returns ``None`` when no usable, finite ``d``-vector exists, so
+    the caller excludes the point rather than fitting a guess.
+    """
+    try:
+        order = _ANGLE_SOURCE_ORDER[angle_source]
+    except KeyError:
+        raise ValueError(
+            f"angle_source must be one of {sorted(_ANGLE_SOURCE_ORDER)}, "
+            f"got {angle_source!r}"
+        ) from None
+    for attr in order:
+        val = getattr(point, attr, None)
+        if val is None:
+            continue
+        arr = wrap_deg(np.asarray(val, dtype=float))
+        if arr.shape == (int(d),) and np.all(np.isfinite(arr)):
+            return arr
+    return None
+
+
 def evaluate_correction_on_angles(
     fit: FitResult, quartet_keys: Sequence[str], angles_deg: np.ndarray
 ) -> np.ndarray:
@@ -610,8 +648,8 @@ class ProductionFitter:
         return n + (1 if self.settings.global_constant else 0)
 
     def angles_of(self, point: SamplePoint) -> Optional[np.ndarray]:
-        """Same ``mm -> ref -> target`` fallback chain as the minimal fitter."""
-        return MinimalLLSFitter.angles_of(self, point)  # type: ignore[arg-type]
+        """Angles used in the design matrix, per ``settings.angle_source``."""
+        return angles_for_point(point, self.d, self.settings.angle_source)
 
     def fit(self, points: Sequence[SamplePoint]) -> FitResult:
         rows: List[np.ndarray] = []
@@ -760,23 +798,9 @@ class MinimalLLSFitter:
     def angles_of(self, point: SamplePoint) -> Optional[np.ndarray]:
         """Angles used in the design matrix, per ``settings.angle_source``.
 
-        ``mm`` (default) -> ``ref`` -> ``target`` is the fallback chain; the
-        source actually used is recorded on the FitResult so a silent
-        substitution is impossible.
+        See :func:`angles_for_point` for the ``mm -> ref -> target`` chain.
         """
-        order = {
-            "mm": ("angles_mm", "angles_ref", "target"),
-            "ref": ("angles_ref", "angles_mm", "target"),
-            "target": ("target",),
-        }[self.settings.angle_source]
-        for attr in order:
-            val = getattr(point, attr, None)
-            if val is None:
-                continue
-            arr = wrap_deg(np.asarray(val, dtype=float))
-            if arr.shape == (self.d,) and np.all(np.isfinite(arr)):
-                return arr
-        return None
+        return angles_for_point(point, self.d, self.settings.angle_source)
 
     def design_matrix(self, angles: np.ndarray) -> np.ndarray:
         """Columns: ``[1]`` then ``cos/sin(n * phi_q)`` per set and periodicity."""

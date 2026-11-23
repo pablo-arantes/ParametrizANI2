@@ -319,7 +319,9 @@ def test_underdetermined_fit_is_flagged_loudly():
     assert fit.rmse_cv is None  # never fabricated
 
 
-def test_angle_source_picks_the_right_array_with_a_visible_fallback():
+@pytest.mark.parametrize("cls", [MinimalLLSFitter, ProductionFitter])
+def test_angle_source_picks_the_right_array_with_a_visible_fallback(cls):
+    """Both fitters must read the same array for a given angle_source."""
     from parametrizani2.types import SamplePoint
 
     p = SamplePoint(
@@ -333,9 +335,7 @@ def test_angle_source_picks_the_right_array_with_a_visible_fallback():
     )
 
     def angles(source):
-        return tuple(
-            MinimalLLSFitter(2, settings=FitSettings(angle_source=source)).angles_of(p)
-        )
+        return tuple(cls(2, settings=FitSettings(angle_source=source)).angles_of(p))
 
     assert angles("mm") == (1.0, 2.0)
     assert angles("ref") == (3.0, 4.0)
@@ -344,6 +344,26 @@ def test_angle_source_picks_the_right_array_with_a_visible_fallback():
     assert angles("mm") == (3.0, 4.0)      # falls back to the reference side
     p.angles_ref = None
     assert angles("mm") == (5.0, 6.0)      # and finally to the requested target
+
+
+def test_an_unknown_angle_source_is_refused():
+    from parametrizani2.driver import angles_for_point
+    from parametrizani2.types import SamplePoint
+
+    p = SamplePoint(point_id=0, target=(0.0,), ok=True)
+    with pytest.raises(ValueError, match="angle_source"):
+        angles_for_point(p, 1, "whatever")
+
+
+def test_a_point_with_no_usable_angles_is_excluded_not_guessed():
+    from parametrizani2.driver import angles_for_point
+    from parametrizani2.types import SamplePoint
+
+    p = SamplePoint(point_id=0, target=(float("nan"), 1.0), ok=True)
+    assert angles_for_point(p, 2, "mm") is None
+    # wrong dimension is also refused rather than reshaped
+    q = SamplePoint(point_id=1, target=(1.0,), ok=True)
+    assert angles_for_point(q, 2, "target") is None
 
 
 def test_angle_source_changes_the_fit_when_the_two_sides_disagree():
