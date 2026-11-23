@@ -50,13 +50,24 @@ if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
 from benchmarks.ground_truth.loader import load_ground_truth  # noqa: E402
-from parametrizani2.driver import MinimalLLSFitter  # noqa: E402
+from parametrizani2.driver import make_fitter  # noqa: E402
 from parametrizani2.sampling import Sampler, SamplingSettings  # noqa: E402
 from parametrizani2.types import FitSettings  # noqa: E402
 
 
 def _index_by_target(gt) -> Dict[tuple, int]:
     return {tuple(np.round(row, 6)): i for i, row in enumerate(gt.target)}
+
+
+def build_fitter(gt, term_search: str = "greedy", angle_source: str = "mm",
+                 engine: str = "auto"):
+    """The fitter the study uses: Agent B's engine unless pinned otherwise."""
+    return make_fitter(
+        gt.d,
+        quartet_keys=gt.quartet_keys,
+        settings=FitSettings(angle_source=angle_source, term_search=term_search),
+        prefer=engine,
+    )
 
 
 def run_one(
@@ -67,14 +78,12 @@ def run_one(
     n_max: int,
     angle_source: str = "mm",
     n_min: Optional[int] = None,
+    term_search: str = "greedy",
+    engine: str = "auto",
 ) -> Dict[str, List[float]]:
     """One sampling run: RMSE against the full grid as points are added."""
     lookup = _index_by_target(gt)
-    fitter = MinimalLLSFitter(
-        gt.d,
-        quartet_keys=gt.quartet_keys,
-        settings=FitSettings(angle_source=angle_source),
-    )
+    fitter = build_fitter(gt, term_search, angle_source, engine)
     all_points = gt.as_points()
     mask = gt.mask()
     angles_full = gt.angles_for_fit(angle_source)
@@ -87,6 +96,8 @@ def run_one(
     ns: List[int] = []
     rmses: List[float] = []
     cvs: List[Optional[float]] = []
+    n_terms: List[int] = []
+    rank_deficient: List[bool] = []
     # the *study* starts at the hard minimum (the parameter count, so the
     # linear system is just overdetermined), which is lower than the
     # driver's own n_min default of 2 * n_free_params: the point of the study
@@ -105,7 +116,15 @@ def run_one(
         ns.append(len(chosen))
         rmses.append(gt.rmse_against_reference(model))
         cvs.append(fit.rmse_cv)
-    return {"n": ns, "rmse": rmses, "cv": cvs}
+        n_terms.append(sum(len(ps.terms) for ps in fit.parameter_sets.values()))
+        rank_deficient.append(bool(fit.rank_deficient))
+    return {
+        "n": ns,
+        "rmse": rmses,
+        "cv": cvs,
+        "n_terms": n_terms,
+        "rank_deficient": rank_deficient,
+    }
 
 
 def study(
@@ -117,9 +136,11 @@ def study(
     within: float = 0.1,
     root: Optional[str] = None,
     n_min: Optional[int] = None,
+    term_search: str = "greedy",
+    engine: str = "auto",
 ) -> Dict:
     gt = load_ground_truth(name, root=root)
-    fitter = MinimalLLSFitter(gt.d, quartet_keys=gt.quartet_keys)
+    fitter = build_fitter(gt, term_search, engine=engine)
     nmax = len(fitter.periodicities)
 
     # the floor: fit on every usable node of the full grid
@@ -147,23 +168,30 @@ def study(
         "runs": runs,
         "n_min_study": int(n_min or fitter.n_free_params),
         "modes": {},
-        "fitter": "MinimalLLSFitter (PRELIMINARY; Phase 3 uses fitting.py)",
+        "fitter": type(fitter).__name__,
+        "term_search": term_search,
+        "full_fit_terms": {
+            k: [t.periodicity for t in ps.terms]
+            for k, ps in full_fit.parameter_sets.items()
+        },
     }
 
     for mode in modes:
         curves = [
-            run_one(gt, mode, seed, batch, n_max, n_min=n_min)
+            run_one(gt, mode, seed, batch, n_max, n_min=n_min,
+                    term_search=term_search, engine=engine)
             for seed in range(runs)
         ]
         grid_n = sorted({n for c in curves for n in c["n"]})
-        mean, sd, count = [], [], []
+        mean, sd, count, terms, rankdef = [], [], [], [], []
         for n in grid_n:
-            vals = [
-                c["rmse"][c["n"].index(n)] for c in curves if n in c["n"]
-            ]
+            idxs = [(c, c["n"].index(n)) for c in curves if n in c["n"]]
+            vals = [c["rmse"][i] for c, i in idxs]
             mean.append(float(np.mean(vals)))
             sd.append(float(np.std(vals)))
             count.append(len(vals))
+            terms.append(float(np.mean([c["n_terms"][i] for c, i in idxs])))
+            rankdef.append(float(np.mean([c["rank_deficient"][i] for c, i in idxs])))
 
         def first_n(curve, predicate):
             for n, r in zip(curve["n"], curve["rmse"]):
@@ -180,6 +208,8 @@ def study(
             "rmse_mean": mean,
             "rmse_sd": sd,
             "n_runs_at_n": count,
+            "mean_terms_kept": terms,
+            "frac_rank_deficient": rankdef,
             "n_beats_gaff2": beats,
             "n_within_full": close,
             "n_beats_gaff2_median": _median(beats),
@@ -208,6 +238,8 @@ def report(res: Dict) -> str:
         f"  GAFF2 baseline RMSE : {res['rmse_gaff2_baseline']:.4f} kcal/mol  (to beat)",
         f"  runs per mode       : {res['runs']}",
         f"  first N fitted      : {res['n_min_study']}",
+        f"  engine / term search: {res['fitter']} / {res['term_search']}",
+        f"  full-grid fit terms : {res['full_fit_terms']}",
         "",
     ]
     for mode, m in res["modes"].items():
@@ -234,7 +266,9 @@ def report(res: Dict) -> str:
                 if n == min(m["n"], key=lambda x: abs(x - value)):
                     tag = f"   <- {label}={value}"
             lines.append(
-                f"    {n:5d}  {m['rmse_mean'][i]:.4f} +- {m['rmse_sd'][i]:.4f}{tag}"
+                f"    {n:5d}  {m['rmse_mean'][i]:.4f} +- {m['rmse_sd'][i]:.4f}"
+                f"   terms {m['mean_terms_kept'][i]:4.1f}"
+                f"   rank-def {m['frac_rank_deficient'][i]:.0%}{tag}"
             )
         lines.append("")
     return "\n".join(lines)
@@ -250,6 +284,12 @@ def main(argv=None) -> int:
     ap.add_argument("--within", type=float, default=0.1)
     ap.add_argument("--n-min", type=int, default=None,
                     help="first N that is fitted (default: the parameter count)")
+    ap.add_argument("--term-search", default="greedy",
+                    choices=["greedy", "ladder", "exhaustive", "none"],
+                    help="FitSettings.term_search (default greedy, the engine default)")
+    ap.add_argument("--engine", default="auto",
+                    choices=["auto", "production", "minimal"],
+                    help="which Fitter to use (default auto = fitting.py when present)")
     ap.add_argument("--modes", default="grid-random,sobol")
     ap.add_argument("--root", default=None)
     ap.add_argument("--json", default=None)
@@ -264,6 +304,8 @@ def main(argv=None) -> int:
         within=args.within,
         root=args.root,
         n_min=args.n_min,
+        term_search=args.term_search,
+        engine=args.engine,
     )
     print(report(res))
     if args.json:

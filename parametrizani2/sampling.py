@@ -54,6 +54,10 @@ __all__ = [
     "SamplingSettings",
     "SamplerExhausted",
     "Sampler",
+    "AliasReport",
+    "alias_report",
+    "check_identifiable",
+    "coarsest_alias_free_step",
     "grid_axis",
     "full_grid",
     "snap_to_grid",
@@ -113,6 +117,177 @@ def snap_to_grid(points, step_deg: float) -> np.ndarray:
 
 
 # --------------------------------------------------------------------------
+# grid / basis identifiability
+# --------------------------------------------------------------------------
+#
+# The grid *step* decides which Fourier terms the fit can even tell apart,
+# independently of the basis. Derived and measured by Agent B on the
+# ``ref_3d.dat`` reference surface; this module enforces it so a coarse step
+# can never silently cost rank.
+#
+# On the nodes ``phi_k = -180 + k*h``:
+#
+#   n*h = 0 (mod 180)  ->  sin(n*phi) = 0 at *every* node: the phase of
+#                          periodicity n is unidentifiable (one lost column
+#                          per parameter set, no matter how many points are
+#                          added).
+#   n*h = 0 (mod 360)  ->  cos(n*phi) = (-1)^n at every node: the cosine
+#                          column *is* the constant column.
+#   (n -+ n')*h = 0 (mod 360)
+#                      ->  the columns of n and n' coincide (up to the sign
+#                          of the sine), so both are dependent.
+#
+# Worked examples, which reproduce Agent B's measured ranks exactly:
+#   h = 30, N = {1,2,3,4,6}: sin(6 phi) = 0. One lost column per quartet.
+#   h = 60, N = {1,2,3,4,6}: sin(3 phi) = 0, sin(6 phi) = 0,
+#       cos(6 phi) = const, and cos(4 phi) = cos(2 phi) (because 2+4 = 6 and
+#       6*60 = 360). Five of the ten per-quartet columns go, leaving the
+#       identifiable dimension 1 + 5d -- the rank 16 measured for d = 3.
+
+
+def _is_multiple(value: float, base: float, tol: float = 1e-9) -> bool:
+    """True when ``value`` is an integer multiple of ``base``."""
+    r = float(value) / float(base)
+    return abs(r - round(r)) < tol
+
+
+@dataclass(frozen=True)
+class AliasReport:
+    """Which basis columns a given grid step cannot distinguish."""
+
+    step_deg: float
+    periodicities: Tuple[int, ...]
+    #: ``sin(n*phi)`` is identically zero on the grid: the phase of n is lost
+    sin_vanishes: Tuple[int, ...] = ()
+    #: ``cos(n*phi)`` is constant on the grid: collinear with the constant
+    cos_is_constant: Tuple[int, ...] = ()
+    #: ``(n, n', "sum"|"diff")`` whose cos/sin columns coincide
+    collinear_pairs: Tuple[Tuple[int, int, str], ...] = ()
+
+    @property
+    def clean(self) -> bool:
+        """True when the grid supports every term of the basis."""
+        return not (
+            self.sin_vanishes or self.cos_is_constant or self.collinear_pairs
+        )
+
+    @property
+    def lost_columns_per_set(self) -> int:
+        """How many columns per parameter set become dependent.
+
+        A collinear *pair* costs two columns (its cosine and its sine), a
+        vanishing sine or a constant cosine one each.  This is an upper bound
+        on the recoverable rank loss, and is exact for the cases above.
+        """
+        return (
+            len(self.sin_vanishes)
+            + len(self.cos_is_constant)
+            + 2 * len(self.collinear_pairs)
+        )
+
+    def message(self) -> str:
+        if self.clean:
+            return (
+                f"grid step {self.step_deg:g} deg supports every periodicity in "
+                f"{self.periodicities}"
+            )
+        parts: List[str] = []
+        for n in self.sin_vanishes:
+            parts.append(f"sin({n}*phi) is 0 at every node (phase of n={n} is lost)")
+        for n in self.cos_is_constant:
+            parts.append(f"cos({n}*phi) is constant (collinear with the constant term)")
+        for n, m, kind in self.collinear_pairs:
+            rel = "+" if kind == "sum" else "-"
+            parts.append(
+                f"n={n} and n={m} span the same column ({n}{rel}{m} aliases at "
+                f"this step)"
+            )
+        return (
+            f"grid step {self.step_deg:g} deg ALIASES the basis "
+            f"{self.periodicities}: " + "; ".join(parts)
+            + f". That costs {self.lost_columns_per_set} column(s) per parameter "
+            "set and no number of extra points can recover them. Use a finer "
+            f"step (the coarsest alias-free step for this basis is "
+            f"{coarsest_alias_free_step(self.periodicities)} deg)."
+        )
+
+
+def alias_report(step_deg: float, periodicities: Sequence[int]) -> AliasReport:
+    """Analyse which terms of ``periodicities`` a ``step_deg`` grid aliases.
+
+    Pure arithmetic on the step -- no matrices, no data.  See the module
+    comment above for the three rules and their derivation.
+    """
+    ns = tuple(sorted({int(n) for n in periodicities}))
+    grid_axis(step_deg)  # validates that the step closes on the circle
+    h = float(step_deg)
+
+    sin_zero = tuple(n for n in ns if n > 0 and _is_multiple(n * h, 180.0))
+    cos_const = tuple(n for n in ns if n > 0 and _is_multiple(n * h, 360.0))
+    pairs: List[Tuple[int, int, str]] = []
+    for i, n in enumerate(ns):
+        for m in ns[i + 1:]:
+            if _is_multiple((m - n) * h, 360.0):
+                pairs.append((n, m, "diff"))
+            elif _is_multiple((m + n) * h, 360.0):
+                pairs.append((n, m, "sum"))
+    return AliasReport(
+        step_deg=h,
+        periodicities=ns,
+        sin_vanishes=sin_zero,
+        cos_is_constant=cos_const,
+        collinear_pairs=tuple(pairs),
+    )
+
+
+def coarsest_alias_free_step(periodicities: Sequence[int]) -> float:
+    """The coarsest step dividing 360 that aliases none of ``periodicities``.
+
+    For the default ``gaff`` basis ``{1,2,3,4,6}`` this is **24 deg**; the
+    package default of 15 deg is comfortably inside it, while 30 deg (which
+    kills the ``n = 6`` phase) and 60 deg (which collapses the basis to
+    ``1 + 5d`` columns) are outside.
+    """
+    candidates = [
+        h
+        for h in (
+            1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 9.0, 10.0, 12.0, 15.0, 18.0,
+            20.0, 24.0, 30.0, 36.0, 40.0, 45.0, 60.0, 72.0, 90.0, 120.0, 180.0,
+        )
+        if alias_report(h, periodicities).clean
+    ]
+    if not candidates:
+        raise ValueError(f"no grid step supports the basis {tuple(periodicities)}")
+    return max(candidates)
+
+
+def check_identifiable(
+    step_deg: float,
+    periodicities: Sequence[int],
+    on_alias: str = "warn",
+    context: str = "sampling grid",
+) -> AliasReport:
+    """Warn (default) or raise when a grid step aliases the basis.
+
+    ``on_alias`` is ``"warn"`` or ``"raise"``.  There is deliberately no
+    ``"ignore"``: losing a periodicity to the grid is exactly the kind of
+    thing that must never happen quietly.
+    """
+    if on_alias not in ("warn", "raise"):
+        raise ValueError(
+            f"on_alias must be 'warn' or 'raise', got {on_alias!r} "
+            "(aliasing is never ignored silently)"
+        )
+    report = alias_report(step_deg, periodicities)
+    if not report.clean:
+        msg = f"{context}: {report.message()}"
+        if on_alias == "raise":
+            raise ValueError(msg)
+        logger.warning("%s", msg)
+    return report
+
+
+# --------------------------------------------------------------------------
 # settings
 # --------------------------------------------------------------------------
 
@@ -155,6 +330,13 @@ class SamplingSettings:
         falls back to rejection sampling, which is still without replacement
         but whose draw sequence is only reproducible for an identical call
         history.  Default 5,000,000 (``d = 5`` at 15 deg is 7.9 M nodes).
+    basis_periodicities
+        The periodicities the fit will use, so that the step can be checked
+        for aliasing (see :func:`alias_report`).  Default is the ``gaff``
+        basis ``{1,2,3,4,6}``, matching ``FitSettings.periodicities``.
+    on_alias
+        ``"warn"`` (default) or ``"raise"`` when the step aliases one of
+        ``basis_periodicities``.  There is no silent option.
     """
 
     mode: str = "grid-random"
@@ -165,6 +347,8 @@ class SamplingSettings:
     sobol_scramble: bool = True
     sobol_chunk: int = 64
     perm_max_nodes: int = 5_000_000
+    basis_periodicities: Tuple[int, ...] = (1, 2, 3, 4, 6)
+    on_alias: str = "warn"
 
     def __post_init__(self) -> None:
         if self.mode not in MODES:
@@ -175,6 +359,13 @@ class SamplingSettings:
             raise ValueError("batch_size must be >= 1")
         if self.mode != "continuous-random":
             grid_axis(self.grid_step_deg)  # validates the step
+            # a coarse step can cost the fit a whole periodicity; never quietly
+            check_identifiable(
+                self.grid_step_deg,
+                self.basis_periodicities,
+                on_alias=self.on_alias,
+                context=f"{self.mode} sampling grid",
+            )
 
 
 class SamplerExhausted(RuntimeError):

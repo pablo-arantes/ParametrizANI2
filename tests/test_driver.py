@@ -23,13 +23,15 @@ from parametrizani2.driver import (
     ConvergenceSettings,
     MinimalLLSFitter,
     PointComputer,
+    ProductionFitter,
     SyntheticSurface,
     compute_points,
     compute_target_list,
     evaluate_correction_on_angles,
+    make_fitter,
     synthetic_computer_factory,
 )
-from parametrizani2.sampling import Sampler, SamplingSettings
+from parametrizani2.sampling import Sampler, SamplingSettings, alias_report, full_grid
 from parametrizani2.store import PointStore
 from parametrizani2.types import FitResult, FitSettings, FitTerm, ParameterSet
 
@@ -389,6 +391,123 @@ def test_boltzmann_weights_still_recover_an_exact_surface():
 
 
 # ======================================================================
+# the production fitter (Agent B's engine) behind the same protocol
+# ======================================================================
+
+
+def test_the_loop_uses_the_production_engine_by_default():
+    fitter = make_fitter(2)
+    assert isinstance(fitter, ProductionFitter)
+    surf = SyntheticSurface(d=2, seed=7)
+    loop = ActiveLoop(
+        2,
+        computer=surf.computer(),
+        sampler=Sampler(2, SamplingSettings(seed=5)),
+        settings=ActiveLoopSettings(batch_size=4),
+    )
+    assert isinstance(loop.fitter, ProductionFitter)
+    assert loop.n_min == 2 * 21
+
+
+def test_production_fitter_recovers_the_planted_coefficients():
+    surf = SyntheticSurface(d=2, seed=7)
+    fitter = ProductionFitter(2)
+    fit = fitter.fit(surface_points(surf, 80, seed=3))
+    assert fit.rmse_train == pytest.approx(0.0, abs=1e-9)
+    for (q, n), (amp, phase) in surf.planted_terms().items():
+        ps = fit.parameter_sets[fitter.quartet_keys[q]]
+        term = next((t for t in ps.terms if t.periodicity == n), None)
+        assert term is not None, (q, n)
+        assert term.pk == pytest.approx(amp, abs=1e-6)
+        assert term.phase == pytest.approx(phase, abs=1e-4)
+
+
+def test_production_fitter_states_the_design_mode_substitution():
+    """`shared` needs the instance list, which the driver does not have."""
+    fit = ProductionFitter(2, settings=FitSettings(design_mode="shared")).fit(
+        surface_points(SyntheticSurface(d=2, seed=7), 60, seed=3)
+    )
+    assert any("nominal" in w for w in fit.warnings)
+    assert fit.settings.design_mode == "nominal"
+
+
+def test_production_fitter_excludes_failures_and_counts_them():
+    surf = SyntheticSurface(d=2, seed=7, fail_prob=0.3)
+    pts = surface_points(surf, 120, seed=5)
+    n_ok = sum(1 for p in pts if p.ok)
+    fit = ProductionFitter(2).fit(pts)
+    assert fit.n_points <= n_ok
+    assert any("excluded from the fit" in w for w in fit.warnings)
+    with pytest.raises(ValueError, match="no usable points"):
+        ProductionFitter(2).fit(
+            surface_points(SyntheticSurface(d=2, seed=7, fail_prob=1.0), 10, seed=5)
+        )
+
+
+def test_production_fitter_drives_the_convergence_test():
+    surf = SyntheticSurface(d=2, seed=11)
+    loop = ActiveLoop(
+        2,
+        fitter=ProductionFitter(2),
+        computer=surf.computer(),
+        sampler=Sampler(2, SamplingSettings(seed=5)),
+        settings=ActiveLoopSettings(batch_size=4),
+    )
+    res = loop.run()
+    assert res.converged
+    assert res.fit.rmse_train == pytest.approx(0.0, abs=1e-9)
+    assert loop.monitor.n_grid_nodes == 72 ** 2
+
+
+def test_make_fitter_can_be_pinned_either_way():
+    assert isinstance(make_fitter(1, prefer="minimal"), MinimalLLSFitter)
+    assert isinstance(make_fitter(1, prefer="production"), ProductionFitter)
+    with pytest.raises(ValueError):
+        make_fitter(1, prefer="nonsense")
+
+
+def test_both_fitters_agree_on_a_noiseless_surface():
+    """The stub and the production engine must not disagree on easy data."""
+    surf = SyntheticSurface(d=2, seed=7)
+    pts = surface_points(surf, 90, seed=3)
+    a = MinimalLLSFitter(2).fit(pts)
+    b = ProductionFitter(2).fit(pts)
+    grid = full_grid(2, 20.0)
+    ca = MinimalLLSFitter(2).evaluate(a, grid)
+    cb = ProductionFitter(2).evaluate(b, grid)
+    # both carry their own arbitrary constant; compare the shapes
+    assert np.max(np.abs((ca - ca.mean()) - (cb - cb.mean()))) < 1e-6
+
+
+# ------------------------------------- the alias rule, against the engine
+
+
+@pytest.mark.parametrize("step,d", [(15.0, 1), (15.0, 3), (30.0, 1), (30.0, 3),
+                                    (60.0, 1), (60.0, 3)])
+def test_alias_rule_predicts_the_measured_rank_loss(step, d):
+    """The arithmetic rule in sampling.py must match the real design matrix.
+
+    Cross-checks :func:`parametrizani2.sampling.alias_report` against the
+    rank Agent B's engine actually measures on a grid of that step, with
+    term selection off so every basis column is present.
+    """
+    from parametrizani2.fitting import fit_surface
+
+    settings = FitSettings(term_search="none", design_mode="nominal")
+    grid = full_grid(d, step)
+    surf = SyntheticSurface(d=d, seed=5)
+    result = fit_surface(
+        grid,
+        surf.e_ref(grid),
+        surf.e_mm(grid),
+        keys=[f"q{i}" for i in range(d)],
+        settings=settings,
+    )
+    predicted = alias_report(step, settings.periodicities).lost_columns_per_set * d
+    assert result.n_params - result.rank == predicted
+
+
+# ======================================================================
 # PointComputer: no silent failures
 # ======================================================================
 
@@ -453,6 +572,26 @@ def test_loop_converges_and_reports_the_guidelines(tmp_path):
     assert res.n_ok < 150
     assert "converged" in res.report()
     assert res.fit.rmse_train == pytest.approx(0.0, abs=1e-9)
+
+
+def test_the_d3_path_runs_on_the_full_5_deg_convergence_grid():
+    """d=3 uses the whole 72**3 = 373,248-node metric grid, not a subsample."""
+    surf = SyntheticSurface(d=3, seed=17)
+    loop = ActiveLoop(
+        3,
+        fitter=MinimalLLSFitter(3),
+        computer=surf.computer(),
+        sampler=Sampler(3, SamplingSettings(seed=4)),
+        settings=ActiveLoopSettings(batch_size=4),
+    )
+    assert loop.monitor.n_grid_nodes == 72 ** 3
+    assert loop.monitor.grid_note is None
+    res = loop.run()
+    assert res.converged
+    assert res.guidelines["n_free_params"] == 1 + 2 * 5 * 3
+    assert res.guidelines["full_grid_points"] == 24 ** 3  # the *sampling* grid
+    # a tiny fraction of the sampling grid
+    assert res.n_ok < 0.05 * 24 ** 3
 
 
 def test_n_min_gates_the_first_fit():

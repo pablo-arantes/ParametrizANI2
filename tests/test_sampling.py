@@ -10,11 +10,16 @@ from parametrizani2.sampling import (
     Sampler,
     SamplerExhausted,
     SamplingSettings,
+    alias_report,
+    check_identifiable,
+    coarsest_alias_free_step,
     full_grid,
     grid_axis,
     snap_to_grid,
 )
 from parametrizani2.types import wrap_deg
+
+GAFF = (1, 2, 3, 4, 6)
 
 
 # --------------------------------------------------------------------- grid
@@ -189,3 +194,85 @@ def test_settings_validation():
         SamplingSettings(batch_size=0)
     with pytest.raises(ValueError):
         Sampler(0)
+
+
+# --------------------------------------------------- basis identifiability
+#
+# The grid step decides which periodicities are identifiable at all,
+# independently of the basis (derived and measured by Agent B). These tests
+# pin the arithmetic rule against the ranks Agent B measured with the real
+# engine: see also tests/test_driver.py for the empirical cross-check.
+
+
+@pytest.mark.parametrize("step", [5.0, 10.0, 12.0, 15.0, 18.0, 20.0, 24.0])
+def test_fine_steps_support_the_whole_gaff_basis(step):
+    r = alias_report(step, GAFF)
+    assert r.clean
+    assert r.lost_columns_per_set == 0
+    assert "supports every periodicity" in r.message()
+
+
+def test_the_package_default_step_is_alias_free():
+    assert alias_report(SamplingSettings().grid_step_deg, GAFF).clean
+
+
+def test_the_ground_truth_3d_step_is_alias_free():
+    """The d=3 ground-truth grid is at 20 deg; it must support the basis."""
+    assert alias_report(20.0, GAFF).clean
+
+
+def test_30_deg_loses_exactly_the_n6_phase():
+    r = alias_report(30.0, GAFF)
+    assert not r.clean
+    assert r.sin_vanishes == (6,)
+    assert r.cos_is_constant == ()
+    assert r.collinear_pairs == ()
+    assert r.lost_columns_per_set == 1
+    assert "sin(6*phi) is 0 at every node" in r.message()
+
+
+def test_60_deg_collapses_the_basis_to_five_columns_per_set():
+    r = alias_report(60.0, GAFF)
+    assert set(r.sin_vanishes) == {3, 6}
+    assert set(r.cos_is_constant) == {6}
+    assert (2, 4, "sum") in r.collinear_pairs
+    # 10 cos/sin columns per set, 5 of them dependent -> 1 + 5d identifiable
+    assert r.lost_columns_per_set == 5
+
+
+def test_coarsest_alias_free_step_depends_on_the_basis():
+    assert coarsest_alias_free_step(GAFF) == 24.0
+    assert coarsest_alias_free_step((1, 2, 3, 4, 5)) == 30.0
+    assert coarsest_alias_free_step((1, 2, 3)) == 45.0
+
+
+def test_an_aliasing_step_warns_by_default_and_can_raise():
+    with pytest.raises(ValueError, match="ALIASES"):
+        check_identifiable(30.0, GAFF, on_alias="raise")
+    # the default is a loud warning, never silence
+    report = check_identifiable(30.0, GAFF, on_alias="warn")
+    assert not report.clean
+    with pytest.raises(ValueError, match="never ignored silently"):
+        check_identifiable(30.0, GAFF, on_alias="ignore")
+
+
+def test_the_sampler_itself_refuses_a_bad_step_when_asked(caplog):
+    import logging
+
+    with caplog.at_level(logging.WARNING):
+        Sampler(2, SamplingSettings(grid_step_deg=30.0))
+    assert any("ALIASES the basis" in r.message for r in caplog.records)
+    with pytest.raises(ValueError, match="ALIASES"):
+        Sampler(2, SamplingSettings(grid_step_deg=30.0, on_alias="raise"))
+    # a basis without n=6 is fine at 30 deg
+    assert Sampler(
+        2, SamplingSettings(grid_step_deg=30.0, basis_periodicities=(1, 2, 3, 4))
+    ).n_nodes == 144
+
+
+def test_continuous_random_is_never_checked_for_aliasing():
+    """There is no grid, so there is nothing to alias."""
+    s = Sampler(
+        2, SamplingSettings(mode="continuous-random", grid_step_deg=60.0)
+    )
+    assert s.n_nodes == 0

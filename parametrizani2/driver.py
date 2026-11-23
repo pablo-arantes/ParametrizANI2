@@ -50,7 +50,7 @@ import logging
 import math
 import os
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import (
     Any,
     Callable,
@@ -64,7 +64,13 @@ from typing import (
 
 import numpy as np
 
-from .sampling import Sampler, SamplerExhausted, SamplingSettings, full_grid
+from .sampling import (
+    Sampler,
+    SamplerExhausted,
+    SamplingSettings,
+    check_identifiable,
+    full_grid,
+)
 from .store import PointStore
 from .types import (
     FitResult,
@@ -88,6 +94,8 @@ __all__ = [
     "compute_points",
     "evaluate_correction_on_angles",
     "MinimalLLSFitter",
+    "ProductionFitter",
+    "make_fitter",
     "ConvergenceSettings",
     "ConvergenceState",
     "ConvergenceMonitor",
@@ -534,6 +542,167 @@ def evaluate_correction_on_angles(
     return total
 
 
+class ProductionFitter:
+    """Adapter from the :class:`Fitter` protocol to ``fitting.py`` (Agent B).
+
+    This is the fitter the loop uses whenever ``parametrizani2.fitting`` is
+    importable, which it now is: it delegates to Agent B's engine and adds
+    nothing of its own.
+
+    * :meth:`fit` pulls the angles for ``settings.angle_source`` off each
+      usable :class:`~parametrizani2.types.SamplePoint` and calls
+      ``fitting.fit_surface``, which runs the real preprocessing, weighting,
+      forward-stepwise term selection (``FitSettings.term_search="greedy"``)
+      and rank diagnostics.
+    * :meth:`evaluate` calls ``fitting.amber_correction`` on the exported
+      AMBER parameter sets, so the convergence metric is computed from the
+      same terms that will be written to the frcmod.
+    * :attr:`n_free_params` is the **full** basis size, not the size of the
+      subset the greedy search happens to keep: it sets ``n_min``, i.e. how
+      many points must be in hand before fitting at all, and that budget has
+      to cover the largest model the search may choose.
+
+    ``design_mode`` is forced to ``nominal`` here because the driver only
+    knows the driven dihedrals; the instance-aware ``shared`` mode needs the
+    ``TorsionInstance`` list, which Phase 2.5's topology code supplies. The
+    substitution is recorded in ``FitResult.warnings`` rather than made
+    quietly, and ``build_fit_data`` is the entry point to use once instances
+    are available.
+    """
+
+    def __init__(
+        self,
+        d: int,
+        quartet_keys: Optional[Sequence[str]] = None,
+        settings: Optional[FitSettings] = None,
+        atom_types: Optional[Dict[str, Tuple[str, str, str, str]]] = None,
+    ) -> None:
+        from . import fitting as _fitting  # raises if the engine is absent
+
+        self._fitting = _fitting
+        self.d = int(d)
+        base = settings or FitSettings()
+        if base.design_mode != "nominal":
+            base = replace(base, design_mode="nominal")
+            self._design_note = (
+                f"design_mode={(settings or FitSettings()).design_mode!r} requires the "
+                "TorsionInstance list; the driver fitted in 'nominal' mode on the "
+                "driven dihedrals only"
+            )
+        else:
+            self._design_note = ""
+        self.settings = base
+        if quartet_keys is None:
+            quartet_keys = [f"phi{i + 1}" for i in range(self.d)]
+        if len(quartet_keys) != self.d:
+            raise ValueError("quartet_keys must have one entry per driven dihedral")
+        self.quartet_keys: List[str] = [str(k) for k in quartet_keys]
+        self.unique_keys: List[str] = list(dict.fromkeys(self.quartet_keys))
+        self.atom_types = dict(atom_types or {})
+        self.periodicities: Tuple[int, ...] = tuple(
+            int(n) for n in self.settings.periodicities
+        )
+
+    @property
+    def n_free_params(self) -> int:
+        """Full-basis parameter count: ``1 + 2 * nmax * n_parameter_sets``."""
+        n = 2 * len(self.periodicities) * len(self.unique_keys)
+        return n + (1 if self.settings.global_constant else 0)
+
+    def angles_of(self, point: SamplePoint) -> Optional[np.ndarray]:
+        """Same ``mm -> ref -> target`` fallback chain as the minimal fitter."""
+        return MinimalLLSFitter.angles_of(self, point)  # type: ignore[arg-type]
+
+    def fit(self, points: Sequence[SamplePoint]) -> FitResult:
+        rows: List[np.ndarray] = []
+        e_ref: List[float] = []
+        e_mm: List[float] = []
+        n_excluded = 0
+        for p in points:
+            if not p.ok or p.e_ref is None or p.e_mm is None:
+                n_excluded += 1
+                continue
+            if not (math.isfinite(p.e_ref) and math.isfinite(p.e_mm)):
+                n_excluded += 1
+                continue
+            ang = self.angles_of(p)
+            if ang is None:
+                n_excluded += 1
+                continue
+            rows.append(ang)
+            e_ref.append(float(p.e_ref))
+            e_mm.append(float(p.e_mm))
+        if not rows:
+            raise ValueError(
+                "no usable points: every candidate was ok=False or had no usable "
+                "E_ref / E_MM / angles"
+            )
+        result = self._fitting.fit_surface(
+            np.asarray(rows, dtype=float).reshape(len(rows), self.d),
+            e_ref,
+            e_mm,
+            keys=self.quartet_keys,
+            atom_types=self.atom_types or None,
+            settings=self.settings,
+        )
+        if self._design_note:
+            result.warnings.append(self._design_note)
+        if n_excluded:
+            result.warnings.append(
+                f"{n_excluded} point(s) excluded from the fit (ok=False or no usable "
+                "E_ref - E_MM); they are in the store with their reason"
+            )
+        return result
+
+    def evaluate(self, fit: FitResult, angles_deg: np.ndarray) -> np.ndarray:
+        """The exported AMBER correction on ``(M, d)`` driven angles."""
+        angles = np.atleast_2d(np.asarray(angles_deg, dtype=float))
+        if angles.shape[1] != self.d:
+            raise ValueError(
+                f"angles have {angles.shape[1]} columns but the fitter is d={self.d}"
+            )
+        blocks: Dict[str, np.ndarray] = {}
+        for key in self.unique_keys:
+            members = [i for i, k in enumerate(self.quartet_keys) if k == key]
+            blocks[key] = angles[:, members]
+        present = {k: v for k, v in blocks.items() if k in fit.parameter_sets}
+        if not present:
+            return np.zeros(angles.shape[0], dtype=float)
+        return np.asarray(
+            self._fitting.amber_correction(fit.parameter_sets, present), dtype=float
+        )
+
+
+def make_fitter(
+    d: int,
+    quartet_keys: Optional[Sequence[str]] = None,
+    settings: Optional[FitSettings] = None,
+    prefer: str = "auto",
+) -> Fitter:
+    """Return the production fitter when available, else the minimal stub.
+
+    ``prefer`` is ``"auto"`` (default), ``"production"`` or ``"minimal"``.
+    With ``"auto"`` the real engine is used whenever ``fitting.py`` imports,
+    and falling back to the stub is **logged as a warning** so a run can
+    never quietly end up on the placeholder.
+    """
+    if prefer not in ("auto", "production", "minimal"):
+        raise ValueError(f"prefer must be auto|production|minimal, got {prefer!r}")
+    if prefer == "minimal":
+        return MinimalLLSFitter(d, quartet_keys, settings)
+    try:
+        return ProductionFitter(d, quartet_keys, settings)
+    except Exception as exc:  # noqa: BLE001
+        if prefer == "production":
+            raise
+        logger.warning(
+            "parametrizani2.fitting is unavailable (%s); falling back to "
+            "MinimalLLSFitter, which does no term selection and is NOT the "
+            "production engine", exc,
+        )
+        return MinimalLLSFitter(d, quartet_keys, settings)
+
+
 class MinimalLLSFitter:
     """A small, honest linear least-squares fit of the torsion correction.
 
@@ -851,13 +1020,26 @@ class ConvergenceSettings:
         ``k``: how many consecutive refits must all show a change below
         ``tol_kcal``.  Default 5 (DESIGN section 5).
     grid_step_deg
-        Step of the grid the correction is compared on.  Default 15 deg:
-        ``24**d`` nodes, 13,824 at ``d = 3``.  This grid is *analytic* -- no
-        chemistry, just evaluating the Fourier series -- so it is cheap.
+        Step of the grid the correction is compared on.  Default **5 deg**,
+        deliberately much finer than the *sampling* step and independent of
+        it.  The metric is a maximum over grid nodes, so a coarse metric grid
+        is blind to exactly the high-periodicity components that are still
+        moving: on a 15 deg grid a pure ``cos(6*phi - delta)`` is sampled
+        only four times per period and its maximum is underestimated by up to
+        ~20% (measured: 0.799 instead of 1.0), whereas 5 deg gives 0.993.
+        The grid is *analytic* -- no chemistry, just the Fourier series -- so
+        the cost is small: 373,248 nodes at ``d = 3``, 73 ms per refit.
+        The step is checked against ``basis_periodicities`` for aliasing
+        (:func:`parametrizani2.sampling.alias_report`), because a metric grid
+        that aliases the basis cannot see the aliased terms change at all.
+    basis_periodicities
+        The periodicities the fit uses, for that alias check.  Default is the
+        ``gaff`` basis.
     grid_max_nodes
         If the full grid would exceed this, a fixed, seeded random subset of
         this size is used instead and the fact is recorded in
-        ``ConvergenceState.notes``.  Default 200,000.
+        ``ConvergenceState.notes``.  Default 500,000, which lets the full
+        5 deg grid through up to ``d = 3``.
     cv_tol_kcal
         The CV RMSE counts as "stopped improving" when the best CV RMSE
         inside the window is no better than the best before the window by
@@ -874,11 +1056,13 @@ class ConvergenceSettings:
 
     tol_kcal: float = 0.05
     window: int = 5
-    grid_step_deg: float = 15.0
-    grid_max_nodes: int = 200_000
+    grid_step_deg: float = 5.0
+    basis_periodicities: Tuple[int, ...] = (1, 2, 3, 4, 6)
+    grid_max_nodes: int = 500_000
     cv_tol_kcal: float = 0.01
     cv_window: Optional[int] = None
     require_cv: bool = True
+    on_alias: str = "warn"
     seed: int = 0
 
 
@@ -944,6 +1128,15 @@ class ConvergenceMonitor:
         self.states: List[ConvergenceState] = []
 
     def _build_grid(self) -> Tuple[np.ndarray, Optional[str]]:
+        # a metric grid that aliases the basis cannot see the aliased terms
+        # move, so the convergence test would declare victory over a
+        # component it is structurally blind to
+        check_identifiable(
+            self.settings.grid_step_deg,
+            self.settings.basis_periodicities,
+            on_alias=self.settings.on_alias,
+            context="convergence metric grid",
+        )
         per_dim = int(round(360.0 / float(self.settings.grid_step_deg)))
         n_nodes = per_dim ** self.d
         if n_nodes <= self.settings.grid_max_nodes:
@@ -1243,7 +1436,7 @@ class ActiveLoop:
     ) -> None:
         self.d = int(d)
         self.settings = settings or ActiveLoopSettings()
-        self.fitter: Fitter = fitter or MinimalLLSFitter(self.d)
+        self.fitter: Fitter = fitter or make_fitter(self.d)
         self.computer = computer
         self.computer_factory = computer_factory
         if self.computer is None and self.computer_factory is None:
