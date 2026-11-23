@@ -235,7 +235,22 @@ class FitResult:
     )
 
     def correction(self, angles_by_quartet: Dict[str, np.ndarray]) -> np.ndarray:
-        """Total torsion correction (no constant) for given angles."""
+        """Total torsion correction (no constant) for given angles.
+
+        .. warning::
+
+           **This is the ``nominal``-mode evaluator only.** It passes one
+           angle array per parameter set and therefore accounts for exactly
+           one torsion instance per set. In ``shared`` mode a parameter set
+           is carried by *every* matching torsion instance in the molecule
+           (a methyl contributes three), and the correct energy is the sum
+           over all of them - which this method does not compute.
+
+           Using this on a ``shared``-mode fit silently under-counts the
+           correction. For the instance-aware evaluators use
+           :func:`parametrizani2.fitting.amber_correction` and
+           :func:`parametrizani2.fitting.fitted_energies`.
+        """
         total = None
         for key, phis in angles_by_quartet.items():
             ps = self.parameter_sets.get(key)

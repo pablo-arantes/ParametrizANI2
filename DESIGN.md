@@ -173,7 +173,35 @@ diagnosing *which* columns are dependent. The hand-written Gauss-Jordan inverse
 of normal equations in `rotprof.py` is dropped; a test asserts the new
 coefficients match the old code on well-conditioned data.
 
-`rcond` is set explicitly (not `None`) and recorded.
+`rcond` is set explicitly (`1e-10` on the column-scaled matrix, never `None`,
+because the NumPy default depends on matrix shape and machine epsilon and so
+makes rank decisions irreproducible). `cond_warn = 1e8` warns on a formally
+full-rank but ill-conditioned matrix. `on_rank_deficient` is `warn` or `raise`.
+
+**A zero-column guard is required** (`col_zero_tol = 1e-12 x largest norm`):
+without it, column scaling promotes an aliased column of norm ~1e-15 to unit
+norm and hands rounding noise a large coefficient. See §3.9.
+
+**Phase 1 refinement of the motivation (Agent B).** `rotprof.py` is *not*
+ill-conditioned in the configuration it ships: `mult-0` on dihedral 1 only is
+full rank with `cond` 11-28 on a grid, confirming the by-hand rank count. The
+exact singularity (deficit `d-1`, `cond ~1e17`) appears only with `mult-0` on
+*every* dihedral. So the numerical case for the rewrite does not rest on the
+shipped grid case; it rests on three other things:
+
+* **sparse-sampling conditioning** - `cond` falls from 17 to 4 at `d=1` and
+  from 41 to 5 at `d=3` when the collinear constants are replaced by one
+  global constant;
+* **`cond(A^T A) = cond(A)^2`** - the normal equations square it;
+* **`m_gjpdiag` uses an *absolute* pivot threshold** (`SMALL_REAL = 1e-8`), so
+  rescaling a column by `1e-6` makes a perfectly invertible matrix report
+  itself singular. This is a genuine latent bug in the preliminary code.
+
+`rotprof.py`'s `pinv` fallback is *not* garbage - it agrees with the minimum-norm
+`lstsq` solution to `4e-15`. But it splits the energy offset exactly 50/50
+between the collinear columns, so the **exported parameters are the
+regulariser's arbitrary choice rather than the data's**. That is the real
+reason not to ship a rank-deficient basis.
 
 ### 3.3 Energy reference
 
@@ -208,6 +236,13 @@ reference), never on absolute ones.
   and non-restrained torsions that move during relaxation. `IDIVF = 1` is the
   natural companion since the sum is over instances explicitly.
 
+**Phase 1 evidence that `shared` must be the default.** With three rigidly
+offset instances of one quartet, `nominal` fits the *training* surface just as
+well as `shared` (both ~5e-15) but its exported parameters are wrong by
+**1.33 kcal/mol** once applied to all three instances - an error **no training
+RMSE would ever reveal**. With an instance that relaxes non-rigidly, `nominal`
+cannot fit at all (0.60 vs 2.4e-15).
+
 **`angle_source`** selects which geometry the angles are measured on:
 `mm` (default), `ref`, or `target`. Rationale: the series corrects `E_MM`, so
 it must be evaluated where `E_MM` was evaluated. Because the reference and MM
@@ -235,15 +270,71 @@ in the first place.
 `uniform` (default); `boltzmann` with `w = exp(-(E_ref - E_ref_min)/kT)`,
 `kT = 0.593` kcal/mol (298.15 K); plus an optional `energy_cap` that **drops**
 points above `X` kcal/mol above the minimum. Weighted LLS multiplies rows by
-`sqrt(w)` - note v1 multiplies by `w`, which effectively minimizes
-`sum w^2 r^2`; harmless at uniform weights, wrong otherwise, and reported.
+`sqrt(w)`.
+
+**Confirmed in Phase 1:** v1 multiplies rows by `w`, so it minimizes
+`sum w^2 r^2`. Reproduced exactly by passing `w^2` to the corrected solver.
+Harmless at uniform weights, wrong otherwise. **`rotprof.py` gets this right** -
+the weighting bug is v1's alone.
 
 ### 3.8 Model selection
 
-Nested term sets per parameter set (the run-sequence idea, kept, but **per
-dihedral**), scored by **k-fold CV RMSE** (`k = 5`, shuffled, fixed seed), not
-training RMSE. v1 always takes the largest term set by index regardless of
-RMSE; that is retained only in `basis="v1"` mode.
+Scored by **k-fold CV RMSE** (`k = 5`, shuffled, fixed seed), never training
+RMSE. v1 always takes the largest term set by index regardless of RMSE; that is
+retained only in `basis="v1"` mode.
+
+**CHANGED IN PHASE 1: the default search is forward stepwise, not the nested
+ladder.** The original plan was to keep the run-sequence ladder, per dihedral.
+Agent B showed the ladder is a trap: because it is *pre-ordered*, a useful term
+can sit behind a useless one and never be reached. On a clean 3-fold profile
+that also has an `n=2` component, the rung `(3,) -> (1,3)` buys nothing, the
+climb stops, and `n=2` is never tried at all - **CV RMSE 0.576 (ladder) vs
+0.008 (forward stepwise)**, a 70x difference.
+
+So `term_search` defaults to **`greedy`**: forward stepwise over
+`(quartet, periodicity)` pairs, admitting a term only when it improves CV RMSE
+by at least `cv_tol = 1e-4` kcal/mol. The ladder is kept as
+`term_search="ladder"`, alongside `"exhaustive"` (product of the per-quartet
+ladders) and `"none"` (full basis). Cost at `6*d*nmax` points is 4.5 / 19 / 78
+ms for `d = 1 / 2 / 3`, so the better search is free.
+
+*This is a deliberate deviation from the original brief, flagged for review -
+`term_search="ladder"` restores the requested behaviour in one argument.*
+
+### 3.9 The sampling grid step decides which periodicities are identifiable
+
+A Phase 1 finding that was not on anyone's list and that **justifies the 15 deg
+default in §5 after the fact**. Identifiability is set by the *grid*, not by the
+basis: a step `h` aliases periodicity `n` when
+
+* `n*h` is a multiple of **180 deg** - then `sin(n*phi) = 0` at *every* node, so
+  the **phase** of that periodicity is unidentifiable (one lost rank per
+  quartet, however many points are added); or
+* `n*h` is a multiple of **360 deg** - then `cos(n*phi) = 1` at every node, so
+  that cosine column **is** the constant column.
+
+Worked out for the default `gaff` basis `{1,2,3,4,6}`:
+
+| step | what collapses | identifiable dimension |
+|---|---|---|
+| 60 deg | `cos(6phi) = 1` (= the constant), `sin(3phi) = 0`, `cos(4phi) = cos(2phi)` | `1 + 5d` |
+| 30 deg | `sin(6phi) = 0` -> n=6 phase lost | `1 + 9d` |
+| 20 deg | nothing | full |
+| **15 deg** | nothing - **the minimum step that supports the full basis incl. n=6** | full |
+
+The `1 + 5d` prediction at 60 deg is exactly the measured rank (16) of the
+31-column fit to `ref_3d.dat`, which is how this was found.
+
+Consequences, all implemented:
+
+1. The **15 deg sampling default is the identifiability floor**, not a guess.
+   A coarser step must warn, naming the periodicities it aliases.
+2. The **20 deg** 3-D ground-truth grid is safe.
+3. The **convergence metric** in §5 is evaluated on a **5 deg** grid regardless
+   of the sampling step - on a coarse grid it would be blind to precisely the
+   high-periodicity components the fit is still moving.
+4. The solver needs the zero-column guard of §3.2, since an aliased column has
+   norm ~1e-15 rather than exactly 0.
 
 ---
 
@@ -340,7 +431,18 @@ to **1e-6**. A `basis="v1"` compatibility mode reproduces v1's term list, its
 six run sequences, its `cos(n*phi - offset)` convention, its min-shifting and
 its "largest term set wins" selection.
 
-Captured v1 baseline (`examples/qm.dat` + `mm.dat`, `max_terms=6`), now the
+**RESULT (Phase 1): PASSED at 5e-11**, against a 1e-6 requirement. All six run
+RMSEs and all six run-6 coefficients match to `<= 4.9e-11`; best RMSE agrees to
+`4.8e-13`. Asserted against both the frozen JSON baseline **and the live
+installed v1** (`run_optimization` called directly), on `qm.dat`+`mm.dat`, on
+`ani.dat` and on `ANI-2x_rotprof_8_9_10_15.dat`. The v1-mode frcmod block is
+byte-identical to v1's. The phase-convention conjecture in §3.1 is confirmed:
+on v1's six run sequences the two conventions produce *literally identical
+columns* (asserted column by column), because `mult=2/offset=120` is never
+activated; in general they span the same space (fitted-curve difference 2e-15,
+coefficient-split difference 1.6).
+
+Captured v1 baseline (`examples/qm.dat` + `mm.dat`, `max_terms=6`), the
 regression target:
 
 ```
