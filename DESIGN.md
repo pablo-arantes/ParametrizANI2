@@ -387,7 +387,77 @@ distribution in kcal/mol is reported because hysteresis corrupts the fit
 directly; and time per point.
 
 `SetDihedralDeg` on one bond is expected to leave other acyclic dihedrals
-unchanged - **this is verified, not assumed**.
+unchanged - **verified, and it holds exactly**: across 24 embeddings per system,
+other torsions move by `<= 1.1e-13` deg (acyclic *and* ring), bond lengths by
+`<= 1.3e-15` A, the target is hit to `5.7e-14` deg, and sequential application
+is **order-independent to machine precision**. Torsions sharing the central bond
+do move, by up to 180 deg, and must - which matters for the `shared` design
+matrix: sibling columns are *determined*, not free. Ring bonds raise
+`bond (j,k) must not belong to a ring`.
+
+### 4.1 DECISION: multi-start RDKit, and warm start is a trap
+
+**Default: (a)+(c) - RDKit sequential from `n_starts = 4` genuinely different
+starts** (a fresh ETKDG seed *and* a preset of every non-driven rotamer),
+keeping the lowest `E_ref`.
+
+The decisive metric is not dihedral accuracy or hysteresis but the **gap to the
+lowest branch found at the same target** (kcal/mol; the fit tolerance is 0.05):
+
+| policy | ref opts/pt | butanol d=2 | CCSSCO d=3 | ring_mixed d=2 |
+|---|---|---|---|---|
+| (a) single start | 1 | 0.280 | 0.160 | 0.331 |
+| (b) warm, nearest | 1 | 0.369 | 0.189 | **3.161** |
+| (b) warm, best of 4 neighbours | 4 | 0.369 | 0.107 | **3.161** |
+| **(a) x 4 = (c)** | **4** | **0.001** | **0.066** | **0.034** |
+| (b) warm + (a) x 4 | 5 | 0.001 | 0.065 | 0.000 |
+
+**Warm start's near-zero hysteresis is a trap, and this is the project's most
+important negative result.** Warm start has `~0.000` kcal/mol hysteresis (versus
+0.78 at `d=2` and **4.20** at `d=3` for single-start) and is nevertheless
+**0.369 kcal/mol above the best branch** on butanol (sd 0.538, max 1.720; on the
+best branch at only 50% of targets), and 3.161 on the ring system. Taking the
+best of its four nearest neighbours changes nothing (0.369 -> 0.369): all four
+predecessors sit on the *same* branch. The gap is **target-dependent, not
+constant**, so the global constant column of §3.3 **cannot absorb it** - it
+distorts the surface *shape* while leaving no spread in the data to warn you.
+Consistently wrong is worse than noisily right. Rebuilding the anchor pool
+multi-start moves butanol from 0.369/50% to 0.211/75%, confirming the
+mechanism: warm start faithfully propagates whichever branch it was handed.
+
+Hysteresis is **physical, not numerical**: ANI-2x energies are bit-identical
+under random rigid motion in float32 and float64, so the numerical noise floor
+is ~0. The spread measures the fact that a `d`-dimensional surface is a
+*projection* - the non-driven hydroxyl and methyl rotamers are hidden variables.
+
+**Fallback chain:** (1) (a)+(c) multi-start; (2) ring torsions keep v1's ring
+branch but **per torsion, not per molecule**, plus warm start; (3) warm start
+(15 deg steps, OpenMM restraints on all `d`) as an *extra member of the
+multi-start set, never a replacement* - it is the only thing that reaches
+targets a fresh embed cannot (+48 percentage points of the ring grid) and the
+only way to stay inside the reference optimizer's pull range at high `d`;
+(4) failure is a logged `SamplePoint(ok=False, reason=...)`, never a retry.
+
+**`FixInternals` cannot drive.** Its usable pull range is **45 deg at `d=2` and
+30 deg at `d=3`**; beyond that it fails with `constraint_shake_failed` on the
+first optimizer step. The generator *must* land on the target. Worse, inside
+the range the starting offset still changes the answer (butanol from a 60 deg
+offset lands 0.87 kcal/mol lower), and at 45 deg on `d=3` it can return
+dihedrals correct to `1e-8` with an energy **62 kcal/mol too high** - caught
+only because `opt.run()` returned False. **Non-convergence must be a hard
+failure**, never a warning.
+
+Does the dev copy's 1D `sequential=True` warm start generalize? **Partly.** The
+mechanism transfers and is what kills hysteresis, but three things do not:
+there is no "previous point" (mean nearest-neighbour gap on a 15 deg grid:
+3.0 deg at `d=1` and `N=40` - literally the adjacent node, which is why 1D
+works - but 25.0 at `d=2`, **48.8 at `d=3`** falling only to 33.5 by `N=120`,
+and 67.2 at `d=4`; at `d=3` that is already outside the 30 deg pull range, so a
+single snap-to-target must become a multi-step driven path); a sparse n-D sample
+inherits a *tree* of branches rooted at its first points rather than one
+continuous path, so "adiabatic" is not well defined; and the 1D safeguard
+becomes an n-D liability - in 1D the error it prevents is a visible spike, in
+n-D it is a smooth, invisible, target-dependent offset.
 
 ---
 
@@ -495,6 +565,25 @@ Two fixes relative to v1, both of which affect the fitted numbers:
    is evaluated on the same unconstrained-X-H surface as the reference.
 
 Achieved angles are measured and stored on both sides.
+
+**A silent-failure class found in Phase 1, which production code must guard.**
+A diverging SHAKE iteration inside `FixInternals` **does not raise**: ASE emits
+a `RuntimeWarning: overflow`, continues with NaN coordinates, and because
+`nan > tol` is `False` the optimizer reports success. The point then arrives
+with `ok=True` and a NaN energy. This was hit for real on the ring system.
+`reference.py` and `mm.py` must both assert finite coordinates and finite
+energies after every optimization and fail the point loudly otherwise.
+
+**v1's position constraints measurably hurt acyclic systems** (`delta` p95 1.69
+vs 1.50, and 3.70 vs 2.78) and are therefore **off by default**, enabled only
+for ring torsions.
+
+**The MM side has its own hysteresis, and it is larger than the reference
+side's.** At `d=3`, warm start shows `E_ref` hysteresis 0.001 but `E_MM`
+hysteresis **2.70 at p95**, giving 1.06 kcal/mol in `delta`. Reference-degenerate
+geometries relax to different minima on the *zeroed-torsion* MM surface, which
+is a surface with less structure to hold them. Independent relaxation (the
+§11.1 default) does not address this, so it is flagged for Phase 3.
 
 ### 6.1 The type-level zeroing invariant (cross-module, currently unchecked)
 
@@ -706,10 +795,30 @@ Optional and not yet installed: `geometric`, `torsiondrive` (Agent A, benchmark
    reached, the surface is multi-valued and the fit is corrupted. Agent A
    quantifies it; the warm-start strategy is the most exposed and multi-start
    is the mitigation.
-3. **Ring torsions for `d > 1`.** v1 has a ring path for one dihedral. Driving
-   two coupled torsions inside the same ring is geometrically over-constrained;
-   the plan is to detect it and refuse rather than produce nonsense. What v1's
-   ring path needs for `d > 1` is an explicit Agent A question.
+3. **Ring torsions for `d > 1`. RESOLVED: two fitted torsions in one ring are
+   REFUSED.** Confirmed on four independent lines of evidence. Unrestrained
+   (600 MMFF conformers) the pair occupies **16 of 144 bins = 11% of the 2D
+   torus**, in isolated clusters, and the six ring torsions need only 4 of 12
+   cos/sin directions for 95% of the variance. Ring size does not rescue it:
+   cyclohexane 5.6%, cycloheptane 11.8%, **Z-cyclooctene (v1's own ring test
+   case) 12.5%**, cyclooctane 16.7%, cyclododecane 53.5% (41.7% within 10
+   kcal/mol). Driving one ring torsion gives max `|corr|` 0.83 with another and
+   a worst miss of 75 deg - and past 90 deg the `1-cos` restraint is
+   *stationary*, so the point is simply lost. Under forcing, 12.5% (v1 path) to
+   31% (warm start) of the grid is reachable, spanning **54-70 kcal/mol**. v1's
+   cyclooctene test shows its ring path *runs*; it does not show the 2D surface
+   exists. So: refuse when `>= 2` fitted torsions share an SSSR ring.
+   **One** endocyclic torsion per ring is supported, and requires warm start, a
+   reachability pre-scan, and `energy_cap` (the reachable set spans 88 kcal/mol
+   on cyclohexylmethanol, so a cap is mandatory, not optional). Mixed
+   exocyclic+endocyclic works but barely: on a 30 deg 144-node grid v1's ring
+   path reaches 33% versus **81%** for warm start. What v1's ring path needs for
+   `d > 1`: per-torsion ring detection rather than one per-molecule flag; a
+   rethought position-constraint split (v1's strict `(0.05, 200)` on non-ring
+   atoms pins an acyclic driven torsion's terminals so the ring cannot relax
+   against it); a **verification step**, since v1 writes the output file whether
+   or not the ring dihedral reached the target; and a reachability pre-scan with
+   explicit refusal.
 4. **`nmax` and transferability.** The default `gaff` basis with free phase
    gives 10 parameters per quartet. That fits well and transfers poorly across
    stereoisomers; `phase_mode="symmetric"` (5 per quartet) is the transferable
