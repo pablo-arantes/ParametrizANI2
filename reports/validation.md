@@ -845,3 +845,112 @@ Without new chemistry I can say only:
 This is the one item of my brief handed back unfinished. It affects no number in
 this report, because every ground-truth system is acyclic and was generated
 with position constraints effectively off.
+
+---
+
+## 6. What is established, and what is not
+
+### Established
+
+1. **The `d = 1` v1 regression.** Exact in the fitted coefficients, 1.8e-15
+   worst case in derived quantities, against a frozen baseline, the live
+   installed v1, and an independent re-derivation, on four data sets. The
+   phase-convention equivalence is confirmed and its single point of failure
+   pinned by a test.
+2. **The frcmod export path is faithful to 6e-05 kcal/mol** on both molecules —
+   800x inside the 0.05 kcal/mol target. `PN` signs, `IDIVF`, explicit specific
+   zero lines, type-level zeroing and `tleap` all behave. `E_fit - E_amber` is
+   constant to 1e-11, exactly as DESIGN 3.3 says.
+3. **The DESIGN 6.1 zeroing invariant holds**, per torsion term, on all three
+   molecules in the default path — and the key-set formulation is proven too
+   weak (butanol 9 terms, butane 18 terms escape it).
+4. **Beating default GAFF2 costs a number of points exactly linear in `d`**:
+   `2*d*nmax` = 20 and 30, which is the thesis's hard minimum, reached by the
+   median run at the very first fit. 160/160 runs beat GAFF2 by `4*d*nmax`.
+5. **The joint fit beats `d` separate 1-D fits at equal cost**, on both
+   molecules, in both design modes, by +0.09 to +1.8 kcal/mol, with 95-100% of
+   draws winning.
+6. **`sobol` beats `grid-random`** everywhere, by 20-30% in points and with far
+   fewer non-converging runs at `d=3`.
+7. **No silent failures in the fitting path.** Failed points are excluded and
+   counted exactly; nothing non-finite reaches a design matrix; export
+   conventions hold.
+
+### Established as *negative* or *corrective* results
+
+8. **"Roughly linear in `d`" is false for the full-grid-quality criterion.**
+   Reaching 0.1 kcal/mol of the full-grid fit costs 3.9-6.2x more going from
+   `d=2` to `d=3`. Still far below the grid's 10.1x, so the method's advantage
+   is real and large — but it is sub-exponential, not linear.
+9. **DESIGN §1's "~100-120 points for `d=3`" is optimistic** by 1.2-2x
+   (`nominal`: 145-212) and by more than 2x (`shared`: 258-283, with most runs
+   not getting there within 302 points).
+10. **The shipped stopping rule never fires at `d = 3`** — 0/8 runs at every
+    `cv_tol` up to N = 360.
+11. **The <= 0.05 kcal/mol end-to-end target is unachievable for a re-minimized
+    energy**, by construction (0.371 / 0.687 kcal/mol, dominated by relaxation).
+    DESIGN §9 item 3 needs splitting into exportability and re-minimization.
+12. **`angles_instances` positional keying was a live silent-corruption bug**,
+    not merely a fallback hazard: a permuted same-length list took the true
+    error from 0.38 to 17.3 kcal/mol (butanol) and 1.97 to 67.0 (ccssco) while
+    the *training* RMSE went **down**. Now guarded.
+13. **The grids' instance list is the index-level set while zeroing is
+    type-level** — 18 vs 27 on butanol, 9 vs 27 on butane. Benign in practice
+    on these molecules (1.2e-03) only because the omitted instances are a
+    symmetric methyl.
+14. **DESIGN 5.1's "~0.03 kcal/mol" cost for `cv_tol = 0.05` understates the
+    shipped cost by 3-8x** (+0.097 at `d=2`, +0.218 at `d=3` in `shared` mode).
+15. **DESIGN §7's "5e-11"** is the rounding of its own printed baseline, not a
+    residual; and **DESIGN 6.1's "nothing checks this yet"** is out of date.
+16. **The invariant as written in DESIGN 6.1 and in my own brief is
+    incomplete**: `FrcmodUpdate.zeroed_quartets` excludes the fitted quartets,
+    so the comparison must be against the union with `fitted_quartets`.
+
+### Not established
+
+* **The gain in task 4 cannot be attributed to coupling specifically.** A joint
+  random sample both sees the coupling *and* covers the torus; this experiment
+  does not separate those, and the variance result suggests coverage does much
+  of the work. A joint fit restricted to the scan lines would separate them.
+* **DESIGN 5.2 option (i) is unverified at `d = 3`**, because the stopping rule
+  never fires there. At `d=2` it holds, with a margin 3x thinner than the
+  model the rule actually monitors.
+* **The three position-constraint modes are still unmeasured** (§5g). This is
+  the one brief item handed back unfinished.
+* **MM-side hysteresis** (Agent A's 1.06 kcal/mol at `d=3`) is not testable
+  from the grids, which have no path dependence by construction.
+* **Generality.** Everything here rests on **three small acyclic molecules**,
+  one of each `d`. No ring system, no charged species, no amide, no
+  stereocentre, and `d = 4` is untouched. `nmax`/transferability (DESIGN 11.4)
+  and the AIMNet2 unit bug (DESIGN 11.6) were out of scope.
+* **The stored butanol `E_MM` and `geom_mm` are mutually inconsistent** by
+  0.134 kcal/mol and I did not determine why. It does not affect the staged
+  results, which re-evaluate `E_MM`, but it means the grids should ship their
+  prmtop.
+
+### Reproducing this report
+
+```bash
+PY=/Users/pabloarantes/miniforge3/envs/parametrizani_package/bin/python
+$PY benchmarks/validation/v1_regression.py     --json reports/data/v1_regression.json
+$PY benchmarks/validation/zeroing.py           --json reports/data/zeroing_audit.json
+$PY benchmarks/validation/instance_keying.py   --json reports/data/instance_keying.json
+$PY benchmarks/validation/convergence.py --molecule butanol --runs 20 --n-max 200 \
+      --json reports/data/convergence_butanol.json
+$PY benchmarks/validation/convergence.py --molecule ccssco  --runs 20 --n-max 300 \
+      --json reports/data/convergence_ccssco.json
+$PY benchmarks/validation/summarize_convergence.py --json reports/data/convergence_summary.json
+$PY benchmarks/validation/joint_vs_separate.py --molecule butanol \
+      --json reports/data/joint_vs_separate_butanol.json
+$PY benchmarks/validation/joint_vs_separate.py --molecule ccssco --max-slices 200 \
+      --json reports/data/joint_vs_separate_ccssco.json
+$PY benchmarks/validation/stopping.py --molecule butanol --runs 10 --n-max 320 \
+      --json reports/data/stopping_butanol.json
+$PY benchmarks/validation/stopping.py --molecule ccssco  --runs 8  --n-max 360 \
+      --json reports/data/stopping_ccssco.json
+$PY benchmarks/validation/end_to_end.py --molecule butanol --n-heldout 150 \
+      --json reports/data/end_to_end.json
+$PY benchmarks/validation/audit.py             --json reports/data/audit.json
+$PY benchmarks/validation/figures.py
+$PY -m pytest tests/ -q          # 591 pass
+```
