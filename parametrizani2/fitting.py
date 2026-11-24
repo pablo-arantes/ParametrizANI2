@@ -548,11 +548,19 @@ def _verify_instance_keying(
     (a) and (b) alone leave a gap, and it is not a small one: a permutation
     that keeps every *driven* position in place and only moves the
     **non-driven** instances passes them silently.  Measured on the committed
-    1-butanol grid (18 instances, driven at positions 0 and 9, the other 16
-    permuted): the true full-grid RMSE goes from **0.376 to 24.20 kcal/mol**
-    while the *training* RMSE moves by +0.042, the driven ``c3-c3-c3-c3`` set
-    comes out empty, and ``hc-c3-c3-oh`` acquires a 14.3 kcal/mol ``n = 1``
-    term.  That is what (c) closes.
+    grids:
+
+    * 1-butanol (18 instances, driven at positions 0 and 9, the other 16
+      permuted) -- true full-grid RMSE **0.376 -> 24.20 kcal/mol** while the
+      *training* RMSE moves by +0.042; the driven ``c3-c3-c3-c3`` set comes
+      out empty and ``hc-c3-c3-oh`` acquires a 14.3 kcal/mol ``n = 1`` term;
+    * CH3CH2SSCH2OH (7 instances, only **four** of them non-driven) --
+      **2.37 -> 134.83 kcal/mol** with a training RMSE that does not move at
+      all, to four decimals.
+
+    That is what (c) closes.  A permutation *within* one quartet key is
+    genuinely harmless, because those instances enter the design matrix as a
+    sum; it is a swap across keys that does the damage.
 
     When (c) cannot be run -- no stored geometry on any point -- the gap is
     **reported** (returned as a note, which ``build_fit_data`` puts into
@@ -770,7 +778,8 @@ def _verify_instance_keying_against_geometry(
             "place passes every other check and is still catastrophic: "
             "measured on the 1-butanol grid, the true full-grid RMSE goes "
             "from 0.376 to 24.20 kcal/mol while the training RMSE moves by "
-            "+0.042.\n"
+            "+0.042; on CH3CH2SSCH2OH, from 2.37 to 134.83 with a training "
+            "RMSE that does not move at all.\n"
             "Pass the instance list that produced the points (a PointStore "
             "records it in meta['instances']), or refit with "
             "design_mode='nominal'."
@@ -788,10 +797,10 @@ def _verify_instance_keying_against_geometry(
             "taken on trust from its position in the list. A permutation that "
             "leaves the driven positions in place is undetectable this way, "
             "and it is not benign - on 1-butanol it takes the true full-grid "
-            "RMSE from 0.376 to 24.20 kcal/mol with the training RMSE "
-            "essentially unchanged (DESIGN 5.2). Keep the geometries (a "
-            "PointStore opened with load_geometries=True) to get the full "
-            "check."
+            "RMSE from 0.376 to 24.20 kcal/mol, and on CH3CH2SSCH2OH from "
+            "2.37 to 134.83, with the training RMSE essentially unchanged "
+            "(DESIGN 5.2). Keep the geometries (a PointStore opened with "
+            "load_geometries=True) to get the full check."
         )
         notes.append(note)
         logger.warning("%s", note)

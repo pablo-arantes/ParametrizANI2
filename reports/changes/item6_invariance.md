@@ -7,22 +7,22 @@ Env: `/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python`
 (the dedicated clone described in `ENV.md`; AmberTools 24.8, OpenMM 8.5.1,
 ParmEd 4.3.1, NumPy 2.4.6). Nothing was installed into any env.
 
-New tests: `tests/test_validation_invariance.py` -- 36 test functions, 39
-collected items (three parametrizations). The AmberTools / OpenMM / ParmEd ones
+New tests: `tests/test_validation_invariance.py` -- 36 test functions, 40
+collected items (four parametrizations). The AmberTools / OpenMM / ParmEd ones
 carry `needs_ambertools` / `needs_openmm` and skip cleanly; the grid ones skip
 when the committed NPZs are absent.
 
 ```bash
 PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python
-$PY -m pytest -q                                    # 610 passed, 20 skipped
-$PY -m pytest -q tests/test_validation_invariance.py # 39 passed
+$PY -m pytest -q                                    # 611 passed, 20 skipped
+$PY -m pytest -q tests/test_validation_invariance.py # 40 passed
 $PY -m pytest -q tests/test_validation_invariance.py -m 'not needs_ambertools'
-                                                    # 30 passed, 9 deselected
+                                                    # 31 passed, 9 deselected
 $PY -m pytest -q tests/test_v1_regression.py tests/test_validation_v1_regression.py
 ```
 
-Baseline before any change: **571 passed, 20 skipped**. After: **610 passed,
-20 skipped** (571 + 39 new items). No test was weakened, skipped or deleted. The
+Baseline before any change: **571 passed, 20 skipped**. After: **611 passed,
+20 skipped** (571 + 40 new items). No test was weakened, skipped or deleted. The
 `d = 1` v1 regression is untouched (single parameter set, so every ordering
 change below is a no-op there) and still exact.
 
@@ -41,7 +41,7 @@ change below is a no-op there) and still exact.
 | 7 | **0- vs 1-based across RDKit / mol2 / prmtop / ASE** | **holds** | mol2 is the only 1-based source and is converted at the one place that reads it; `read_prmtop_atom_types`, ParmEd `atom.idx`, OpenMM `atom.index`, RDKit `GetIdx`, ASE `FixInternals` are all 0-based and agree atom for atom through `antechamber` + `tleap`. The 1-based spelling of a torsion is refused, not shifted |
 | 8 | **wildcard precedence in tleap** on a molecule where GAFF2 has a specific entry | **holds for the shipped default**; non-default **documented as unsafe** | with `zero_wildcards=True` nothing leaks past the zeroing even against a deliberately loud `X -c3-c3-X 9 9.900`; with `False` it leaks (new warning + two new tests) |
 | 9 | **proper vs improper** (central atom third) | **holds** | an IMPROPER record spelling a proper quartet does not suppress the proper zero (`update_frcmod` reads only `DIHE`), the improper line survives byte-for-byte, and through `parmchk2` + `tleap` on NMF the propers on the fitted bond come back zeroed while both impropers keep their force constants |
-| 10 | **`angles_instances` positional keying**, beyond the shipped guard | **FIXED** (the documented residual gap) | a permutation that leaves every *driven* position in place passed the guard silently and is **not** benign: 1-butanol true full-grid RMSE **0.376 -> 24.20 kcal/mol** with the training RMSE moving +0.042 |
+| 10 | **`angles_instances` positional keying**, beyond the shipped guard | **FIXED** (the documented residual gap) | a permutation that leaves every *driven* position in place passed the guard silently and is **not** benign: 1-butanol true full-grid RMSE **0.376 -> 24.20 kcal/mol** (training +0.042), CH3CH2SSCH2OH **2.37 -> 134.83** (training unchanged to 4 decimals) |
 | 11 | **`angle_source` honoured in `shared` mode** | **FIXED** | `'target'` was accepted and silently served the MM-measured instance angles; `'ref'` raised a misleading `InstanceKeyingError` blaming the instance list |
 | 12 | exported `PHASE` inside the documented `[0, 360)` | **FIXED** | a term whose sine coefficient is numerically `-0` was written `360.0000`, and which of `+0`/`-0` came out depended on the atom numbering, so the shipped file was not reproducible |
 | 13 | `verify_frcmod_round_trip` does not cry wolf | **FIXED** | reported `expected 1 term(s), found 2 - check the PN signs` on a round trip whose `PK` and `PHASE` were **exact**, because `tleap` appends the zeroed wildcard as an extra `PK = 0` term |
@@ -116,19 +116,27 @@ committed grids with `verify_instance_keying="off"`, 160 training points
 (`default_rng(0)`), only the **non-driven** positions permuted
 (`default_rng(1)`), every driven position left exactly in place:
 
-| molecule | instances | driven positions | training RMSE | **true full-grid RMSE** | worst \|dPK\| |
-|---|---|---|---|---|---|
-| 1-butanol | 18 | 0, 9 | 0.3387 -> 0.3805 (**+0.042**) | **0.3764 -> 24.1997** | 14.28 kcal/mol |
-| butane | 9 | 0 | 0.0094 -> 0.0158 | 0.0094 -> 0.0585 | 116.86 kcal/mol |
-| CH3CH2SSCH2OH | 7 | 0, 3, 4 | 1.4475 -> 1.4475 | 2.3733 -> 2.3733 | 0.0000 |
+| molecule | instances | non-driven | driven positions | training RMSE | **true full-grid RMSE** | worst \|dPK\| |
+|---|---|---|---|---|---|---|
+| 1-butanol | 18 | 16 | 0, 9 | 0.3387 -> 0.3805 (**+0.042**) | **0.3764 -> 24.1997** | 14.28 |
+| CH3CH2SSCH2OH | 7 | **4** | 0, 3, 4 | 1.4475 -> **1.4475** | **2.3733 -> 134.8275** | 128.60 |
+| butane | 9 | 8 | 0 | 0.0094 -> 0.0158 | 0.0094 -> 0.0585 | 116.86 |
 
-Same signature as the Phase 3 finding: the training RMSE barely moves. On
-butanol the driven `c3-c3-c3-c3` loses its parameters entirely and
-`hc-c3-c3-oh` acquires a 14.3 kcal/mol `n = 1` term. ccssco happens to be
-immune to **this** permutation (its four non-driven positions permute within
-one key); a suite that only tested ccssco would have concluded the guard was
-complete - the same trap `test_index_level_zeroing_is_harmless_only_when_each_bond_is_unique`
-already records for the zeroing invariant.
+Same signature as the Phase 3 finding, and worse: on ccssco the training RMSE
+does not move **at all**, to four decimals, while the true error is 57x the
+correct fit's. On butanol the driven `c3-c3-c3-c3` loses its parameters
+entirely and `hc-c3-c3-oh` acquires a 14.3 kcal/mol `n = 1` term. ccssco has
+only **four** non-driven instances, so a short instance list is not a safe one.
+
+A permutation **within** one quartet key is genuinely harmless - those
+instances enter the design matrix as a sum - so a test must use a permutation
+that moves an instance **across** keys or it proves nothing. My first
+measurement of ccssco used `default_rng(1)` and reported 2.3733 -> 2.3733,
+i.e. no damage; that permutation turned out to be the **identity** on ccssco's
+four free positions. `_non_driven_permutation` in the test now rejects the
+identity and any within-key-only permutation, and the corrected number is the
+largest in this fragment. Recorded here because the first version of this row
+said ccssco was immune, and it is not.
 
 Fix: a third check that uses no positional convention at all. When the point
 carries the geometry the angles were measured on (`geom_mm`, or `geom_ref` for
@@ -141,8 +149,8 @@ exact check.
 
 When the check cannot run - no geometry on any point - the gap is **reported**
 instead of being silent: a note in `FitData.notes`, hence in
-`FitResult.warnings` and the run record, plus a `logger.warning`, quoting the
-24.20 kcal/mol measurement. The `"raise"`/`"warn"`/`"off"` setting is
+`FitResult.warnings` and the run record, plus a `logger.warning`, quoting both
+measurements. The `"raise"`/`"warn"`/`"off"` setting is
 unchanged and the default still raises.
 
 *Not* fixed, and deliberately: `angles_instances` remains keyed by position.
@@ -303,8 +311,11 @@ and two logs of the same molecule disagreed. Now sorted.
   butanol `cv_tol = 0.05` floor (0.4225 -> 0.4252). Recorded above because it
   was my first fix and it was worse; the shipped driven-first order recovers
   the published number exactly.
-* `ccssco` shows **zero** damage from the non-driven permutation (B2). Reported
-  because it is the counterexample that makes a one-molecule check look clean.
+* My first `ccssco` measurement of B2 read "no damage" because the permutation
+  I drew was the identity. Corrected above: it is the **worst** of the three
+  systems (2.37 -> 134.83 kcal/mol with an unchanged training RMSE). Recorded
+  because a wrong "this molecule is immune" is exactly how the gap survived
+  Phase 3.
 * Butane's atom-relabelling damage (B1) was invisible in the **energy** of the
   training molecule (1.4e-14 kcal/mol). Only the exported parameters moved. If
   the audit's criterion is energy-on-the-fitted-molecule, B1 would read as a
@@ -317,7 +328,7 @@ parametrizani2/fitting.py    B1 B2 B3 B4 B5 B7(renderer)
 parametrizani2/topology.py   B6(warning+docs) B7 B8 B9
 parametrizani2/types.py      FitResult.instances_per_set
 parametrizani2/cli.py        load_geometries for a shared-mode refit
-tests/test_validation_invariance.py   new, 36 functions / 39 items
+tests/test_validation_invariance.py   new, 36 functions / 40 items
 ```
 
 No report under `reports/` other than this fragment was edited.

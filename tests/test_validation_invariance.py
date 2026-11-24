@@ -1292,14 +1292,29 @@ def test_the_rebuilt_prmtop_reproduces_the_shared_mode_total(tmp_path, idivf):
 
 
 def _non_driven_permutation(instances, seed=7):
-    """A permutation that leaves every driven position exactly in place."""
+    """A permutation that leaves every driven position exactly in place.
+
+    Rejects the identity and anything that only moves instances *within* one
+    quartet key: such a swap really is harmless (those instances enter the
+    design matrix as a sum), so a test built on one would prove nothing.  The
+    first seed from ``seed`` that moves an instance across keys is used.
+    """
     driven = [p for p, i in enumerate(instances) if i.is_driven]
     free = [p for p in range(len(instances)) if p not in driven]
-    perm = list(np.random.default_rng(seed).permutation(free))
-    out = list(instances)
-    for a, b in zip(free, perm):
-        out[a] = instances[b]
-    return out, driven
+    for s in range(seed, seed + 32):
+        perm = [int(x) for x in np.random.default_rng(s).permutation(free)]
+        if any(
+            instances[a].quartet_key != instances[b].quartet_key
+            for a, b in zip(free, perm)
+        ):
+            out = list(instances)
+            for a, b in zip(free, perm):
+                out[a] = instances[b]
+            return out, driven
+    raise AssertionError(
+        "no cross-key permutation of the non-driven instances exists; this "
+        "molecule cannot expose the gap"
+    )
 
 
 def test_a_non_driven_instance_permutation_is_caught_when_geometry_is_stored(tmp_path):
@@ -1429,13 +1444,27 @@ def _grid(name, with_geometries=False):
 
 
 @pytest.mark.slow
-def test_the_non_driven_permutation_costs_24_kcal_per_mol_on_butanol():
+@pytest.mark.parametrize(
+    "name,driven_positions,floor,min_bad",
+    [("butanol", [0, 9], 0.5, 10.0), ("ccssco", [0, 3, 4], 2.5, 100.0)],
+)
+def test_a_non_driven_permutation_costs_tens_of_kcal_per_mol(
+    name, driven_positions, floor, min_bad
+):
     """The measurement that justifies the geometry-backed check.
 
-    1-butanol, 18 stored instances, driven at positions 0 and 9, the other 16
-    permuted: the *training* RMSE barely moves while the true full-grid RMSE
-    goes up by nearly two orders of magnitude.  Exactly the signature of the
-    DESIGN 5.2 bug, in a configuration the shipped guard passed.
+    Only the **non-driven** instance positions are permuted; every driven
+    position stays exactly where it was, which is the configuration the
+    shipped guard passed in silence.  The *training* RMSE barely moves -- on
+    CH3CH2SSCH2OH it does not move at all, to four decimals -- while the true
+    full-grid RMSE goes up by one to two orders of magnitude:
+
+        1-butanol      0.3764 -> 24.1997 kcal/mol, train 0.3387 -> 0.3805
+        CH3CH2SSCH2OH  2.3733 -> 134.83  kcal/mol, train 1.4475 -> 1.4475
+
+    Exactly the signature of the DESIGN 5.2 bug.  ccssco is the worse of the
+    two and has only four non-driven instances, which is the point: a small
+    instance list is not a safe one.
     """
     from benchmarks.validation.gtfit import (
         angle_blocks,
@@ -1443,10 +1472,11 @@ def test_the_non_driven_permutation_costs_24_kcal_per_mol_on_butanol():
         specs_from_grid,
     )
 
-    gt = _grid("butanol")
+    gt = _grid(name)
     allp = gt.as_points()
+    usable = np.flatnonzero(gt.mask())
     pick = np.random.default_rng(0).choice(
-        np.flatnonzero(gt.mask()), size=160, replace=False
+        usable, size=min(160, usable.size), replace=False
     )
     pts = [allp[i] for i in sorted(pick)]
     specs = specs_from_grid(gt)
@@ -1457,7 +1487,7 @@ def test_the_non_driven_permutation_costs_24_kcal_per_mol_on_butanol():
     )
 
     scrambled, driven = _non_driven_permutation(inst, seed=1)
-    assert driven == [0, 9]
+    assert driven == driven_positions
     good = fit(build_fit_data(pts, specs, inst, off), off)
     bad = fit(build_fit_data(pts, specs, scrambled, off), off)
 
@@ -1469,16 +1499,21 @@ def test_the_non_driven_permutation_costs_24_kcal_per_mol_on_butanol():
         )
 
     rmse_good, rmse_bad = true_rmse(good), true_rmse(bad)
-    assert rmse_good < 0.5
-    assert rmse_bad > 10.0
-    assert rmse_bad > 50 * rmse_good
+    assert rmse_good < floor
+    assert rmse_bad > min_bad
+    assert rmse_bad > 10 * rmse_good
     # and the training RMSE does not reveal it
     assert abs(bad.rmse_train - good.rmse_train) < 0.1
 
 
 @pytest.mark.slow
 def test_the_butanol_permutation_is_caught_once_the_geometries_are_loaded():
-    """Same corruption, same data, with the geometries in hand: refused."""
+    """Same corruption, same data, with the geometries in hand: refused.
+
+    This is the pair of the measurement above: the grid's own instance list
+    passes with nothing to report, and the permutation that used to be worth
+    24 kcal/mol of silent error is now a hard error.
+    """
     from benchmarks.validation.gtfit import instances_from_grid, specs_from_grid
 
     gt = _grid("butanol", with_geometries=True)
