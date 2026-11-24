@@ -268,6 +268,145 @@ def test_rotamer_starts_seed_every_well_and_cycle_the_hydroxyl():
     assert set(counts.values()) == {3}
 
 
+def _write_fake_run(tmp_path, tag="TFAKE", n_frames=400, shift=25.0):
+    """A synthetic production run on disk: ANI-2x plus one shifted potential.
+
+    No backend involved.  ``ani2x`` samples three starting wells; ``gaff2``
+    samples the same three shifted by ``shift`` degrees, so the
+    cross-potential distance is real and the same-potential split-half null
+    is pure sampling noise.
+
+    The replica layout mirrors ``run.run_all``: replica ``v * n_starts + s``,
+    so **each velocity-seed half covers every start**.  That is what makes
+    the null a sampling-noise estimate rather than a comparison of different
+    starting rotamers -- if the halves had disjoint starts, the null would
+    come out at the maximum and the diagnostic would be worthless.
+    """
+    import json
+
+    rng = np.random.RandomState(4)
+    starts = [("anti", 180.0), ("gauche-", -60.0), ("gauche+", 60.0)]
+    arrays = {}
+    runs = []
+    replicas = []
+    for v in range(2):
+        for s, (label, centre) in enumerate(starts):
+            r = v * len(starts) + s
+            replicas.append(
+                {
+                    "replica": r,
+                    "start_label": label,
+                    "velocity_seed_index": v,
+                    "seed": 1000 + r,
+                    "start_info": {},
+                }
+            )
+            for pot, off in (("ani2x", 0.0), ("gaff2", shift)):
+                a = np.column_stack(
+                    [
+                        rng.normal(centre + off, 12.0, n_frames),
+                        rng.normal(60.0 + off, 12.0, n_frames),
+                    ]
+                )
+                arrays[f"angles_{pot}_r{r:02d}"] = a.astype(np.float32)
+                arrays[f"temperature_{pot}_r{r:02d}"] = np.full(
+                    n_frames, 300.0, dtype=np.float32
+                )
+                runs.append(
+                    {
+                        "potential": pot,
+                        "replica": r,
+                        "start_label": label,
+                        "seed": 1000 + r,
+                        "ok": True,
+                        "reason": "",
+                        "diagnostics": {"n_frames": n_frames},
+                        "wall_time": 1.0,
+                    }
+                )
+    # one leg that could not be integrated at all
+    runs.append(
+        {
+            "potential": "fitted",
+            "replica": 0,
+            "start_label": "start0",
+            "seed": 1000,
+            "ok": False,
+            "reason": "kinetic temperature 1e9 K ... cannot be integrated",
+            "diagnostics": {"n_frames": 1},
+            "wall_time": 0.1,
+        }
+    )
+    meta = {
+        "molecule": "butanol",
+        "potentials": ["ani2x", "gaff2", "fitted"],
+        "leg_descriptions": {"ani2x": "ref", "gaff2": "mm", "fitted": "mm"},
+        "settings": {
+            "temperature_K": 300.0,
+            "production_ps": 8.0,
+            "sample_interval_fs": 20.0,
+        },
+        "replicas": replicas,
+        "runs": runs,
+        "dihedral_labels": ["C-C-C-C", "C-C-C-O"],
+        "dihedrals": [[0, 1, 2, 3], [1, 2, 3, 4]],
+    }
+    np.savez_compressed(
+        str(tmp_path / f"md_populations_butanol_{tag}.npz"), **arrays
+    )
+    with open(tmp_path / f"md_populations_butanol_{tag}_runs.json", "w") as fh:
+        json.dump(meta, fh)
+    return tag
+
+
+def test_analyze_end_to_end_on_synthetic_runs(tmp_path):
+    """The whole analysis path, with no backend and no MD.
+
+    Checks the structure every number in the fragment is read out of, and
+    the one relationship the comparison depends on: a real difference
+    between two potentials must come out larger than the same-potential
+    split-half null.
+    """
+    tag = _write_fake_run(tmp_path)
+    res = analyze.analyze(tag, "butanol", str(tmp_path), with_grid=False)
+
+    # the leg that could not be integrated is reported, not dropped
+    assert res["integration_failures"]["fitted"]["n_failed"] == 1
+    assert "cannot be integrated" in (
+        res["integration_failures"]["fitted"]["reasons"][0]
+    )
+    assert res["per_potential"]["fitted"]["n_replicas_ok"] == 0
+    assert "fitted" not in res["maps"]
+
+    d = res["map_distances"]["gaff2_vs_ani2x"]
+    null = res["nulls"]["ani2x"]["jsd_bits"]
+    assert d["symmetric"] is True
+    assert d["jsd_bits"] > null, "a real difference must beat the null"
+    assert d["jsd_bits_jackknife"]["jackknife_se"] >= 0.0
+    assert set(d["jsd_bits_half_split"]["estimates"]) == {
+        "A0_vs_B0", "A0_vs_B1", "A1_vs_B0", "A1_vs_B1"
+    }
+    for lab in res["dihedral_labels"]:
+        assert 0.0 <= d[f"marginal_{lab}"]["jsd_bits"] <= 1.0
+
+    # populations, transitions and the convergence block are all populated
+    pops = res["per_potential"]["ani2x"]["well_populations"]["C-C-C-C"]
+    assert sum(v["mean_pct"] for v in pops.values()) == pytest.approx(100.0)
+    assert all(v["sem_pct"] >= 0.0 for v in pops.values())
+    assert "core_to_core_total" in res["per_potential"]["ani2x"]["transitions"][
+        "C-C-C-C"
+    ]
+    blocks = res["convergence"]["ani2x"]["blocks"]
+    assert [b["fraction"] for b in blocks] == [0.125, 0.25, 0.375, 0.5, 0.75]
+    # using more of each replica must not take the map further from the full map
+    assert blocks[-1]["jsd_bits_vs_full"] < blocks[0]["jsd_bits_vs_full"]
+
+    # the three starts occupy three cells of the 3x3 joint map, not nine, so
+    # the joint populations must be far from the uniform 1/9 seeding
+    bias = res["per_potential"]["ani2x"]["initialisation_bias"]
+    assert bias["tv_from_uniform_seeding"] > 0.3
+
+
 def test_initialisation_bias_is_zero_for_uniform_seeding():
     """The honesty metric: a perfectly non-ergodic run reports 1/9 per cell.
 
