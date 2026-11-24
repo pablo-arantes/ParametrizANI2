@@ -299,12 +299,35 @@ quartet the molecule actually contains** on that bond - v1's
 Supplying the `inventory` is what makes that set knowable; without it
 `update_frcmod` records a loud warning saying the zeroing is incomplete and why.
 
-Specific zeros *do* override `gaff2.dat`, and a leftover non-zero wildcard does
-**not** leak once every molecular quartet has one (verified: 0 residual
-non-zero `c3-c3` torsions in all three of wildcard-non-zero / wildcard-zeroed /
-no-wildcard). Matching wildcard lines are nevertheless zeroed in place as a
-second line of defence - and zeroed, never deleted, because deleting one could
-leave `tleap` with no parameter for a torsion at all.
+Specific zeros *do* override `gaff2.dat`. Matching wildcard lines are zeroed in
+place, and zeroed rather than deleted, because deleting one could leave `tleap`
+with no parameter for a torsion at all.
+
+> **CORRECTION (pre-audit, item 6).** This section previously claimed that "a
+> leftover non-zero wildcard does **not** leak once every molecular quartet has
+> one", and called the in-place wildcard zeroing a "second line of defence".
+> **Both statements are false.** `tleap`'s merge of a wildcard against a
+> specific entry is decided by **file order**, and `update_frcmod` writes its
+> lines in the losing position. With a baseline carrying
+> `X -c3-c3-X   9   9.900` and `zero_wildcards=False`, butane's
+> `c3-c3-c3-hc` and `hc-c3-c3-hc` come back from `tleap` carrying
+> **1.100 kcal/mol** (= `9.900 / 9`) *on top of* their explicit zero - so **26
+> of butane's 27 `c3-c3` terms keep GAFF torsion energy that `E_MM` had
+> removed**, which is precisely the DESIGN section 6.1 invariant being
+> violated.
+>
+> The original "0 residual non-zero `c3-c3` torsions" verification was run with
+> wildcards zeroed, i.e. in the default configuration, which is why it saw no
+> leak. **The in-place wildcard zeroing is load-bearing, not a backstop**, and
+> `zero_wildcards=False` produces a wrong force field on any baseline with a
+> non-zero wildcard on a fitted central bond.
+>
+> This is **not fixed**: reordering the file to win the merge would depend on
+> the same undocumented `tleap` behaviour, and refusing the flag outright would
+> break a documented option. `FrcmodUpdate.warnings` now carries a loud
+> quantified warning when `zero_wildcards=False` is used, and three tests pin
+> the default's safety, the leak itself, and its order-dependence. See
+> `reports/changes/item6_invariance.md`.
 
 The appended-rather-replaced behaviour in the last row above is also why
 `amber_torsion_parameter_sets` groups per 4-atom path first and **warns** when
