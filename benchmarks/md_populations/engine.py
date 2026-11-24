@@ -115,6 +115,12 @@ class MDSettings:
     def sample_every(self) -> int:
         return max(1, int(round(self.sample_interval_fs / self.timestep_fs)))
 
+    def as_kwargs(self) -> Dict[str, Any]:
+        """The constructor arguments, so a worker process can rebuild this."""
+        from dataclasses import asdict
+
+        return asdict(self)
+
     def as_dict(self) -> Dict[str, Any]:
         return {
             "temperature_K": self.temperature_K,
