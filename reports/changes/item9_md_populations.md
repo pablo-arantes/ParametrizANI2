@@ -1,35 +1,42 @@
 # Item 9 — MD populations, 1-butanol, gas phase
 
-**Lead finding, stated first because it is bad news: the force field the
+**Lead finding, stated first because it is the bad news: the force field the
 project currently treats as its reference cannot run molecular dynamics at
 all.** The consistent `shared` fit reaches a full-grid RMSE of **0.2158
-kcal/mol** against ANI-2x where default GAFF2 reaches 0.7615, and that number
-survives export (0.2381 on the rebuilt prmtop). But the exported force field
-destroys 1-butanol within the first 20 fs of 300 K Langevin dynamics — and it
-does so at a **1 K** target too, so this is not a thermostat or timestep
-problem. It has **no population map**, and the item's primary comparison is
-therefore impossible to make for the configuration it was supposed to be made
-for.
+kcal/mol** against ANI-2x where default GAFF2 reaches **0.7615**, and that
+accuracy survives export (0.2381 on the rebuilt prmtop). But the exported
+force field destroys 1-butanol inside the first 20 fs of 300 K Langevin
+dynamics, and it does so at a **1 K** target as well — so this is neither a
+thermostat nor a timestep problem. **The primary leg of this item therefore
+has no population map**, and the comparison the item was written to make
+cannot be made in the configuration it was written for.
 
-**Second finding, which is the answer to the physics question the item
-asks:** on a converged, sampling-error-free population comparison — exact
-Boltzmann populations on the 576-node relaxed scan — **both fitted variants
-beat GAFF2 by a wide margin**. So the fitted *surface* does reproduce ANI-2x's
-conformer populations better than GAFF2 does. It is the *exported force field*
-of the reference configuration that is unusable, not the fit's torsion
-profile.
+**Second finding, which is the answer to the physics question:** on a
+converged, sampling-error-free population comparison — exact Boltzmann
+populations on the 576-node relaxed scan — **both fitted variants beat GAFF2
+by a wide margin.** So the fitted torsion *surface* does reproduce ANI-2x's
+conformer populations better than GAFF2's does. It is the exported *force
+field* of the reference configuration that is unusable, not the torsion
+profile it encodes.
 
-**Third finding: the MD at 300 K is not converged, and the fragment says so
-rather than quoting its populations as if they were.** Numbers and evidence in
-section 5.
+**Third finding: the 300 K MD is not converged, and this fragment reports it
+as under-sampled rather than quoting its populations as measurements.**
+Evidence in section 5.
 
-<!-- PLACEHOLDER: numbers filled in after the production runs -->
+**Nothing previously published moved.** Item 9 was listed as NOT DONE in
+`reports/CHANGES_PRE_AUDIT.md` section 4, so there are no old numbers to
+supersede. What this adds is a caveat on numbers that stay exactly as they
+are — section 7.
 
-## Env and reproduction
+---
+
+## 1. Env and reproduction
 
 Env `/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python` (the
-dedicated clone in `ENV.md`). **Nothing installed into any env.** CPU only,
-`torch.set_num_threads(1)` in every worker, 3 workers, every seed fixed.
+dedicated clone described in `ENV.md`). **Nothing was installed into any
+env.** CPU only, `torch.set_num_threads(1)` in every worker, **3 workers**,
+every seed fixed. OpenMM 8.5.1, ASE 3.28.0, TorchANI 2.8.0 (ANI-2x,
+float64), AmberTools 24.8, ParmEd 4.3.1.
 
 ```bash
 PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python
@@ -37,18 +44,19 @@ MD=benchmarks/md_populations
 
 # 1. fit the rebuilt butanol grid in the reference configuration and export it
 #    through update_frcmod + generate_amber; verifies the round trip and
-#    re-scores the rebuilt prmtop at all 576 stored geometries. ~2 min.
-$PY $MD/forcefield.py --molecule butanol \
-      --json reports/data/md_populations_butanol_forcefields.json
+#    re-scores the rebuilt prmtop at all 576 stored geometries.  ~2 min.
+$PY $MD/forcefield.py --molecule butanol
 
-# 2. the mechanism: forces at the geometries the fit was trained on. ~1 min.
+# 2. the mechanism: forces, cancellation ratio and instance offsets at the
+#    geometries the fit was trained on.  ~10 s / ~1 min / ~8 min.
+$PY $MD/forces.py --molecule butane
 $PY $MD/forces.py --molecule butanol
+$PY $MD/forces.py --molecule ccssco
 
-# 3. the two stability probes (minimization, temperature ladder). ~1 min.
-$PY $MD/stability.py --molecule butanol
+# 3. the stability probes: minimization and the temperature ladder.  ~1 min each.
+for m in butane butanol ccssco; do $PY $MD/stability.py --molecule $m; done
 
 # 4. the production runs: 18 replicas x 4 potentials per temperature.
-#    ~2 h and ~1 h wall at 3 workers, ANI-2x being the whole cost.
 $PY $MD/run.py --temperature 300 --production-ps 30 --equilibration-ps 5 \
       --velocity-seeds 2 --workers 3
 $PY $MD/run.py --temperature 500 --production-ps 15 --equilibration-ps 5 \
@@ -62,6 +70,284 @@ $PY $MD/figures.py --tags T300 T500
 $PY -m pytest -q
 ```
 
-Everything is seeded: ETKDG start seeds `1700 + k` for rotamer start `k`,
-Langevin seed `20251124 + 1000 * replica`, and the two fits are deterministic
+Seeds: ETKDG start seed `1700 + k` for rotamer start `k`; Langevin seed
+`20251124 + 1000 * replica`; both fits deterministic
 (`FitSettings.random_state = 0`).
+
+Code: `benchmarks/md_populations/{forcefield,engine,forces,stability,run,analyze,figures}.py`.
+Data: `reports/data/md_populations_*.json`, `reports/data/md_populations_butanol_T*.npz`.
+Tests: `tests/test_md_populations.py` (30 tests).
+
+---
+
+## 2. The force field under test, and what was checked before testing it
+
+The point of going through the files rather than applying an in-memory
+correction is that **the thing under test is the force field the package
+actually ships**. The fitted parameter sets go through
+`topology.update_frcmod` + `topology.generate_amber`, so the dropped global
+constant, the `PN` signs, the wildcard-versus-specific merge and the zeroing
+are all inside the loop. The exported frcmod is committed at
+`benchmarks/md_populations/exported/butanol_fitted.frcmod`.
+
+| leg | what it is | frcmod |
+|---|---|---|
+| `gaff2` | the **unmodified** GAFF2 topology the grid was generated against | `benchmarks/ground_truth/work/butanol/butanol.frcmod` |
+| `fitted` | **the reference configuration**: consistent `shared` fit, type-level zeroing + type-level instance list | `exported/butanol_fitted.frcmod` |
+| `fitted_nominal` | the same grid in `nominal` design mode. **Not the project's reference configuration**; present only because the reference export is not integrable | `exported/butanol_fitted_nominal.frcmod` |
+| `ani2x` | the reference itself, TorchANI ANI-2x, float64, CPU | — |
+
+Both MM legs share the same mol2, the same AM1-BCC charges and the same
+Lennard-Jones parameters. **Only the torsion terms on the driven central type
+bonds differ.**
+
+Checks run before the MD driver saw a topology:
+
+| check | `fitted` | `fitted_nominal` |
+|---|---|---|
+| `verify_frcmod_round_trip` (frcmod **and** rebuilt prmtop) | ok | ok |
+| export loss: analytic fit vs single point on the rebuilt prmtop, 576 nodes, mean-centred | 0.1260 | 0.1280 |
+| RMSE vs ANI-2x, analytic | **0.2158** | 0.3567 |
+| RMSE vs ANI-2x, **on the rebuilt prmtop** | **0.2381** | 0.3304 |
+| GAFF2 for comparison | 0.7615 | 0.7615 |
+
+So the export is faithful (it reproduces the known 0.126 kcal/mol export
+loss) and the fitted topology really is 3.2x closer to ANI-2x in energy than
+default GAFF2. Nothing below is an export bug.
+
+### Method: gas phase, stated explicitly
+
+* No periodic box (`generate_amber`'s default), so
+  `AmberPrmtopFile.createSystem` gives `NonbondedForce` with
+  **`NoCutoff`** — every pair interacts, no cutoff, no switching function, no
+  reaction field, no PME. This is **read back off the built `System`** at run
+  time and asserted in `tests/test_md_populations.py`, not assumed.
+* `constraints=None`, `rigidWater=False`, `removeCMMotion=False`: **no
+  constraints at all**, so X-H stays flexible, which is what makes the MM
+  surface comparable with the reference surface (DESIGN 6) and what sets the
+  timestep.
+* 1-4 scaling as the prmtop carries it (GAFF2: SCEE 1.2, SCNB 2.0), identical
+  in both MM legs.
+* ANI-2x has no explicit nonbonded terms; it is a neural network potential
+  evaluated on the whole 15-atom molecule.
+
+### Method: one integrator, three potentials
+
+The requirement is the same temperature, timestep, integrator and seed for
+every leg. OpenMM's `LangevinMiddleIntegrator` and ASE's `Langevin` are
+different integrators with different splittings and different random
+streams, so running the MM legs in OpenMM and ANI-2x in ASE would have
+confounded the potential with the propagator. Instead there is exactly one
+propagator, `ase.md.langevin.Langevin`, and the MM legs reach it through
+`engine.OpenMMCalculator`, a thin ASE calculator over an OpenMM `Context`.
+**The only thing that differs between legs is the potential energy
+function.** Its eV conversion is tested against `mm.py`'s own energy and its
+forces against a central difference.
+
+| setting | value |
+|---|---|
+| integrator | `ase.md.langevin.Langevin`, `fixcm=False` |
+| temperature | 300 K (primary), 500 K (ergodicity probe) |
+| timestep | 1 fs |
+| friction | 1 ps<sup>-1</sup> |
+| dof | 3N = 45 (no constraints, no COM removal) |
+| replicas | 9 rotamer starts x 2 velocity seeds = **18** |
+| per replica | 5 ps equilibration discarded + 30 ps (300 K) / 15 ps (500 K) production |
+| frames | every 20 fs |
+| seeds | `20251124 + 1000 * replica` |
+
+Two protocol facts were **measured rather than assumed**:
+
+* **`fixcm=True` was costing 15% of the temperature.** ASE 3.28 deprecates it
+  with the note that it "does not strictly sample the correct NVT
+  distribution ... more pronounced for small systems", and on 15 atoms the
+  measured mean kinetic temperature was **344 K for a 300 K target**, at both
+  1.0 and 0.5 fs and at every friction tried. With `fixcm=False` and no
+  `Stationary`/`ZeroRotation` the same run gives **294.6 K**. A dihedral is
+  invariant under rigid translation and rotation, so leaving both free costs
+  the observable nothing and makes 3N the right dof count.
+* **1 fs is justified by an NVE drift probe** (`engine.energy_drift`): a
+  Langevin thermostat hides integration error by construction, so the
+  timestep is checked without one. Velocity-Verlet, no constraints, 0.8 ps:
+  total-energy range **0.55 kcal/mol** for the whole molecule and drift
+  **0.0049-0.0055 kcal/mol/ps/atom** for `gaff2`, `fitted_nominal` and
+  ANI-2x alike; halving to 0.5 fs reduces the range to 0.13-0.19 kcal/mol,
+  i.e. the expected O(dt^2).
+* **Friction was chosen for crossing rate**, which Langevin friction is
+  allowed to affect (it does not change the equilibrium distribution, only
+  the kinetics). Measured on the cheap GAFF2 leg over 9 x 30 ps, well changes
+  per nanosecond: 300 K gives 37 / 70 (C-C-C-C / C-C-C-O) at 1 ps<sup>-1</sup>,
+  30 / 52 at 5 ps<sup>-1</sup> and 4 / 33 at 20 ps<sup>-1</sup>; so 1 ps<sup>-1</sup>
+  it is.
+
+---
+
+## 3. The lead finding: the reference export is not integrable
+
+### 3.1 What happens
+
+300 K Langevin, 1 fs, from a geometry whose two driven torsions are at
+(180, 180) deg to 1.3e-09 deg:
+
+| | t = 0 | t = 15 fs | t = 42 fs |
+|---|---|---|---|
+| kinetic temperature | 351 K | 1e12 K | — |
+| max atomic force | 154 kcal/mol/A | 1e7 kcal/mol/A | — |
+| longest bond | 1.53 A | — | 8.4e5 A |
+| C-C-C / C-C-O angles | 112 / 109 deg | collapsing to 0 and 180 deg | — |
+
+All **18 of 18** replicas failed at 300 K, every one inside the first
+recorded frame (20 fs). `engine.run_replica` reports this as `ok=False` with
+the step and the temperature rather than returning a trajectory; the
+production JSON carries the reasons. Figure:
+`reports/figures/md_populations_butanol_blowup.png`.
+
+### 3.2 It is not thermal, and it is not the timestep
+
+A Langevin temperature ladder, judged against **one absolute 6,000 K cap** at
+every target (a cap relative to the target would be 20 K at a 1 K target and
+would condemn any potential with a non-zero starting gradient). Maximum
+kinetic temperature reached, K:
+
+| target | 1 K | 10 K | 30 K | 100 K | 200 K | 300 K | verdict |
+|---|---|---|---|---|---|---|---|
+| `gaff2` | 6.8 | 17 | 43 | 136 | 285 | 426 | ok |
+| **`fitted`** | **3.1e8** | **1.3e8** | **7.1e10** | **5.8e11** | **7.4e10** | **4.6e11** | **fails at every target** |
+| `fitted_nominal` | 6.3 | 16 | 42 | 132 | 277 | 462 | ok |
+
+Failing at a **1 K** target settles it: there is no temperature at which this
+force field does molecular dynamics of 1-butanol. Halving the timestep to
+0.5 fs does not help either (NVE total-energy range 6.7e14 kcal/mol at 0.5 fs
+against 1.4e17 at 1 fs — smaller, and both meaningless).
+
+### 3.3 The geometries the fit was trained on are not stationary points
+
+L-BFGS from a stored relaxed grid geometry, `fmax = 0.05` eV/A, 500 steps:
+
+| leg | converged | steps | energy drop | final max force | still 1-butanol |
+|---|---|---|---|---|---|
+| `gaff2` | yes | 0 | 0.00 | 0.25 kcal/mol/A | yes |
+| **`fitted`** | **no** | 500 | **12,480 kcal/mol** | **2,243 kcal/mol/A** | yes (bonds to x1.19) |
+| `fitted_nominal` | yes | 0 | 0.00 | 0.19 kcal/mol/A | yes |
+
+---
+
+## 4. Why: a fit to energies never saw a gradient
+
+### 4.1 The measurement
+
+Forces evaluated at the **same 576 relaxed geometries the fit was trained
+on**, compared with ANI-2x's forces there. kcal/mol/A:
+
+| leg | E RMSE vs ANI | F RMS error vs ANI | F max error | max abs F | torsion-group F RMS | torsion-group F max |
+|---|---|---|---|---|---|---|
+| `gaff2` | 0.7615 | 5.40 | 30.38 | 13.84 | 0.51 | 2.91 |
+| **`fitted`** | **0.2158** | **17.77** | **198.15** | **209.32** | **17.53** | **201.18** |
+| `fitted_nominal` | 0.3567 | 5.48 | 28.46 | 23.45 | 1.20 | 11.43 |
+| ANI-2x itself | — | — | — | 30.52 (RMS 5.47) | — | — |
+
+So the reference fit **improves the energy RMSE 3.5x and makes the force
+error 3.3x worse**, with force components to 209 kcal/mol/A where ANI-2x's
+largest anywhere on the grid is 30.5. Evaluating OpenMM's
+`PeriodicTorsionForce` group on its own attributes essentially all of it to
+the exported torsion terms (17.53 of 17.77 RMS; 201.18 of 209.32 max) — 34x
+GAFF2's torsion force RMS and 69x its maximum. Nothing else in the topology
+differs.
+
+### 4.2 The cause, in four steps, each measured
+
+1. **The `shared` design matrix is near-collinear, for a geometric reason.**
+   On a central bond every torsion about it is the *same* dihedral shifted by
+   the substituent angle, which in the ideal tetrahedral limit is a multiple
+   of 120 deg. Two hydrogens at `phi +- 120` sum to `-cos(phi)`, exactly
+   anti-proportional to a one-instance `+cos(phi)` column. Measured on
+   butanol's C3-C4 bond, the nine torsions hold their 0 / +-120 deg offsets
+   to **1.2-4.3 deg sd** (max 8.0 deg) across all 576 nodes.
+2. **Least squares spends that freedom.** Condition number **5.29e4**
+   (butanol) and **9.17e5** (butane), against 1.03 and 1.02 for `nominal`.
+   Both are **formally full rank**, so no rank-deficiency warning fires and
+   `FitResult.warnings` is empty.
+3. **The exported parameters are kilocalorie-scale and nearly cancel.**
+   sum|PK| = 7,123.86 kcal/mol over 26 terms with max|PK| = **1,632.96**,
+   producing a total torsion correction whose range over the grid is
+   **6.83 kcal/mol** — a **cancellation ratio of 1,042.7x**. `nominal`:
+   sum|PK| = 4.26, max|PK| = 1.54, ratio **0.6x**.
+4. **Energies were fitted; gradients were not.** The energy is right at the
+   grid nodes by construction. The gradient residual is of order
+   `1,633 kcal/mol/rad x (a few degrees)`, which is the 201 kcal/mol/A
+   torsion force in 4.1. A 1,043x amplification factor applied to a
+   coordinate the fit never constrained.
+
+### 4.3 It generalises to all three grid molecules
+
+All three consistent `shared` exports were measured, not just butanol's.
+
+| molecule | d | `shared` RMSE | GAFF2 | cond | max&#124;PK&#124; | cancellation | F RMS err | ANI's own F RMS | GAFF2 F RMS err | torsion F max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| butane | 1 | **0.0092** | 0.0693 | 9.17e5 | 1,103.66 | 991x | **21.78** | 3.26 | 3.23 | 108.15 |
+| butanol | 2 | 0.2158 | 0.7615 | 5.29e4 | 1,632.96 | 1,043x | **17.77** | 5.47 | 5.40 | 201.18 |
+| ccssco | 3 | 1.5006 | 2.6769 | 176 | 75.46 | 18x | **28.48** | 7.10 | 6.93 | 198.93 |
+
+(forces in kcal/mol/A, at each grid's own relaxed geometries; GAFF2's
+torsion-group force maxima for comparison are 1.63, 2.91 and 9.38.)
+
+Every one of the three exports has a force error **3.3x to 6.7x larger than
+ANI-2x's own force RMS**, and torsion-group forces 20x to 69x GAFF2's. But
+integrability does **not** follow the force error:
+
+| molecule | minimization from a relaxed grid node | Langevin ladder, 1 K to 300 K |
+|---|---|---|
+| butane | **fails**: 500 steps, 24,561 kcal/mol downhill, **molecule broken** (bond x1.46) | **fails at every target** |
+| butanol | **fails**: 500 steps, 12,480 kcal/mol downhill, 2,243 kcal/mol/A left | **fails at every target** |
+| ccssco | converges in 109 steps, 131.9 kcal/mol downhill | runs, but **4x too hot** (1,830 K at a 300 K target) |
+
+**Stated plainly because the simple story does not hold:** the two molecules
+with ~1,000x cancellation ratios are destroyed, and the one at 18x is only
+degraded, so the *ratio* does predict the catastrophic failure. The *force
+error* does not — ccssco's is the largest of the three (28.48) and it is the
+one that still minimises. What separates them is whether the exported force
+field has a bound minimum near the fitted geometries at all, and that is a
+property the force-error magnitude alone does not determine. Why ccssco keeps
+one is not established here; it has different central bonds (C-S, S-S, C-O,
+whose substituent patterns are less symmetric, which is consistent with its
+much weaker degeneracy) but that is an observation, not a demonstrated
+mechanism.
+
+**n-butane is the sharpest case in the project.** Its consistent `shared` fit
+is the single best RMSE anywhere here — 0.0092 kcal/mol, 7.5x better than
+GAFF2 — and its force RMS error against ANI-2x is 21.78 kcal/mol/A where
+GAFF2's is 3.23 and ANI-2x's own force RMS is 3.26. The best energy number in
+the project belongs to a parameter set that cannot be minimised.
+
+---
+
+<!-- SECTIONS 5 AND 6 ARE FILLED IN FROM THE PRODUCTION RUNS -->
+
+## 7. What this does to existing claims
+
+**No published number changes.** What changes is what the `shared` floors can
+be claimed to mean.
+
+| report | quantity | old | new | reason |
+|---|---|---|---|---|
+| `CHANGES_PRE_AUDIT.md` section 2 | floor, butane consistent/`shared` | 0.0092 | **0.0092, unchanged** | the number is right; the parameter set achieving it has a 991x cancellation ratio, a 21.78 kcal/mol/A force error, and cannot be minimised |
+| `CHANGES_PRE_AUDIT.md` section 2 | floor, butanol consistent/`shared` | 0.2158 | **0.2158, unchanged** | same: 1,043x, 17.77 kcal/mol/A, not integrable at any temperature |
+| `CHANGES_PRE_AUDIT.md` section 2 | floor, ccssco consistent/`shared` | 1.5006 | **1.5006, unchanged** | 18x; integrable but runs 4x too hot |
+| `CHANGES_PRE_AUDIT.md` section 4 | item 9 status | NOT DONE | **DONE**, with a negative primary result | this fragment |
+
+The honest summary of the `shared` floors is therefore: **they are correct
+measurements of how well the additive torsion basis can reproduce an ANI-2x
+*energy* surface, and they are not statements about a usable force field.**
+Nothing in the project claimed otherwise, but nothing in the project tested
+it either, which is what this item was for.
+
+### Not done, and deliberately not done
+
+The obvious remedies — a ridge penalty, dropping the near-null column
+combinations, or restricting the `shared` basis to the driven quartets — are
+**untested here**. Each would change the fitted numbers, and "tune until the
+MD runs" is exactly what this item was told not to do. The one data point
+that bears on it is `fitted_nominal`, which is a *different design mode*
+rather than a regularised `shared` fit: it keeps 55% of the energy
+improvement over GAFF2 (0.3567 against 0.2158 and 0.7615) with GAFF-sized
+parameters and forces indistinguishable from GAFF2's.
