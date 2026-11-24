@@ -49,8 +49,7 @@ set gets its own Fourier series; **there are no cross terms**:
 E_fit(phi_1..phi_d) = C + E_MM^zeroed(phi_1..phi_d) + sum_q sum_{n in N_q} A_{q,n} cos(n*phi_q - delta_{q,n})
 ```
 
-The coupling that makes the joint fit different from `d` separate 1D fits
-enters through two channels only:
+Two channels can in principle couple the dihedrals even with no cross terms:
 
 1. **`E_MM^zeroed`** - the full MM energy with the fitted torsions removed
    still contains 1-4 electrostatics, van der Waals and angle/bond strain that
@@ -58,6 +57,45 @@ enters through two channels only:
 2. **Geometry relaxation** - the constrained optimization at `(phi_1..phi_d)`
    relaxes every other degree of freedom, and the result depends on the whole
    vector, not on one angle at a time.
+
+> ### CORRECTION (pre-audit, item 4): this is not where the advantage comes from
+>
+> Earlier drafts of this section asserted that the above is "the coupling that
+> makes the joint fit different from `d` separate 1D fits". **That was measured
+> and it is false.**
+>
+> The control: train the *joint* `d`-dimensional fit on exactly the points the
+> separate 1-D fits use, then score it held out on the full surface. That
+> isolates "fitting jointly" from "where the points are". In **`nominal`**
+> mode - v1's own basis, and the primary head-to-head - fitting jointly buys
+> **nothing and usually costs a little** (`-0.006` to `-0.169` kcal/mol in 5 of
+> 6 cells), while *coverage* is worth `+0.109` to `+0.766`. The control fits
+> are 13-19 columns, **full rank**, condition number 7-14, so this is not an
+> ill-posed-control artefact.
+>
+> **And it is what the additive form predicts.** With no cross terms, a point
+> on the `phi_1` line carries almost no information about `phi_2`'s series, so
+> there is nothing for a joint fit to exploit that `d` separate fits on those
+> same points cannot.
+>
+> **The recommendation survives; the explanation is replaced.** Fitting jointly
+> on a sparse random sample is still the right thing to do, and in `shared`
+> mode - the shipped default - it dominates by `+0.676` to `+4.499`. But the
+> mechanism is:
+>
+> 1. **Torus coverage.** A random sample of the `d`-torus sees the surface;
+>    `d` one-dimensional scans see `d` lines through it. This is most of the
+>    advantage, and it is a sampling result, not a coupling result.
+> 2. **Identifiability of the shared basis.** A molecule carries several
+>    parameter sets on one central bond (butanol: 7 sets on two bonds), and a
+>    1-D scan constrains only their **sum**. A joint fit over the torus
+>    separates them. This is why `shared` mode behaves so differently from
+>    `nominal`, and it is identifiability, not coupling.
+>
+> One caveat not yet separated: coverage versus the joint fit's extra freedom
+> to absorb *reference* noise. Pre-registered prediction, recorded before the
+> rebuilt-grid numbers existed: if coverage is partly noise-fitting, the
+> coverage term shrinks on the rebuilt grids.
 
 An optional, **off-by-default** CMAP-style 2D grid correction is kept as a
 clearly separated stretch goal (§11), only if time allows.
