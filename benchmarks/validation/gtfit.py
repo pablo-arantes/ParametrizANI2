@@ -39,6 +39,11 @@ __all__ = [
     "fit_grid",
     "model_surface",
     "full_grid_fit",
+    "consistent_full_grid_fit",
+    "instances_on_zeroed_type_bonds",
+    "measure_instance_angles",
+    "points_with_instances",
+    "angle_blocks_for",
 ]
 
 
@@ -159,13 +164,66 @@ def full_grid_fit(
     gt, design_mode: str = "shared", angle_source: str = "mm",
     settings: Optional[FitSettings] = None, **overrides
 ) -> Tuple[object, float]:
-    """The floor: fit on every usable node, and its RMSE against ANI-2x."""
+    """The floor: fit on every usable node, and its RMSE against ANI-2x.
+
+    Uses the grid's own (atom-**index**) instance list, which is what the
+    stored ``angles_instances`` columns are keyed by.  For the floor that is
+    consistent with what the exported force field actually zeroes, use
+    :func:`consistent_full_grid_fit` instead -- see
+    :func:`instances_on_zeroed_type_bonds` for why that is a specification
+    question rather than a choice between numbers.
+    """
     res = fit_grid(gt, gt.as_points(), settings, design_mode, angle_source,
                    **overrides)
     rmse = gt.rmse_against_reference(
         model_surface(gt, res, design_mode, angle_source)
     )
     return res, float(rmse)
+
+
+def consistent_full_grid_fit(
+    gt, sysinfo, settings: Optional[FitSettings] = None, **overrides
+) -> Tuple[object, float]:
+    """The ``shared`` floor whose design matrix matches the zeroing.
+
+    Requires ``gt`` to carry geometries and to have been loaded with
+    ``zeroing="type"``, so that ``E_MM`` and the instance list refer to the
+    same set of torsions.  This is the reference floor (pre-audit item 5).
+
+    Raises
+    ------
+    ValueError
+        If ``gt`` was loaded with index-level ``E_MM``, since pairing the
+        type-level instance list with an index-level ``E_MM`` is the mirror
+        image of the inconsistency this function exists to remove.
+    """
+    from parametrizani2.fitting import amber_correction, build_fit_data, fit
+
+    if str(gt.meta.get("zeroing")) != "atom_types":
+        raise ValueError(
+            "consistent_full_grid_fit needs the type-level E_MM surface: load "
+            f"with load_ground_truth({gt.name!r}, zeroing='type', "
+            "with_geometries=True). This grid carries "
+            f"zeroing={gt.meta.get('zeroing')!r}."
+        )
+    instances = instances_on_zeroed_type_bonds(gt, sysinfo)
+    # with the geometries attached the instance keying of the reference floor
+    # is verified geometrically rather than taken on trust (item 6)
+    points = points_with_instances(
+        gt, instances, side="mm", include_geometries=True
+    )
+    table = measure_instance_angles(gt, instances, side="mm")
+    blocks = angle_blocks_for(instances, table)
+
+    from dataclasses import replace
+
+    base = settings or FitSettings()
+    base = replace(base, design_mode="shared", angle_source="mm", **overrides)
+    res = fit(build_fit_data(points, specs_from_grid(gt), instances, base), base)
+    model = np.asarray(gt.e_mm, dtype=float) + amber_correction(
+        res.parameter_sets, blocks
+    )
+    return res, float(gt.rmse_against_reference(model))
 
 
 # ==========================================================================
@@ -194,6 +252,24 @@ def instances_on_zeroed_type_bonds(gt, sysinfo) -> List[TorsionInstance]:
     not ``meta["instances"]``, and not the full inventory -- is the correct
     ``shared``-mode instance list, because it is exactly the set the frcmod
     zeroes or overwrites.
+
+    **Why this is the reference configuration** (pre-audit item 5): the
+    argument is specification, not score.  ``E_MM`` has the GAFF torsion
+    energy of every torsion on a driven central *type* bond removed -- 27 of
+    them on 1-butanol -- because that is what ``mm.py``'s default
+    ``zeroing="atom_types"`` and ``update_frcmod`` do.  A ``shared`` design
+    matrix built from the grid's stored 18-instance *index*-level list
+    therefore has **no column** for nine of the torsions whose energy was
+    taken out, so the fit is asked to reproduce energy it has no basis
+    function for.  That is a misspecified model whatever RMSE it reports, and
+    pairing this list with ``load_ground_truth(name, zeroing="type")`` is what
+    makes the design matrix and the zeroing describe the same set of torsions.
+
+    That the consistent fit also happens to give the lowest floor of the five
+    conventions measured (butanol 0.2158, against 0.2253 index-level and
+    0.2734 for type-level zeroing with the index-level list) is a
+    *consequence* of removing the misspecification, not the reason to prefer
+    it.  See ``reports/changes/item5_ground_truth.md`` section 5 for all five.
     """
     from parametrizani2.topology import canonical_bond_key
 
@@ -243,10 +319,20 @@ def measure_instance_angles(gt, instances, side: str = "mm") -> np.ndarray:
     return out
 
 
-def points_with_instances(gt, instances, side: str = "mm") -> List:
-    """``SamplePoint``s whose ``angles_instances`` match ``instances``."""
+def points_with_instances(
+    gt, instances, side: str = "mm", include_geometries: bool = False
+) -> List:
+    """``SamplePoint``s whose ``angles_instances`` match ``instances``.
+
+    ``include_geometries=True`` attaches ``geom_ref``/``geom_mm`` to every
+    point, which lets ``build_fit_data`` verify the instance keying
+    **geometrically** -- re-measuring each instance from its own quartet
+    instead of trusting its position (item 6).  Without it the keying is only
+    partially verified and a permutation that leaves the driven positions
+    alone is undetectable.  Costs memory, not time.
+    """
     table = measure_instance_angles(gt, instances, side)
-    pts = gt.as_points()
+    pts = gt.as_points(include_geometries=include_geometries)
     out = []
     for i, p in enumerate(pts):
         row = table[i]

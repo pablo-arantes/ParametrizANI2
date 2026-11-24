@@ -1,0 +1,201 @@
+{
+  "molecule": "ccssco",
+  "smiles": "CCSSCO",
+  "dihedrals": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      2,
+      3,
+      4,
+      5
+    ]
+  ],
+  "dihedral_labels": [
+    "C-C-S-S",
+    "C-S-S-C",
+    "S-S-C-O"
+  ],
+  "note": "index_level is what the committed NPZ stores in meta['instances'] (quartets sharing a driven central bond); type_level is what mm.py zeroes (every torsion whose atom-type quartet matches a driven one). They differ, and the difference is the defect reports/SUMMARY.md limitation 6 records.",
+  "quartet_keys": [
+    "c3-c3-ss-ss",
+    "c3-ss-ss-c3",
+    "oh-c3-ss-ss"
+  ],
+  "driven_quartet_keys": [
+    "c3-c3-ss-ss",
+    "c3-ss-ss-c3",
+    "oh-c3-ss-ss"
+  ],
+  "zero_target_quartet_keys": [
+    "c3-c3-ss-ss",
+    "oh-c3-ss-ss",
+    "h2-c3-ss-ss",
+    "h1-c3-ss-ss",
+    "c3-ss-ss-c3"
+  ],
+  "atom_types": [
+    "c3",
+    "c3",
+    "ss",
+    "ss",
+    "c3",
+    "oh",
+    "hc",
+    "hc",
+    "hc",
+    "h1",
+    "h1",
+    "h2",
+    "h2",
+    "ho"
+  ],
+  "n_all_proper_torsions": 19,
+  "n_index_level": 7,
+  "index_level": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      9,
+      1,
+      2,
+      3
+    ],
+    [
+      10,
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      2,
+      3,
+      4,
+      5
+    ],
+    [
+      2,
+      3,
+      4,
+      11
+    ],
+    [
+      2,
+      3,
+      4,
+      12
+    ]
+  ],
+  "n_type_level": 7,
+  "type_level": [
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "quartet_key": "c3-c3-ss-ss",
+      "is_driven": true,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "quartet_key": "c3-ss-ss-c3",
+      "is_driven": true,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "quartet_key": "oh-c3-ss-ss",
+      "is_driven": true,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        2,
+        3,
+        4,
+        11
+      ],
+      "quartet_key": "h2-c3-ss-ss",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        2,
+        3,
+        4,
+        12
+      ],
+      "quartet_key": "h2-c3-ss-ss",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        3,
+        2,
+        1,
+        9
+      ],
+      "quartet_key": "h1-c3-ss-ss",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        3,
+        2,
+        1,
+        10
+      ],
+      "quartet_key": "h1-c3-ss-ss",
+      "is_driven": false,
+      "in_index_level": true
+    }
+  ],
+  "n_type_level_not_in_index_level": 0,
+  "instances_per_quartet": {
+    "c3-c3-ss-ss": 1,
+    "c3-ss-ss-c3": 1,
+    "h1-c3-c3-hc": 6,
+    "h1-c3-ss-ss": 2,
+    "h2-c3-oh-ho": 2,
+    "h2-c3-ss-ss": 2,
+    "hc-c3-c3-ss": 3,
+    "ho-oh-c3-ss": 1,
+    "oh-c3-ss-ss": 1
+  }
+}

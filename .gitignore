@@ -38,3 +38,8 @@ PREP.INF
 !benchmarks/ground_truth/work/*/*.inpcrd
 !benchmarks/ground_truth/work/*/*.mol2
 !benchmarks/ground_truth/work/*/*.frcmod
+
+# ...and the ground-truth grids' own topologies, shipped alongside them so that
+# E_MM is reproducible at the stored geometry (pre-audit item 5).
+!benchmarks/ground_truth/topology/*.prmtop
+!benchmarks/ground_truth/topology/*.inpcrd

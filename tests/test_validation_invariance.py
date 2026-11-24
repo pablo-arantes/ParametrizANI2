@@ -1445,26 +1445,50 @@ def _grid(name, with_geometries=False):
 
 @pytest.mark.slow
 @pytest.mark.parametrize(
-    "name,driven_positions,floor,min_bad",
-    [("butanol", [0, 9], 0.5, 10.0), ("ccssco", [0, 3, 4], 2.5, 100.0)],
+    "name,driven_positions,floor",
+    [("butanol", [0, 9], 0.5), ("ccssco", [0, 3, 4], 2.5)],
 )
-def test_a_non_driven_permutation_costs_tens_of_kcal_per_mol(
-    name, driven_positions, floor, min_bad
+def test_a_non_driven_permutation_is_costly_and_invisible(
+    name, driven_positions, floor
 ):
     """The measurement that justifies the geometry-backed check.
 
     Only the **non-driven** instance positions are permuted; every driven
     position stays exactly where it was, which is the configuration the
-    shipped guard passed in silence.  The *training* RMSE barely moves -- on
-    CH3CH2SSCH2OH it does not move at all, to four decimals -- while the true
-    full-grid RMSE goes up by one to two orders of magnitude:
+    shipped guard passed in silence.  The *training* RMSE barely moves while
+    the true full-grid RMSE goes up by a large factor.  Exactly the signature
+    of the DESIGN 5.2 bug.  ccssco has only four non-driven instances, which
+    is the point: a small instance list is not a safe one.
+
+    **The magnitude is a property of the reference, not of the bug.**  As first
+    measured against the single-start ground-truth grids:
 
         1-butanol      0.3764 -> 24.1997 kcal/mol, train 0.3387 -> 0.3805
         CH3CH2SSCH2OH  2.3733 -> 134.83  kcal/mol, train 1.4475 -> 1.4475
 
-    Exactly the signature of the DESIGN 5.2 bug.  ccssco is the worse of the
-    two and has only four non-driven instances, which is the point: a small
-    instance list is not a safe one.
+    Re-measured against the multi-start rebuild (pre-audit item 5), the same
+    seeded sample and the same permutation:
+
+        1-butanol      0.2779 ->  1.4544 kcal/mol, train 0.2677 -> 0.2924
+        CH3CH2SSCH2OH  see reports/changes/item5_ground_truth.md section 6
+
+    The damage fell from 64x to 5.2x on butanol.  The superseded grids carried
+    0.47 (butanol) and 2.14 (ccssco) kcal/mol of target-dependent structure the
+    additive torsion basis cannot represent, and an unrepresentable residual in
+    the target is exactly what licenses a corrupted fit's large, nearly
+    cancelling coefficients.  So "tens of kcal/mol" was partly an artefact of
+    the reference.
+
+    This test therefore asserts the **invariant**, not the magnitude, and the
+    numbers above carry the magnitude as a record.  The primary assertion is
+    the *relative* invisibility bound: the training residual must move by less
+    than a tenth of the damage it conceals.  That is the generalisable half of
+    the finding, and it holds on both references -- an absolute bound on
+    ``d_train`` is what pinned the original test to one grid's contamination.
+    The ratio threshold is deliberately 3x rather than anything near the
+    measured 5.2x: a test that passes by 4% is a knife edge, and this project
+    has already been bitten once by a criterion decided at the third decimal
+    place.
     """
     from benchmarks.validation.gtfit import (
         angle_blocks,
@@ -1499,11 +1523,22 @@ def test_a_non_driven_permutation_costs_tens_of_kcal_per_mol(
         )
 
     rmse_good, rmse_bad = true_rmse(good), true_rmse(bad)
+    damage = rmse_bad - rmse_good
     assert rmse_good < floor
-    assert rmse_bad > min_bad
-    assert rmse_bad > 10 * rmse_good
-    # and the training RMSE does not reveal it
-    assert abs(bad.rmse_train - good.rmse_train) < 0.1
+    # the damage is far outside anything the loop would accept: the
+    # convergence tolerance is 0.05 kcal/mol (DESIGN 5), so an order of
+    # magnitude above it is the invariant, whatever the reference
+    assert damage > 0.5, f"{name}: the permutation cost only {damage:.4f} kcal/mol"
+    assert rmse_bad > 3.0 * rmse_good, (
+        f"{name}: permuted {rmse_bad:.4f} vs correct {rmse_good:.4f}"
+    )
+    # ...and the training RMSE does not reveal it. RELATIVE to the damage,
+    # because an absolute bound measures the reference rather than the bug.
+    d_train = abs(bad.rmse_train - good.rmse_train)
+    assert d_train < 0.1 * damage, (
+        f"{name}: the training RMSE moved {d_train:.4f} against {damage:.4f} "
+        "of true damage, so an in-fit diagnostic could have caught this"
+    )
 
 
 @pytest.mark.slow

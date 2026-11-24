@@ -1,0 +1,693 @@
+{
+  "generated_by": "benchmarks/ground_truth/type_level_emm.py",
+  "grids": {
+    "butanol": {
+      "molecule": "butanol",
+      "zeroing": "atom_types",
+      "note": "type-level-zeroed E_MM, computed as an EXTRA alongside the grid's index-level e_mm; see this script's docstring",
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-oh"
+      ],
+      "zero_target_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "c3-c3-c3-h1",
+        "hc-c3-c3-oh",
+        "hc-c3-c3-hc",
+        "h1-c3-c3-hc"
+      ],
+      "n_zeroed_terms": 27,
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "instances": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          10
+        ],
+        [
+          0,
+          1,
+          2,
+          11
+        ],
+        [
+          8,
+          1,
+          2,
+          3
+        ],
+        [
+          8,
+          1,
+          2,
+          10
+        ],
+        [
+          8,
+          1,
+          2,
+          11
+        ],
+        [
+          9,
+          1,
+          2,
+          3
+        ],
+        [
+          9,
+          1,
+          2,
+          10
+        ],
+        [
+          9,
+          1,
+          2,
+          11
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          12
+        ],
+        [
+          1,
+          2,
+          3,
+          13
+        ],
+        [
+          10,
+          2,
+          3,
+          4
+        ],
+        [
+          10,
+          2,
+          3,
+          12
+        ],
+        [
+          10,
+          2,
+          3,
+          13
+        ],
+        [
+          11,
+          2,
+          3,
+          4
+        ],
+        [
+          11,
+          2,
+          3,
+          12
+        ],
+        [
+          11,
+          2,
+          3,
+          13
+        ]
+      ],
+      "instance_keys": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
+      "tolerance_kJ_per_mol_nm": 0.001,
+      "accept_angle_tol_deg": 10.0,
+      "index_minus_type_e_mm": {
+        "n": 576,
+        "mean": 0.10885298390607051,
+        "median": 0.014097125306867964,
+        "centred_rms": 0.2146578190002987,
+        "max_abs": 1.1749175265004022
+      },
+      "n_ok": 576,
+      "n_points": 576,
+      "wall_time": 31.205029249191284,
+      "grid_strategy": "multi-start/rdkit-sequential"
+    },
+    "butane/singlestart": {
+      "molecule": "butane",
+      "zeroing": "atom_types",
+      "note": "type-level-zeroed E_MM, computed as an EXTRA alongside the grid's index-level e_mm; see this script's docstring",
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3"
+      ],
+      "zero_target_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "n_zeroed_terms": 27,
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "instances": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          9
+        ],
+        [
+          0,
+          1,
+          2,
+          10
+        ],
+        [
+          7,
+          1,
+          2,
+          3
+        ],
+        [
+          7,
+          1,
+          2,
+          9
+        ],
+        [
+          7,
+          1,
+          2,
+          10
+        ],
+        [
+          8,
+          1,
+          2,
+          3
+        ],
+        [
+          8,
+          1,
+          2,
+          9
+        ],
+        [
+          8,
+          1,
+          2,
+          10
+        ]
+      ],
+      "instance_keys": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
+      "tolerance_kJ_per_mol_nm": 0.001,
+      "accept_angle_tol_deg": 10.0,
+      "index_minus_type_e_mm": {
+        "n": 36,
+        "mean": 0.06813571705467661,
+        "median": 0.02342807289291282,
+        "centred_rms": 0.07866186963060141,
+        "max_abs": 0.2468936074076371
+      },
+      "n_ok": 36,
+      "n_points": 36,
+      "wall_time": 1.781998872756958,
+      "grid_strategy": "rdkit-sequential",
+      "grid_variant": "singlestart"
+    },
+    "butanol/singlestart": {
+      "molecule": "butanol",
+      "zeroing": "atom_types",
+      "note": "type-level-zeroed E_MM, computed as an EXTRA alongside the grid's index-level e_mm; see this script's docstring",
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-oh"
+      ],
+      "zero_target_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "c3-c3-c3-h1",
+        "hc-c3-c3-oh",
+        "hc-c3-c3-hc",
+        "h1-c3-c3-hc"
+      ],
+      "n_zeroed_terms": 27,
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "instances": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          10
+        ],
+        [
+          0,
+          1,
+          2,
+          11
+        ],
+        [
+          8,
+          1,
+          2,
+          3
+        ],
+        [
+          8,
+          1,
+          2,
+          10
+        ],
+        [
+          8,
+          1,
+          2,
+          11
+        ],
+        [
+          9,
+          1,
+          2,
+          3
+        ],
+        [
+          9,
+          1,
+          2,
+          10
+        ],
+        [
+          9,
+          1,
+          2,
+          11
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          12
+        ],
+        [
+          1,
+          2,
+          3,
+          13
+        ],
+        [
+          10,
+          2,
+          3,
+          4
+        ],
+        [
+          10,
+          2,
+          3,
+          12
+        ],
+        [
+          10,
+          2,
+          3,
+          13
+        ],
+        [
+          11,
+          2,
+          3,
+          4
+        ],
+        [
+          11,
+          2,
+          3,
+          12
+        ],
+        [
+          11,
+          2,
+          3,
+          13
+        ]
+      ],
+      "instance_keys": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
+      "tolerance_kJ_per_mol_nm": 0.001,
+      "accept_angle_tol_deg": 10.0,
+      "index_minus_type_e_mm": {
+        "n": 576,
+        "mean": 0.10577588838162837,
+        "median": 0.014238102258277485,
+        "centred_rms": 0.20469730498765207,
+        "max_abs": 1.1749423712662939
+      },
+      "n_ok": 576,
+      "n_points": 576,
+      "wall_time": 28.719753980636597,
+      "grid_strategy": "rdkit-sequential",
+      "grid_variant": "singlestart"
+    },
+    "butane/default": {
+      "molecule": "butane",
+      "zeroing": "atom_types",
+      "note": "type-level-zeroed E_MM, computed as an EXTRA alongside the grid's index-level e_mm; see this script's docstring",
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3"
+      ],
+      "zero_target_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "hc-c3-c3-hc"
+      ],
+      "n_zeroed_terms": 27,
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "instances": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          9
+        ],
+        [
+          0,
+          1,
+          2,
+          10
+        ],
+        [
+          7,
+          1,
+          2,
+          3
+        ],
+        [
+          7,
+          1,
+          2,
+          9
+        ],
+        [
+          7,
+          1,
+          2,
+          10
+        ],
+        [
+          8,
+          1,
+          2,
+          3
+        ],
+        [
+          8,
+          1,
+          2,
+          9
+        ],
+        [
+          8,
+          1,
+          2,
+          10
+        ]
+      ],
+      "instance_keys": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
+      "tolerance_kJ_per_mol_nm": 0.001,
+      "accept_angle_tol_deg": 10.0,
+      "index_minus_type_e_mm": {
+        "n": 36,
+        "mean": 0.06825967971017871,
+        "median": 0.02367902782177611,
+        "centred_rms": 0.0785972487462217,
+        "max_abs": 0.24676753161742204
+      },
+      "n_ok": 36,
+      "n_points": 36,
+      "wall_time": 2.7963571548461914,
+      "grid_strategy": "multi-start/rdkit-sequential",
+      "grid_variant": "default"
+    },
+    "butanol/default": {
+      "molecule": "butanol",
+      "zeroing": "atom_types",
+      "note": "type-level-zeroed E_MM, computed as an EXTRA alongside the grid's index-level e_mm; see this script's docstring",
+      "driven_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-oh"
+      ],
+      "zero_target_quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-hc",
+        "c3-c3-c3-oh",
+        "c3-c3-c3-h1",
+        "hc-c3-c3-oh",
+        "hc-c3-c3-hc",
+        "h1-c3-c3-hc"
+      ],
+      "n_zeroed_terms": 27,
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "instances": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          10
+        ],
+        [
+          0,
+          1,
+          2,
+          11
+        ],
+        [
+          8,
+          1,
+          2,
+          3
+        ],
+        [
+          8,
+          1,
+          2,
+          10
+        ],
+        [
+          8,
+          1,
+          2,
+          11
+        ],
+        [
+          9,
+          1,
+          2,
+          3
+        ],
+        [
+          9,
+          1,
+          2,
+          10
+        ],
+        [
+          9,
+          1,
+          2,
+          11
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          12
+        ],
+        [
+          1,
+          2,
+          3,
+          13
+        ],
+        [
+          10,
+          2,
+          3,
+          4
+        ],
+        [
+          10,
+          2,
+          3,
+          12
+        ],
+        [
+          10,
+          2,
+          3,
+          13
+        ],
+        [
+          11,
+          2,
+          3,
+          4
+        ],
+        [
+          11,
+          2,
+          3,
+          12
+        ],
+        [
+          11,
+          2,
+          3,
+          13
+        ]
+      ],
+      "instance_keys": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
+      "tolerance_kJ_per_mol_nm": 0.001,
+      "accept_angle_tol_deg": 10.0,
+      "index_minus_type_e_mm": {
+        "n": 576,
+        "mean": 0.10885298390607051,
+        "median": 0.014097125306867964,
+        "centred_rms": 0.2146578190002987,
+        "max_abs": 1.1749175265004022
+      },
+      "n_ok": 576,
+      "n_points": 576,
+      "wall_time": 25.134300231933594,
+      "grid_strategy": "multi-start/rdkit-sequential",
+      "grid_variant": "default"
+    }
+  }
+}

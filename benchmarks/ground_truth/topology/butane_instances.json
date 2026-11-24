@@ -1,0 +1,407 @@
+{
+  "molecule": "butane",
+  "smiles": "CCCC",
+  "dihedrals": [
+    [
+      0,
+      1,
+      2,
+      3
+    ]
+  ],
+  "dihedral_labels": [
+    "C-C-C-C"
+  ],
+  "note": "index_level is what the committed NPZ stores in meta['instances'] (quartets sharing a driven central bond); type_level is what mm.py zeroes (every torsion whose atom-type quartet matches a driven one). They differ, and the difference is the defect reports/SUMMARY.md limitation 6 records.",
+  "quartet_keys": [
+    "c3-c3-c3-c3"
+  ],
+  "driven_quartet_keys": [
+    "c3-c3-c3-c3"
+  ],
+  "zero_target_quartet_keys": [
+    "c3-c3-c3-c3",
+    "c3-c3-c3-hc",
+    "hc-c3-c3-hc"
+  ],
+  "atom_types": [
+    "c3",
+    "c3",
+    "c3",
+    "c3",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc"
+  ],
+  "n_all_proper_torsions": 27,
+  "n_index_level": 9,
+  "index_level": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      9
+    ],
+    [
+      0,
+      1,
+      2,
+      10
+    ],
+    [
+      7,
+      1,
+      2,
+      3
+    ],
+    [
+      7,
+      1,
+      2,
+      9
+    ],
+    [
+      7,
+      1,
+      2,
+      10
+    ],
+    [
+      8,
+      1,
+      2,
+      3
+    ],
+    [
+      8,
+      1,
+      2,
+      9
+    ],
+    [
+      8,
+      1,
+      2,
+      10
+    ]
+  ],
+  "n_type_level": 27,
+  "type_level": [
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "quartet_key": "c3-c3-c3-c3",
+      "is_driven": true,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        9
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        10
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        1,
+        2,
+        3,
+        11
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        1,
+        2,
+        3,
+        12
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        1,
+        2,
+        3,
+        13
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        2,
+        1,
+        0,
+        4
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        2,
+        1,
+        0,
+        5
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        2,
+        1,
+        0,
+        6
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        3,
+        2,
+        1,
+        7
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        3,
+        2,
+        1,
+        8
+      ],
+      "quartet_key": "c3-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        4,
+        0,
+        1,
+        7
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        4,
+        0,
+        1,
+        8
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        5,
+        0,
+        1,
+        7
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        5,
+        0,
+        1,
+        8
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        6,
+        0,
+        1,
+        7
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        6,
+        0,
+        1,
+        8
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        7,
+        1,
+        2,
+        9
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        7,
+        1,
+        2,
+        10
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        8,
+        1,
+        2,
+        9
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        8,
+        1,
+        2,
+        10
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        9,
+        2,
+        3,
+        11
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        9,
+        2,
+        3,
+        12
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        9,
+        2,
+        3,
+        13
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        10,
+        2,
+        3,
+        11
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        10,
+        2,
+        3,
+        12
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    },
+    {
+      "indices": [
+        10,
+        2,
+        3,
+        13
+      ],
+      "quartet_key": "hc-c3-c3-hc",
+      "is_driven": false,
+      "in_index_level": false
+    }
+  ],
+  "n_type_level_not_in_index_level": 18,
+  "instances_per_quartet": {
+    "c3-c3-c3-c3": 1,
+    "c3-c3-c3-hc": 10,
+    "hc-c3-c3-hc": 16
+  }
+}

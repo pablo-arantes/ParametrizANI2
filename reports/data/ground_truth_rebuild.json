@@ -1,0 +1,71 @@
+{
+  "generated_by": "benchmarks/ground_truth/rebuild_multistart.py",
+  "n_starts": 4,
+  "base_seed": 1000,
+  "grids": {
+    "butane": {
+      "n_requested": 36,
+      "n_skipped": 0,
+      "n_computed": 36,
+      "n_ok": 36,
+      "n_failed": 0,
+      "failure_reasons": {},
+      "wall_time": 17.4348087310791,
+      "wall_time_total": 17.435338973999023,
+      "molecule": "butane",
+      "n_starts": 4,
+      "n_in_store": 36,
+      "n_ok_in_store": 36,
+      "n_failed_in_store": 0,
+      "failure_summary": {},
+      "total_point_cpu_seconds": 136.5750753879547,
+      "branch_gap": {
+        "n": 36,
+        "mean": 1.7742786440066993e-07,
+        "median": 2.4621840566396713e-08,
+        "p95": 6.699956429656595e-07,
+        "max": 2.977962139993906e-06
+      },
+      "exported": {
+        "table": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-aaf020bec2c353925/work/ground_truth_ms/export/butane_grid.npz",
+        "geometries": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-aaf020bec2c353925/work/ground_truth_ms/export/butane_geoms.npz"
+      },
+      "sizes": {
+        "table": 13703,
+        "geometries": 13919
+      }
+    },
+    "butanol": {
+      "n_requested": 576,
+      "n_skipped": 0,
+      "n_computed": 576,
+      "n_ok": 576,
+      "n_failed": 0,
+      "failure_reasons": {},
+      "wall_time": 333.82969975471497,
+      "wall_time_total": 333.8303680419922,
+      "molecule": "butanol",
+      "n_starts": 4,
+      "n_in_store": 576,
+      "n_ok_in_store": 576,
+      "n_failed_in_store": 0,
+      "failure_summary": {},
+      "total_point_cpu_seconds": 3135.0057768821716,
+      "branch_gap": {
+        "n": 576,
+        "mean": 0.14098483568482656,
+        "median": 7.203198038041592e-09,
+        "p95": 1.0453880885543185,
+        "max": 1.7893787083448842
+      },
+      "exported": {
+        "table": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-aaf020bec2c353925/work/ground_truth_ms/export/butanol_grid.npz",
+        "geometries": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-aaf020bec2c353925/work/ground_truth_ms/export/butanol_geoms.npz"
+      },
+      "sizes": {
+        "table": 216237,
+        "geometries": 195643
+      }
+    }
+  }
+}

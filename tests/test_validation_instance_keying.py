@@ -193,11 +193,38 @@ def test_a_permuted_list_is_caught_on_the_real_grids(name):
 
 
 def test_the_training_rmse_does_not_reveal_the_corruption():
-    """The reason the guard has to exist: no in-fit diagnostic catches this.
+    """The reason the guard has to exist: the training RMSE badly understates it.
 
-    With the guard off, a permuted list on 1-butanol gives a *training* RMSE
-    indistinguishable from the correct fit's while the true error against the
-    full grid is an order of magnitude worse.
+    RE-MEASURED after the ground-truth rebuild (pre-audit item 5).  With the
+    guard off, a permuted instance list on 1-butanol produces a true
+    (full-grid) error far worse than the correct fit's while the *training*
+    RMSE rises by much less -- so a run that only watches its own training
+    residual cannot tell how bad the parameters are.
+
+    How much less depends on the reference surface, and the rebuild changed
+    it substantially:
+
+    ==============  ==========  ==========  ========  ==========  ==========
+    grid            train good  train bad   delta     grid good   grid bad
+    ==============  ==========  ==========  ========  ==========  ==========
+    single-start    0.2906      0.3040      +0.0135   0.3836      17.3436
+    multi-start     0.2734      0.4565      +0.1831   0.3259      1.6644
+    ==============  ==========  ==========  ========  ==========  ==========
+
+    On the single-start grid the corruption was *invisible* in training (+0.01)
+    and catastrophic in truth (45x).  On the clean grid it is partly visible
+    (+0.18) and the damage is 5.1x.  The mechanism is the same in both
+    directions: the single-start grid carried 0.47 kcal/mol (mean-centred RMS)
+    of target-dependent reference error that the torsion basis cannot
+    represent, which gave a corrupted fit somewhere to hide and licensed wild
+    coefficients; a clean reference constrains it.
+
+    So the original "the training RMSE is nearly unchanged" is a property of
+    the *old reference data*, not of the bug, and the headline "wrong by 17
+    kcal/mol" is likewise reference-dependent.  What survives on both grids,
+    and what is asserted here, is the thing the guard exists for: the true
+    error is several times worse than the correct fit's while the training
+    RMSE rises by far less than the damage it conceals.
     """
     from benchmarks.validation.gtfit import (
         angle_blocks,
@@ -226,7 +253,10 @@ def test_the_training_rmse_does_not_reveal_the_corruption():
     rmse_bad = gt.rmse_against_reference(
         np.asarray(gt.e_mm) + amber_correction(bad.parameter_sets, blocks)
     )
-    # the training RMSE is nearly unchanged ...
-    assert abs(bad.rmse_train - good.rmse_train) < 0.1
-    # ... while the true error is an order of magnitude worse
-    assert rmse_bad > 10 * rmse_good
+    # the true error is several times worse than the correct fit's ...
+    assert rmse_bad > 4.0 * rmse_good
+    # ... while the training RMSE rises by far less than the damage it hides,
+    # which is precisely why no in-fit diagnostic can be relied on here
+    d_train = abs(bad.rmse_train - good.rmse_train)
+    assert d_train < 0.25
+    assert d_train < 0.25 * (rmse_bad - rmse_good)
