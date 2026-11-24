@@ -101,6 +101,7 @@ __all__ = [
     "core_labels",
     "count_transitions",
     "boltzmann_map",
+    "marginal",
     "analyze",
 ]
 
@@ -145,6 +146,24 @@ def histogram2d(angles: np.ndarray, normalize: bool = True) -> np.ndarray:
         if total > 0:
             H = H / total
     return H
+
+
+def marginal(H: np.ndarray, torsion: int) -> np.ndarray:
+    """The 1-D population of one torsion, from a 2-D map.
+
+    :func:`histogram2d` returns ``H[i_phi1, i_phi0]`` -- row is the *second*
+    torsion, matching ``plots.grid_from_points``' ``Z[y, x]``.  So the
+    marginal of torsion ``k`` sums over axis ``k``: ``axis=0`` collapses the
+    row index and leaves the column index, which is torsion 0.  Getting this
+    backwards swaps the two torsions' marginals, and because both axes have
+    24 bins nothing else would notice.
+    """
+    H = np.asarray(H, dtype=float)
+    if H.ndim != 2:
+        raise ValueError("need a 2-D map")
+    if torsion not in (0, 1):
+        raise ValueError(f"torsion must be 0 or 1, got {torsion}")
+    return H.sum(axis=torsion)
 
 
 def _entropy_bits(p: np.ndarray) -> float:
@@ -560,11 +579,13 @@ def analyze(
             d["total_variation_half_split"] = _half_split_table(
                 replica_maps[pot], ha, replica_maps["ani2x"], hb, total_variation
             )
-            # marginals, one per torsion
+            # marginals, one per torsion.  The map is indexed ``[phi_1, phi_0]``
+            # (row = y = the second torsion), so the marginal of torsion ``k``
+            # is obtained by summing over axis ``k``: axis 0 collapses the row
+            # index and leaves the column index, which is torsion 0.
             for k, lab in enumerate(labels):
-                axis = 0 if k == 1 else 1  # sum out the other torsion
-                pm = maps_by_potential[pot].sum(axis=axis)
-                rm = ref.sum(axis=axis)
+                pm = marginal(maps_by_potential[pot], k)
+                rm = marginal(ref, k)
                 d[f"marginal_{lab}"] = {
                     "jsd_bits": jsd_bits(pm, rm),
                     "total_variation": total_variation(pm, rm),
@@ -664,8 +685,8 @@ def _grid_boltzmann_block(name: str, temperature_K: float) -> Dict[str, Any]:
             }
         centres = bin_centres()
         lab0 = well_labels(centres)
-        pops0 = [float(100 * m.sum(axis=0)[lab0 == j].sum()) for j in range(3)]
-        pops1 = [float(100 * m.sum(axis=1)[lab0 == j].sum()) for j in range(3)]
+        pops0 = [float(100 * marginal(m, 0)[lab0 == j].sum()) for j in range(3)]
+        pops1 = [float(100 * marginal(m, 1)[lab0 == j].sum()) for j in range(3)]
         out["well_populations_pct"][pot] = {
             "phi0": {nm: pops0[j] for j, (nm, _) in enumerate(WELLS)},
             "phi1": {nm: pops1[j] for j, (nm, _) in enumerate(WELLS)},

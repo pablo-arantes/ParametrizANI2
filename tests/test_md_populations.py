@@ -91,6 +91,33 @@ def test_histogram_axes_are_not_transposed():
     assert c[row] == pytest.approx(-90.0)
 
 
+def test_marginal_picks_the_right_torsion():
+    """The axis that collapses to the *first* torsion is axis 0, not axis 1.
+
+    This had the axis inverted when first written.  It is exactly the class
+    of bug nothing else catches: both axes have 24 bins, so a swapped
+    marginal is a perfectly well-formed distribution of the wrong torsion,
+    and only its *value* is wrong.
+    """
+    # phi_0 spread over two bins, phi_1 pinned at one
+    angles = np.array([[0.0, 90.0], [45.0, 90.0]])
+    H = analyze.histogram2d(angles)
+    c = analyze.bin_centres()
+    m0 = analyze.marginal(H, 0)
+    m1 = analyze.marginal(H, 1)
+    assert m0.sum() == pytest.approx(1.0)
+    assert m1.sum() == pytest.approx(1.0)
+    # torsion 0 occupies two bins, 0 and 45 deg
+    assert np.count_nonzero(m0) == 2
+    assert m0[int(np.flatnonzero(c == 0.0)[0])] == pytest.approx(0.5)
+    assert m0[int(np.flatnonzero(c == 45.0)[0])] == pytest.approx(0.5)
+    # torsion 1 occupies one bin, 90 deg
+    assert np.count_nonzero(m1) == 1
+    assert m1[int(np.flatnonzero(c == 90.0)[0])] == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        analyze.marginal(H, 2)
+
+
 def test_histogram_normalises_to_one():
     rng = np.random.RandomState(0)
     H = analyze.histogram2d(rng.uniform(-180, 180, size=(500, 2)))
