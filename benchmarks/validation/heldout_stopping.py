@@ -580,6 +580,46 @@ VARIANTS: Dict[str, Dict[str, Any]] = {
     "frozen30/h20/tol0.01/k8": dict(max_heldout=30, min_heldout=20, tol_kcal=0.01, window=8),
 }
 
+#: The second sweep: ``min_heldout == max_heldout``, so the criterion only
+#: becomes eligible once the reserve is **complete and frozen** and every
+#: comparison in the window is on identical points.  This is the shape the
+#: first sweep pointed at, and it is what sets the shipped defaults.
+VARIANTS_PAIRED: Dict[str, Dict[str, Any]] = {
+    "paired20/k5": dict(max_heldout=20, min_heldout=20, tol_kcal=0.01, window=5),
+    "paired20/k8": dict(max_heldout=20, min_heldout=20, tol_kcal=0.01, window=8),
+    "paired20/k12": dict(max_heldout=20, min_heldout=20, tol_kcal=0.01, window=12),
+    "paired30/k8": dict(max_heldout=30, min_heldout=30, tol_kcal=0.01, window=8),
+    "paired30/k12": dict(max_heldout=30, min_heldout=30, tol_kcal=0.01, window=12),
+    "paired40/k8": dict(max_heldout=40, min_heldout=40, tol_kcal=0.01, window=8),
+}
+
+#: d = 1 needs its own set: the butane grid is 36 nodes, so a 1/6 reserve is
+#: 6 points and nothing above ``min_heldout = 5`` can ever become eligible.
+#: These use ``fraction = 1/5`` (20%, the top of the brief's band) to fill a
+#: small reserve faster, and are reported as the documented deviation they
+#: are.
+VARIANTS_D1: Dict[str, Dict[str, Any]] = {
+    "paired4/k5 (1/5)": dict(
+        fraction=0.2, max_heldout=4, min_heldout=4, tol_kcal=0.01, window=5
+    ),
+    "paired5/k5 (1/5)": dict(
+        fraction=0.2, max_heldout=5, min_heldout=5, tol_kcal=0.01, window=5
+    ),
+    "paired6/k5 (1/5)": dict(
+        fraction=0.2, max_heldout=6, min_heldout=6, tol_kcal=0.01, window=5
+    ),
+    "paired6/k3 (1/5)": dict(
+        fraction=0.2, max_heldout=6, min_heldout=6, tol_kcal=0.01, window=3
+    ),
+    "shipped defaults": dict(),
+}
+
+VARIANT_SETS = {
+    "first": VARIANTS,
+    "paired": VARIANTS_PAIRED,
+    "d1": VARIANTS_D1,
+}
+
 
 def variant_study(
     name: str,
@@ -744,6 +784,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-corr-arm", action="store_true")
     ap.add_argument("--variants", action="store_true",
                     help="sweep the rule's settings instead of one config")
+    ap.add_argument("--variant-set", default="first",
+                    choices=sorted(VARIANT_SETS))
     ap.add_argument("--json", default=None)
     ap.add_argument("--keep-raw", action="store_true",
                     help="keep every per-refit series in the JSON (large)")
@@ -759,6 +801,7 @@ def main(argv=None) -> int:
         res = variant_study(
             args.molecule, runs=args.runs,
             modes=[m for m in args.modes.split(",") if m],
+            variants=VARIANT_SETS[args.variant_set],
             base=hs, cv_tol=args.cv_tol, n_max=args.n_max,
             n_min_fit=args.n_min_fit, batch=args.batch, within=args.within,
             workers=args.workers,
