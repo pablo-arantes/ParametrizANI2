@@ -135,6 +135,13 @@ def sampling_figure(
         for ax, an in zip(axes, analyses):
             T = an["temperature_K"]
             production_ps = float(an["settings"]["production_ps"])
+            # the right edge of the plotted data, so an annotation anchored
+            # there is inside the axes (the largest block fraction is < 1)
+            x_right = production_ps * max(
+                (b["fraction"] for conv in an.get("convergence", {}).values()
+                 for b in conv["blocks"]),
+                default=production_ps,
+            )
             for i, (pot, conv) in enumerate(sorted(an.get("convergence", {}).items())):
                 blocks = conv["blocks"]
                 x = [b["fraction"] * production_ps for b in blocks]
@@ -149,7 +156,7 @@ def sampling_figure(
                 ax.axhline(d["jsd_bits"], ls="--", lw=1.6, color="#333333")
                 ax.annotate(
                     f"{PRETTY.get(pot, pot)} vs ANI-2x = {d['jsd_bits']:.3f}",
-                    xy=(production_ps, d["jsd_bits"]), xytext=(-4, 3),
+                    xy=(x_right, d["jsd_bits"]), xytext=(-4, 3),
                     textcoords="offset points", ha="right", fontsize=7,
                 )
             ax.set_yscale("log")
