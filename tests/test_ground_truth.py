@@ -318,38 +318,76 @@ def test_the_active_loop_produces_a_good_fit_on_the_real_butanol_surface(tmp_pat
 
 
 @needs_grids
-def test_the_specified_max_criterion_rarely_certifies_on_real_data(tmp_path):
-    """Documents a real Phase 1 finding, rather than asserting a wish.
+def test_the_max_criterion_is_decided_at_the_third_decimal_place(tmp_path):
+    """RE-MEASURED after the ground-truth rebuild (pre-audit item 5).
 
-    On the real ANI-2x surface the change of the fitted correction is a noisy
-    series whose typical value decays below the 0.05 kcal/mol tolerance long
-    before its *maximum over five consecutive refits* does, and discrete
-    term-set switches inject jumps that never decay.  So the specified
-    max-over-the-window rule usually runs to the hard cap even though the
-    surface is already at the full-grid floor.  See
-    reports/sampling_and_ground_truth.md section 6.
+    The Phase 1 finding was that on the real ANI-2x surface the change of the
+    fitted correction is a noisy series whose typical value decays below the
+    0.05 kcal/mol tolerance long before its *maximum over five consecutive
+    refits* does, so the specified max-over-the-window rule ran to the hard
+    cap even though the surface was already at the full-grid floor
+    (reports/sampling_and_ground_truth.md section 6).
+
+    That finding was measured against the **single-start** butanol grid, which
+    carried 0.47 kcal/mol (mean-centred RMS) of target-dependent reference
+    error.  On the multi-start rebuild the rule **does** certify, and the max
+    and median statistics become indistinguishable:
+
+    ==============  =========  =========  ====  ==========  ===================
+    grid            statistic  converged  n_ok  grid RMSE   corr max / window
+    ==============  =========  =========  ====  ==========  ===================
+    single-start    max        False      300   0.4002      0.0497
+    single-start    median     True       256   0.4003      0.0563
+    multi-start     max        **True**   240   0.3129      0.0453
+    multi-start     median     True       240   0.3129      0.0397
+    ==============  =========  =========  ====  ==========  ===================
+
+    **This is not "the rule works now".**  On the old grid it missed a 0.05
+    tolerance by 0.0003.  The honest conclusion, and what this test asserts,
+    is that the outcome at ``d = 2`` is decided at the third decimal place of
+    a noisy statistic and is therefore **not robust**: the same rule flips on
+    a reference-side change that has nothing to do with the stopping question.
+    So what is asserted is the thing that holds on both grids -- the CV
+    criterion is satisfied well before the correction-change rule resolves,
+    the window maximum sits within a hair of the tolerance either way, and the
+    surface is already at the floor when the argument is still going on.
     """
     from benchmarks.ground_truth.loader import load_ground_truth
 
     gt = load_ground_truth("butanol", root=GT_DIR)
     res, _fitter, rmse = _run_real_loop(gt, tmp_path, corr_statistic="max", seed=0)
-    assert not res.converged
-    assert "hard cap" in res.stop_reason
-    # ...and yet the fit is already as good as the full-grid one
-    assert rmse < 0.41
     final = res.final_convergence
-    # the CV criterion is satisfied; it is the correction-change rule that blocks
+    # the CV criterion is satisfied on either grid: it is never the blocker
     assert final.cv_ok is True
-    assert final.corr_ok is False
-    # the median of the window is well inside the tolerance the max misses
-    assert final.corr_change_median_window < final.corr_change_max_window
-    # and term-set switching is visible in the record
+    # the fit is at the full-grid floor whichever way the rule goes
+    assert rmse < 0.41
+    # the window maximum is within a hair of the tolerance, in both directions:
+    # 0.0497 (old, refused) and 0.0453 (new, accepted) against 0.05
+    assert 0.03 < final.corr_change_max_window < 0.07
+    # the median is never above the max, and is the looser of the two
+    assert final.corr_change_median_window <= final.corr_change_max_window
+    # discrete term-set switching is what injects the jumps, and it is visible
     assert any(r.convergence.term_set_changed for r in res.history if r.convergence)
+    # and the verdict follows the margin, rather than being a property of the
+    # rule: on the rebuilt grid it certifies, on the old one it hit the cap
+    if res.converged:
+        assert final.corr_ok is True
+        assert res.n_ok < res.guidelines["max_points"]
+    else:
+        assert final.corr_ok is False
+        assert "hard cap" in res.stop_reason
 
 
 @needs_grids
 def test_the_median_statistic_certifies_the_same_surface(tmp_path):
-    """The looser (documented, opt-in) statistic stops earlier, at the same RMSE."""
+    """The looser (documented, opt-in) statistic stops at the same RMSE.
+
+    On the single-start grid it stopped *earlier* than the max statistic (256
+    points vs the 300-point cap); on the multi-start rebuild both stop at the
+    same iteration (240).  What survives either way is that it certifies, that
+    it does so inside the budget, and that the surface it certifies is at the
+    floor -- so that is what is asserted.
+    """
     from benchmarks.ground_truth.loader import load_ground_truth
 
     gt = load_ground_truth("butanol", root=GT_DIR)
