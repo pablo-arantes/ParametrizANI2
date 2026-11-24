@@ -1,7 +1,16 @@
 # ParametrizANI2 - Design
 
-**Status:** Phase 0 approved by Pablo 2026-11-23; Phase 2 implementation under way.
-Phase 1 investigation reports land in `reports/`. Last updated 2026-11-23.
+**Status:** Phases 0-3 complete. 571 tests pass, 20 skip cleanly.
+Independent validation is in `reports/validation.md`; the short version Pablo
+can send to Prof. Roitberg is `reports/SUMMARY.md`. Last updated 2026-11-24.
+
+**Phase 3 outcome in one line:** simultaneous sparse-sampled n-D fitting works
+and beats `d` separate 1-D scans at equal cost (95-100% of draws, both
+molecules, both design modes), but the point count is **linear in `d` only to
+beat the default force field** - matching the full-grid fit is superlinear,
+though still 17-40x cheaper than a full relaxed scan. Four items in §11 are now
+resolved by measurement and are marked below; the stopping rule (§5.1) and the
+`nominal`/`shared` gap (§5.2) are confirmed as real, unsolved problems.
 
 Fit `d >= 1` torsions **simultaneously** on the full `d`-dimensional dihedral
 surface, sampling that surface **sparsely and randomly** instead of scanning it
@@ -528,8 +537,12 @@ Options, none yet chosen: (i) accept it and verify empirically that a
 nominal-mode stop also certifies the shared-mode fit; (ii) evaluate the metric
 on the **computed points** rather than a grid, where instance angles are known
 (a change to the brief's "analytically on the full grid"); (iii) track the
-change in fitted *parameters* instead of the surface. **Assigned to Phase 3**,
-which must at minimum quantify whether (i) holds.
+change in fitted *parameters* instead of the surface. **PHASE 3 VERDICT: (i) holds at `d = 2`, and cannot be checked at `d = 3`.**
+A nominal-mode stop leaves the shipped `shared` fit within tolerance (+0.037 of
+its floor against a 0.1 budget), so the gap is currently harmless - but the
+margin is **3x thinner** than for the model actually being monitored, it moves
+*outside* tolerance if `cv_tol` is loosened to 0.05, and at `d = 3` the rule
+never fires so there is nothing to check. Unsolved, not benign.
 
 A related silent-fallback hazard, same area: `SamplePoint.angles_instances` is
 keyed by **position** in an instance list that nothing carries alongside it.
@@ -583,9 +596,15 @@ Two conclusions:
    physical grounds - it is far below the accuracy of the reference method -
    and a looser one also yields fewer parameters, which helps transferability.
 
-**Not changed yet.** This is five seeds on one molecule, and `cv_tol` is a
-fitting default, so Phase 3 settles it across both the 2-D and 3-D ground
-truths before the default moves. Until then the shipped defaults are the
+**PHASE 3 SETTLED THIS.** Across both ground truths, `cv_tol = 0.05` costs
+**0.10-0.22 kcal/mol in the shipped `shared` design mode** - three to eight
+times the ~0.03 estimated here from `nominal` mode on butanol alone - and it
+erases the `nominal`/`shared` distinction entirely on butanol. The
+recommendation is **`cv_tol = 0.01`**: `1e-4` is indefensible as a physical
+threshold, 0.05 is too expensive. Also: **the stopping rule never fires at all
+at `d = 3`** (0/8 runs, every tolerance, up to 360 points), so in practice a
+run should use a point budget calibrated from the convergence study rather than
+this criterion. Until then the shipped defaults are the
 specified ones, and both numbers - "points to reach a good fit" and "points to
 certify convergence" - are reported separately rather than conflated.
 
