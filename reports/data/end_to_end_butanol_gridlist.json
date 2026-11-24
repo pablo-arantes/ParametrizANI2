@@ -1,0 +1,93 @@
+{
+  "molecule": "butanol",
+  "d": 2,
+  "design_mode": "shared",
+  "instance_mode": "grid",
+  "n_instances_grid_list": 18,
+  "n_instances_on_zeroed_type_bonds": 27,
+  "n_instances_missing_from_grid_list": 9,
+  "n_train": 120,
+  "n_heldout": 150,
+  "seed": 0,
+  "fit_rmse_train": 0.34423166964315044,
+  "fit_rmse_cv": 0.3838605130410444,
+  "constant_c0": -146583.4851132579,
+  "sum_pk_over_idivf": 7.235495039507629,
+  "n_exported_terms": 8,
+  "unexportable_constant": -146590.7206082974,
+  "frcmod": {
+    "path": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-adedf6610bde4d38c/benchmarks/ground_truth/work/butanol/phase3_end_to_end/butanol_fitted.frcmod",
+    "fitted_quartets": [
+      "c3-c3-c3-c3",
+      "c3-c3-c3-h1",
+      "c3-c3-c3-hc",
+      "c3-c3-c3-oh",
+      "h1-c3-c3-hc",
+      "hc-c3-c3-hc",
+      "hc-c3-c3-oh"
+    ],
+    "zeroed_quartets": [],
+    "added_zero_quartets": [],
+    "warnings": []
+  },
+  "new_prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-adedf6610bde4d38c/benchmarks/ground_truth/work/butanol/phase3_end_to_end/amber/butanol_fitted.prmtop",
+  "zeroing_on_new_prmtop": "zeroed 0 of 36 proper torsion terms (0 quartet(s) on 1 fitted central type bond(s)); invariant NOT checked",
+  "n_failed_minimizations": 0,
+  "failures": [],
+  "stages": [
+    {
+      "label": "E_fit\n(the fit itself)",
+      "rmse_relative": 0.0,
+      "what": "reference"
+    },
+    {
+      "label": "exported AMBER\nterms (analytic)",
+      "rmse_relative": 2.681400961096856e-11,
+      "what": "the dropped constant / cos-sin -> PK,PHASE folding"
+    },
+    {
+      "label": "new prmtop\nsingle point",
+      "rmse_relative": 0.001178474799819919,
+      "what": "+ frcmod export, type-level zeroing, tleap"
+    },
+    {
+      "label": "new prmtop\nre-minimized",
+      "rmse_relative": 0.3729393579342933,
+      "what": "+ relaxation under the new parameters"
+    },
+    {
+      "label": "re-minimized,\nrestraint included",
+      "rmse_relative": 0.310657974759149,
+      "what": "+ restraint-energy contamination (what v1 reports)"
+    }
+  ],
+  "increments": {
+    "dropped_constant_only": 2.681400961096856e-11,
+    "export_and_tleap": 0.0011784748013733708,
+    "relaxation": 0.37215743625904824,
+    "restraint_contamination": 0.09511922498619386,
+    "total_end_to_end": 0.3729393579342933,
+    "total_without_relaxation": 0.001178474799819919
+  },
+  "benchmark_float32_storage_artefact": {
+    "rmse_relative": 0.13426572403334222,
+    "max_abs_spread": 0.6640843838510039,
+    "note": "re-evaluating E_MM at the float32 geometry the grid stores does not reproduce the stored float64 energy; this is a property of the benchmark files, not of the export path, and is excluded from the staged numbers above by re-evaluating E_MM in float64"
+  },
+  "diagnostics": {
+    "max_abs_constant_offset_fit_minus_amber": 2.9103830456733704e-11,
+    "mean_constant_offset_fit_minus_amber": -146597.10984403495,
+    "restraint_penalty_mean": 0.10164715386264861,
+    "restraint_penalty_p95": 0.28840768918220866,
+    "restraint_penalty_max": 0.667454638566309,
+    "angle_shift_after_remin_mean": 1.2979534945098523,
+    "angle_shift_after_remin_p95": 2.250171636849202,
+    "angle_shift_after_remin_max": 3.209799597412541,
+    "relaxation_energy_drop_mean": 0.8032756676545414,
+    "relaxation_energy_drop_max": 2.078112597215693
+  },
+  "model_error_at_heldout": {
+    "rmse_vs_ani2x": 0.4423802247239384,
+    "note": "model accuracy, not export fidelity; do not confuse the two"
+  }
+}

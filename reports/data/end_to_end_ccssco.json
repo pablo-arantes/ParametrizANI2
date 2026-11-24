@@ -1,0 +1,91 @@
+{
+  "molecule": "ccssco",
+  "d": 3,
+  "design_mode": "shared",
+  "instance_mode": "corrected",
+  "n_instances_grid_list": 7,
+  "n_instances_on_zeroed_type_bonds": 7,
+  "n_instances_missing_from_grid_list": 0,
+  "n_train": 120,
+  "n_heldout": 150,
+  "seed": 0,
+  "fit_rmse_train": 1.6920697385165986,
+  "fit_rmse_cv": 1.9199622932932214,
+  "constant_c0": -621626.12243065,
+  "sum_pk_over_idivf": 11.15964967447821,
+  "n_exported_terms": 7,
+  "unexportable_constant": -621637.2820803245,
+  "frcmod": {
+    "path": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-adedf6610bde4d38c/benchmarks/ground_truth/work/ccssco/phase3_end_to_end/ccssco_fitted.frcmod",
+    "fitted_quartets": [
+      "c3-c3-ss-ss",
+      "c3-ss-ss-c3",
+      "h1-c3-ss-ss",
+      "h2-c3-ss-ss",
+      "oh-c3-ss-ss"
+    ],
+    "zeroed_quartets": [],
+    "added_zero_quartets": [],
+    "warnings": []
+  },
+  "new_prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-adedf6610bde4d38c/benchmarks/ground_truth/work/ccssco/phase3_end_to_end/amber/ccssco_fitted.prmtop",
+  "zeroing_on_new_prmtop": "zeroed 0 of 25 proper torsion terms (0 quartet(s) on 2 fitted central type bond(s)); invariant NOT checked",
+  "n_failed_minimizations": 0,
+  "failures": [],
+  "stages": [
+    {
+      "label": "E_fit\n(the fit itself)",
+      "rmse_relative": 0.0,
+      "what": "reference"
+    },
+    {
+      "label": "exported AMBER\nterms (analytic)",
+      "rmse_relative": 6.42312818698306e-11,
+      "what": "the dropped constant / cos-sin -> PK,PHASE folding"
+    },
+    {
+      "label": "new prmtop\nsingle point",
+      "rmse_relative": 7.521097351973446e-05,
+      "what": "+ frcmod export, type-level zeroing, tleap"
+    },
+    {
+      "label": "new prmtop\nre-minimized",
+      "rmse_relative": 0.6868142205375952,
+      "what": "+ relaxation under the new parameters"
+    },
+    {
+      "label": "re-minimized,\nrestraint included",
+      "rmse_relative": 0.34557581696459155,
+      "what": "+ restraint-energy contamination (what v1 reports)"
+    }
+  ],
+  "increments": {
+    "dropped_constant_only": 6.42312818698306e-11,
+    "export_and_tleap": 7.521096532700356e-05,
+    "relaxation": 0.6868181865369805,
+    "restraint_contamination": 0.3512825330002076,
+    "total_end_to_end": 0.6868142205375952,
+    "total_without_relaxation": 7.521097351973446e-05
+  },
+  "benchmark_float32_storage_artefact": {
+    "rmse_relative": 3.1863428091451785e-06,
+    "max_abs_spread": 1.955653579405192e-05,
+    "note": "re-evaluating E_MM at the float32 geometry the grid stores does not reproduce the stored float64 energy; this is a property of the benchmark files, not of the export path, and is excluded from the staged numbers above by re-evaluating E_MM in float64"
+  },
+  "diagnostics": {
+    "max_abs_constant_offset_fit_minus_amber": 2.3283064365386963e-10,
+    "mean_constant_offset_fit_minus_amber": -621642.7759755758,
+    "restraint_penalty_mean": 0.23903386507304542,
+    "restraint_penalty_p95": 0.6281428580987827,
+    "restraint_penalty_max": 3.051675453016612,
+    "angle_shift_after_remin_mean": 1.8806812252753056,
+    "angle_shift_after_remin_p95": 3.5164890687307655,
+    "angle_shift_after_remin_max": 6.595599568888872,
+    "relaxation_energy_drop_mean": 0.6201256182803968,
+    "relaxation_energy_drop_max": 5.384336481763029
+  },
+  "model_error_at_heldout": {
+    "rmse_vs_ani2x": 2.0278059940374558,
+    "note": "model accuracy, not export fidelity; do not confuse the two"
+  }
+}

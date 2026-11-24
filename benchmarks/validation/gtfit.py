@@ -166,3 +166,101 @@ def full_grid_fit(
         model_surface(gt, res, design_mode, angle_source)
     )
     return res, float(rmse)
+
+
+# ==========================================================================
+# the CORRECTED instance list (a Phase 3 task 3 finding)
+# ==========================================================================
+#
+# The grids' ``meta["instances"]`` lists every torsion on a driven central
+# **index** bond.  But zeroing is unavoidably at the level of atom **types**
+# (DESIGN 6.1), so ``E_MM`` has every torsion on a driven central *type*
+# bond zeroed -- which on 1-butanol reaches a third ``c3-c3`` bond (the
+# terminal methyl) that the stored list omits.  Nine torsion terms therefore
+# have their GAFF energy removed from ``E_MM`` and receive the exported
+# fitted terms, while contributing **nothing** to the ``shared`` design
+# matrix.
+#
+# The end-to-end check measures the damage: 0.126 kcal/mol of irreducible
+# disagreement between the fitted surface and the force field built from it.
+# These helpers rebuild the correct list and measure its angles from the
+# stored geometries, so the inconsistency can be removed.
+
+
+def instances_on_zeroed_type_bonds(gt, sysinfo) -> List[TorsionInstance]:
+    """Every proper torsion whose GAFF energy ``E_MM`` actually removed.
+
+    That is: central **type** bond equal to a driven dihedral's.  This --
+    not ``meta["instances"]``, and not the full inventory -- is the correct
+    ``shared``-mode instance list, because it is exactly the set the frcmod
+    zeroes or overwrites.
+    """
+    from parametrizani2.topology import canonical_bond_key
+
+    at = list(sysinfo.atom_types)
+    driven_bonds = {
+        canonical_bond_key(at[q[1]], at[q[2]]) for q in sysinfo.dihedrals
+    }
+    driven_idx = {tuple(int(i) for i in q) for q in sysinfo.dihedrals}
+    driven_idx |= {tuple(reversed(q)) for q in list(driven_idx)}
+    out: List[TorsionInstance] = []
+    for ins in sysinfo.inventory.instances:
+        q = tuple(int(i) for i in ins.indices)
+        if canonical_bond_key(at[q[1]], at[q[2]]) not in driven_bonds:
+            continue
+        out.append(
+            TorsionInstance(
+                indices=q, quartet_key=ins.quartet_key, idivf=1,
+                is_driven=q in driven_idx,
+            )
+        )
+    # driven torsions first, in the order the grid drives them
+    order = {
+        tuple(int(x) for x in d): i for i, d in enumerate(sysinfo.dihedrals)
+    }
+    out.sort(key=lambda ins: (order.get(ins.indices, 10_000), ins.indices))
+    return out
+
+
+def measure_instance_angles(gt, instances, side: str = "mm") -> np.ndarray:
+    """``(N, n_instances)`` angles measured on the stored geometries."""
+    from parametrizani2.topology import measure_dihedrals
+
+    if gt.geometries is None:
+        raise ValueError(
+            "geometries are needed to measure the corrected instance angles; "
+            "load with load_ground_truth(name, with_geometries=True)"
+        )
+    key = {"mm": "geom_mm", "ref": "geom_ref"}[side]
+    stack = gt.geometries[key]
+    quartets = [tuple(int(i) for i in ins.indices) for ins in instances]
+    out = np.full((stack.shape[0], len(quartets)), np.nan)
+    ok = gt.mask()
+    for i in range(stack.shape[0]):
+        if not ok[i]:
+            continue
+        out[i] = measure_dihedrals(np.asarray(stack[i], dtype=float), quartets)
+    return out
+
+
+def points_with_instances(gt, instances, side: str = "mm") -> List:
+    """``SamplePoint``s whose ``angles_instances`` match ``instances``."""
+    table = measure_instance_angles(gt, instances, side)
+    pts = gt.as_points()
+    out = []
+    for i, p in enumerate(pts):
+        row = table[i]
+        p.angles_instances = {
+            j: float(row[j]) for j in range(len(instances))
+            if np.isfinite(row[j])
+        }
+        out.append(p)
+    return out
+
+
+def angle_blocks_for(instances, table) -> Dict[str, np.ndarray]:
+    """``{quartet_key: (N, n_cols)}`` from a measured angle table."""
+    blocks: Dict[str, List[np.ndarray]] = {}
+    for j, ins in enumerate(instances):
+        blocks.setdefault(ins.quartet_key, []).append(table[:, j])
+    return {k: np.column_stack(v) for k, v in blocks.items()}

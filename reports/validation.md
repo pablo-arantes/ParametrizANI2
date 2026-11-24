@@ -517,3 +517,134 @@ relaxation, *and* it covers the torus instead of two lines through it. This
 experiment does not separate those. The variance result (point 2) suggests
 coverage is doing much of the work. Separating them would need a joint fit
 restricted to the scan lines, which I did not run.
+
+---
+
+## 3. End-to-end check — **the export passes at 6e-05; the re-minimization does not, and cannot**
+
+### Method
+
+Fit on 120 training nodes of a ground-truth grid (`shared` mode, shipped
+defaults), write the frcmod with `topology.update_frcmod`, rebuild the prmtop
+with `tleap`, then evaluate at **150 held-out nodes** that were not in the fit.
+Five stages, each adding exactly one physical or bookkeeping effect, so the
+four candidate causes in `benchmarks/v1_baseline/README.md` are *separated*
+rather than averaged:
+
+| stage | what it adds |
+|---|---|
+| 1. `E_fit` | the fit's own prediction (cos/sin coefficients + `c0`) |
+| 2. `E_MM` + exported AMBER terms | the **dropped constant**, cos/sin -> `PK`,`PHASE` |
+| 3. single point on the **new prmtop**, at the geometry where `E_MM` was evaluated | **frcmod export + type-level zeroing + tleap** |
+| 4. restrained **re-minimization**, restraint energy removed | **relaxation differences** |
+| 5. the same, restraint energy **included** | **restraint contamination** (what v1 reports) |
+
+All numbers are `fitting.rmse_relative`, i.e. mean-centred.
+
+### Result
+
+| incremental contribution | butanol `d=2` | ccssco `d=3` |
+|---|---|---|
+| the dropped constant alone | **1.2e-11** | **6.4e-11** |
+| frcmod export + zeroing + tleap | **6.2e-05** | **7.5e-05** |
+| **relaxation** | **0.371** | **0.687** |
+| restraint contamination | 0.096 | 0.351 |
+| **export only, no relaxation** | **6.2e-05** | **7.5e-05** |
+| **total end-to-end** | 0.371 | 0.687 |
+
+Diagnostics: the driven angles move by mean 1.32 / 1.88 deg (max 3.08 / 6.60)
+when re-minimized under the new parameters, and the energy drops by mean 1.12 /
+0.62 kcal/mol. Restraint penalties: mean 0.104 / 0.239, max 0.651 / 3.052.
+
+Figure: `reports/figures/end_to_end_decomposition.png`.
+Data: `reports/data/end_to_end.json`, `end_to_end_ccssco.json`,
+`end_to_end_butanol_gridlist.json`.
+
+### Verdict: the target is met for the question it can be asked of
+
+* **`E_fit - E_amber` is constant to 1e-11.** DESIGN 3.3 is confirmed exactly:
+  the two differ by a constant and by nothing else. The unexportable constant
+  is -146590.86 kcal/mol for butanol (dominated by the absolute `E_MM` offset),
+  and the comparison is only meaningful on relative energies — as the design
+  says.
+* **The export path is faithful to 6e-05 kcal/mol**, i.e. **800x inside** the
+  0.05 kcal/mol target, on both molecules. Writing the frcmod, zeroing at the
+  type level, running `tleap` and rebuilding the prmtop introduces essentially
+  nothing. The `PN`-sign convention, the `IDIVF` bookkeeping and the explicit
+  specific zero lines all work.
+* **The <= 0.05 kcal/mol target is NOT met for a re-minimized energy, and it
+  cannot be.** 0.371 / 0.687 kcal/mol. This is not a defect: the fit is trained
+  at the geometries where `E_MM` was evaluated, and the new parameters relax to
+  *different* geometries. Re-minimizing moves the driven angles by 1-7 deg and
+  lowers the energy by ~1 kcal/mol. Any method that fits a relaxed surface and
+  is then verified by re-relaxing will show this.
+
+  **The target in DESIGN §9 item 3 is therefore under-specified** and should be
+  split: `<= 0.05 kcal/mol` is the right requirement for *exportability*
+  (single point at a fixed geometry) and is met with enormous margin; the
+  re-minimized number is a *physical* quantity of order 0.3-0.7 kcal/mol that
+  should be reported, not targeted.
+
+### This explains v1's 0.30 kcal/mol gap
+
+v1's fit RMSE 0.4474 vs verification 0.7450 on vinyl acetate. Of the four
+candidate causes:
+
+1. **relaxation differences — dominant.** I measure 0.371 (butanol) and 0.687
+   (ccssco) from this cause alone. v1's 0.30 sits squarely in that range.
+2. **sibling-quartet zeroing — not a cause.** The export is faithful to 6e-05
+   with the correct bookkeeping, and v1's own zeroing is self-consistent with
+   how it computed `E_MM`.
+3. **restraint contamination — a real secondary cause, 0.096 / 0.351.** v1
+   reports the total potential including the `k=1000` penalty on both runs.
+   ParametrizANI2 subtracts it (DESIGN §6 fix 1), and the measurement above
+   shows that fix is worth 0.1-0.35 kcal/mol.
+4. **the dropped constant — not a cause** on relative energies (1e-11).
+
+So v1's gap is relaxation (dominant) plus restraint contamination, not an
+export bug. ParametrizANI2 fixes cause 3 and leaves cause 1, which is physics.
+
+### Two benchmark-level problems found by this check
+
+**(a) The grids' instance list is the index-level set, but zeroing is
+type-level.** `meta["instances"]` lists every torsion on a driven central
+**index** bond: 18 for butanol. But `E_MM` has every torsion on a driven
+central **type** bond zeroed, which on butanol reaches a *third* `c3-c3` bond
+(the terminal methyl) and totals **27**; on butane it is 9 vs **27**. (These are
+exactly the 9 and 18 extra terms the §5a zeroing audit found.) For ccssco the
+two agree (7 vs 7), because each driven type bond is unique.
+
+So 9 butanol torsions have their GAFF energy removed from `E_MM` and receive
+the exported fitted terms while contributing **nothing** to the `shared` design
+matrix. Measured consequences:
+
+* self-consistently (fit and evaluate both with the 18-list), the export stage
+  degrades only from 6.2e-05 to **1.2e-03** — the omitted instances are a
+  symmetric methyl whose summed contribution is nearly constant, so it is
+  largely absorbed. It is benign **by luck, not by design**;
+* *mixing* the two lists — fit with 27, evaluate with 18 — gives **0.088
+  kcal/mol**, and on a molecule whose omitted instances were not
+  three-fold symmetric there would be no reason for the error to be small.
+
+`benchmarks/validation/gtfit.instances_on_zeroed_type_bonds` builds the correct
+list and measures its angles from the stored geometries; the new
+`verify_instance_keying` guard (§5b) makes the mixed case impossible.
+
+**(b) The stored butanol `E_MM` is not reproduced at the stored butanol
+geometry.** Re-evaluating `E_MM` with a rebuilt GAFF2 topology at `geom_mm`
+differs from the stored `e_mm` by **0.134 kcal/mol RMSE, 0.66 peak-to-peak**,
+with a systematic sign — while for ccssco the same check agrees to **3e-06**.
+It is *not* float32 rounding: the stored geometries are already float32, and
+re-rounding them changes the energy by exactly 0. The likely cause is that the
+grids' topology work directory is gitignored and absent, so the topology has to
+be rebuilt and AM1-BCC charges from `sqm` need not be bit-reproducible.
+
+Either way it is a property of the benchmark files, not of the export path, and
+it is why the staged numbers above **re-evaluate `E_MM` in float64 on the
+rebuilt topology** rather than trusting the stored value. Had I not separated
+it, the export stage would have read 0.125 kcal/mol and I would have reported a
+non-existent export bug.
+
+**Recommendation: the ground-truth grids should ship their prmtop (or at least
+their charges).** Without it, every downstream MM comparison on butanol carries
+an irreducible 0.13 kcal/mol offset of unknown origin.
