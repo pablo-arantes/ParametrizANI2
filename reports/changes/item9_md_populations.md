@@ -344,6 +344,26 @@ and the worst condition number here is 9.2e5 — two orders of magnitude
 below the threshold. All three fits are **full rank**, `dependent_columns` is
 empty, and `FitResult.warnings` is empty.
 
+**The engine does detect the same dependence when it is exact rather than
+near-exact, and the project's own suite has been printing it all along.**
+`tests/test_validation_invariance.py::test_the_stated_constant_offset_counts_instances_not_parameter_sets`
+fits n-butane in `shared` mode on synthetic geometries and emits
+
+```
+RuntimeWarning: final fit: rank deficient: rank 13 < 19 columns;
+linearly dependent column(s): ['c3-c3-c3-hc|cos n=1', 'c3-c3-c3-hc|sin n=1',
+'c3-c3-c3-hc|cos n=2', 'c3-c3-c3-hc|sin n=2', 'c3-c3-c3-hc|cos n=3',
+'c3-c3-c3-hc|sin n=3']
+```
+
+— the methyl's own `c3-c3-c3-hc` instance-sum columns, exactly the ones
+section 4.2 step 1 predicts. On idealised geometries the dependence is exact,
+`solve_lls` reports it and the minimum-norm solution keeps the coefficients
+small. On the real grid's relaxed geometries the 120 deg offsets are only
+held to a few degrees, so the dependence is *near*-exact, the rank test
+passes, and the coefficients blow up instead. **The detector exists; it
+fires on the easy case and not on the one that ships.**
+
 **Scope, stated honestly.** This was measured on the three ground-truth
 molecules and nothing else. The mechanism, though, is generic to any central
 bond whose substituents sit at the ideal tetrahedral offsets — a methyl, or a
