@@ -297,6 +297,73 @@ def test_v1_chain_profile_is_smoother_than_independent_starts(name, d):
 
 
 # --------------------------------------------------------------------------
+# E_MM variant: the scans' zeroing and the grid's field must agree
+# --------------------------------------------------------------------------
+
+
+def test_e_mm_zeroing_pairs_are_declared_not_assumed():
+    from benchmarks.validation.linearity import E_MM_ZEROING
+
+    assert E_MM_ZEROING["e_mm"] == "atom_indices"
+    assert all(v in ("atom_indices", "atom_types") for v in E_MM_ZEROING.values())
+
+
+def test_mismatched_zeroing_is_refused_before_any_compute():
+    """A scan on one ``E_MM`` may not be scored against the other.
+
+    The two zeroings differ by ~0.1 kcal/mol centred RMS on 1-butanol, which
+    is the size of the joint-vs-separate effect, so pairing them wrongly
+    would silently invert the verdict.  Both the generator and the comparison
+    refuse it.
+    """
+    from benchmarks.validation.relaxed_scans import (
+        ZEROING_CHOICES,
+        _require_matching_e_mm,
+        mm_kw,
+    )
+
+    assert set(ZEROING_CHOICES) == {"atom_indices", "atom_types"}
+    _require_matching_e_mm("atom_indices", "e_mm")       # the matching pair
+    with pytest.raises(ValueError, match="atom_indices"):
+        _require_matching_e_mm("atom_types", "e_mm")
+    with pytest.raises(ValueError, match="no declared zeroing"):
+        _require_matching_e_mm("atom_indices", "e_mm_invented")
+    with pytest.raises(ValueError):
+        mm_kw("nonsense")
+    # type-level zeroing IS the DESIGN 6.1 invariant, so a mismatch there is
+    # a bug and must raise rather than warn
+    assert mm_kw("atom_types")["on_zeroing_mismatch"] == "raise"
+    assert mm_kw("atom_indices")["on_zeroing_mismatch"] == "warn"
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+@pytest.mark.parametrize("chain", [False, True])
+def test_comparison_refuses_a_scan_file_on_the_other_e_mm(name, d, chain):
+    from benchmarks.validation.joint_vs_separate_relaxed import _require_same_e_mm
+
+    scans = _scans(name, chain=chain)
+    assert scans["mm_settings"]["zeroing"] == "atom_indices"
+    _require_same_e_mm("scan", scans, "e_mm")
+    with pytest.raises(ValueError, match="Regenerate"):
+        _require_same_e_mm("scan", scans, "e_mm_types")
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_grid_identity_records_the_e_mm_field(name, d):
+    from benchmarks.validation.linearity import grid_identity, load_grid
+
+    _grid(name)  # skip cleanly when the grid is absent
+    ident = grid_identity(name)
+    assert ident["e_mm_field"] == "e_mm"
+    assert ident["e_mm_zeroing"] == "atom_indices"
+    assert "e_mm" in ident["e_mm_fields_present"]
+    gt = load_grid(name)
+    assert gt.meta["e_mm_field"] == "e_mm"
+    with pytest.raises(KeyError):
+        load_grid(name, e_mm_field="e_mm_not_there")
+
+
+# --------------------------------------------------------------------------
 # the relaxed scans are on the grid's own force field
 # --------------------------------------------------------------------------
 

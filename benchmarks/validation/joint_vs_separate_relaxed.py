@@ -74,7 +74,6 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
-from benchmarks.ground_truth.loader import load_ground_truth  # noqa: E402
 from benchmarks.validation.gtfit import (  # noqa: E402
     angle_blocks,
     fit_grid,
@@ -87,7 +86,13 @@ from benchmarks.validation.joint_vs_separate import (  # noqa: E402
     scan_node_set,
     separate_fit,
 )
-from benchmarks.validation.linearity import _quiet, grid_identity  # noqa: E402
+from benchmarks.validation.linearity import (  # noqa: E402
+    DEFAULT_E_MM_FIELD,
+    E_MM_ZEROING,
+    _quiet,
+    grid_identity,
+    load_grid,
+)
 from benchmarks.validation.relaxed_scans import (  # noqa: E402
     minimum_slice,
     select_starts,
@@ -272,6 +277,25 @@ def training_overlap(gt, scans: Dict[str, Any], slice_at: Sequence[float]) -> Di
 # --------------------------------------------------------------------------
 
 
+def _require_same_e_mm(tag: str, scans: Dict[str, Any], e_mm_field: str) -> None:
+    """A scan file and the grid field must be on the same ``E_MM``.
+
+    The separate fit is referenced to the scans' own ``E_MM`` and then scored
+    on the grid's; if the two zero different torsion sets the fitted series
+    absorbs the difference and the comparison measures two force fields
+    instead of two sampling strategies.  ~0.1 kcal/mol on 1-butanol, which is
+    the size of the effect being measured, so this raises.
+    """
+    want = E_MM_ZEROING.get(e_mm_field, "unknown")
+    got = str(scans.get("mm_settings", {}).get("zeroing", "unknown"))
+    if got != want:
+        raise ValueError(
+            f"the {tag} file was generated with zeroing={got!r} but the grid "
+            f"is being scored on {e_mm_field!r} ({want} zeroing). Regenerate "
+            f"the scans with `--zeroing {want} --e-mm-field {e_mm_field}`."
+        )
+
+
 def compare(
     name: str,
     scans: Dict[str, Any],
@@ -283,16 +307,17 @@ def compare(
     max_slices: int = 400,
     slice_seed: int = 1234,
     chain_scans: Optional[Dict[str, Any]] = None,
+    e_mm_field: str = DEFAULT_E_MM_FIELD,
 ) -> Dict[str, Any]:
-    gt = load_ground_truth(name, root=root)
-    if int(scans["d"]) != int(gt.d):
-        raise ValueError(
-            f"scan file is d={scans['d']} but grid {name} is d={gt.d}"
-        )
-    if chain_scans is not None and int(chain_scans["d"]) != int(gt.d):
-        raise ValueError(
-            f"chain file is d={chain_scans['d']} but grid {name} is d={gt.d}"
-        )
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
+    for tag, src in (("scan", scans), ("chain", chain_scans)):
+        if src is None:
+            continue
+        if int(src["d"]) != int(gt.d):
+            raise ValueError(
+                f"{tag} file is d={src['d']} but grid {name} is d={gt.d}"
+            )
+        _require_same_e_mm(tag, src, e_mm_field)
     target = np.asarray(gt.target, dtype=float)
     nodes_per_dim = sorted(set(np.round(target[:, 0], 6)))
     usable = np.flatnonzero(gt.mask())
@@ -302,7 +327,9 @@ def compare(
     out: Dict[str, Any] = {
         "molecule": name,
         "d": int(gt.d),
-        "grid": grid_identity(name, root),
+        "grid": grid_identity(name, root, e_mm_field),
+        "e_mm_field": e_mm_field,
+        "e_mm_zeroing": E_MM_ZEROING.get(e_mm_field, "unknown"),
         "scan_grid": scans.get("grid"),
         "env": {
             "python": platform.python_version(),
@@ -523,6 +550,8 @@ def report(res: Dict[str, Any]) -> str:
         f"{res['n_grid_nodes']} nodes at {res['grid_step_deg']:g} deg, "
         f"{res['n_usable_nodes']} usable)",
         f"  grid sha256          : {res['grid']['sha256'][:16]}...",
+        f"  geometry / E_MM      : {res['grid'].get('geometry_strategy')} / "
+        f"{res['e_mm_field']} ({res['e_mm_zeroing']} zeroing)",
         f"  GAFF2 baseline RMSE  : {res['rmse_gaff2_baseline']:.4f} kcal/mol",
         f"  slice / scan origin  : {res['minimum_slice']} "
         f"(global ANI-2x minimum; scans agree: "
@@ -617,7 +646,12 @@ def main(argv=None) -> int:
     ap.add_argument("--no-all-slices", action="store_true")
     ap.add_argument("--max-slices", type=int, default=400)
     ap.add_argument("--root", default=None,
-                    help="directory holding <name>_grid.npz (the only grid knob)")
+                    help="directory holding <name>_grid.npz; with "
+                         "--e-mm-field, the only knobs that select the "
+                         "evaluation surface")
+    ap.add_argument("--e-mm-field", default=DEFAULT_E_MM_FIELD,
+                    help="the grid's E_MM array to score against; must match "
+                         "the zeroing the scan files were generated with")
     ap.add_argument("--json", default=None)
     args = ap.parse_args(argv)
 
@@ -639,6 +673,7 @@ def main(argv=None) -> int:
             draws=args.draws,
             angle_source=args.angle_source,
             root=args.root,
+            e_mm_field=args.e_mm_field,
             all_slices=not args.no_all_slices,
             max_slices=args.max_slices,
         )

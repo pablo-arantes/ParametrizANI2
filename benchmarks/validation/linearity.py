@@ -78,6 +78,9 @@ from parametrizani2.types import FitSettings  # noqa: E402
 
 __all__ = [
     "TERM_CONFIGS",
+    "DEFAULT_E_MM_FIELD",
+    "E_MM_ZEROING",
+    "load_grid",
     "grid_identity",
     "cv_column_cap",
     "genuine_n_min",
@@ -85,6 +88,61 @@ __all__ = [
     "crossing",
     "study",
 ]
+
+
+# --------------------------------------------------------------------------
+# which E_MM a number was measured against
+# --------------------------------------------------------------------------
+
+#: The grids' original ``E_MM``: every proper torsion on a driven central
+#: **index** bond zeroed, which is what ``benchmarks/ground_truth/generate.py``
+#: did and what ``mm.RestrainedMinimizer(zeroing="atom_indices")`` reproduces.
+DEFAULT_E_MM_FIELD = "e_mm"
+
+#: Which ``mm.MMSettings.zeroing`` each stored ``E_MM`` array corresponds to.
+#: ``mm.py`` *ships* ``"atom_types"`` (DESIGN 6.1) while the grids were built
+#: index-level, so a fit is only self-consistent when the grid field and the
+#: scan-side zeroing agree.  Any field not listed here must be paired
+#: explicitly by the caller.
+E_MM_ZEROING: Dict[str, str] = {
+    "e_mm": "atom_indices",
+    "e_mm_types": "atom_types",
+    "e_mm_atom_types": "atom_types",
+    "e_mm_indices": "atom_indices",
+}
+
+
+def load_grid(
+    name: str,
+    root: Optional[str] = None,
+    e_mm_field: str = DEFAULT_E_MM_FIELD,
+    with_geometries: bool = False,
+):
+    """Load a grid with ``e_mm`` pointed at a named stored array.
+
+    The grids carry more than one ``E_MM`` once the type-level variant is
+    shipped alongside the index-level one, and **which one a number was
+    measured against changes the number**: the two differ by ~0.1 kcal/mol
+    centred RMS on 1-butanol, comparable to the full-grid floor itself.  So
+    the field is a parameter, exactly like ``--root``, and it is recorded in
+    every output rather than assumed.
+
+    Everything downstream (``as_points``, ``delta``, the scorers) reads
+    ``arrays["e_mm"]``, so the swap is done once, here.
+    """
+    gt = load_ground_truth(name, root=root, with_geometries=with_geometries)
+    if e_mm_field != "e_mm":
+        if e_mm_field not in gt.arrays:
+            raise KeyError(
+                f"grid {name!r} has no array {e_mm_field!r}; available: "
+                f"{sorted(gt.arrays)}.  The type-level E_MM is only present "
+                "in grids rebuilt with it."
+            )
+        gt.arrays["e_mm"] = np.asarray(gt.arrays[e_mm_field], dtype=float)
+    gt.meta = dict(gt.meta)
+    gt.meta["e_mm_field"] = e_mm_field
+    gt.meta["e_mm_zeroing"] = E_MM_ZEROING.get(e_mm_field, "unknown")
+    return gt
 
 
 # --------------------------------------------------------------------------
@@ -124,11 +182,16 @@ def _quiet():
         logging.getLogger("parametrizani2.fitting").setLevel(lvl)
 
 
-def grid_identity(name: str, root: Optional[str] = None) -> Dict[str, Any]:
-    """Which grid file a number came from: path, SHA256, node count.
+def grid_identity(
+    name: str,
+    root: Optional[str] = None,
+    e_mm_field: str = DEFAULT_E_MM_FIELD,
+) -> Dict[str, Any]:
+    """Which grid file *and which ``E_MM``* a number came from.
 
-    Recorded in every output so that a reader can tell whether a number
-    predates or postdates a grid rebuild.
+    Path, SHA256, node count, geometry strategy (single- vs multi-start) and
+    the ``E_MM`` variant, so a reader can tell whether a number predates or
+    postdates a grid rebuild and which zeroing it assumed.
     """
     root = root or GT_HERE
     path = os.path.join(root, f"{name}_grid.npz")
@@ -146,6 +209,12 @@ def grid_identity(name: str, root: Optional[str] = None) -> Dict[str, Any]:
         "d": int(gt.d),
         "grid_step_deg": float(gt.step_deg),
         "geometry_strategy": gt.meta.get("geometry", {}).get("strategy"),
+        "geometry_detail": gt.meta.get("geometry", {}).get("detail"),
+        "e_mm_field": e_mm_field,
+        "e_mm_zeroing": E_MM_ZEROING.get(e_mm_field, "unknown"),
+        "e_mm_fields_present": sorted(
+            k for k in gt.arrays if k.startswith("e_mm") and "restraint" not in k
+        ),
     }
 
 
@@ -289,9 +358,9 @@ def determinacy(
 
 
 def _crossing_one(args) -> Tuple[str, str, str, int, Dict[str, Any]]:
-    (name, root, term_config, design_mode, sampling_mode, seed, n_min, n_max,
-     batch, angle_source, gaff, floor, within) = args
-    gt = load_ground_truth(name, root=root)
+    (name, root, e_mm_field, term_config, design_mode, sampling_mode, seed,
+     n_min, n_max, batch, angle_source, gaff, floor, within) = args
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
     cfg = TERM_CONFIGS[term_config]
     base = FitSettings(periodicities=tuple(cfg["periodicities"]),
                        term_search=str(cfg["term_search"]))
@@ -383,10 +452,11 @@ def crossing(
     within: float = 0.1,
     angle_source: str = "mm",
     root: Optional[str] = None,
+    e_mm_field: str = DEFAULT_E_MM_FIELD,
     workers: int = 4,
 ) -> Dict[str, Any]:
     """Distribution of the crossing point, with ``n_min`` at the real floor."""
-    gt = load_ground_truth(name, root=root)
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
     gaff = float(gt.gaff2_baseline_rmse())
     floors = {}
     for dm in design_modes:
@@ -400,8 +470,9 @@ def crossing(
         for dm in design_modes:
             for sm in sampling_modes:
                 for seed in range(runs):
-                    jobs.append((name, root, tc, dm, sm, seed, n_min, n_max,
-                                 batch, angle_source, gaff, floors[dm], within))
+                    jobs.append((name, root, e_mm_field, tc, dm, sm, seed,
+                                 n_min, n_max, batch, angle_source, gaff,
+                                 floors[dm], within))
 
     collected: Dict[Tuple[str, str, str], Dict[int, Dict]] = {}
     if workers > 1:
@@ -436,6 +507,8 @@ def crossing(
                     "curves": {str(s): curves[s] for s in sorted(curves)},
                 }
     return {
+        "e_mm_field": e_mm_field,
+        "e_mm_zeroing": E_MM_ZEROING.get(e_mm_field, "unknown"),
         "n_min_used": n_min,
         "n_max": int(n_max),
         "batch": int(batch),
@@ -463,15 +536,16 @@ def study(
     sampling_modes: Sequence[str] = ("grid-random", "sobol"),
     angle_source: str = "mm",
     root: Optional[str] = None,
+    e_mm_field: str = DEFAULT_E_MM_FIELD,
     workers: int = 4,
     n_min: Optional[int] = None,
 ) -> Dict[str, Any]:
-    gt = load_ground_truth(name, root=root)
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
     gaff = float(gt.gaff2_baseline_rmse())
     zero = float(gt.rmse_against_reference(np.asarray(gt.e_mm, dtype=float)))
 
     out: Dict[str, Any] = {
-        "grid": grid_identity(name, root),
+        "grid": grid_identity(name, root, e_mm_field),
         "env": {
             "python": platform.python_version(),
             "executable": sys.executable,
@@ -511,7 +585,7 @@ def study(
         name, term_configs=term_configs, design_modes=design_modes,
         sampling_modes=sampling_modes, runs=runs, n_min=n_min, n_max=n_max,
         batch=batch, within=within, angle_source=angle_source, root=root,
-        workers=workers,
+        e_mm_field=e_mm_field, workers=workers,
     )
     return out
 
@@ -524,6 +598,8 @@ def report(res: Dict[str, Any]) -> str:
         f"(d={g['d']}, {g['n_nodes']} nodes at {g['grid_step_deg']:g} deg, "
         f"{g['n_usable']} usable)",
         f"  grid sha256         : {g['sha256'][:16]}...",
+        f"  geometry / E_MM     : {g.get('geometry_strategy')} / "
+        f"{g['e_mm_field']} ({g['e_mm_zeroing']} zeroing)",
         f"  GAFF2 baseline RMSE : {res['rmse_gaff2_baseline']:.4f} kcal/mol "
         "(the bar)",
         f"  zero-correction RMSE: {c['rmse']:.4f}  beats GAFF2: {c['beats_gaff2']}",
@@ -586,8 +662,14 @@ def main(argv=None) -> int:
     ap.add_argument("--angle-source", default="mm")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--root", default=None,
-                    help="directory holding <name>_grid.npz; the ONLY knob "
-                         "that selects the grid source")
+                    help="directory holding <name>_grid.npz; with "
+                         "--e-mm-field, the only knobs that select the "
+                         "evaluation surface")
+    ap.add_argument("--e-mm-field", default=DEFAULT_E_MM_FIELD,
+                    help="stored E_MM array to score against. 'e_mm' is the "
+                         "grids' index-level zeroing; a type-level variant "
+                         "(e.g. e_mm_types) is what mm.py ships by default, "
+                         "and the two differ by ~0.1 kcal/mol centred RMS")
     ap.add_argument("--json", default=None)
     args = ap.parse_args(argv)
 
@@ -609,6 +691,7 @@ def main(argv=None) -> int:
         ),
         angle_source=args.angle_source,
         root=args.root,
+        e_mm_field=args.e_mm_field,
         workers=args.workers,
     )
     res["command"] = " ".join(

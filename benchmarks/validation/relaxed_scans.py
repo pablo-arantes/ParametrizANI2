@@ -85,14 +85,20 @@ from benchmarks.ground_truth.generate import (  # noqa: E402
     build_topology,
     torsion_instances,
 )
-from benchmarks.ground_truth.loader import load_ground_truth  # noqa: E402
-from benchmarks.validation.linearity import grid_identity  # noqa: E402
+from benchmarks.validation.linearity import (  # noqa: E402
+    DEFAULT_E_MM_FIELD,
+    E_MM_ZEROING,
+    grid_identity,
+    load_grid,
+)
 
 logger = logging.getLogger("relaxed_scans")
 
 __all__ = [
     "REFERENCE_KW",
     "MM_KW",
+    "ZEROING_CHOICES",
+    "mm_kw",
     "minimum_slice",
     "scan_angles",
     "slice_template_molblock",
@@ -121,12 +127,15 @@ REFERENCE_KW: Dict[str, Any] = {
 }
 
 #: MM-side settings that reproduce the grids (``meta["mm"]``).
-#: ``zeroing="atom_indices"`` is the grid's behaviour and is **deliberate**
-#: here: the fitted series has to be additively combinable with the grid's
-#: ``E_MM``.  It cannot satisfy the DESIGN 6.1 type-level invariant, which is
-#: why the mismatch is demoted to a warning -- that mismatch is an already
-#: documented benchmark defect (``reports/SUMMARY.md``, limitation 6), not
-#: something introduced here.
+#:
+#: ``zeroing`` is a **parameter**, not a constant, because which ``E_MM`` the
+#: scan is on has to match which ``E_MM`` the grid is scored against:
+#: ``"atom_indices"`` reproduces the grids as originally built, while
+#: ``"atom_types"`` is what ``mm.py`` ships (DESIGN 6.1).  On 1-butanol the
+#: two differ by ~0.1 kcal/mol centred RMS -- comparable to the full-grid
+#: floor -- so pairing them wrongly would bias the comparison.  Index-level
+#: zeroing cannot satisfy the DESIGN 6.1 invariant, which is why the mismatch
+#: is demoted to a warning for that choice only.
 MM_KW: Dict[str, Any] = {
     "zeroing": "atom_indices",
     "on_zeroing_mismatch": "warn",
@@ -137,6 +146,22 @@ MM_KW: Dict[str, Any] = {
     "platform": "CPU",
     "cpu_threads": 1,
 }
+
+#: ``zeroing`` values and the stored grid ``E_MM`` each one pairs with.
+ZEROING_CHOICES: Tuple[str, ...] = ("atom_indices", "atom_types")
+
+
+def mm_kw(zeroing: str = "atom_indices") -> Dict[str, Any]:
+    """:data:`MM_KW` with the requested zeroing, validated."""
+    if zeroing not in ZEROING_CHOICES:
+        raise ValueError(
+            f"zeroing must be one of {ZEROING_CHOICES}, got {zeroing!r}"
+        )
+    out = dict(MM_KW)
+    out["zeroing"] = zeroing
+    # type-level zeroing IS the invariant, so a mismatch there is a real bug
+    out["on_zeroing_mismatch"] = "warn" if zeroing == "atom_indices" else "raise"
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -218,6 +243,7 @@ class ScanWorker:
         instances: Sequence[Sequence[int]],
         atom_types: Sequence[str],
         templates: Sequence[str],
+        zeroing: str = "atom_indices",
         mmff_force_constant: float = 1.0e4,
         mmff_max_iters: int = 1000,
         mmff_tol_deg: float = 1.0,
@@ -229,6 +255,7 @@ class ScanWorker:
         self.instances = tuple(tuple(int(i) for i in q) for q in instances)
         self.atom_types = tuple(str(t) for t in atom_types)
         self.templates = tuple(str(t) for t in templates)
+        self.zeroing = str(zeroing)
         self.mmff_force_constant = float(mmff_force_constant)
         self.mmff_max_iters = int(mmff_max_iters)
         self.mmff_tol_deg = float(mmff_tol_deg)
@@ -275,7 +302,7 @@ class ScanWorker:
                 dihedrals=[self.dihedrals[dim]],
                 instances=self.instances,
                 atom_types=self.atom_types,
-                **MM_KW,
+                **mm_kw(self.zeroing),
             )
             self._mm[dim] = mmin
         return self._mm[dim]
@@ -504,7 +531,8 @@ class _NodeWorker(ScanWorker):
             logging.getLogger("parametrizani2.mm").setLevel(logging.ERROR)
             self._mm["all"] = RestrainedMinimizer(
                 self.prmtop, dihedrals=self.dihedrals,
-                instances=self.instances, atom_types=self.atom_types, **MM_KW,
+                instances=self.instances, atom_types=self.atom_types,
+                **mm_kw(self.zeroing),
             )
         return self._mm["all"]
 
@@ -545,6 +573,24 @@ class _NodeWorker(ScanWorker):
 # --------------------------------------------------------------------------
 
 
+def _require_matching_e_mm(zeroing: str, e_mm_field: str) -> None:
+    """Refuse to pair a scan-side zeroing with the wrong grid ``E_MM``."""
+    want = E_MM_ZEROING.get(e_mm_field)
+    if want is None:
+        raise ValueError(
+            f"e_mm_field={e_mm_field!r} has no declared zeroing; add it to "
+            "benchmarks.validation.linearity.E_MM_ZEROING so the pairing is "
+            "recorded rather than assumed"
+        )
+    if want != zeroing:
+        raise ValueError(
+            f"grid field {e_mm_field!r} is {want} zeroing but the scans were "
+            f"asked for {zeroing!r}.  The fitted series would be referenced "
+            "to a different force field than the surface it is scored on "
+            "(~0.1 kcal/mol on 1-butanol, comparable to the full-grid floor)."
+        )
+
+
 def _topology(name: str, work_root: Optional[str] = None) -> Tuple[Any, Dict]:
     spec = GRIDS[name]
     work = os.path.join(
@@ -561,6 +607,8 @@ def check_consistency(
     work_root: Optional[str] = None,
     workers: int = 3,
     seed: int = 20260101,
+    zeroing: str = "atom_indices",
+    e_mm_field: str = DEFAULT_E_MM_FIELD,
 ) -> Dict[str, Any]:
     """Re-compute ``n_nodes`` grid nodes and compare with the stored numbers.
 
@@ -569,9 +617,14 @@ def check_consistency(
     ``E_MM`` is on.  This measures that, as a mean-centred RMS over the
     sampled nodes (an additive constant is not physics; DESIGN 3.3), and it is
     reported whatever it comes out as.
+
+    ``zeroing`` and ``e_mm_field`` must describe the **same** ``E_MM``; they
+    are checked against :data:`benchmarks.validation.linearity.E_MM_ZEROING`
+    and a mismatch raises rather than silently comparing two force fields.
     """
+    _require_matching_e_mm(zeroing, e_mm_field)
     spec, info = _topology(name, work_root)
-    gt = load_ground_truth(name, root=root)
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
     atom_types_match = list(info["atom_types"]) == list(gt.meta["atom_types"])
     instances = torsion_instances(info["molblock"], spec.dihedrals)
     inst_match = [list(q) for q in instances] == [list(q) for q in gt.meta["instances"]]
@@ -585,7 +638,7 @@ def check_consistency(
 
     worker = _NodeWorker(
         name, info["numbers"], info["prmtop"], spec.dihedrals, instances,
-        info["atom_types"], (info["molblock"],),
+        info["atom_types"], (info["molblock"],), zeroing=zeroing,
     )
     jobs = [(0, tuple(target[i]), 0) for i in pick]
     if workers > 1:
@@ -618,7 +671,9 @@ def check_consistency(
 
     return {
         "molecule": name,
-        "grid": grid_identity(name, root),
+        "grid": grid_identity(name, root, e_mm_field),
+        "zeroing": zeroing,
+        "e_mm_field": e_mm_field,
         "n_nodes_checked": int(len(pick)),
         "node_indices": [int(i) for i in pick],
         "atom_types_match": bool(atom_types_match),
@@ -629,7 +684,7 @@ def check_consistency(
         "e_mm": _cmp("e_mm"),
         "e_ref": _cmp("e_ref"),
         "reference_settings": dict(REFERENCE_KW),
-        "mm_settings": dict(MM_KW),
+        "mm_settings": mm_kw(zeroing),
         "note": "mean-centred RMS between the recomputed and stored energies "
                 "over the sampled nodes; relative energies only (DESIGN 3.3)",
     }
@@ -648,10 +703,13 @@ def generate(
     workers: int = 3,
     embed_seed_base: int = 0xF00D,
     slice_at: Optional[Sequence[float]] = None,
+    zeroing: str = "atom_indices",
+    e_mm_field: str = DEFAULT_E_MM_FIELD,
 ) -> Dict[str, Any]:
     """Relaxed 1-D scans of every driven torsion, ``n_starts`` starts each."""
+    _require_matching_e_mm(zeroing, e_mm_field)
     spec, info = _topology(name, work_root)
-    gt = load_ground_truth(name, root=root)
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
     instances = torsion_instances(info["molblock"], spec.dihedrals)
     origin = list(slice_at) if slice_at is not None else minimum_slice(gt)
     angles = scan_angles(gt)
@@ -667,7 +725,7 @@ def generate(
 
     worker = ScanWorker(
         name, info["numbers"], info["prmtop"], spec.dihedrals, instances,
-        info["atom_types"], templates,
+        info["atom_types"], templates, zeroing=zeroing,
     )
     jobs = [
         (dim, ang, s)
@@ -691,7 +749,9 @@ def generate(
     return {
         "molecule": name,
         "d": int(spec.d),
-        "grid": grid_identity(name, root),
+        "grid": grid_identity(name, root, e_mm_field),
+        "zeroing": zeroing,
+        "e_mm_field": e_mm_field,
         "env": {
             "python": platform.python_version(),
             "executable": sys.executable,
@@ -712,7 +772,7 @@ def generate(
                              "then left free; this is the global ANI-2x "
                              "minimum of the ground-truth grid",
         "reference_settings": dict(REFERENCE_KW),
-        "mm_settings": dict(MM_KW),
+        "mm_settings": mm_kw(zeroing),
         "selection_rule_default": "lowest e_ref among the ok starts",
         "n_points": len(recs),
         "n_ok": int(n_ok),
@@ -733,6 +793,8 @@ def generate_v1_chain(
     work_root: Optional[str] = None,
     workers: int = 3,
     slice_at: Optional[Sequence[float]] = None,
+    zeroing: str = "atom_indices",
+    e_mm_field: str = DEFAULT_E_MM_FIELD,
 ) -> Dict[str, Any]:
     """v1's protocol verbatim: one sequential warm-start chain per torsion.
 
@@ -742,8 +804,9 @@ def generate_v1_chain(
     given the best starting conformer -- again the separate approach's best
     shot rather than an average one.
     """
+    _require_matching_e_mm(zeroing, e_mm_field)
     spec, info = _topology(name, work_root)
-    gt = load_ground_truth(name, root=root)
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
     instances = torsion_instances(info["molblock"], spec.dihedrals)
     origin = list(slice_at) if slice_at is not None else minimum_slice(gt)
     angles = scan_angles(gt)
@@ -753,7 +816,7 @@ def generate_v1_chain(
 
     worker = V1ChainWorker(
         name, info["numbers"], info["prmtop"], spec.dihedrals, instances,
-        info["atom_types"], (template,),
+        info["atom_types"], (template,), zeroing=zeroing,
     )
     # the chain is sequential within a dimension; the d dimensions are not
     jobs = [(dim, angles) for dim in range(spec.d)]
@@ -774,7 +837,9 @@ def generate_v1_chain(
         "molecule": name,
         "d": int(spec.d),
         "scan_mode": "v1-warm-start-chain",
-        "grid": grid_identity(name, root),
+        "grid": grid_identity(name, root, e_mm_field),
+        "zeroing": zeroing,
+        "e_mm_field": e_mm_field,
         "env": {
             "python": platform.python_version(),
             "executable": sys.executable,
@@ -795,7 +860,7 @@ def generate_v1_chain(
                              "slice; each later angle starts from the "
                              "previous angle's MMFF geometry, as v1 does",
         "reference_settings": dict(REFERENCE_KW),
-        "mm_settings": dict(MM_KW),
+        "mm_settings": mm_kw(zeroing),
         "v1_position_constraint": [0.05, 200.0],
         "selection_rule_default": "first (a chain has one start)",
         "n_points": len(recs),
@@ -886,6 +951,14 @@ def main(argv=None) -> int:
     ap.add_argument("--v1-chain", action="store_true",
                     help="generate v1's sequential warm-start chain instead "
                          "of the independent multi-start scans")
+    ap.add_argument("--zeroing", default="atom_indices",
+                    choices=list(ZEROING_CHOICES),
+                    help="which torsions E_MM zeroes. 'atom_indices' is the "
+                         "grids' original E_MM, 'atom_types' is what mm.py "
+                         "ships; must match --e-mm-field")
+    ap.add_argument("--e-mm-field", default=DEFAULT_E_MM_FIELD,
+                    help="the grid's E_MM array these scans will be compared "
+                         "against; checked against --zeroing")
     ap.add_argument("--json", default=None)
     ap.add_argument("--check-json", default=None)
     args = ap.parse_args(argv)
@@ -896,6 +969,7 @@ def main(argv=None) -> int:
         chk = check_consistency(
             args.molecule, n_nodes=args.check_nodes, root=args.root,
             work_root=args.work_root, workers=args.workers,
+            zeroing=args.zeroing, e_mm_field=args.e_mm_field,
         )
         print(
             f"topology consistency, {args.molecule}: "
@@ -921,12 +995,14 @@ def main(argv=None) -> int:
     if args.v1_chain:
         res = generate_v1_chain(
             args.molecule, root=args.root, work_root=args.work_root,
-            workers=args.workers,
+            workers=args.workers, zeroing=args.zeroing,
+            e_mm_field=args.e_mm_field,
         )
     else:
         res = generate(
             args.molecule, n_starts=args.n_starts, root=args.root,
             work_root=args.work_root, workers=args.workers,
+            zeroing=args.zeroing, e_mm_field=args.e_mm_field,
         )
     res["command"] = " ".join(
         [os.path.relpath(os.path.abspath(__file__), REPO)] + list(sys.argv[1:])
