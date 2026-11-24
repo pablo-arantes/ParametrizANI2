@@ -1,0 +1,48 @@
+# Environment
+
+## Dedicated project env (canonical from 2026-11-24)
+
+```
+conda create -y -n parametrizani2 --clone parametrizani_package
+PANI2_PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python
+```
+
+Cloned rather than solved from scratch so it is bit-identical to the env every
+number in `reports/` was measured in. Python 3.12.13, AmberTools 24.8, OpenMM
+8.5.1, RDKit 2025.09.5, ParmEd 4.3.1, ASE 3.28.0, CPU PyTorch 2.8.0,
+TorchANI 2.8.0, mace-torch 0.3.16, xtb 6.7.1, NumPy 2.4.6, SciPy 1.17.1.
+
+**Nothing may be installed into the shared `parametrizani_package` env.**
+
+## What this project added to the SHARED env, and how to remove it
+
+These were installed into `parametrizani_package` during development. They are
+all pip packages; none replaced or downgraded an existing package. **Listed for
+the owner to remove; not removed here.**
+
+| package | version | why it was added | added by |
+|---|---|---|---|
+| `pytest` | 9.2.0 | the test suite | coordinator, Phase 0 |
+| `pytest-xdist` | 3.8.0 | parallel test runs | coordinator, Phase 0 |
+| `pypdf` | 7.1.1 | extracting text from the thesis PDF | coordinator, Phase 0 |
+| `geometric` | 1.1.1 | TorsionDrive benchmark (d) in the conformer study | Phase 1, Agent A |
+| `torsiondrive` | 1.2.0 | TorsionDrive benchmark (d) | Phase 1, Agent A |
+
+Exact removal command:
+
+```bash
+/Users/pabloarantes/miniforge3/envs/parametrizani_package/bin/pip uninstall -y \
+    torsiondrive geometric pypdf pytest-xdist pytest
+```
+
+To remove only what is not needed for ParametrizANI2's own test suite (i.e.
+keep pytest):
+
+```bash
+/Users/pabloarantes/miniforge3/envs/parametrizani_package/bin/pip uninstall -y \
+    torsiondrive geometric pypdf
+```
+
+Note `geometric` and `torsiondrive` are required only to reproduce benchmark
+(d) of `reports/conformer_benchmark.md`; they are not imported by
+`parametrizani2` itself. `pypdf` is not used by the package at all.
