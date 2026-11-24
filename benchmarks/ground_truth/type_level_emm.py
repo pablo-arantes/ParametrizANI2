@@ -234,6 +234,18 @@ def build(
 
     d = gt.d
     n_inst = len(gt.meta["instances"])
+    # this script measures instance j as meta["instances"][j], while the grid's
+    # own columns are ordered by meta["instance_keys"].  They coincide on a
+    # complete grid, but assert it rather than assume it: a mismatch would make
+    # the sidecar's instance columns silently disagree with the grid's, which
+    # is the DESIGN 5.2 failure mode all over again.
+    keys = [int(k) for k in gt.meta.get("instance_keys", [])]
+    if keys and keys != list(range(n_inst)):
+        raise ValueError(
+            f"{name}: meta['instance_keys'] is {keys}, not 0..{n_inst - 1}, so "
+            "the sidecar's instance columns would not line up with the grid's. "
+            "Refusing to write a file whose keying cannot be trusted."
+        )
     e_mm = np.full(gt.n_points, np.nan)
     pen = np.full(gt.n_points, np.nan)
     ang = np.full((gt.n_points, d), np.nan)
@@ -296,6 +308,19 @@ def build(
                         "not stored in the grids",
         "instances": [list(map(int, q)) for q in gt.meta["instances"]],
         "instance_keys": list(gt.meta.get("instance_keys", [])),
+        "instance_level": "atom_index",
+        "instance_level_note": "the instance list is the grid's own atom-INDEX "
+                               "list, measured on the type-level-zeroed "
+                               "geometry; the type-level list that MATCHES "
+                               "this zeroing is "
+                               "in topology/<name>_instances.json and is "
+                               "what a fully consistent shared fit needs",
+        "n_instances": int(n_inst),
+        "instance_quartets_note": (
+            "instance_quartets[j] is the (i,j,k,l) atom-index quartet of "
+            "column j of angles_instances_mm. Key by this array, not by "
+            "position in any list you happen to hold."
+        ),
         "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
         "tolerance_kJ_per_mol_nm": TOLERANCE_KJ_NM,
         "accept_angle_tol_deg": ANGLE_TOL_DEG,
@@ -313,6 +338,9 @@ def build(
         e_mm_restraint=pen,
         angles_mm=ang,
         angles_instances_mm=inst,
+        instance_quartets=np.asarray(
+            [list(map(int, q)) for q in gt.meta["instances"]], dtype=np.int64
+        ).reshape(-1, 4),
         ok=ok,
         reason=reasons,
         point_id=np.asarray(gt.arrays["point_id"]),

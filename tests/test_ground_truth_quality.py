@@ -386,6 +386,97 @@ def test_butanol_reproduces_the_known_instance_count_mismatch():
 
 
 # ==========================================================================
+# instance keying: the columns must say which quartet they are
+# ==========================================================================
+
+
+@pytest.mark.parametrize("name", _grids())
+def test_grid_states_the_quartet_of_every_instance_column(name):
+    """``instance_quartets`` exists, is well formed, and matches the columns."""
+    gt = _load(name)
+    q = gt.instance_quartets()
+    assert q.ndim == 2 and q.shape[1] == 4
+    n_cols = int(np.asarray(gt.arrays["angles_instances_mm"]).shape[1])
+    assert q.shape[0] == n_cols
+    assert q.shape[0] == len(gt.meta["instances"])
+    assert int(gt.meta["n_instances"]) == q.shape[0]
+    assert gt.meta["instance_level"] == "atom_index"
+    natoms = int(gt.meta["natoms"])
+    for row in q:
+        assert len(set(int(x) for x in row)) == 4
+        assert all(0 <= int(x) < natoms for x in row)
+    # no two columns are the same dihedral, up to reversal
+    canon = {min(tuple(int(x) for x in r), tuple(reversed([int(x) for x in r]))) for r in q}
+    assert len(canon) == q.shape[0]
+    # and every driven dihedral is addressable by quartet
+    for quad in gt.meta["dihedrals"]:
+        assert 0 <= gt.instance_column(quad) < n_cols
+
+
+@pytest.mark.parametrize("name", _grids())
+def test_instance_quartets_reproduce_the_stored_angles(name):
+    """The pairing is **correct**, not merely present.
+
+    This is the test that matters. Measuring the quartet named in column ``j``
+    on the stored ``geom_mm`` must give back the angle stored in column ``j``.
+    A permuted or mislabelled instance list -- the DESIGN 5.2 failure mode,
+    which raises the true full-grid RMSE by tens of kcal/mol while leaving the
+    training RMSE untouched -- fails here immediately, because the geometry
+    cannot be permuted along with the labels.
+    """
+    _rdkit_or_skip()
+    from parametrizani2.topology import measure_dihedrals
+
+    gt = _load(name, with_geometries=True)
+    q = [tuple(int(x) for x in row) for row in gt.instance_quartets()]
+    stored = np.asarray(gt.arrays["angles_instances_mm"], dtype=float)
+    geoms = np.asarray(gt.geometries["geom_mm"], dtype=float)
+    usable = np.flatnonzero(gt.mask())
+    assert usable.size > 0
+    # a seeded handful of nodes is enough: a keying error is global, not local
+    rng = np.random.default_rng(20261124)
+    pick = rng.choice(usable, size=min(12, usable.size), replace=False)
+    worst = 0.0
+    for i in pick:
+        measured = measure_dihedrals(geoms[i], q)
+        for j, (m, s) in enumerate(zip(measured, stored[i])):
+            if not (np.isfinite(m) and np.isfinite(s)):
+                continue
+            err = abs((m - s + 180.0) % 360.0 - 180.0)
+            worst = max(worst, err)
+            assert err < 0.5, (
+                f"{name}: instance column {j} is labelled {q[j]}, but that "
+                f"quartet measures {m:.3f} deg on the stored geometry of node "
+                f"{i} while the column holds {s:.3f} deg. The instance keying "
+                "is wrong (DESIGN 5.2)."
+            )
+    assert worst < 0.5
+
+
+@pytest.mark.skipif(
+    not os.path.isfile(
+        os.path.join(GT_DIR, "butanol_emm_typelevel.npz")
+    ),
+    reason="the type-level E_MM sidecar is not in this checkout",
+)
+@pytest.mark.parametrize("name", _grids())
+def test_type_level_sidecar_columns_line_up_with_the_grid(name):
+    """The sidecar's instance columns must mean the same thing as the grid's."""
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    side_path = os.path.join(GT_DIR, f"{name}_emm_typelevel.npz")
+    if not os.path.isfile(side_path):
+        pytest.skip(f"no sidecar for {name}")
+    base = load_ground_truth(name, root=GT_DIR)
+    typed = load_ground_truth(name, root=GT_DIR, zeroing="type")
+    assert np.array_equal(base.instance_quartets(), typed.instance_quartets())
+    assert typed.meta["zeroing"] == "atom_types"
+    assert base.meta["zeroing"] == "atom_index"
+    # the substituted surface carries its own failures rather than inheriting
+    assert int(np.sum(typed.mask())) <= int(np.sum(base.mask()))
+
+
+# ==========================================================================
 # provenance
 # ==========================================================================
 

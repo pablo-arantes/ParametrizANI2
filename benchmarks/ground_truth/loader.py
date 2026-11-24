@@ -291,6 +291,51 @@ class GroundTruthGrid:
             )
         return pts
 
+    # -- instance keying --------------------------------------------------
+
+    def instance_quartets(self) -> np.ndarray:
+        """``(n_columns, 4)`` atom indices, one row per instance angle column.
+
+        ``angles_instances_mm`` and ``angles_instances_ref`` are keyed by
+        **position** (DESIGN 5.2), and position is meaningless without the
+        list it indexes.  This array states the ``(i,j,k,l)`` quartet of every
+        column directly, so a consumer can key by quartet and never has to
+        trust a list it was handed:
+
+            q = gt.instance_quartets()
+            col = {tuple(r): j for j, r in enumerate(q)}
+
+        The failure mode this exists to close is not hypothetical. A refit
+        given a same-length but differently ordered instance list produces
+        parameters wrong by tens of kcal/mol while its *training* RMSE barely
+        moves -- and permuting only the **non-driven** positions passes the
+        shipped keying guard in complete silence (item 6: true full-grid RMSE
+        2.37 -> 134.83 kcal/mol on CH3CH2SSCH2OH with the training RMSE
+        unchanged to four decimals).
+        """
+        arrays = self.__dict__.get("arrays") or {}
+        if "instance_quartets" not in arrays:
+            raise KeyError(
+                f"{self.name}: this grid predates instance_quartets; add it "
+                "with `python benchmarks/ground_truth/add_instance_quartets.py "
+                "--write` (metadata only, no recomputation)"
+            )
+        return np.asarray(arrays["instance_quartets"], dtype=np.int64).reshape(-1, 4)
+
+    def instance_column(self, quartet: Sequence[int]) -> int:
+        """The column of ``angles_instances_*`` holding this quartet's angle.
+
+        Matched up to reversal, since a torsion and its reverse are the same
+        dihedral.  Raises rather than guessing.
+        """
+        want = tuple(int(i) for i in quartet)
+        rev = tuple(reversed(want))
+        for j, row in enumerate(self.instance_quartets()):
+            got = tuple(int(x) for x in row)
+            if got in (want, rev):
+                return j
+        raise KeyError(f"{self.name}: no instance column for quartet {want}")
+
     # -- the non-driven rotamer invariant ---------------------------------
 
     def molecule_context(self):

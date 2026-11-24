@@ -971,6 +971,29 @@ def export_grid(store: PointStore, spec: GridSpec, out_dir: str) -> Dict[str, st
     }
     meta = dict(store.meta)
     meta["instance_keys"] = inst_keys
+
+    # ---- the instance columns, keyed by atom quartet rather than position ----
+    # ``angles_instances_mm`` / ``_ref`` are positional: column j is instance
+    # ``inst_keys[j]`` of the list the generator was given, which is
+    # ``meta["instances"]``.  That indirection is exactly what makes a
+    # mis-ordered instance list silently wrong (DESIGN 5.2), so the quartet of
+    # every column is written out explicitly, in column order, with no
+    # inference required of the reader.
+    declared = [tuple(int(i) for i in q) for q in meta.get("instances", [])]
+    quartets = []
+    for k in inst_keys:
+        quartets.append(declared[k] if 0 <= k < len(declared) else (-1, -1, -1, -1))
+    arrays["instance_quartets"] = np.asarray(
+        quartets if quartets else np.zeros((0, 4)), dtype=np.int64
+    ).reshape(-1, 4)
+    meta["instance_level"] = "atom_index"
+    meta["instance_zeroing"] = "atom_index (the convention e_mm was computed with)"
+    meta["n_instances"] = int(len(quartets))
+    meta["instance_quartets_note"] = (
+        "instance_quartets[j] is the (i,j,k,l) atom-index quartet of column j "
+        "of angles_instances_mm and angles_instances_ref. Key by this array, "
+        "not by position in any list you happen to hold."
+    )
     arrays["meta_json"] = np.array(json.dumps(meta), dtype=object)
 
     os.makedirs(out_dir, exist_ok=True)
@@ -1108,10 +1131,12 @@ def generate(
                 "supersedes": "rdkit-sequential (single cached template)",
             }
         ),
-        "instance_level": "atom_index (quartets sharing a driven central "
-                          "bond). The set mm.py zeroes is the atom-TYPE level "
-                          "one; both are shipped in "
-                          "benchmarks/ground_truth/topology/<name>_instances.json",
+        "instance_level": "atom_index",
+        "instance_level_note": "quartets sharing a driven central bond BY "
+                               "ATOM INDEX. The set mm.py zeroes is the "
+                               "atom-TYPE level one; both are shipped in "
+                               "benchmarks/ground_truth/topology/"
+                               "<name>_instances.json",
         "topology_shipped": f"benchmarks/ground_truth/topology/{spec.name}.prmtop",
         "note": spec.note,
     }

@@ -172,10 +172,12 @@ def rebuild(
         "numbers": topo["numbers"],
         "natoms": topo["natoms"],
         "instances": [list(map(int, q)) for q in instances],
-        "instance_level": "atom_index (quartets sharing a driven central "
-                          "bond). The set mm.py zeroes is the atom-TYPE level "
-                          "one; both are shipped in "
-                          "benchmarks/ground_truth/topology/<name>_instances.json",
+        "instance_level": "atom_index",
+        "instance_level_note": "quartets sharing a driven central bond BY "
+                               "ATOM INDEX. The set mm.py zeroes is the "
+                               "atom-TYPE level one; both are shipped in "
+                               "benchmarks/ground_truth/topology/"
+                               "<name>_instances.json",
         "topology_shipped": f"benchmarks/ground_truth/topology/{spec.name}.prmtop",
         "reference": {
             "backend": "torchani ANI-2x (CPU)",
