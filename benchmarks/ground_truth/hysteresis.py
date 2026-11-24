@@ -387,6 +387,79 @@ def measure(
     return out
 
 
+def make_figure(old_path: str, new_path: str, out_path: str) -> str:
+    """Superseded vs rebuilt: the distribution of the per-node bias.
+
+    One panel per grid, the empirical CDF of ``stored_bias`` on the superseded
+    grid against the rebuilt one, with the loop's 0.05 kcal/mol tolerance
+    marked.  A CDF rather than a histogram because the question is "what
+    fraction of nodes is further than x above the lowest branch", which is read
+    straight off it.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    with open(old_path) as fh:
+        old = json.load(fh)["grids"]
+    with open(new_path) as fh:
+        new = json.load(fh)["grids"]
+    names = [n for n in ("butane", "butanol", "ccssco") if n in old]
+    fig, axes = plt.subplots(1, len(names), figsize=(4.4 * len(names), 3.8),
+                             squeeze=False)
+    for col, name in enumerate(names):
+        ax = axes[0][col]
+        for label, src, colour in (
+            ("single-start (superseded)", old, "#d65f5f"),
+            ("multi-start (shipped)", new, "#4878d0"),
+        ):
+            grid = src.get(name)
+            if grid is None:
+                continue
+            vals = np.asarray(
+                [
+                    r["stored_bias"]
+                    for r in grid["rows"]
+                    if r["stored_bias"] is not None
+                ],
+                dtype=float,
+            )
+            vals = np.sort(vals[np.isfinite(vals)])
+            if vals.size == 0:
+                continue
+            y = np.arange(1, vals.size + 1) / vals.size
+            ax.step(np.maximum(vals, 1e-9), y, where="post", label=label,
+                    color=colour, lw=1.8)
+        ax.axvline(0.05, color="k", ls=":", lw=1.0)
+        ax.set_xscale("log")
+        ax.set_xlabel("E_ref(grid) - lowest branch found (kcal/mol)")
+        ax.set_ylabel("fraction of sampled nodes")
+        ax.set_ylim(0, 1.02)
+        ax.set_title(f"{name} (d={old[name]['d']})", fontsize=10)
+        if col == len(names) - 1:
+            ax.legend(fontsize=7, loc="upper left")
+        ax.annotate(
+            "0.05 kcal/mol\nloop tolerance",
+            xy=(0.05, 0.5),
+            xytext=(4, 0),
+            textcoords="offset points",
+            fontsize=6,
+            va="center",
+            rotation=90,
+        )
+    fig.suptitle(
+        "How far above the lowest reachable branch each grid node sits\n"
+        "(seeded 10% sample, 3 independent starts per node)",
+        fontsize=10,
+    )
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+    return out_path
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--molecule", default="all", choices=sorted(GRIDS) + ["all"])
@@ -411,10 +484,27 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--out",
         default=os.path.join(REPO, "reports", "data", "hysteresis_ground_truth.json"),
     )
+    ap.add_argument(
+        "--plot",
+        nargs=2,
+        metavar=("OLD_JSON", "NEW_JSON"),
+        default=None,
+        help="measure nothing; draw the superseded-vs-rebuilt bias CDF from "
+        "two result files and exit",
+    )
     args = ap.parse_args(argv)
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
     )
+
+    if args.plot:
+        path = make_figure(
+            args.plot[0],
+            args.plot[1],
+            os.path.join(REPO, "reports", "figures", "ground_truth_hysteresis.png"),
+        )
+        logger.info("wrote %s", path)
+        return 0
 
     names = sorted(GRIDS) if args.molecule == "all" else [args.molecule]
     results = {}
