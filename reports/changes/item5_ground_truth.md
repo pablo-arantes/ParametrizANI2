@@ -353,9 +353,14 @@ is also genuinely structured rather than high-frequency hash: 61% of its
 centred variance is representable by the fit's own Fourier basis, which means
 the old grid's fitted **parameters** were partly absorbing the artefact (hence
 the 11–35 deg phase errors above), while the remaining 39% — residual RMS
-0.3075 — could only ever appear as RMSE. That decomposition is consistent with
-the floor moving from 0.3951 to 0.2997: `sqrt(0.3951² − 0.2997²) = 0.257`,
-against an orthogonal residual of 0.3075.
+0.3075 — could only ever appear as RMSE.
+
+A quadrature sanity check: if that orthogonal part were the whole story,
+`sqrt(0.3951² − 0.2997²) = 0.257` would be what the rebuild removed, against a
+measured orthogonal residual of 0.3075. Same order, 20% apart, which is about
+as well as this can be expected to close — `e_mm` changed too (centred RMS
+0.2694), so the two quantities are not strictly the same decomposition. It is
+a consistency check, not a derivation.
 
 So the answer to "were the old numbers wrong or merely shifted" is **both, and
 the wrongness dominates**: the parameters were wrong in an interpretable way
