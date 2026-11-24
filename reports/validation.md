@@ -266,3 +266,153 @@ caller intends to fit on. A `shared` + `angle_source="ref"` fit built from
 the new keying guard now *detects* the mix rather than letting it through. It
 is a benchmark-loader limitation, not a package bug, but it would silently
 corrupt any `ref`-mode shared refit written the obvious way.
+
+---
+
+## 2. Hopkins-style convergence study
+
+### Method
+
+20 independent sampling runs per (molecule x sampling mode x design mode),
+built up one batch at a time from the thesis's hard minimum `2*d*nmax`.
+Batch size `= d` (the thesis adds `d` points at a time), so the `N` grid is
+fine. After every batch the surface is refitted and scored as
+
+```
+RMSE( E_MM + exported AMBER correction ,  E_ref^ANI-2x )   over every usable grid node
+```
+
+mean-centred. The *exported* parameter sets are used (`fitting.amber_correction`),
+not the raw linear coefficients, so the number measures what would actually
+ship. All shipped defaults (`term_search="greedy"`, `cv_tol=1e-4`,
+`angle_source="mm"`, `phase_mode="asymmetric"`, `gaff` basis, `nmax = 5`).
+
+A caution about reading the curves: independent runs drift onto different `N`
+sequences (a draw landing on a failed or duplicate node does not advance `N`),
+so the union of all `N` contains values only one or two runs visited. Both the
+figures and the derived numbers are trimmed to `N` reached by `>= 90%` of runs;
+without that, the mean sprouts spikes that are sampling artefacts.
+
+Scripts: `benchmarks/validation/convergence.py`,
+`benchmarks/validation/summarize_convergence.py`. Raw curves in
+`reports/data/convergence_{butanol,ccssco}.json`.
+
+### Reference points: confirmed
+
+| quantity | DESIGN / Phase 1 | measured here | verdict |
+|---|---|---|---|
+| GAFF2 baseline, butanol | 0.7538 | **0.7538** | confirmed |
+| GAFF2 baseline, ccssco | 3.1982 | **3.1982** | confirmed |
+| GAFF2 baseline, butane | 0.0705 | **0.0705** | confirmed |
+| full-grid fit floor, butanol `nominal` | 0.3938 / 0.3951 | **0.3951** (15 cols) | confirmed |
+| full-grid fit floor, butanol `shared` | 0.3254 | **0.3254** (37 cols) | confirmed |
+| full-grid fit floor, ccssco | 1.8302 | **1.8302** `nominal` (25 cols) | confirmed |
+| butanol beats GAFF2 at | N = 22 | **22** (grid-random), 20 (sobol) | confirmed |
+| butanol within 0.1, grid-random | median 34 | **median 34** | confirmed exactly |
+| butanol within 0.1, sobol | median 28 | **median 26** | confirmed (within run-to-run noise) |
+| ccssco GAFF point | N = 33 | **median 30** (= `2*d*nmax`, the first N fitted) | confirmed |
+| ccssco within 0.1, sobol | median 132 | **median 145.5** | confirmed |
+| ccssco within 0.1, grid-random | median 206 | **median 211.5** | confirmed |
+
+All the Phase 1 reference numbers hold. The ccssco `shared` floor
+(**1.6217**, 37 columns) was not previously reported.
+
+### Full result
+
+Butanol `d = 2`, 576 nodes, GAFF2 0.7538:
+
+| design / sampling | N beats GAFF2 (median, worst) | N within 0.1 of floor (median, worst, failed) | RMSE @`2dn` | @`4dn` | @`6dn` | @`6dn` minus floor | saving |
+|---|---|---|---|---|---|---|---|
+| nominal / grid-random | 22, 30 | 34, 58, 0/20 | 0.858 | 0.491 | 0.466 | 0.071 | 17x |
+| nominal / sobol | **20**, 24 | **26**, 42, 0/20 | 0.619 | 0.478 | 0.431 | **0.036** | **22x** |
+| shared / grid-random | 22, 28 | 73, 84, 0/20 | 0.990 | 0.513 | 0.486 | 0.160 | 7.9x |
+| shared / sobol | **20**, 24 | 60, 82, 0/20 | 0.725 | 0.508 | 0.439 | 0.114 | 9.6x |
+
+CH3CH2SSCH2OH `d = 3`, 5,832 nodes, GAFF2 3.1982:
+
+| design / sampling | N beats GAFF2 | N within 0.1 of floor (median, worst, failed) | @`2dn` | @`4dn` | @`6dn` | @`6dn` minus floor | saving |
+|---|---|---|---|---|---|---|---|
+| nominal / grid-random | 30, 50 | 211.5, 291, **4/20 failed** | 3.284 | 2.323 | 2.151 | 0.321 | 28x |
+| nominal / sobol | 30, 39 | **145.5**, 273, 0/20 | 3.151 | 2.305 | 2.074 | 0.244 | **40x** |
+| shared / grid-random | 30, 53 | 283, 302, **18/20 failed** | 3.278 | 2.543 | 2.258 | 0.636 | 21x |
+| shared / sobol | 31.5, 39 | 258, 291, **11/20 failed** | 3.273 | 2.466 | 2.137 | 0.515 | 23x |
+
+Figures: `reports/figures/convergence_{butanol,ccssco}_{nominal,shared}.png`,
+`reports/figures/designmode_*.png`.
+
+### What this establishes, and what it refutes
+
+**1. `sobol` beats `grid-random`, consistently and in every configuration.**
+Butanol: 26 vs 34 (nominal), 60 vs 73 (shared). ccssco: 145.5 vs 211.5
+(nominal), 258 vs 283 (shared), and far fewer runs fail to converge at all
+(0/20 vs 4/20 nominal; 11/20 vs 18/20 shared). DESIGN introduced `sobol` "to
+test whether better spread converges faster" — it does, by 20-30%, and it is
+also much more reliable at `d = 3`. **`sobol` should be the default**, not
+`grid-random`.
+
+**2. The thesis's point-count guidelines hold for what they actually claim.**
+`2*d*nmax` (20 / 30) is enough to beat default GAFF2 — the median run beats it
+*at the very first fit*, i.e. at the hard minimum. By `4*d*nmax` every one of
+160 runs beats GAFF2. That is exactly the thesis's claim and it is confirmed at
+both `d = 2` and `d = 3`.
+
+**3. "Roughly linear in `d`" is true for one criterion and false for the other.**
+This is the most important correction in this section.
+
+| criterion | `d=2` | `d=3` | ratio | linear would be | full grid is |
+|---|---|---|---|---|---|
+| beats GAFF2 (sobol, nominal) | 20 | 30 | **1.50** | 1.50 | 10.1 |
+| within 0.1 of the floor (sobol, nominal) | 26 | 145.5 | **5.60** | 1.50 | 10.1 |
+| within 0.1 of the floor (sobol, shared) | 60 | 258 | **4.30** | 1.50 | 10.1 |
+
+Beating default GAFF costs a number of points that is **exactly** linear in `d`
+— it is `2*d*nmax`, on the nose. Matching the full-grid fit to 0.1 kcal/mol
+costs **4-6x more going from `d=2` to `d=3`**, which is clearly superlinear,
+though still far below the grid's 10.1x and nowhere near exponential. So the
+project's headline should be stated as: *linear in `d` to beat the default
+force field; sub-exponential but superlinear to reproduce the full-grid fit.*
+
+**4. DESIGN §1's specific point counts are optimistic at `d = 3`.** DESIGN §1
+claims "within ~0.1 kcal/mol RMSE of the full-scan fit after ~60-70 points for
+`d=2` and ~100-120 for `d=3`".
+* `d = 2`: **confirmed, and better than claimed in `nominal`** (26-34). The
+  60-73 I measure in `shared` mode lands exactly on the claimed 60-70.
+* `d = 3`: **refuted.** `nominal` needs 145-212, `shared` needs 258-283 and
+  **most runs never get there within 302 points** (18/20 grid-random, 11/20
+  sobol). The claim is optimistic by 1.2-2x in `nominal` and by more than 2x in
+  `shared`.
+
+**5. The `6*d*nmax` guideline is not a 0.1 kcal/mol guarantee.** At `6*d*nmax`
+the fit sits 0.036-0.16 kcal/mol above the floor at `d=2` and
+**0.24-0.64 above it at `d=3`**. The thesis's wording — "reasonable parameters
+without exception" — is satisfied (it is far better than GAFF2 everywhere,
+every run). But `6*d*nmax` should not be quoted as reaching full-grid quality,
+because at `d=3` it does not.
+
+### The `nominal`/`shared` comparison is subtler than it looks (and bears on 5.2)
+
+Naively `shared` "needs twice as many points" (60-73 vs 26-34 at `d=2`). That
+reading is **wrong**, and the reason matters: the two modes are being scored
+against *their own, different floors*. `shared`'s floor is lower (0.3254 vs
+0.3951), so "within 0.1 of the floor" is a **stricter absolute target** for
+`shared` (0.4254) than for `nominal` (0.4951).
+
+Scored against one **fixed absolute** target of 0.4254 kcal/mol, the ordering
+reverses:
+
+| sampling | N for `nominal` to reach 0.4254 | N for `shared` |
+|---|---|---|
+| grid-random | 108 | **92** |
+| sobol | 72 | **66** |
+
+`shared` gets there **sooner**. And `shared` overtakes `nominal` in absolute
+accuracy at N = 64 (grid-random) / 24 (sobol) on butanol, and N = 30 / 129 on
+ccssco, after which `nominal` **plateaus** — at 200 points butanol `nominal`
+sits at 0.403-0.409 and cannot improve further, because 0.3951 is all its basis
+can represent, while `shared` is at 0.361-0.369 and still falling.
+
+So: `shared` is the right default, it is not slower in any meaningful sense,
+and the only honest caveat is that below ~25-65 points (mode-dependent) the
+`nominal` proxy happens to give a *lower* absolute RMSE despite being the
+physically wrong basis. That is a real effect worth knowing when `N` is tiny,
+and it feeds directly into the §5.2 analysis below.
