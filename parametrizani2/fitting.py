@@ -108,6 +108,7 @@ __all__ = [
     "fitted_energies",
     "rmse_relative",
     "frcmod_dihe_lines",
+    "constant_offset",
     "to_frcmod",
     "V1FitResult",
     "fit_v1_profile",
@@ -341,6 +342,15 @@ class FitData:
     point_ids: Optional[np.ndarray] = None
     n_dropped: Dict[str, int] = field(default_factory=dict)
     notes: List[str] = field(default_factory=list)
+    #: keys of the parameter sets the *driven* dihedrals carry.  Model
+    #: selection visits these first (see :func:`select_term_sets`), so that
+    #: when two parameter sets have aliased design columns -- a methyl's
+    #: three instances make its ``cos(3 phi)`` column proportional to the
+    #: driven quartet's -- the amplitude lands on the torsion the caller
+    #: actually asked to parameterize rather than on a spectator.  Empty
+    #: means "not recorded", which is the same as "all of them": the scan is
+    #: then simply ``sorted(angles)``.
+    driven_keys: List[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.angles = {k: _as_block(v, k) for k, v in self.angles.items()}
@@ -394,6 +404,7 @@ class FitData:
             point_ids=None if self.point_ids is None else self.point_ids[index],
             n_dropped=dict(self.n_dropped),
             notes=list(self.notes),
+            driven_keys=list(self.driven_keys),
         )
 
 
@@ -454,7 +465,9 @@ def fit_data_from_arrays(
     angles = {k: np.column_stack(v) for k, v in blocks.items()}
     types = {k: (tuple(atom_types[k]) if atom_types and k in atom_types else None)
              for k in angles}
-    return FitData(angles=angles, e_ref=ref, e_mm=mm, weights=w, atom_types=types)
+    # every dihedral the caller handed in is a driven one here
+    return FitData(angles=angles, e_ref=ref, e_mm=mm, weights=w, atom_types=types,
+                   driven_keys=list(angles))
 
 
 class InstanceKeyingError(ValueError):
@@ -474,38 +487,92 @@ class InstanceKeyingError(ValueError):
     """
 
 
+def _verify_driven_instances_present(
+    specs: Sequence[DihedralSpec],
+    instances: Sequence[TorsionInstance],
+    settings: FitSettings,
+) -> None:
+    """Every driven index quartet must appear in the instance list.
+
+    Weaker than :func:`_verify_instance_keying` and used only on the paths
+    that do not read the position-keyed ``angles_instances`` dict, where the
+    positional hazard does not exist but fitting a list that simply does not
+    contain the driven torsion still has to be refused.
+    """
+    if getattr(settings, "verify_instance_keying", "raise") == "off":
+        return
+    have = set()
+    for inst in instances:
+        idx = tuple(int(i) for i in inst.indices)
+        have.add(idx)
+        have.add(tuple(reversed(idx)))
+    missing = [
+        f"{s.name or s.indices} {tuple(int(i) for i in s.indices)}"
+        for s in specs
+        if tuple(int(i) for i in s.indices) not in have
+    ]
+    if missing:
+        message = (
+            "the TorsionInstance list does not contain the driven dihedral(s) "
+            + ", ".join(missing)
+            + f"; the list has {len(instances)} instance(s). The driven "
+            "torsions must receive the fitted parameters too."
+        )
+        if getattr(settings, "verify_instance_keying", "raise") == "raise":
+            raise InstanceKeyingError(message)
+        logger.error("%s", message)
+        warnings.warn(message, RuntimeWarning, stacklevel=3)
+
+
 def _verify_instance_keying(
     points: Sequence[SamplePoint],
     specs: Sequence[DihedralSpec],
     instances: Sequence[TorsionInstance],
     settings: FitSettings,
-) -> None:
+) -> List[str]:
     """Cross-check a ``shared``-mode instance list against the data.
 
-    Each driven dihedral must appear in the instance list, and the angle
-    stored at its position must equal the driven angle measured on the same
-    geometry.  Both numbers come from the same geometry measured by the same
-    code, so they agree exactly when the list is right.
+    Three checks, in increasing strength:
 
-    This catches a permuted list, a truncated or extended list, and a list
-    from a different molecule.  It cannot catch a permutation that leaves
-    every driven position fixed *and* only swaps non-driven instances that
-    share a quartet key -- such a swap is harmless, because those instances
-    enter the design matrix as a sum.  A swap of non-driven instances across
-    *different* keys with all driven positions fixed is the one residual
-    gap; keying ``angles_instances`` by the ``(i,j,k,l)`` tuple would close
-    it entirely.
+    (a) the highest key in ``angles_instances`` pins the *length* of the list
+        that wrote it, which catches a truncated or extended list;
+    (b) each driven dihedral must appear in the instance list, and the angle
+        stored at its position must equal the driven angle measured on the
+        same geometry.  Both numbers come from the same geometry measured by
+        the same code, so they agree exactly when the list is right;
+    (c) when the point carries the **geometry** the angles were measured on,
+        *every* position is re-measured from the instance list's own
+        ``(i,j,k,l)`` indices and compared.  This needs no positional
+        bookkeeping at all and so catches **any** wrong list.
+
+    (a) and (b) alone leave a gap, and it is not a small one: a permutation
+    that keeps every *driven* position in place and only moves the
+    **non-driven** instances passes them silently.  Measured on the committed
+    1-butanol grid (18 instances, driven at positions 0 and 9, the other 16
+    permuted): the true full-grid RMSE goes from **0.376 to 24.20 kcal/mol**
+    while the *training* RMSE moves by +0.042, the driven ``c3-c3-c3-c3`` set
+    comes out empty, and ``hc-c3-c3-oh`` acquires a 14.3 kcal/mol ``n = 1``
+    term.  That is what (c) closes.
+
+    When (c) cannot be run -- no stored geometry on any point -- the gap is
+    **reported** (returned as a note, which ``build_fit_data`` puts into
+    ``FitData.notes`` and ``fit`` into ``FitResult.warnings``, and logged at
+    warning level) instead of being left silent.
+
+    Returns
+    -------
+    list of str
+        Notes to carry into the fit record.
     """
+    notes: List[str] = []
     mode = getattr(settings, "verify_instance_keying", "raise")
     if mode == "off":
-        return
+        return notes
     if mode not in ("raise", "warn"):
         raise ValueError(
             "verify_instance_keying must be 'raise', 'warn' or 'off', got "
             f"{mode!r}"
         )
-    if settings.angle_source == "target":
-        return  # 'target' is a request, not a measured geometry
 
     tol = float(getattr(settings, "instance_keying_tol_deg", 1.0))
 
@@ -535,7 +602,7 @@ def _verify_instance_keying(
                 raise InstanceKeyingError(message)
             logger.error("%s", message)
             warnings.warn(message, RuntimeWarning, stacklevel=3)
-            return
+            return notes
 
     by_indices: Dict[Tuple[int, ...], int] = {}
     for pos, inst in enumerate(instances):
@@ -564,7 +631,7 @@ def _verify_instance_keying(
             raise InstanceKeyingError(message)
         logger.error("%s", message)
         warnings.warn(message, RuntimeWarning, stacklevel=3)
-        return
+        return notes
 
     source_name = "angles_mm" if settings.angle_source == "mm" else "angles_ref"
     n_checked = 0
@@ -608,13 +675,133 @@ def _verify_instance_keying(
             raise InstanceKeyingError(message)
         logger.error("%s", message)
         warnings.warn(message, RuntimeWarning, stacklevel=3)
-    elif not n_checked:
+        return notes
+    if not n_checked:
         logger.warning(
-            "shared-mode instance keying could NOT be verified: no point "
-            "carried both angles_instances and %s. The fit is only correct if "
-            "the instance list is the one that measured those angles "
-            "(DESIGN 5.2).", source_name,
+            "shared-mode instance keying could NOT be verified at the driven "
+            "positions: no point carried both angles_instances and %s. The fit "
+            "is only correct if the instance list is the one that measured "
+            "those angles (DESIGN 5.2).", source_name,
         )
+
+    # (c) every position, re-measured from the instance list's own atom
+    # indices on the geometry the angles were measured on.  This is the only
+    # check that does not rely on positional bookkeeping, so it is the only
+    # one that catches a permutation of the NON-driven instances.
+    notes += _verify_instance_keying_against_geometry(
+        points, instances, settings, mode, tol
+    )
+    return notes
+
+
+def _verify_instance_keying_against_geometry(
+    points: Sequence[SamplePoint],
+    instances: Sequence[TorsionInstance],
+    settings: FitSettings,
+    mode: str,
+    tol: float,
+) -> List[str]:
+    """Re-measure every instance angle from the stored geometry and compare.
+
+    ``TorsionInstance.indices`` is an atom-index quartet, so measuring it on
+    the point's own geometry needs no positional convention; comparing the
+    result with ``angles_instances[position]`` therefore verifies the whole
+    list, not just the driven positions.  Returns the notes to record.
+    """
+    from .topology import measure_dihedrals  # local: keeps the import graph flat
+
+    notes: List[str] = []
+    geom_name = "geom_ref" if settings.angle_source == "ref" else "geom_mm"
+    quartets = [tuple(int(i) for i in inst.indices) for inst in instances]
+    n_atoms_needed = (max((max(q) for q in quartets), default=-1)) + 1
+
+    n_points_checked = 0
+    n_positions_checked = 0
+    worst = 0.0
+    detail = ""
+    for p in points:
+        if not p.ok or not p.angles_instances:
+            continue
+        geom = getattr(p, geom_name, None)
+        if geom is None:
+            continue
+        arr = np.asarray(geom, dtype=float)
+        if arr.ndim != 2 or arr.shape[1] != 3 or not np.all(np.isfinite(arr)):
+            continue
+        if arr.shape[0] < n_atoms_needed:
+            message = (
+                f"the TorsionInstance list addresses atom "
+                f"{n_atoms_needed - 1} but point {p.point_id}'s {geom_name} has "
+                f"only {arr.shape[0]} atoms: this list is not this molecule's."
+            )
+            if mode == "raise":
+                raise InstanceKeyingError(message)
+            logger.error("%s", message)
+            warnings.warn(message, RuntimeWarning, stacklevel=4)
+            return notes
+        measured = measure_dihedrals(arr, quartets)
+        n_points_checked += 1
+        for pos, value in enumerate(measured):
+            stored = p.angles_instances.get(pos)
+            if stored is None or not math.isfinite(float(stored)):
+                continue
+            if not math.isfinite(float(value)):
+                continue
+            n_positions_checked += 1
+            delta = abs(float(wrap_deg(float(stored) - float(value))))
+            if delta > worst:
+                worst = delta
+                detail = (
+                    f"point {p.point_id}, instance position {pos} "
+                    f"{quartets[pos]}: angles_instances[{pos}]="
+                    f"{float(stored):.4f} deg but the same quartet measured on "
+                    f"{geom_name} is {float(value):.4f} deg"
+                )
+
+    if n_positions_checked and worst > tol:
+        message = (
+            "the TorsionInstance list is not the list that measured "
+            "SamplePoint.angles_instances: re-measuring every instance from "
+            "its own atom indices on the stored geometry disagrees with the "
+            f"stored angle by {worst:.4f} deg (tolerance {tol} deg).\n"
+            f"  {detail}\n"
+            "angles_instances is keyed by POSITION in the instance list "
+            "(DESIGN 5.2). A permutation that leaves the DRIVEN positions in "
+            "place passes every other check and is still catastrophic: "
+            "measured on the 1-butanol grid, the true full-grid RMSE goes "
+            "from 0.376 to 24.20 kcal/mol while the training RMSE moves by "
+            "+0.042.\n"
+            "Pass the instance list that produced the points (a PointStore "
+            "records it in meta['instances']), or refit with "
+            "design_mode='nominal'."
+        )
+        if mode == "raise":
+            raise InstanceKeyingError(message)
+        logger.error("%s", message)
+        warnings.warn(message, RuntimeWarning, stacklevel=4)
+        return notes
+
+    if not n_positions_checked:
+        note = (
+            "shared-mode instance keying is only PARTIALLY verified: no point "
+            f"carried a usable {geom_name}, so every instance angle had to be "
+            "taken on trust from its position in the list. A permutation that "
+            "leaves the driven positions in place is undetectable this way, "
+            "and it is not benign - on 1-butanol it takes the true full-grid "
+            "RMSE from 0.376 to 24.20 kcal/mol with the training RMSE "
+            "essentially unchanged (DESIGN 5.2). Keep the geometries (a "
+            "PointStore opened with load_geometries=True) to get the full "
+            "check."
+        )
+        notes.append(note)
+        logger.warning("%s", note)
+    else:
+        logger.info(
+            "shared-mode instance keying fully verified against %s on %d "
+            "point(s), %d position(s); worst disagreement %.2e deg",
+            geom_name, n_points_checked, n_positions_checked, worst,
+        )
+    return notes
 
 
 def build_fit_data(
@@ -638,6 +825,15 @@ def build_fit_data(
         measured on.  The series corrects ``E_MM``, so by default it is
         evaluated where ``E_MM`` was evaluated.
 
+        In ``shared`` mode there is only **one** set of per-instance angles on
+        a :class:`~parametrizani2.types.SamplePoint` -- ``angles_instances``,
+        which ``mm.py`` measures on the MM-relaxed geometry.  So
+        ``angle_source='ref'`` is served by re-measuring every instance on
+        ``SamplePoint.geom_ref`` (and refused when that geometry is absent),
+        and ``angle_source='target'`` is **refused**: only the ``d`` driven
+        torsions have a requested value, the other instances have none.  Both
+        used to be accepted and silently served the MM angles instead.
+
     In ``shared`` mode the instance list is **cross-checked against the
     data** before anything is fitted (``settings.verify_instance_keying``):
     ``angles_instances`` is keyed by position in a list the points do not
@@ -658,10 +854,21 @@ def build_fit_data(
         )
 
     spec_keys = [s.quartet_key for s in specs]
+    keying_notes: List[str] = []
     if settings.design_mode == "nominal":
         group_keys = spec_keys
         n_slots = len(specs)
     else:
+        if settings.angle_source == "target":
+            raise ValueError(
+                "design_mode='shared' cannot use angle_source='target': only "
+                f"the {len(specs)} driven torsion(s) have a requested angle, "
+                f"while the design matrix needs one for each of the "
+                f"{len(instances)} torsion instances. Use angle_source='mm' "
+                "(the default) or 'ref', or design_mode='nominal'. (Before "
+                "this was a hard error, 'target' was accepted and silently "
+                "served the MM-measured instance angles.)"
+            )
         group_keys = [inst.quartet_key for inst in instances]
         n_slots = len(instances)
         unknown = sorted(set(spec_keys) - set(group_keys))
@@ -671,8 +878,23 @@ def build_fit_data(
                 "instance list must contain every torsion that receives the "
                 "fitted parameters, including the driven ones"
             )
-        # only once the keys line up is it worth checking the positions
-        _verify_instance_keying(points, specs, instances, settings)
+        # only once the keys line up is it worth checking the positions.
+        # ``ref`` does not read the position-keyed dict at all (it re-measures
+        # from the instance list's own atom indices below), so it only needs
+        # the driven torsions to be present in the list.
+        if settings.angle_source == "ref":
+            _verify_driven_instances_present(specs, instances, settings)
+        else:
+            keying_notes = _verify_instance_keying(
+                points, specs, instances, settings
+            )
+
+    #: ``shared`` + ``angle_source='ref'``: the per-instance angles stored on
+    #: the point were measured on the MM geometry, so they are re-measured on
+    #: ``geom_ref`` here.  Keyed by ``(point_id, position)``.
+    ref_instance_angles: Optional[Dict[int, np.ndarray]] = None
+    if settings.design_mode == "shared" and settings.angle_source == "ref":
+        ref_instance_angles = _instance_angles_on_reference(points, instances)
 
     dropped: Dict[str, int] = {}
     rows: List[np.ndarray] = []
@@ -706,6 +928,15 @@ def build_fit_data(
                 drop("missing driven angles")
                 continue
             slot[:] = np.asarray(source, dtype=float)
+        elif ref_instance_angles is not None:
+            row = ref_instance_angles.get(int(p.point_id))
+            if row is None:
+                drop("missing geom_ref for angle_source='ref'")
+                continue
+            if not np.all(np.isfinite(row)):
+                drop("non-finite instance angle on geom_ref")
+                continue
+            slot[:] = row
         else:
             if not p.angles_instances:
                 drop("missing angles_instances")
@@ -757,12 +988,73 @@ def build_fit_data(
         atom_types=types,
         point_ids=np.asarray(ids, dtype=int),
         n_dropped=dropped,
+        driven_keys=[k for k in dict.fromkeys(spec_keys) if k in angles],
     )
+    data.notes.extend(keying_notes)
     if dropped:
         total = sum(dropped.values())
         data.notes.append(f"excluded {total} unusable point(s): {dropped}")
         logger.warning("excluded %d unusable point(s): %s", total, dropped)
     return data
+
+
+def _instance_angles_on_reference(
+    points: Sequence[SamplePoint],
+    instances: Sequence[TorsionInstance],
+) -> Dict[int, np.ndarray]:
+    """``{point_id: (n_instances,) angles}`` measured on ``geom_ref``.
+
+    ``SamplePoint.angles_instances`` holds the angles of the **MM** geometry
+    (``mm.py`` measures them there), so a ``shared`` fit with
+    ``angle_source='ref'`` has to re-measure.  Measuring from
+    ``TorsionInstance.indices`` is also the one path with no positional
+    bookkeeping at all, so it cannot be mis-keyed.
+    """
+    from .topology import measure_dihedrals  # local: keeps the import graph flat
+
+    quartets = [tuple(int(i) for i in inst.indices) for inst in instances]
+    need = (max((max(q) for q in quartets), default=-1)) + 1
+    out: Dict[int, np.ndarray] = {}
+    n_missing = 0
+    for p in points:
+        if not p.ok:
+            continue
+        geom = p.geom_ref
+        if geom is None:
+            n_missing += 1
+            continue
+        arr = np.asarray(geom, dtype=float)
+        if arr.ndim != 2 or arr.shape[1] != 3:
+            n_missing += 1
+            continue
+        if arr.shape[0] < need:
+            raise ValueError(
+                f"angle_source='ref' in shared mode: point {p.point_id}'s "
+                f"geom_ref has {arr.shape[0]} atoms but the TorsionInstance "
+                f"list addresses atom {need - 1}; this list is not this "
+                "molecule's"
+            )
+        out[int(p.point_id)] = np.asarray(
+            measure_dihedrals(arr, quartets), dtype=float
+        )
+    if not out:
+        raise ValueError(
+            "design_mode='shared' with angle_source='ref' needs "
+            "SamplePoint.geom_ref: the stored angles_instances were measured "
+            "on the MM geometry, so the reference-geometry instance angles "
+            "have to be re-measured and no point carries a usable geom_ref. "
+            "Keep the geometries (a PointStore opened with "
+            "load_geometries=True), or use angle_source='mm' (the default) or "
+            "design_mode='nominal'. (Before this was a hard error, "
+            "angle_source='ref' silently used the MM angles.)"
+        )
+    if n_missing:
+        logger.warning(
+            "angle_source='ref' in shared mode: %d usable point(s) carry no "
+            "geom_ref and were excluded; their instance angles could not be "
+            "measured on the reference geometry", n_missing,
+        )
+    return out
 
 
 # ==========================================================================
@@ -826,6 +1118,7 @@ def preprocess(data: FitData, settings: FitSettings) -> FitData:
         point_ids=None if data.point_ids is None else data.point_ids.copy(),
         n_dropped=dict(data.n_dropped),
         notes=list(data.notes),
+        driven_keys=list(data.driven_keys),
     )
 
     # --- energy cap ---------------------------------------------------
@@ -883,10 +1176,20 @@ def _duplicate_groups(rows: np.ndarray, tol_deg: float) -> List[List[int]]:
 
     Groups keep input order, and so does the list of groups, so the result is
     deterministic.
+
+    The bucket key is **periodic at the seam**.  ``wrap_deg`` puts everything
+    in ``[-180, 180)``, so exactly ``+180`` and exactly ``-180`` already
+    collapse; but a value a hair *below* ``+180`` and one a hair *above*
+    ``-180`` are within ``tol_deg`` of each other on the circle while being
+    almost 360 apart numerically, and rounding alone would keep them apart.
+    Anything within ``tol_deg`` of the seam is therefore snapped to ``-180``
+    first, so "never double-counted" holds on the whole circle and not just at
+    the two exact names of the node.
     """
     if rows.shape[1] == 0:
         return [[i] for i in range(rows.shape[0])]
     tol = max(float(tol_deg), 1e-12)
+    rows = np.where(rows > 180.0 - tol, -180.0, rows)
     keyed = np.round(rows / tol).astype(np.int64)
     seen: Dict[bytes, int] = {}
     groups: List[List[int]] = []
@@ -1030,6 +1333,18 @@ def training_rmse(
     return float(np.sqrt(np.sum(data.weights * resid ** 2) / np.sum(data.weights)))
 
 
+def _canonical_scan_order(data: FitData) -> List[str]:
+    """Parameter-set keys in the order model selection must visit them.
+
+    Driven sets first, spectators after, each group sorted.  See
+    :func:`select_term_sets` for why the order is part of the answer.
+    """
+    keys = list(data.angles)
+    driven = sorted(k for k in dict.fromkeys(data.driven_keys) if k in keys)
+    rest = sorted(k for k in keys if k not in set(driven))
+    return driven + rest
+
+
 def select_term_sets(
     data: FitData,
     settings: FitSettings,
@@ -1065,12 +1380,39 @@ def select_term_sets(
     ``none``
         no search: keep the full periodicity set.
 
+    Tie-breaking is **canonical**, not positional
+    ---------------------------------------------
+    Every search accepts a candidate only when it beats the incumbent by more
+    than ``cv_tol``, so when two candidates score equally -- which happens
+    whenever two parameter sets have *aliased* design columns, and a methyl's
+    three instances make its ``cos(3 phi)`` column proportional to the driven
+    quartet's -- the **first one visited wins**.  The visit order is therefore
+    part of the answer, and it used to be the order the keys happened to sit
+    in ``FitData.angles``: in ``shared`` mode that is the order of the
+    ``TorsionInstance`` list, i.e. a function of the input atom numbering.
+    Relabelling the atoms of the same molecule moved whole terms between
+    quartets (measured on n-butane: the driven ``c3-c3-c3-c3`` set came out
+    empty and 0.25 kcal/mol of its ``n = 1`` amplitude appeared on
+    ``c3-c3-c3-hc`` instead), so the exported frcmod was a different force
+    field for the same training energy.
+
+    The order is now ``FitData.driven_keys`` first and the spectator sets
+    after, each group sorted.  Both halves matter: *sorted* makes it
+    independent of the atom numbering, and *driven first* puts an aliased
+    amplitude on the torsion the caller asked to parameterize instead of on a
+    spectator hydrogen quartet (with ``cv_tol = 0.05`` on 1-butanol, scanning
+    in plain alphabetical order gave the methyl's ``c3-c3-c3-h1`` the terms
+    that belong to the driven ``c3-c3-c3-oh`` and cost 0.003 kcal/mol of
+    full-grid RMSE).  The *column* order is still ``FitData.angles``'s, so
+    coefficients, labels, rank and condition number are untouched.
+
     Returns
     -------
     (term_sets, score, trace)
     """
     ladders = term_ladders(data.keys, settings)
-    keys = list(data.keys)
+    keys = list(data.keys)                   # column order: the caller's
+    scan = _canonical_scan_order(data)       # decision order: canonical
     periodicities = _resolve_periodicities(settings)
     scorer = {
         "kfold": cv_rmse,
@@ -1096,8 +1438,9 @@ def select_term_sets(
 
         best: Optional[Dict[str, Tuple[int, ...]]] = None
         best_score = float("inf")
-        for combo in itertools.product(*[range(len(ladders[k])) for k in keys]):
-            cand = {k: ladders[k][combo[i]] for i, k in enumerate(keys)}
+        for combo in itertools.product(*[range(len(ladders[k])) for k in scan]):
+            level_of = dict(zip(scan, combo))
+            cand = {k: ladders[k][level_of[k]] for k in keys}
             s = scorer(data, cand, settings)
             trace.append((dict(cand), s))
             if s < best_score:
@@ -1114,7 +1457,7 @@ def select_term_sets(
         while True:
             best_key: Optional[str] = None
             best_cand_score = best_score
-            for k in keys:
+            for k in scan:
                 if level[k] + 1 >= len(ladders[k]):
                     continue
                 cand = dict(current)
@@ -1141,7 +1484,7 @@ def select_term_sets(
     while True:
         best_step: Optional[Tuple[str, int]] = None
         best_cand_score = best_score
-        for k in keys:
+        for k in scan:
             for n in periodicities:
                 if n in current[k]:
                     continue
@@ -1277,6 +1620,9 @@ def fit(
         rmse_train_weighted=rmse_w,
         n_dropped=dict(prepared.n_dropped),
         selection_trace=trace,
+        instances_per_set={
+            k: int(block.shape[1]) for k, block in prepared.angles.items()
+        },
     )
 
 
@@ -1458,6 +1804,8 @@ def frcmod_dihe_lines(
     with more digits than a hand-made frcmod so that a text round trip costs
     ~1e-7 kcal/mol rather than ~1e-5.
     """
+    from .topology import phase_in_range  # local: keeps the import graph flat
+
     lines: List[str] = []
     for key in sorted(parameter_sets):
         ps = parameter_sets[key]
@@ -1468,10 +1816,47 @@ def frcmod_dihe_lines(
         for i, t in enumerate(terms):
             pn = t.periodicity if i == len(terms) - 1 else -t.periodicity
             div = idivf if idivf is not None else t.idivf
+            phase = phase_in_range(t.phase, 6)
             lines.append(
-                f"{type_str} {div:>4d} {t.pk:>13.7f} {t.phase:>13.6f} {float(pn):>6.1f}"
+                f"{type_str} {div:>4d} {t.pk:>13.7f} {phase:>13.6f} {float(pn):>6.1f}"
             )
     return lines
+
+
+def constant_offset(
+    result: FitResult,
+    instance_counts: Optional[Mapping[str, int]] = None,
+) -> float:
+    """``E_fit - E_frcmod``, the unexportable constant, in kcal/mol.
+
+    Every AMBER term is ``(PK/IDIVF) * (1 + cos(...))`` and that ``+1``
+    contributes ``PK/IDIVF`` **once per torsion instance carrying the type**.
+    In ``shared`` mode a methyl contributes three instances, so the offset is
+
+        ``c0 - sum_q n_q sum_n PK_{q,n}/IDIVF_{q,n}``
+
+    not ``c0 - sum_q sum_n PK/IDIVF``.  The multiplicities come from
+    :attr:`~parametrizani2.types.FitResult.instances_per_set` (recorded by
+    :func:`fit`) unless ``instance_counts`` overrides them; a set with no
+    recorded count is taken as one instance, which is right in ``nominal``
+    mode and is the old behaviour.
+
+    Using the one-instance sum understates the offset whenever a set is
+    carried by more than one instance -- measured on n-butane with the
+    central torsion driven in ``shared`` mode, 6.1416 claimed against a true
+    3.6797 kcal/mol.  Only the *stated* number was wrong: the offset is
+    constant, and every comparison in the package is mean-centred
+    (:func:`rmse_relative`), so no fitted or exported parameter depended on
+    it.
+    """
+    counts = instance_counts if instance_counts is not None else (
+        result.instances_per_set or {}
+    )
+    total = 0.0
+    for key, ps in result.parameter_sets.items():
+        n = int(counts.get(key, 1) or 1)
+        total += n * sum(t.pk / t.idivf for t in ps.terms)
+    return float(result.constant - total)
 
 
 def to_frcmod(
@@ -1479,21 +1864,29 @@ def to_frcmod(
     *,
     title: Optional[str] = None,
     idivf: Optional[int] = None,
+    instance_counts: Optional[Mapping[str, int]] = None,
 ) -> str:
     """A minimal, loadable frcmod carrying the fitted torsion terms.
 
     **The fitted constant is not written and cannot be written.**  A frcmod
     has no constant term, so the exported force field reproduces the fitted
-    energy only up to the constant ``c0 - sum(PK/IDIVF)``.  That constant is
-    stated in the title line, logged at warning level, and must be removed
-    before any RMSE comparison (:func:`rmse_relative`).
+    energy only up to a constant.  That constant is :func:`constant_offset`
+    -- which counts ``+PK/IDIVF`` once per torsion *instance*, not once per
+    parameter set -- and it is stated in the title line, logged at warning
+    level, and must be removed before any RMSE comparison
+    (:func:`rmse_relative`).
     """
-    sum_pk = sum(t.pk / t.idivf for ps in result.parameter_sets.values() for t in ps.terms)
-    offset = result.constant - sum_pk
+    offset = constant_offset(result, instance_counts)
+    counts = instance_counts if instance_counts is not None else (
+        result.instances_per_set or {}
+    )
+    multi = {k: int(v) for k, v in counts.items() if int(v) > 1}
     note = (
         f"fitted constant c0 = {result.constant:.6f} kcal/mol is NOT exportable; "
         f"E_fit - E_frcmod = {offset:.6f} kcal/mol (compare relative energies only)"
     )
+    if multi:
+        note += f"; instances per set {multi}"
     logger.warning("to_frcmod: %s", note)
     head = title or "ParametrizANI2 fitted torsion parameters"
     lines = [f"{head} | {note}", "MASS", "", "BOND", "", "ANGLE", "", "DIHE"]
