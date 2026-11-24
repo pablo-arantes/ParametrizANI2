@@ -1,0 +1,247 @@
+{
+  "angle_source": [
+    {
+      "molecule": "butanol",
+      "d": 2,
+      "n_usable": 576,
+      "angle_spread_ref_vs_mm_deg": {
+        "mean": 0.408381648809524,
+        "p95": 1.3181398607395785,
+        "max": 1.9779645656682305,
+        "per_dihedral_mean": [
+          0.3910396821944937,
+          0.4257236154245543
+        ]
+      },
+      "angle_error_ref_vs_target_deg": {
+        "mean": 7.623749384874953e-09,
+        "max": 6.249345574360632e-08
+      },
+      "angle_error_mm_vs_target_deg": {
+        "mean": 0.40838164825306983,
+        "max": 1.9779645656682021
+      },
+      "fits": {
+        "nominal/mm": {
+          "rmse_vs_ani2x": 0.39506768498059336,
+          "rmse_train": 0.3950676849799925,
+          "n_terms": 7
+        },
+        "nominal/ref": {
+          "rmse_vs_ani2x": 0.3913867495535759,
+          "rmse_train": 0.39138674955410657,
+          "n_terms": 7
+        },
+        "shared/mm": {
+          "rmse_vs_ani2x": 0.3180256743333627,
+          "rmse_train": 0.31802567433574847,
+          "n_terms": 19
+        },
+        "shared/ref": {
+          "rmse_vs_ani2x": 0.2717426418788409,
+          "rmse_train": 0.27174264187816927,
+          "n_terms": 18
+        }
+      }
+    },
+    {
+      "molecule": "ccssco",
+      "d": 3,
+      "n_usable": 5828,
+      "angle_spread_ref_vs_mm_deg": {
+        "mean": 0.5620853813785947,
+        "p95": 2.571104769254874,
+        "max": 8.521226936988114,
+        "per_dihedral_mean": [
+          0.48572203083330956,
+          0.7600042389708549,
+          0.44052987433161656
+        ]
+      },
+      "angle_error_ref_vs_target_deg": {
+        "mean": 7.515303877828778e-09,
+        "max": 7.841080673642864e-08
+      },
+      "angle_error_mm_vs_target_deg": {
+        "mean": 0.5620853812328894,
+        "max": 8.521226913534974
+      },
+      "fits": {
+        "nominal/mm": {
+          "rmse_vs_ani2x": 1.8301974323490235,
+          "rmse_train": 1.8301974323483075,
+          "n_terms": 12
+        },
+        "nominal/ref": {
+          "rmse_vs_ani2x": 1.8289739730336134,
+          "rmse_train": 1.8289739730326025,
+          "n_terms": 12
+        },
+        "shared/mm": {
+          "rmse_vs_ani2x": 1.6216818909051711,
+          "rmse_train": 1.6216818909037292,
+          "n_terms": 18
+        },
+        "shared/ref": {
+          "rmse_vs_ani2x": 1.6129132366938375,
+          "rmse_train": 1.6129132366921486,
+          "n_terms": 17
+        }
+      }
+    }
+  ],
+  "cv_tol": [
+    {
+      "molecule": "butanol",
+      "d": 2,
+      "gaff2": 0.75383125509992,
+      "by_tol": {
+        "0.0001": {
+          "nominal": {
+            "floor": 0.39506768498059336,
+            "n_terms": 7,
+            "n_keys_with_terms": 2,
+            "n_keys": 2,
+            "cost_vs_tightest": 0.0
+          },
+          "shared": {
+            "floor": 0.32543429043213473,
+            "n_terms": 18,
+            "n_keys_with_terms": 7,
+            "n_keys": 7,
+            "cost_vs_tightest": 0.0
+          },
+          "shared_collapsed_onto_nominal": false
+        },
+        "0.01": {
+          "nominal": {
+            "floor": 0.40419472499891634,
+            "n_terms": 5,
+            "n_keys_with_terms": 2,
+            "n_keys": 2,
+            "cost_vs_tightest": 0.009127040018322985
+          },
+          "shared": {
+            "floor": 0.37359822817072774,
+            "n_terms": 7,
+            "n_keys_with_terms": 4,
+            "n_keys": 7,
+            "cost_vs_tightest": 0.04816393773859301
+          },
+          "shared_collapsed_onto_nominal": false
+        },
+        "0.05": {
+          "nominal": {
+            "floor": 0.4225375655295495,
+            "n_terms": 4,
+            "n_keys_with_terms": 2,
+            "n_keys": 2,
+            "cost_vs_tightest": 0.02746988054895616
+          },
+          "shared": {
+            "floor": 0.4225375655295495,
+            "n_terms": 4,
+            "n_keys_with_terms": 2,
+            "n_keys": 7,
+            "cost_vs_tightest": 0.09710327509741479
+          },
+          "shared_collapsed_onto_nominal": true
+        }
+      }
+    },
+    {
+      "molecule": "ccssco",
+      "d": 3,
+      "gaff2": 3.1981938473381737,
+      "by_tol": {
+        "0.0001": {
+          "nominal": {
+            "floor": 1.8301974323490235,
+            "n_terms": 12,
+            "n_keys_with_terms": 3,
+            "n_keys": 3,
+            "cost_vs_tightest": 0.0
+          },
+          "shared": {
+            "floor": 1.6216818621240665,
+            "n_terms": 18,
+            "n_keys_with_terms": 5,
+            "n_keys": 5,
+            "cost_vs_tightest": 0.0
+          },
+          "shared_collapsed_onto_nominal": false
+        },
+        "0.01": {
+          "nominal": {
+            "floor": 1.8331107164195484,
+            "n_terms": 10,
+            "n_keys_with_terms": 3,
+            "n_keys": 3,
+            "cost_vs_tightest": 0.002913284070524824
+          },
+          "shared": {
+            "floor": 1.6280836159204526,
+            "n_terms": 16,
+            "n_keys_with_terms": 5,
+            "n_keys": 5,
+            "cost_vs_tightest": 0.006401753796386078
+          },
+          "shared_collapsed_onto_nominal": false
+        },
+        "0.05": {
+          "nominal": {
+            "floor": 1.8981029213998313,
+            "n_terms": 7,
+            "n_keys_with_terms": 3,
+            "n_keys": 3,
+            "cost_vs_tightest": 0.06790548905080773
+          },
+          "shared": {
+            "floor": 1.839841338916,
+            "n_terms": 8,
+            "n_keys_with_terms": 4,
+            "n_keys": 5,
+            "cost_vs_tightest": 0.21815947679193348
+          },
+          "shared_collapsed_onto_nominal": false
+        }
+      }
+    }
+  ],
+  "silent": [
+    {
+      "molecule": "butanol",
+      "n_points_in_grid": 576,
+      "n_not_ok": 0,
+      "n_points_fitted": 576,
+      "n_dropped_reported": {},
+      "dropped_total": 0,
+      "dropped_equals_not_ok": true,
+      "design_matrix_all_finite": true,
+      "coefficients_all_finite": true,
+      "rmse_train_finite": true,
+      "exported_pk_all_nonnegative": true,
+      "exported_phase_in_range": true,
+      "rank_deficient": false,
+      "n_warnings": 0
+    },
+    {
+      "molecule": "ccssco",
+      "n_points_in_grid": 5832,
+      "n_not_ok": 4,
+      "n_points_fitted": 5828,
+      "n_dropped_reported": {
+        "not ok: reference:ValueError: FixInternals.adjust_positions did not converge.": 4
+      },
+      "dropped_total": 4,
+      "dropped_equals_not_ok": true,
+      "design_matrix_all_finite": true,
+      "coefficients_all_finite": true,
+      "rmse_train_finite": true,
+      "exported_pk_all_nonnegative": true,
+      "exported_phase_in_range": true,
+      "rank_deficient": false,
+      "n_warnings": 1
+    }
+  ]
+}

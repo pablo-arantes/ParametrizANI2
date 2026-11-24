@@ -648,3 +648,200 @@ non-existent export bug.
 **Recommendation: the ground-truth grids should ship their prmtop (or at least
 their charges).** Without it, every downstream MM comparison on butanol carries
 an irreducible 0.13 kcal/mol offset of unknown origin.
+
+---
+
+## 5c. `cv_tol` — settled on both ground truths. **Recommendation: 0.01, not 0.05**
+
+### Two numbers, kept separate
+
+Measured with the **real** `driver.ConvergenceMonitor` and the shipped
+`ConvergenceSettings` (10 seeds butanol, 8 seeds ccssco, `grid-random`):
+
+| | butanol `cv_tol=1e-4` | `0.01` | `0.05` |
+|---|---|---|---|
+| runs that certify | 10/10 | 10/10 | 10/10 |
+| **N to certify** (median, min-max) | **208** (118-312) | **110** (82-206) | **100** (82-140) |
+| term-set switches (median, range) | 48 (16-88) | 19.5 (12-40) | 9.5 (2-21) |
+| N to *reach* within 0.1 (nominal) | 34 | 33 | 34 |
+
+Phase 1 reported 234 / 126 / 94 on five seeds; I measure 208 / 110 / 100 on
+ten. **Confirmed** within seed-to-seed variation, including the
+order-of-magnitude drop in term switches.
+
+**At `d = 3` the criterion never fires at all: 0/8 runs at every `cv_tol`, up
+to N = 360.** This is new — DESIGN 5.1 measured butanol only. The shipped
+stopping rule does not certify convergence on the 3-D system within a practical
+budget, whatever `cv_tol` is. Term switches still fall (88.5 -> 77 -> 54.5), so
+`cv_tol` works as a churn lever at `d=3`; it just is not sufficient.
+
+### What loosening `cv_tol` costs the surface
+
+Full-grid fit (the floor) at each tolerance:
+
+| `cv_tol` | butanol nominal | shared | ccssco nominal | shared |
+|---|---|---|---|---|
+| **1e-4** | 0.3951 | **0.3254** | 1.8302 | **1.6217** |
+| **0.01** | 0.4042 (+0.009) | 0.3736 (**+0.048**) | 1.8331 (+0.003) | 1.6281 (**+0.006**) |
+| **0.05** | 0.4225 (+0.028) | 0.4225 (**+0.097**) | 1.8981 (+0.068) | 1.8398 (**+0.218**) |
+
+**Correction to DESIGN 5.1.** Its quoted cost for `cv_tol = 0.05`, "~0.03
+kcal/mol", is a `nominal`-mode, butanol-only number — I measure **+0.0275**,
+matching it exactly. In the shipped `shared` mode the cost is **+0.097 at
+`d=2` and +0.218 at `d=3`**, i.e. 3-8x larger. The case for moving the default
+to 0.05 was made on a number that understates the price by that factor.
+
+**Recommendation: set `cv_tol = 0.01`.** It buys 90% of the certification
+saving (208 -> 110, versus 100 for 0.05) for a quarter to a thirty-sixth of the
+accuracy cost (+0.048 / +0.006, versus +0.097 / +0.218). `1e-4` is in any case
+indefensible as a *physical* model-selection threshold, being far below the
+accuracy of any reference method. `0.05` goes too far.
+
+**But loosening `cv_tol` treats a symptom.** The fit *reaches* a good surface at
+N = 26-73 (§2); certification costs 110-208 at `d=2` and never completes at
+`d=3`. Those are properties of the *stopping rule*, and paying for them in
+parameter quality is the wrong trade. Keep a defensible `cv_tol` (0.01) and set
+the run length from a point budget calibrated by §2 — reporting the two numbers
+separately, which is what DESIGN 5.1 already insists on.
+
+### Criterion variants, confirmed
+
+| variant (butanol, `cv_tol=1e-4`) | certify median | term switches |
+|---|---|---|
+| as specified (`max`, window reset on) | 208 | 48 |
+| **without** the window reset | **208 (identical)** | **48 (identical)** |
+| `corr_statistic="median"` | 133 | 40 |
+
+**DESIGN 5.1 conclusion 1 is confirmed exactly**: resetting the window on a
+term-set switch changes *nothing measurable* — identical median and identical
+switch counts. DESIGN's `corr_statistic="median"` figure (132 vs 234) is
+reproduced (133 vs 208).
+
+---
+
+## 5d. DESIGN 5.2: does a `nominal` stop certify the `shared` fit? **At `d=2` yes; at `d=3` unanswerable**
+
+At each nominal-mode certification point I also fitted the same points in
+`shared` mode:
+
+| butanol, `cv_tol` | certify N | `nominal` above its own floor | **`shared` above its own floor** |
+|---|---|---|---|
+| 1e-4 (shipped) | 208 | +0.012 | **+0.037** |
+| 0.01 | 110 | +0.035 | **+0.086** |
+| 0.05 | 100 | +0.036 | **+0.106** |
+
+**Verdict.** At `d = 2` with the shipped `cv_tol = 1e-4`, option (i) **holds
+with margin**: when the nominal rule fires, the shared fit is 0.037 kcal/mol
+from its own floor, comfortably inside the 0.1 kcal/mol tolerance the criterion
+supports. The gap is real but **not currently harmful**.
+
+Three caveats, all load-bearing:
+
+1. **The margin is 3x smaller for the model that ships** (+0.037 vs +0.012).
+   The stopping decision is systematically more optimistic about the shared fit
+   than about the one it monitors.
+2. **It degrades as `cv_tol` loosens**, reaching +0.106 — *outside* the
+   tolerance — at `cv_tol = 0.05`. So §5c and §5.2 interact: loosening the
+   tolerance to make certification affordable is exactly what breaks
+   nominal-certifies-shared. `cv_tol = 0.01` keeps it at +0.086, inside but no
+   longer with margin.
+3. **At `d = 3` the question cannot be answered**, because the criterion never
+   fires (§5c). Option (i) is **unverified where it matters most** — the regime
+   the project exists to reach.
+
+A mechanism worth recording: **at `cv_tol = 0.05` on butanol the gap vanishes
+entirely.** Every driven quartet of 1-butanol carries exactly **one** torsion
+instance, so once model selection discards the five hydrogen parameter sets the
+`shared` design matrix becomes *numerically identical* to the `nominal` one
+(both floors read 0.4225). The DESIGN 5.2 gap is thus partly an artefact of the
+indefensibly tight `cv_tol = 1e-4` — but closing it that way costs 0.097-0.218
+kcal/mol and discards the shared basis's whole advantage, so it is not a fix.
+
+---
+
+## 5e. `angle_source`: `mm` vs `ref` (DESIGN 11.1)
+
+| | butanol `d=2` | ccssco `d=3` |
+|---|---|---|
+| `|angles_ref - angles_mm|` mean | **0.408 deg** | **0.562 deg** |
+| p95 / max | 1.32 / 1.98 deg | 2.57 / **8.52 deg** |
+| `|angles_ref - target|` mean | 0.000 | 0.000 |
+| `|angles_mm - target|` mean | 0.408 | 0.562 |
+
+The asymmetry is structural: `FixInternals` **constrains** the reference side,
+so it lands on the requested angle exactly; the MM side is **restrained**
+(`k = 1000` kJ/mol), so it settles where the restraint balances the MM force.
+All of the discrepancy is on the MM side.
+
+Energy consequence — the same full-grid fit, series evaluated on each side's
+own geometry:
+
+| | `angle_source="mm"` | `"ref"` | difference |
+|---|---|---|---|
+| butanol `nominal` | 0.3951 | 0.3914 | 0.004 |
+| butanol `shared` | 0.3180 | **0.2717** | **0.046** |
+| ccssco `nominal` | 1.8302 | 1.8290 | 0.001 |
+| ccssco `shared` | 1.6217 | 1.6129 | 0.009 |
+
+(The butanol `shared` floor reads 0.3180 rather than 0.3254 because this uses
+the **corrected** 27-instance list of §3 — another point in its favour.)
+
+**`ref` fits the reference surface slightly better in every case**, by 0.001 to
+0.046 kcal/mol, unsurprisingly since the target is `E_ref`. But that is not the
+criterion: DESIGN's argument for `mm` is about **exportability** — the series
+corrects `E_MM`, and AMBER evaluates it at MM-relaxed geometries, so fitting at
+reference-relaxed angles would apply the parameters ~0.4-0.6 deg from where
+they were determined. **`angle_source="mm"` stands, and the measured price of
+that choice is <= 0.046 kcal/mol** — now a measurement rather than an
+assumption.
+
+**Not re-checkable here:** Agent A's MM-side `delta` hysteresis of 1.06
+kcal/mol at `d=3` is a *path-dependence* quantity. The grids cannot test it,
+because every node is generated from the same cached template, so there is no
+path to depend on. DESIGN §6's flag that independent relaxation does not
+address MM-side hysteresis therefore **stands unrefuted and unconfirmed** here.
+
+---
+
+## 5f. Silent-failure sweep: clean
+
+| check | butane | butanol | ccssco |
+|---|---|---|---|
+| points with `ok=False` | 0 | 0 | **4** |
+| points dropped by `build_fit_data` | 0 | 0 | **4** |
+| dropped set == failed set | yes | yes | **yes** |
+| failure reason carried | - | - | yes (`FixInternals` non-convergence) |
+| design matrix all finite | yes | yes | yes |
+| coefficients all finite | yes | yes | yes |
+| exported `PK >= 0` | yes | yes | yes |
+| exported `PHASE` in [0, 360) | yes | yes | yes |
+| rank deficient | no | no | no |
+
+No NaN or garbage reaches any fit. The four non-converged `ccssco` nodes are
+excluded with their reason and counted in `FitData.n_dropped`. A test pins the
+count so a silent regeneration of the grid would be noticed.
+
+---
+
+## 5g. Position-constraint modes: **not measured — still an interpretation**
+
+DESIGN §6 says of `off` / `ring_relaxed` / `v1`: "This is an interpretation,
+not a measurement - Phase 3 compares the three modes." **I did not complete
+that comparison, and it remains open.**
+
+Without new chemistry I can say only:
+
+* On an acyclic molecule `ring_relaxed` reduces **exactly** to `off`, because
+  it constrains only ring atoms not part of a driven torsion, and there are
+  none. All three ground-truth systems (butane, 1-butanol, CH3CH2SSCH2OH) are
+  acyclic, so they can distinguish only `off` from `v1`.
+* A meaningful three-way comparison **requires a ring system** — new conformer
+  generation, new ANI-2x optimizations and new MM minimizations, the one piece
+  of genuinely new chemistry I had no budget for after task 3.
+* DESIGN's claim that "v1's position constraints measurably hurt acyclic
+  systems (`delta` p95 1.69 vs 1.50, and 3.70 vs 2.78)" comes from Agent A's
+  conformer benchmark and is **not** independently re-verified here.
+
+This is the one item of my brief handed back unfinished. It affects no number in
+this report, because every ground-truth system is acyclic and was generated
+with position constraints effectively off.
