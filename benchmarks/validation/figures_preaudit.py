@@ -153,9 +153,10 @@ def joint_vs_separate_fair(
         return None
     names = list(data)
     short = {
-        "singlestart": "relaxed\n1 start",
+        "singlestart": "relaxed, 1 start",
+        "v1_warm_start_chain": "relaxed, v1 chain",
     }
-    fig, axes = _figure(2, len(names), (6.4 * len(names), 8.0))
+    fig, axes = _figure(2, len(names), (7.4 * len(names), 8.6))
 
     for col, name in enumerate(names):
         res = data[name]
@@ -164,30 +165,41 @@ def joint_vs_separate_fair(
             r = res["design_modes"][dm]
             rows: List = []
             rows.append(
-                ("FIXED slice\n(published)",
+                ("SEPARATE: fixed slice (published)",
                  r["separate_fixed_slice"]["rmse_heldout"], "#c1121f")
             )
             for tag, v in r["separate_relaxed"].items():
-                label = short.get(
-                    tag, "relaxed\n" + tag.replace("multistart_", "")
+                label = "SEPARATE: " + short.get(
+                    tag, "relaxed, " + tag.replace("multistart_", "")
                     .replace("in_basin_", "in-basin ") + (
                         " starts" if tag.startswith("multistart") else ""
                     )
                 )
                 rows.append((label, v["rmse_heldout"], "#e09f3e"))
+
+            # the coupling-vs-coverage control: joint fitter, separate points
+            cvc = r.get("coupling_vs_coverage", {})
+            for ckey, clabel in (
+                ("fixed_slice_lines", "JOINT on the fixed-slice lines"),
+                ("relaxed_multistart", "JOINT on the relaxed scan points"),
+            ):
+                if ckey not in cvc:
+                    continue
+                rows.append(
+                    (clabel, cvc[ckey]["joint_rmse_heldout"], "#8e7cc3")
+                )
             x = np.arange(len(rows))
             ax.bar(x, [v for _l, v, _c in rows],
                    color=[c for _l, _v, c in rows], width=0.62, zorder=3)
             labels = [l for l, _v, _c in rows]
 
-            # joint draw distributions
-            for tag, jr in r["joint"].items():
+            # joint draw distributions, one per reference-call budget
+            for nb in sorted(r.get("joint_by_budget", {}), key=int):
+                jr = r["joint_by_budget"][nb]
                 vals = jr["heldout"]["values"]
                 xi = len(labels)
                 labels.append(
-                    "JOINT\n"
-                    + ("equal points" if tag == "equal_points" else "equal ref calls")
-                    + f"\n{jr['n_points']} pts"
+                    f"JOINT random sample, {jr['n_points']} pts"
                 )
                 jitter = np.random.default_rng(11).normal(0, 0.07, len(vals))
                 ax.scatter(xi + jitter, vals, s=18, color="#2a6f97", alpha=0.7,
@@ -205,32 +217,32 @@ def joint_vs_separate_fair(
             ax.annotate("full-grid joint fit (floor)",
                         (-0.45, r["rmse_full_grid_joint_fit"]),
                         fontsize=7, color="#2d6a4f", va="bottom", ha="left")
-            best = r["separate_best"]["rmse_heldout"]
             ax.set_xticks(np.arange(n))
-            ax.set_xticklabels(labels, fontsize=7)
+            ax.set_xticklabels(labels, fontsize=7, rotation=32,
+                               ha="right", rotation_mode="anchor")
             ax.set_xlim(-0.6, n - 0.4)
             ax.set_ylabel("RMSE vs ANI-2x, kcal/mol\n(own training nodes excluded)",
                           fontsize=8)
-            win = r["joint"]["equal_points"]["heldout"][
-                "frac_beating_separate_best"
-            ]
+            v = r["verdict"]["equal_reference_calls|heldout"]
             ax.set_title(
                 f"{name}   d={res['d']}   {dm}\n"
-                f"separate at its best {best['rmse']:.3f} "
-                f"({best['method'].replace('relaxed_', '')});  "
-                f"joint wins {win:.0%} at equal points",
+                f"separate at its best {v['separate_best_rmse']:.3f} "
+                f"({v['separate_best_method'].replace('relaxed_', '')});  "
+                f"joint wins {v['joint_win_rate']:.0%} at equal reference calls",
                 fontsize=9,
             )
             ax.tick_params(labelsize=7)
             ax.grid(axis="y", alpha=0.25)
     fig.suptitle(
-        "Item 4: joint vs separate, with relaxed 1-D scans and held-out "
-        "scoring\n"
+        "Item 4: joint vs separate, with relaxed 1-D scans, held-out scoring "
+        "and the coupling-vs-coverage control\n"
         "red = the published fixed-slice strawman   |   orange = v1-style "
-        "relaxed scans   |   blue = the 20 joint draws",
-        fontsize=10.5,
+        "relaxed scans\n"
+        "purple = the JOINT fitter on those same points (coupling alone)   |   "
+        "blue = joint draws on a random torus sample (coupling + coverage)",
+        fontsize=10,
     )
-    fig.tight_layout(rect=(0, 0, 1, 0.93), h_pad=3.0, w_pad=2.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.90), h_pad=4.0, w_pad=2.5)
     path = os.path.join(FIGS, out)
     fig.savefig(path)
     print(f"  wrote {path}")

@@ -152,6 +152,72 @@ def test_genuine_n_min_is_four_not_2_d_nmax():
     assert cv_column_cap(3, 5) < 3
 
 
+@pytest.mark.parametrize("name,d", GRIDS)
+@pytest.mark.parametrize("design_mode", ["nominal", "shared"])
+def test_full_basis_needs_more_than_2_d_nmax_points_to_be_selectable(
+    name, d, design_mode
+):
+    """The real minimum point count, which the guideline does not state.
+
+    Under 5-fold CV a model of ``c`` columns needs ``n`` with
+    ``n - ceil(n/5) >= c``, i.e. roughly ``1.25 c``.  The full ``gaff`` basis
+    has ``2*d*nmax + 1`` columns in ``nominal`` mode, so it becomes
+    selectable only at ~``1.25 * (2*d*nmax + 1)`` points -- never at
+    ``2*d*nmax`` itself, at any ``d``, in either design mode.
+    """
+    from benchmarks.validation.linearity import _full_basis_columns
+
+    gt = _grid(name)
+    cols = _full_basis_columns(gt, design_mode, TERM_CONFIGS["gaff"]["periodicities"])
+    n_min_k5 = next(m for m in range(2, 100_000) if cv_column_cap(m, 5) >= cols)
+    published = 2 * d * len(TERM_CONFIGS["gaff"]["periodicities"])
+    assert n_min_k5 > published, (name, design_mode, n_min_k5, published)
+    # leave-one-out lifts the ceiling but cannot bring it down to 2*d*nmax
+    n_min_loo = next(m for m in range(2, 100_000) if cv_column_cap(m, m) >= cols)
+    assert n_min_loo > published, (name, design_mode, n_min_loo, published)
+
+
+def test_leave_one_out_lifts_the_cap_and_over_selects():
+    """Raising ``n_folds`` is the obvious fix for the cap, and a poor one.
+
+    Leave-one-out maximises the selectable model width (``n - 1`` columns),
+    but its test sets are single points, so the CV score is noisy and the
+    forward search takes more terms than the data support.  Asserted where
+    the effect is unambiguous: ``ccssco`` at ``N = 30``, where LOO is ~0.66
+    kcal/mol **worse** than 5-fold over 20 runs.  On ``butanol`` the two are
+    within run-to-run noise, so the fragment claims only "never better",
+    which is what the six measured cells support.
+    """
+    from benchmarks.validation.linearity import fold_sensitivity
+
+    gt = _grid("ccssco")
+    fs = fold_sensitivity(gt, "nominal", "sobol", n=30, runs=20,
+                          folds=(5, "loo"))
+    k5 = fs["by_folds"]["5"]
+    loo = fs["by_folds"]["loo"]
+    # the ceiling really is lifted
+    assert loo["cv_column_cap"] > k5["cv_column_cap"]
+    assert loo["cv_column_cap"] == 29
+    # and the search takes the room: a wider model, and a worse surface
+    assert loo["selected_columns_median"] > k5["selected_columns_median"]
+    assert loo["rmse_median"] > k5["rmse_median"], (
+        k5["rmse_median"], loo["rmse_median"]
+    )
+    # the full basis is still out of reach even at leave-one-out
+    assert loo["cv_column_cap"] < fs["full_basis_columns"]
+
+
+def test_three_folds_is_worse_than_five_everywhere_measured():
+    """The cap cuts both ways: fewer folds caps harder and fits worse."""
+    from benchmarks.validation.linearity import fold_sensitivity
+
+    gt = _grid("butanol")
+    fs = fold_sensitivity(gt, "nominal", "sobol", n=20, runs=20,
+                          folds=(3, 5))
+    assert fs["by_folds"]["3"]["cv_column_cap"] < fs["by_folds"]["5"]["cv_column_cap"]
+    assert fs["by_folds"]["3"]["rmse_median"] > fs["by_folds"]["5"]["rmse_median"]
+
+
 # --------------------------------------------------------------------------
 # the bar itself
 # --------------------------------------------------------------------------

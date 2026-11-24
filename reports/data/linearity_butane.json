@@ -7,7 +7,13 @@
     "n_usable": 36,
     "d": 1,
     "grid_step_deg": 10.0,
-    "geometry_strategy": "rdkit-sequential"
+    "geometry_strategy": "rdkit-sequential",
+    "geometry_detail": "ETKDGv3 seed 0xF00D + MMFF94 template, SetDihedralDeg per dihedral, MMFF minimization with MMFFAddTorsionConstraint on all d torsions, achieved angles verified to 1.0 deg",
+    "e_mm_field": "e_mm",
+    "e_mm_zeroing": "atom_indices",
+    "e_mm_fields_present": [
+      "e_mm"
+    ]
   },
   "env": {
     "python": "3.12.13",
@@ -1185,7 +1191,139 @@
     }
   },
   "published_n_min_2_d_nmax": 10,
+  "fold_sensitivity": {
+    "nominal": {
+      "n": 10,
+      "design_mode": "nominal",
+      "sampling_mode": "sobol",
+      "runs": 20,
+      "term_config": "gaff",
+      "full_basis_columns": 11,
+      "by_folds": {
+        "3": {
+          "n_folds": 3,
+          "cv_column_cap": 6,
+          "selected_columns_median": 3.0,
+          "selected_columns_max": 5,
+          "any_at_the_cap": false,
+          "n_terms_median": 1.0,
+          "rmse_median": 0.0783363966124342,
+          "rmse_mean": 0.07956308480144568,
+          "rmse_sd": 0.006579590329086338
+        },
+        "5": {
+          "n_folds": 5,
+          "cv_column_cap": 8,
+          "selected_columns_median": 5.0,
+          "selected_columns_max": 7,
+          "any_at_the_cap": false,
+          "n_terms_median": 2.0,
+          "rmse_median": 0.0764370384726629,
+          "rmse_mean": 0.0760390701700271,
+          "rmse_sd": 0.010070362578393681
+        },
+        "10": {
+          "n_folds": 10,
+          "cv_column_cap": 9,
+          "selected_columns_median": 5.0,
+          "selected_columns_max": 7,
+          "any_at_the_cap": false,
+          "n_terms_median": 2.0,
+          "rmse_median": 0.07956981784297538,
+          "rmse_mean": 0.08256174982578299,
+          "rmse_sd": 0.012510405658704784
+        },
+        "loo": {
+          "n_folds": 10,
+          "cv_column_cap": 9,
+          "selected_columns_median": 5.0,
+          "selected_columns_max": 7,
+          "any_at_the_cap": false,
+          "n_terms_median": 2.0,
+          "rmse_median": 0.07956981784297538,
+          "rmse_mean": 0.08256174982578299,
+          "rmse_sd": 0.012510405658704784
+        }
+      },
+      "rmse_spread_over_folds": 0.003132779370312491,
+      "columns_spread_over_folds": 2.0,
+      "cap_is_binding": false
+    },
+    "shared": {
+      "n": 10,
+      "design_mode": "shared",
+      "sampling_mode": "sobol",
+      "runs": 20,
+      "term_config": "gaff",
+      "full_basis_columns": 31,
+      "by_folds": {
+        "3": {
+          "n_folds": 3,
+          "cv_column_cap": 6,
+          "selected_columns_median": 5.0,
+          "selected_columns_max": 5,
+          "any_at_the_cap": false,
+          "n_terms_median": 2.0,
+          "rmse_median": 0.07990507240554282,
+          "rmse_mean": 0.08380724807057224,
+          "rmse_sd": 0.01364357447207324
+        },
+        "5": {
+          "n_folds": 5,
+          "cv_column_cap": 8,
+          "selected_columns_median": 5.0,
+          "selected_columns_max": 7,
+          "any_at_the_cap": false,
+          "n_terms_median": 2.0,
+          "rmse_median": 0.08522312911393427,
+          "rmse_mean": 0.08790857569141113,
+          "rmse_sd": 0.013424318780700037
+        },
+        "10": {
+          "n_folds": 10,
+          "cv_column_cap": 9,
+          "selected_columns_median": 6.0,
+          "selected_columns_max": 9,
+          "any_at_the_cap": true,
+          "n_terms_median": 2.5,
+          "rmse_median": 0.08190249557368416,
+          "rmse_mean": 0.09539365038236747,
+          "rmse_sd": 0.038639813549085814
+        },
+        "loo": {
+          "n_folds": 10,
+          "cv_column_cap": 9,
+          "selected_columns_median": 6.0,
+          "selected_columns_max": 9,
+          "any_at_the_cap": true,
+          "n_terms_median": 2.5,
+          "rmse_median": 0.08190249557368416,
+          "rmse_mean": 0.09539365038236747,
+          "rmse_sd": 0.038639813549085814
+        }
+      },
+      "rmse_spread_over_folds": 0.005318056708391458,
+      "columns_spread_over_folds": 1.0,
+      "cap_is_binding": true
+    }
+  },
+  "n_min_for_full_basis": {
+    "nominal": {
+      "full_basis_columns": 11,
+      "n_min_at_n_folds_5": 14,
+      "n_min_at_leave_one_out": 12,
+      "published_n_min": 10
+    },
+    "shared": {
+      "full_basis_columns": 31,
+      "n_min_at_n_folds_5": 39,
+      "n_min_at_leave_one_out": 32,
+      "published_n_min": 10
+    }
+  },
   "crossing": {
+    "e_mm_field": "e_mm",
+    "e_mm_zeroing": "atom_indices",
     "n_min_used": 4,
     "n_max": 36,
     "batch": 1,

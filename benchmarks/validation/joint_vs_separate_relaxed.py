@@ -308,6 +308,7 @@ def compare(
     slice_seed: int = 1234,
     chain_scans: Optional[Dict[str, Any]] = None,
     e_mm_field: str = DEFAULT_E_MM_FIELD,
+    grid_n_starts: Optional[int] = None,
 ) -> Dict[str, Any]:
     gt = load_grid(name, root=root, e_mm_field=e_mm_field)
     for tag, src in (("scan", scans), ("chain", chain_scans)):
@@ -323,6 +324,14 @@ def compare(
     usable = np.flatnonzero(gt.mask())
     min_slice = minimum_slice(gt)
     n_starts = int(scans["n_starts"])
+    # how many reference optimizations one GRID NODE cost.  The committed
+    # grids are single-start; a multi-start rebuild costs n_starts per node,
+    # which changes the equal-reference-call budgets for every method that
+    # reuses grid nodes (the joint fit and the fixed slice) but not for the
+    # relaxed scans, which carry their own start count.
+    if grid_n_starts is None:
+        grid_n_starts = int(gt.meta.get("geometry", {}).get("n_starts", 1) or 1)
+    grid_n_starts = max(1, int(grid_n_starts))
 
     out: Dict[str, Any] = {
         "molecule": name,
@@ -351,6 +360,17 @@ def compare(
         "angle_source": angle_source,
         "draws": int(draws),
         "n_starts_in_scans": n_starts,
+        "grid_n_starts": int(grid_n_starts),
+        "cost_model": {
+            "reference_calls_per_grid_node": int(grid_n_starts),
+            "reference_calls_per_relaxed_scan_point": "the variant's own "
+                "start count (4 for the multi-start variants, 1 for "
+                "single-start and for v1's warm-start chain)",
+            "primary_axis": "equal_reference_calls",
+            "note": "the constrained reference optimization is the expense "
+                    "the method exists to avoid, so equal reference calls is "
+                    "the primary comparison and equal points the secondary",
+        },
         "relaxed_scan_points": int(sum(
             len(v) for v in points_from_scans(scans).values()
         )),
@@ -378,8 +398,11 @@ def compare(
             "rmse_heldout": score(gt, sep["parameter_sets"], blocks,
                                   exclude=sep_nodes),
             "n_training_nodes": budget,
+            "n_training_points": budget,
             "n_training_nodes_excluded": int(len(sep_nodes)),
-            "n_reference_calls": budget,
+            # a fixed slice reuses grid nodes, so it pays the grid's own
+            # per-node cost, not one call per node
+            "n_reference_calls": int(budget * grid_n_starts),
             "n_terms": int(sum(len(p.terms)
                                for p in sep["parameter_sets"].values())),
             "contested_keys": sep["contested_keys"],
@@ -476,86 +499,225 @@ def compare(
                 },
             }
 
-        # ---- joint, at two budgets --------------------------------------
+        # ---- COUPLING vs COVERAGE: the joint fit on the scan points ----
+        # The control validation.md names and nobody had run.  A joint
+        # d-dimensional fit differs from d separate 1-D fits in TWO ways at
+        # once: it fits every parameter set simultaneously, AND its points
+        # cover the torus instead of lying on d lines.  Training the joint
+        # fitter on exactly the separate fits' points holds the second fixed
+        # and isolates the first.
+        rec["coupling_vs_coverage"] = _coupling_vs_coverage(
+            gt, scans, chain_scans, dm, angle_source, blocks, sep_nodes,
+        )
+
+        # ---- joint, at every budget any separate protocol pays for -------
+        # Cost accounting: a point costs ``grid_n_starts`` reference
+        # optimizations on the joint/fixed-slice path (it is a grid node) and
+        # ``scan starts`` on a relaxed scan.  "Equal reference optimizations"
+        # is the primary comparison, because the constrained reference
+        # optimization is the expense the whole method exists to avoid;
+        # "equal points" is reported alongside it as secondary.
         allp = gt.as_points()
-        rec["joint"] = {}
-        budgets = {
-            "equal_points": budget,
-            "equal_reference_calls": min(budget * n_starts, int(usable.size)),
+        methods: Dict[str, Dict[str, Any]] = {
+            "fixed_slice": rec["separate_fixed_slice"],
         }
-        for tag, nb in budgets.items():
-            full_scores, held_scores = [], []
-            for seed in range(draws):
-                pick = np.random.default_rng(seed).choice(
-                    usable, size=min(nb, usable.size), replace=False
-                )
-                pick = np.sort(pick)
-                with _quiet():
-                    res = fit_grid(gt, [allp[i] for i in pick], None, dm,
-                                   angle_source)
-                full_scores.append(score(gt, res.parameter_sets, blocks))
-                held_scores.append(
-                    score(gt, res.parameter_sets, blocks, exclude=pick)
-                )
-            af = np.array(full_scores, dtype=float)
-            ah = np.array(held_scores, dtype=float)
+        for tag, v in rec["separate_relaxed"].items():
+            methods[f"relaxed_{tag}"] = v
+        wanted = {int(budget)}
+        for v in methods.values():
+            wanted.add(max(1, int(round(v["n_reference_calls"] / grid_n_starts))))
+        wanted = {min(n, int(usable.size)) for n in wanted}
+
+        rec["joint_by_budget"] = {}
+        for nb in sorted(wanted):
+            rec["joint_by_budget"][str(nb)] = _joint_draws(
+                gt, allp, usable, nb, dm, angle_source, blocks, draws,
+                out["rmse_gaff2_baseline"], grid_n_starts,
+            )
+
+        # head-to-head, each separate protocol against the joint fit at
+        # BOTH its own reference-call budget and the equal-point budget
+        rec["head_to_head"] = {}
+        for mtag, v in methods.items():
+            eq_calls = min(
+                int(usable.size),
+                max(1, int(round(v["n_reference_calls"] / grid_n_starts))),
+            )
             entry: Dict[str, Any] = {
-                "n_points": int(nb),
-                "n_reference_calls": int(nb * n_starts),
-                "full": {
-                    "mean": float(np.mean(af)), "sd": float(np.std(af)),
-                    "median": float(np.median(af)), "best": float(np.min(af)),
-                    "worst": float(np.max(af)),
-                    "frac_beating_gaff2": float(
-                        np.mean(af < out["rmse_gaff2_baseline"])
-                    ),
-                    "values": [float(x) for x in af],
-                },
-                "heldout": {
-                    "mean": float(np.mean(ah)), "sd": float(np.std(ah)),
-                    "median": float(np.median(ah)), "best": float(np.min(ah)),
-                    "worst": float(np.max(ah)),
-                    "frac_beating_gaff2": float(
-                        np.mean(ah < out["rmse_gaff2_baseline"])
-                    ),
-                    "values": [float(x) for x in ah],
-                },
+                "separate_n_points": int(
+                    v.get("n_training_points", v.get("n_training_nodes"))
+                ),
+                "separate_n_reference_calls": int(v["n_reference_calls"]),
+                "joint_budget_equal_reference_calls": eq_calls,
+                "joint_budget_equal_points": int(budget),
             }
-            # head-to-head fractions, like for like on each scoring
-            for scoring, arr in (("full", af), ("heldout", ah)):
-                entry[scoring]["frac_beating_separate_fixed_slice"] = float(
-                    np.mean(arr < rec["separate_fixed_slice"][f"rmse_{scoring}"])
+            for axis, nb in (("equal_reference_calls", eq_calls),
+                             ("equal_points", int(budget))):
+                j = rec["joint_by_budget"][str(nb)]
+                entry[axis] = {}
+                for scoring in ("full", "heldout"):
+                    arr = np.array(j[scoring]["values"], dtype=float)
+                    sep = float(v[f"rmse_{scoring}"])
+                    entry[axis][scoring] = {
+                        "separate_rmse": sep,
+                        "joint_median": float(np.median(arr)),
+                        "gap": sep - float(np.median(arr)),
+                        "joint_win_rate": float(np.mean(arr < sep)),
+                    }
+            rec["head_to_head"][mtag] = entry
+
+        # the separate approach AT ITS BEST, on each axis
+        rec["verdict"] = {}
+        for axis in ("equal_reference_calls", "equal_points"):
+            for scoring in ("full", "heldout"):
+                best_tag = min(
+                    methods, key=lambda k: float(methods[k][f"rmse_{scoring}"])
                 )
-                for stag, sval in rec["separate_relaxed"].items():
-                    entry[scoring][f"frac_beating_separate_relaxed_{stag}"] = (
-                        float(np.mean(arr < sval[f"rmse_{scoring}"]))
-                    )
-                best = rec["separate_best"][f"rmse_{scoring}"]
-                entry[scoring]["frac_beating_separate_best"] = float(
-                    np.mean(arr < best["rmse"])
-                )
-                entry[scoring]["gap_vs_separate_best"] = float(
-                    best["rmse"] - float(np.median(arr))
-                )
-                entry[scoring]["separate_best_method"] = best["method"]
-            rec["joint"][tag] = entry
+                h = rec["head_to_head"][best_tag][axis][scoring]
+                rec["verdict"][f"{axis}|{scoring}"] = {
+                    "separate_best_method": best_tag,
+                    "separate_best_rmse": h["separate_rmse"],
+                    "joint_median": h["joint_median"],
+                    "gap": h["gap"],
+                    "joint_win_rate": h["joint_win_rate"],
+                    "joint_budget": rec["head_to_head"][best_tag][
+                        f"joint_budget_{axis}"
+                    ],
+                }
+
+        # kept for backwards compatibility with the first-pass JSON readers
+        rec["joint"] = {
+            "equal_points": rec["joint_by_budget"][
+                str(min(int(budget), int(usable.size)))
+            ],
+        }
 
         out["design_modes"][dm] = rec
     return out
 
 
+def _joint_draws(
+    gt, allp, usable, nb: int, design_mode: str, angle_source: str, blocks,
+    draws: int, gaff: float, grid_n_starts: int,
+) -> Dict[str, Any]:
+    """``draws`` independent joint fits on ``nb`` random usable nodes."""
+    full_scores, held_scores = [], []
+    for seed in range(draws):
+        pick = np.random.default_rng(seed).choice(
+            usable, size=min(nb, usable.size), replace=False
+        )
+        pick = np.sort(pick)
+        with _quiet():
+            res = fit_grid(gt, [allp[i] for i in pick], None, design_mode,
+                           angle_source)
+        full_scores.append(score(gt, res.parameter_sets, blocks))
+        held_scores.append(score(gt, res.parameter_sets, blocks, exclude=pick))
+    out: Dict[str, Any] = {
+        "n_points": int(nb),
+        "n_reference_calls": int(nb * grid_n_starts),
+    }
+    for scoring, vals in (("full", full_scores), ("heldout", held_scores)):
+        a = np.array(vals, dtype=float)
+        out[scoring] = {
+            "mean": float(np.mean(a)), "sd": float(np.std(a)),
+            "median": float(np.median(a)), "best": float(np.min(a)),
+            "worst": float(np.max(a)),
+            "frac_beating_gaff2": float(np.mean(a < gaff)),
+            "values": [float(x) for x in a],
+        }
+    return out
+
+
+def _coupling_vs_coverage(
+    gt, scans, chain_scans, design_mode: str, angle_source: str, blocks,
+    sep_nodes,
+) -> Dict[str, Any]:
+    """Is the joint advantage coupling, or just torus coverage?
+
+    A joint ``d``-dimensional fit differs from ``d`` separate 1-D fits in two
+    ways at once: **what is fitted** (every parameter set simultaneously, so
+    a point constrains all of them) and **where the points are** (spread over
+    the torus instead of confined to ``d`` lines).  Holding the points fixed
+    and changing only the fitting separates them:
+
+    ``separate`` -> ``joint_same_points``
+        the effect of fitting **jointly**, at identical training points.
+    ``joint_same_points`` -> ``joint_random`` (elsewhere in the record)
+        the effect of **coverage**, at identical fitting.
+
+    Run on both training sets: the fixed-slice grid lines and the relaxed
+    scan points.  No new chemistry -- it is a refit of points already in hand
+    -- and it is a *within-grid* comparison, so it is more robust to
+    reference quality than the absolute RMSEs are.
+    """
+    allp = gt.as_points()
+    out: Dict[str, Any] = {
+        "note": "joint fit trained on the SAME points the separate fits use; "
+                "compare with the random-sample joint fit at the same budget "
+                "to split coupling from coverage",
+    }
+
+    # --- training set 1: the fixed-slice grid lines ---------------------
+    with _quiet():
+        res = fit_grid(gt, [allp[int(i)] for i in sep_nodes], None,
+                       design_mode, angle_source)
+    out["fixed_slice_lines"] = {
+        "n_training_points": int(len(sep_nodes)),
+        "joint_rmse_full": score(gt, res.parameter_sets, blocks),
+        "joint_rmse_heldout": score(gt, res.parameter_sets, blocks,
+                                    exclude=sep_nodes),
+        "n_terms": int(sum(len(p.terms) for p in res.parameter_sets.values())),
+        "rank": int(res.rank),
+        "n_columns": int(res.n_params),
+        "rank_deficient": bool(res.rank_deficient),
+        "condition_number": float(res.condition_number),
+    }
+
+    # --- training set 2: the relaxed scan points -------------------------
+    sources = {"relaxed_multistart": scans}
+    if chain_scans is not None:
+        sources["relaxed_v1_warm_start_chain"] = chain_scans
+    for tag, src in sources.items():
+        # a warm-start chain has one start; the independent set has n_starts
+        rule = "first" if int(src.get("n_starts", 1)) <= 1 else "lowest_e_ref"
+        pooled: List[SamplePoint] = []
+        for pts in points_from_scans(src, rule=rule).values():
+            pooled.extend(pts)
+        with _quiet():
+            res = fit_grid(gt, pooled, None, design_mode, angle_source)
+        out[tag] = {
+            "n_training_points": len(pooled),
+            "start_rule": rule,
+            # off-grid training points: the full-surface score IS held out
+            "joint_rmse_full": score(gt, res.parameter_sets, blocks),
+            "joint_rmse_heldout": score(gt, res.parameter_sets, blocks),
+            "n_terms": int(
+                sum(len(p.terms) for p in res.parameter_sets.values())
+            ),
+            "rank": int(res.rank),
+            "n_columns": int(res.n_params),
+            "rank_deficient": bool(res.rank_deficient),
+            "condition_number": float(res.condition_number),
+        }
+    return out
+
+
 def report(res: Dict[str, Any]) -> str:
+    g = res["grid"]
     lines = [
         f"Joint vs separate, FAIR: {res['molecule']} (d={res['d']}, "
         f"{res['n_grid_nodes']} nodes at {res['grid_step_deg']:g} deg, "
         f"{res['n_usable_nodes']} usable)",
-        f"  grid sha256          : {res['grid']['sha256'][:16]}...",
-        f"  geometry / E_MM      : {res['grid'].get('geometry_strategy')} / "
+        f"  grid sha256          : {g['sha256'][:16]}...",
+        f"  geometry / E_MM      : {g.get('geometry_strategy')} / "
         f"{res['e_mm_field']} ({res['e_mm_zeroing']} zeroing)",
         f"  GAFF2 baseline RMSE  : {res['rmse_gaff2_baseline']:.4f} kcal/mol",
         f"  slice / scan origin  : {res['minimum_slice']} "
         f"(global ANI-2x minimum; scans agree: "
         f"{res['slice_origin_matches_minimum']})",
+        f"  cost model           : 1 grid node = {res['grid_n_starts']} "
+        f"reference optimization(s); relaxed scan points carry their own "
+        f"start count",
         f"  relaxed scan points  : {res['relaxed_scan_points']} distinct "
         f"({res['relaxed_scan_reference_calls']} reference optimizations at "
         f"{res['n_starts_in_scans']} starts)",
@@ -567,71 +729,132 @@ def report(res: Dict[str, Any]) -> str:
     ]
     for dm, r in res["design_modes"].items():
         lines += [
-            f"\n  === design_mode = {dm} ===",
-            f"  full-grid joint fit (the floor)        : "
-            f"{r['rmse_full_grid_joint_fit']:.4f}",
-            f"  equal-point budget                    : {r['budget_nodes']} points",
+            f"\n  ========== design_mode = {dm} ==========",
+            f"  default GAFF2 {res['rmse_gaff2_baseline']:.4f} | full-grid "
+            f"joint fit (floor) {r['rmse_full_grid_joint_fit']:.4f} | "
+            f"equal-point budget {r['budget_nodes']}",
             "",
-            "  method                                      rmse_full  rmse_heldout",
+            "  --- COUPLING vs COVERAGE: joint fitter on the separate fits'"
+            " own points ---",
+        ]
+        cvc = r["coupling_vs_coverage"]
+        fx = cvc["fixed_slice_lines"]
+        sep_fx = r["separate_fixed_slice"]["rmse_heldout"]
+        # the joint random fit at the same POINT budget is the coverage arm
+        rnd = r["joint_by_budget"][str(r["budget_nodes"])]["heldout"]["median"]
+        lines += [
+            f"  training set: the {fx['n_training_points']} fixed-slice grid "
+            "nodes",
+            f"    SEPARATE  (d independent 1-D fits)        : {sep_fx:.4f}",
+            f"    JOINT     (one fit, same points)          : "
+            f"{fx['joint_rmse_heldout']:.4f}"
+            f"   [{fx['n_columns']} cols, rank {fx['rank']}, "
+            f"cond {fx['condition_number']:.3g}]",
+            f"    JOINT     (random torus sample, same N)   : {rnd:.4f} "
+            f"(median of {res['draws']})",
+            f"    --> effect of FITTING JOINTLY (points fixed): "
+            f"{sep_fx - fx['joint_rmse_heldout']:+.4f}",
+            f"    --> effect of COVERAGE (fitting fixed)      : "
+            f"{fx['joint_rmse_heldout'] - rnd:+.4f}",
+        ]
+        for tag in ("relaxed_multistart", "relaxed_v1_warm_start_chain"):
+            if tag not in cvc:
+                continue
+            e = cvc[tag]
+            key = {
+                "relaxed_multistart": f"multistart_{res['n_starts_in_scans']}",
+                "relaxed_v1_warm_start_chain": "v1_warm_start_chain",
+            }[tag]
+            if key not in r["separate_relaxed"]:
+                continue
+            sep_r = r["separate_relaxed"][key]["rmse_heldout"]
+            nb = min(e["n_training_points"], res["n_usable_nodes"])
+            key_nb = str(nb) if str(nb) in r["joint_by_budget"] else str(
+                r["budget_nodes"]
+            )
+            rnd_r = r["joint_by_budget"][key_nb]["heldout"]["median"]
+            lines += [
+                f"  training set: the {e['n_training_points']} "
+                f"{tag.replace('relaxed_', 'relaxed ')} scan points",
+                f"    SEPARATE                                  : {sep_r:.4f}",
+                f"    JOINT     (one fit, same points)          : "
+                f"{e['joint_rmse_heldout']:.4f}"
+                f"   [{e['n_columns']} cols, rank {e['rank']}, "
+                f"cond {e['condition_number']:.3g}]",
+                f"    JOINT     (random torus sample, N={key_nb:>3s})     : "
+                f"{rnd_r:.4f}",
+                f"    --> effect of FITTING JOINTLY (points fixed): "
+                f"{sep_r - e['joint_rmse_heldout']:+.4f}",
+                f"    --> effect of COVERAGE (fitting fixed)      : "
+                f"{e['joint_rmse_heldout'] - rnd_r:+.4f}",
+            ]
+
+        lines += [
+            "",
+            "  --- every method, both scorings ---",
+            "  method                              pts  refcalls   full   "
+            "heldout",
         ]
         s = r["separate_fixed_slice"]
         lines.append(
-            f"  separate, FIXED slice (published)           "
-            f"{s['rmse_full']:9.4f}  {s['rmse_heldout']:12.4f}"
+            f"  separate, FIXED slice (published)  {s['n_training_nodes']:4d}  "
+            f"{s['n_reference_calls']:8d}  {s['rmse_full']:.4f}  "
+            f"{s['rmse_heldout']:.4f}"
         )
         for tag, v in r["separate_relaxed"].items():
             lines.append(
-                f"  separate, RELAXED scans ({tag:16s})  "
-                f"{v['rmse_full']:9.4f}  {v['rmse_heldout']:12.4f}"
+                f"  separate, relaxed {tag:16s} {v['n_training_points']:4d}  "
+                f"{v['n_reference_calls']:8d}  {v['rmse_full']:.4f}  "
+                f"{v['rmse_heldout']:.4f}"
             )
-        for tag, j in r["joint"].items():
+        for nb in sorted(r["joint_by_budget"], key=int):
+            j = r["joint_by_budget"][nb]
             lines.append(
-                f"  joint, {tag:16s} ({j['n_points']:3d} pts) median  "
-                f"{j['full']['median']:9.4f}  {j['heldout']['median']:12.4f}"
+                f"  joint, random sample (median)      {j['n_points']:4d}  "
+                f"{j['n_reference_calls']:8d}  {j['full']['median']:.4f}  "
+                f"{j['heldout']['median']:.4f}"
+            )
+
+        lines += [
+            "",
+            "  --- head to head (held out) ---",
+            "  separate protocol        | equal REFERENCE CALLS (primary)"
+            "        | equal points (secondary)",
+        ]
+        for mtag, h in r["head_to_head"].items():
+            a = h["equal_reference_calls"]["heldout"]
+            b = h["equal_points"]["heldout"]
+            lines.append(
+                f"  {mtag:24s} | sep {a['separate_rmse']:.4f} vs joint@"
+                f"{h['joint_budget_equal_reference_calls']:<4d}"
+                f"{a['joint_median']:.4f}  gap {a['gap']:+.4f} win "
+                f"{a['joint_win_rate']:4.0%} | joint@"
+                f"{h['joint_budget_equal_points']:<4d}{b['joint_median']:.4f}"
+                f"  gap {b['gap']:+.4f} win {b['joint_win_rate']:4.0%}"
+            )
+        lines.append("")
+        for axis in ("equal_reference_calls", "equal_points"):
+            v = r["verdict"][f"{axis}|heldout"]
+            label = "PRIMARY" if axis == "equal_reference_calls" else "secondary"
+            lines.append(
+                f"  [{label}] {axis}: separate at its best is "
+                f"{v['separate_best_method']} at {v['separate_best_rmse']:.4f}; "
+                f"joint@{v['joint_budget']} median {v['joint_median']:.4f}, "
+                f"gap {v['gap']:+.4f} "
+                f"({'joint better' if v['gap'] > 0 else 'SEPARATE better'}), "
+                f"joint wins {v['joint_win_rate']:.0%} of draws"
             )
         if "separate_fixed_slice_over_all_slices" in r:
             a = r["separate_fixed_slice_over_all_slices"]
             tagx = "all" if a["exhaustive"] else "a sample of"
             lines.append(
                 f"  separate, FIXED, over {tagx} {a['n_slices']} slices: "
-                f"median {a['full']['median']:.4f} (full) / "
-                f"{a['heldout']['median']:.4f} (heldout), "
-                f"beats GAFF2 {a['full']['frac_beating_gaff2']:.0%} / "
+                f"median {a['heldout']['median']:.4f} (held out), "
+                f"best {a['heldout']['best']:.4f}, "
+                f"worst {a['heldout']['worst']:.4f}, beats GAFF2 "
                 f"{a['heldout']['frac_beating_gaff2']:.0%}"
             )
-        lines.append("")
-        for tag, j in r["joint"].items():
-            for scoring in ("full", "heldout"):
-                lines.append(
-                    f"  joint {tag} ({scoring}): beats fixed-slice "
-                    f"{j[scoring]['frac_beating_separate_fixed_slice']:.0%}, "
-                    + ", ".join(
-                        f"beats relaxed {k.split('separate_relaxed_')[-1]} "
-                        f"{v:.0%}"
-                        for k, v in j[scoring].items()
-                        if k.startswith("frac_beating_separate_relaxed_")
-                    )
-                )
-        jm = r["joint"]["equal_points"]["heldout"]["median"]
-        best = r["separate_best"]["rmse_heldout"]
-        gap = best["rmse"] - jm
-        lines.append(
-            f"  --> separate AT ITS BEST (held out) is {best['method']} at "
-            f"{best['rmse']:.4f}; joint median {jm:.4f}, gap {gap:+.4f} "
-            f"kcal/mol ({'joint better' if gap > 0 else 'SEPARATE better'}), "
-            f"joint wins "
-            f"{r['joint']['equal_points']['heldout']['frac_beating_separate_best']:.0%}"
-            " of draws"
-        )
-        gapf = r["separate_fixed_slice"]["rmse_heldout"] - jm
-        lines.append(
-            f"  --> joint minus FIXED-slice separate (held out)           : "
-            f"{gapf:+.4f} kcal/mol "
-            f"({'joint better' if gapf > 0 else 'SEPARATE better'})"
-        )
     return "\n".join(lines)
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--molecule", default="butanol")
@@ -652,6 +875,10 @@ def main(argv=None) -> int:
     ap.add_argument("--e-mm-field", default=DEFAULT_E_MM_FIELD,
                     help="the grid's E_MM array to score against; must match "
                          "the zeroing the scan files were generated with")
+    ap.add_argument("--grid-n-starts", type=int, default=None,
+                    help="reference optimizations per grid node (the cost of "
+                         "a joint point and of a fixed-slice node). Default: "
+                         "meta['geometry']['n_starts'], else 1")
     ap.add_argument("--json", default=None)
     args = ap.parse_args(argv)
 
@@ -674,6 +901,7 @@ def main(argv=None) -> int:
             angle_source=args.angle_source,
             root=args.root,
             e_mm_field=args.e_mm_field,
+            grid_n_starts=args.grid_n_starts,
             all_slices=not args.no_all_slices,
             max_slices=args.max_slices,
         )

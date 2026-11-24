@@ -85,6 +85,7 @@ __all__ = [
     "cv_column_cap",
     "genuine_n_min",
     "determinacy",
+    "fold_sensitivity",
     "crossing",
     "study",
 ]
@@ -352,6 +353,101 @@ def determinacy(
     }
 
 
+def fold_sensitivity(
+    gt,
+    design_mode: str,
+    sampling_mode: str = "sobol",
+    n: int = 20,
+    runs: int = 20,
+    folds: Sequence[Any] = (3, 5, 10, "loo"),
+    angle_source: str = "mm",
+    term_config: str = "gaff",
+) -> Dict[str, Any]:
+    """Is the cross-validation column cap *binding*, or only latent?
+
+    :func:`cv_column_cap` is a hard ceiling on the model k-fold CV can
+    select.  Whether it matters depends on whether the search ever wants a
+    model above it.  This measures that directly: the same points, the same
+    search, only ``n_folds`` changed.  ``"loo"`` is leave-one-out
+    (``n_folds = n``), which maximises the reachable model width at
+    ``n - 1`` columns and costs ``n`` solves per candidate.
+
+    If the selected column count and the resulting RMSE do not move with
+    ``n_folds``, the cap is latent at this ``N`` and the binding constraint
+    is ``cv_tol``; if they do move, the cap is silently capping the physics.
+    """
+    cfg = TERM_CONFIGS[term_config]
+    all_points = gt.as_points()
+    mask = gt.mask()
+    lookup = {tuple(np.round(row, 6)): i for i, row in enumerate(gt.target)}
+    blocks = angle_blocks(gt, design_mode, angle_source)
+    e_mm = np.asarray(gt.e_mm, dtype=float)
+
+    from parametrizani2.fitting import amber_correction
+
+    picks: List[List[int]] = []
+    for seed in range(runs):
+        sampler = Sampler(
+            gt.d,
+            SamplingSettings(mode=sampling_mode, grid_step_deg=gt.step_deg,
+                             seed=seed),
+        )
+        chosen: List[int] = []
+        while len(chosen) < n and not sampler.exhausted:
+            for target in sampler.next_batch(1):
+                idx = lookup.get(tuple(np.round(np.asarray(target), 6)))
+                if idx is None or not mask[idx]:
+                    continue
+                chosen.append(idx)
+        picks.append(chosen[:n])
+
+    out: Dict[str, Any] = {
+        "n": int(n), "design_mode": design_mode,
+        "sampling_mode": sampling_mode, "runs": int(runs),
+        "term_config": term_config,
+        "full_basis_columns": _full_basis_columns(
+            gt, design_mode, cfg["periodicities"], angle_source
+        ),
+        "by_folds": {},
+    }
+    for k in folds:
+        kk = int(n) if k == "loo" else int(k)
+        base = FitSettings(
+            periodicities=tuple(cfg["periodicities"]),
+            term_search=str(cfg["term_search"]), n_folds=kk,
+        )
+        cols, rmses, terms = [], [], []
+        for chosen in picks:
+            with _quiet():
+                res = fit_grid(gt, [all_points[i] for i in chosen], base,
+                               design_mode, angle_source)
+            model = e_mm + amber_correction(res.parameter_sets, blocks)
+            cols.append(int(res.n_params))
+            rmses.append(float(gt.rmse_against_reference(model)))
+            terms.append(
+                int(sum(len(p.terms) for p in res.parameter_sets.values()))
+            )
+        out["by_folds"][str(k)] = {
+            "n_folds": kk,
+            "cv_column_cap": cv_column_cap(n, kk),
+            "selected_columns_median": float(np.median(cols)),
+            "selected_columns_max": int(max(cols)),
+            "any_at_the_cap": bool(max(cols) >= cv_column_cap(n, kk)),
+            "n_terms_median": float(np.median(terms)),
+            "rmse_median": float(np.median(rmses)),
+            "rmse_mean": float(np.mean(rmses)),
+            "rmse_sd": float(np.std(rmses)),
+        }
+    meds = [v["rmse_median"] for v in out["by_folds"].values()]
+    out["rmse_spread_over_folds"] = float(max(meds) - min(meds))
+    cmeds = [v["selected_columns_median"] for v in out["by_folds"].values()]
+    out["columns_spread_over_folds"] = float(max(cmeds) - min(cmeds))
+    out["cap_is_binding"] = bool(
+        any(v["any_at_the_cap"] for v in out["by_folds"].values())
+    )
+    return out
+
+
 # --------------------------------------------------------------------------
 # the crossing point, uncensored
 # --------------------------------------------------------------------------
@@ -581,6 +677,34 @@ def study(
                 angle_source=angle_source, term_config="gaff",
             )
 
+    # is the CV column cap binding at 2*d*nmax, or only latent?
+    out["fold_sensitivity"] = {
+        dm: fold_sensitivity(
+            gt, dm, "sobol", n=published_n_min, runs=runs,
+            angle_source=angle_source,
+        )
+        for dm in design_modes
+    }
+    # the smallest N at which the FULL basis is selectable at all, per mode
+    out["n_min_for_full_basis"] = {}
+    for dm in design_modes:
+        cols = _full_basis_columns(
+            gt, dm, TERM_CONFIGS["gaff"]["periodicities"], angle_source
+        )
+        k = FitSettings().n_folds
+        need_k = next(
+            (m for m in range(2, 100_000) if cv_column_cap(m, k) >= cols), None
+        )
+        need_loo = next(
+            (m for m in range(2, 100_000) if cv_column_cap(m, m) >= cols), None
+        )
+        out["n_min_for_full_basis"][dm] = {
+            "full_basis_columns": cols,
+            f"n_min_at_n_folds_{k}": need_k,
+            "n_min_at_leave_one_out": need_loo,
+            "published_n_min": int(published_n_min),
+        }
+
     out["crossing"] = crossing(
         name, term_configs=term_configs, design_modes=design_modes,
         sampling_modes=sampling_modes, runs=runs, n_min=n_min, n_max=n_max,
@@ -620,6 +744,31 @@ def report(res: Dict[str, Any]) -> str:
                 f"cond median {dd['selected_cond_median']:.3g} | forced full "
                 f"basis: rank median {dd['full_basis_rank_median']:.0f}, "
                 f"rank-deficient {dd['full_basis_rank_deficient_frac']:.0%}"
+            )
+    if "fold_sensitivity" in res:
+        lines += ["", "  --- is the CV column cap binding at 2*d*nmax? ---"]
+        for dm, fs in res["fold_sensitivity"].items():
+            nm = res.get("n_min_for_full_basis", {}).get(dm, {})
+            lines.append(
+                f"  {dm:8s}: full basis {fs['full_basis_columns']} cols; "
+                f"N for the full basis to be selectable: "
+                f"{nm.get('n_min_at_n_folds_5')} at k=5, "
+                f"{nm.get('n_min_at_leave_one_out')} at leave-one-out "
+                f"(vs 2*d*nmax = {nm.get('published_n_min')})"
+            )
+            for k, v in fs["by_folds"].items():
+                lines.append(
+                    f"    n_folds={k:>4s} (cap {v['cv_column_cap']:3d}): "
+                    f"selected {v['selected_columns_median']:.0f} cols "
+                    f"(max {v['selected_columns_max']}), "
+                    f"RMSE median {v['rmse_median']:.4f} "
+                    f"+- {v['rmse_sd']:.4f}"
+                    + ("   <- a run hit the cap" if v["any_at_the_cap"] else "")
+                )
+            lines.append(
+                f"    spread over n_folds: {fs['columns_spread_over_folds']:.0f} "
+                f"columns, {fs['rmse_spread_over_folds']:.4f} kcal/mol; "
+                f"cap binding: {fs['cap_is_binding']}"
             )
     cr = res["crossing"]
     lines += [

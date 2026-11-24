@@ -297,6 +297,124 @@ def test_v1_chain_profile_is_smoother_than_independent_starts(name, d):
 
 
 # --------------------------------------------------------------------------
+# coupling vs coverage
+# --------------------------------------------------------------------------
+
+
+def _fair(name: str):
+    path = os.path.join(
+        REPO, "reports", "data", f"joint_vs_separate_fair_{name}.json"
+    )
+    if not os.path.isfile(path):
+        pytest.skip(f"{path} not generated")
+    with open(path) as fh:
+        res = json.load(fh)
+    if "coupling_vs_coverage" not in res["design_modes"]["nominal"]:
+        pytest.skip(f"{path} predates the coupling-vs-coverage control")
+    return res
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_joint_fit_on_the_scan_lines_is_a_real_control(name, d):
+    """The control trains the joint fitter on the separate fits' own points.
+
+    The decomposition is only meaningful if the joint fit on those points is
+    well posed -- otherwise "joint fitting buys nothing" could just mean "the
+    joint fit on two lines is rank deficient".  It is not: full rank, and a
+    condition number far below ``cond_warn``.
+    """
+    res = _fair(name)
+    for dm, r in res["design_modes"].items():
+        e = r["coupling_vs_coverage"]["fixed_slice_lines"]
+        assert e["n_training_points"] == r["budget_nodes"]
+        assert e["rank"] == e["n_columns"]
+        assert e["rank_deficient"] is False
+        assert np.isfinite(e["joint_rmse_heldout"])
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_in_nominal_mode_the_advantage_is_coverage_not_joint_fitting(name, d):
+    """The null result, pinned.
+
+    In ``nominal`` mode -- one parameter set per driven torsion, which is
+    v1's basis -- fitting jointly on the separate fits' own points does not
+    help: the coverage term is strictly larger than the joint-fitting term on
+    every training set.  That is what the additive form predicts (no cross
+    terms), and it is the finding that retires the coupling explanation.
+    """
+    res = _fair(name)
+    r = res["design_modes"]["nominal"]
+    cvc = r["coupling_vs_coverage"]
+    checked = 0
+    pairs = [
+        ("fixed_slice_lines", r["separate_fixed_slice"]["rmse_heldout"],
+         str(r["budget_nodes"])),
+    ]
+    key = f"multistart_{res['n_starts_in_scans']}"
+    if "relaxed_multistart" in cvc and key in r["separate_relaxed"]:
+        pairs.append((
+            "relaxed_multistart",
+            r["separate_relaxed"][key]["rmse_heldout"],
+            str(cvc["relaxed_multistart"]["n_training_points"]),
+        ))
+    for ckey, sep, nb in pairs:
+        if nb not in r["joint_by_budget"]:
+            continue
+        jsame = cvc[ckey]["joint_rmse_heldout"]
+        jrand = r["joint_by_budget"][nb]["heldout"]["median"]
+        joint_fitting = sep - jsame
+        coverage = jsame - jrand
+        assert coverage > joint_fitting, (ckey, joint_fitting, coverage)
+        checked += 1
+    assert checked >= 1
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_in_shared_mode_joint_fitting_dominates(name, d):
+    """The identifiability result: on the fixed-slice lines, joint wins big.
+
+    ``shared`` mode puts several type quartets on one central bond, and a 1-D
+    scan can only constrain their sum.  A joint fit on the *same* points can
+    decompose it, so the joint-fitting term is large and positive -- an
+    identifiability argument, not a coupling one.
+    """
+    res = _fair(name)
+    r = res["design_modes"]["shared"]
+    e = r["coupling_vs_coverage"]["fixed_slice_lines"]
+    sep = r["separate_fixed_slice"]["rmse_heldout"]
+    jrand = r["joint_by_budget"][str(r["budget_nodes"])]["heldout"]["median"]
+    joint_fitting = sep - e["joint_rmse_heldout"]
+    coverage = e["joint_rmse_heldout"] - jrand
+    assert joint_fitting > 0.5, joint_fitting
+    assert joint_fitting > coverage, (joint_fitting, coverage)
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_cost_accounting_is_recorded_and_consistent(name, d):
+    """Reference calls, not points, is the primary axis -- and it adds up."""
+    res = _fair(name)
+    gn = res["grid_n_starts"]
+    assert gn >= 1
+    assert res["cost_model"]["primary_axis"] == "equal_reference_calls"
+    for dm, r in res["design_modes"].items():
+        # a fixed slice reuses grid nodes, so it pays the grid's per-node cost
+        s = r["separate_fixed_slice"]
+        assert s["n_reference_calls"] == s["n_training_nodes"] * gn
+        # a relaxed scan pays its own start count
+        for tag, v in r["separate_relaxed"].items():
+            starts = v["max_starts"] or 1
+            assert v["n_reference_calls"] == v["n_training_points"] * starts
+        # a joint point costs the grid's per-node cost
+        for nb, j in r["joint_by_budget"].items():
+            assert j["n_reference_calls"] == j["n_points"] * gn
+        # every separate protocol is matched to a joint budget that exists
+        for mtag, h in r["head_to_head"].items():
+            assert str(h["joint_budget_equal_reference_calls"]) in \
+                r["joint_by_budget"]
+            assert str(h["joint_budget_equal_points"]) in r["joint_by_budget"]
+
+
+# --------------------------------------------------------------------------
 # E_MM variant: the scans' zeroing and the grid's field must agree
 # --------------------------------------------------------------------------
 

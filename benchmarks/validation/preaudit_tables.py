@@ -138,16 +138,18 @@ def item4() -> None:
         print("(no joint_vs_separate_fair_*.json)")
         return
 
-    print("### Grid identity and budgets\n")
-    print("| molecule | d | usable nodes | equal-point budget | "
-          "relaxed scan points | reference calls (multi-start) | "
-          "fixed-slice training nodes (% of evaluation set) | sha256 |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("### Grid identity, cost model and budgets\n")
+    print("| molecule | d | usable nodes | reference calls per grid node | "
+          "equal-point budget | relaxed scan points | relaxed reference calls "
+          "(4 starts) | fixed-slice training nodes (% of evaluation set) | "
+          "sha256 |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for name, res in files.items():
         ov = res["training_overlap"]
         b = res["design_modes"]["nominal"]["budget_nodes"]
         print(
-            f"| `{name}` | {res['d']} | {res['n_usable_nodes']} | {b} | "
+            f"| `{name}` | {res['d']} | {res['n_usable_nodes']} | "
+            f"{res.get('grid_n_starts', 1)} | {b} | "
             f"{res['relaxed_scan_points']} | "
             f"{res['relaxed_scan_reference_calls']} | "
             f"{ov['fixed_slice_training_nodes']} "
@@ -174,11 +176,28 @@ def item4() -> None:
                     f"{v['n_training_points']} | {v['n_reference_calls']} | "
                     f"{v['rmse_full']:.4f} | {v['rmse_heldout']:.4f} |"
                 )
-            for tag, j in r["joint"].items():
+            for nb in sorted(r.get("joint_by_budget", {}), key=int):
+                j = r["joint_by_budget"][nb]
                 print(
-                    f"| `{name}` | `{dm}` | joint, `{tag}` (median of 20) | "
+                    f"| `{name}` | `{dm}` | joint, random sample (median) | "
                     f"{j['n_points']} | {j['n_reference_calls']} | "
                     f"{j['full']['median']:.4f} | {j['heldout']['median']:.4f} |"
+                )
+            cvc = r.get("coupling_vs_coverage", {})
+            for ckey, label in (
+                ("fixed_slice_lines", "joint fit on the FIXED-SLICE lines"),
+                ("relaxed_multistart", "joint fit on the RELAXED scan points"),
+                ("relaxed_v1_warm_start_chain",
+                 "joint fit on the v1 CHAIN scan points"),
+            ):
+                if ckey not in cvc:
+                    continue
+                e = cvc[ckey]
+                print(
+                    f"| `{name}` | `{dm}` | {label} (coupling control) | "
+                    f"{e['n_training_points']} | — | "
+                    f"{e['joint_rmse_full']:.4f} | "
+                    f"{e['joint_rmse_heldout']:.4f} |"
                 )
             print(
                 f"| `{name}` | `{dm}` | full-grid joint fit (floor) | all | "
@@ -189,21 +208,89 @@ def item4() -> None:
                 f"{res['rmse_gaff2_baseline']:.4f} | - |"
             )
 
-    print("\n### The verdict against the separate approach at its best\n")
-    print("| molecule | mode | separate at its best (held out) | which | "
-          "joint median (held out, equal points) | gap | joint win rate | "
-          "published win rate |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("\n### Coupling vs coverage — the joint fitter on the separate "
+          "fits' own points\n")
+    print("| molecule | mode | training set | points | separate | joint, same "
+          "points | joint, random sample same N | effect of **fitting "
+          "jointly** | effect of **coverage** |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for name, res in files.items():
         for dm, r in res["design_modes"].items():
-            best = r["separate_best"]["rmse_heldout"]
-            j = r["joint"]["equal_points"]["heldout"]
-            print(
-                f"| `{name}` | `{dm}` | {best['rmse']:.4f} | "
-                f"`{best['method']}` | {j['median']:.4f} | "
-                f"{best['rmse'] - j['median']:+.4f} | "
-                f"{j['frac_beating_separate_best']:.0%} | 95-100% |"
-            )
+            cvc = r.get("coupling_vs_coverage")
+            if not cvc:
+                continue
+            rows = [
+                ("the fixed-slice grid lines", "fixed_slice_lines",
+                 r["separate_fixed_slice"]["rmse_heldout"]),
+            ]
+            key = f"multistart_{res['n_starts_in_scans']}"
+            if "relaxed_multistart" in cvc and key in r["separate_relaxed"]:
+                rows.append(("relaxed scans, 4 starts", "relaxed_multistart",
+                             r["separate_relaxed"][key]["rmse_heldout"]))
+            if ("relaxed_v1_warm_start_chain" in cvc
+                    and "v1_warm_start_chain" in r["separate_relaxed"]):
+                rows.append((
+                    "relaxed scans, v1 warm-start chain",
+                    "relaxed_v1_warm_start_chain",
+                    r["separate_relaxed"]["v1_warm_start_chain"]["rmse_heldout"],
+                ))
+            for label, ckey, sep in rows:
+                e = cvc[ckey]
+                nb = str(min(e["n_training_points"], res["n_usable_nodes"]))
+                if nb not in r["joint_by_budget"]:
+                    nb = str(r["budget_nodes"])
+                rnd = r["joint_by_budget"][nb]["heldout"]["median"]
+                jsame = e["joint_rmse_heldout"]
+                print(
+                    f"| `{name}` | `{dm}` | {label} | "
+                    f"{e['n_training_points']} | {sep:.4f} | {jsame:.4f} | "
+                    f"{rnd:.4f} | **{sep - jsame:+.4f}** | "
+                    f"**{jsame - rnd:+.4f}** |"
+                )
+
+    print("\n### Head to head, both cost axes (held out)\n")
+    print("| molecule | mode | separate protocol | sep points | sep reference "
+          "calls | **equal reference calls (primary)**: joint N / median / gap "
+          "/ win | equal points (secondary): joint N / median / gap / win |")
+    print("|---|---|---|---|---|---|---|")
+    for name, res in files.items():
+        for dm, r in res["design_modes"].items():
+            if "head_to_head" not in r:
+                continue
+            for mtag, h in r["head_to_head"].items():
+                a = h["equal_reference_calls"]["heldout"]
+                b = h["equal_points"]["heldout"]
+                print(
+                    f"| `{name}` | `{dm}` | `{mtag}` | "
+                    f"{h['separate_n_points']} | "
+                    f"{h['separate_n_reference_calls']} | "
+                    f"{h['joint_budget_equal_reference_calls']} / "
+                    f"{a['joint_median']:.4f} / {a['gap']:+.4f} / "
+                    f"{a['joint_win_rate']:.0%} | "
+                    f"{h['joint_budget_equal_points']} / "
+                    f"{b['joint_median']:.4f} / {b['gap']:+.4f} / "
+                    f"{b['joint_win_rate']:.0%} |"
+                )
+
+    print("\n### The verdict against the separate approach at its best\n")
+    print("| molecule | mode | axis | separate at its best (held out) | which | "
+          "joint N | joint median | gap | joint win rate | published |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    for name, res in files.items():
+        for dm, r in res["design_modes"].items():
+            for axis in ("equal_reference_calls", "equal_points"):
+                v = r.get("verdict", {}).get(f"{axis}|heldout")
+                if not v:
+                    continue
+                label = ("**equal reference calls**" if axis ==
+                         "equal_reference_calls" else "equal points")
+                print(
+                    f"| `{name}` | `{dm}` | {label} | "
+                    f"{v['separate_best_rmse']:.4f} | "
+                    f"`{v['separate_best_method']}` | {v['joint_budget']} | "
+                    f"{v['joint_median']:.4f} | {v['gap']:+.4f} | "
+                    f"{v['joint_win_rate']:.0%} | 95-100% |"
+                )
 
     print("\n### Slice-position distribution (fixed slice only)\n")
     print("| molecule | mode | slices | median (full) | median (held out) | "
