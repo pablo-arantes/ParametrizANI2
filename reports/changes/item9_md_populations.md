@@ -82,8 +82,23 @@ Seeds: ETKDG start seed `1700 + k` for rotamer start `k`; Langevin seed
 (`FitSettings.random_state = 0`).
 
 Code: `benchmarks/md_populations/{forcefield,engine,forces,stability,run,analyze,figures}.py`.
-Data: `reports/data/md_populations_*.json`, `reports/data/md_populations_butanol_T*.npz`.
-Tests: `tests/test_md_populations.py` (30 tests).
+
+Data, all under `reports/data/`:
+
+| file | what |
+|---|---|
+| `md_populations_{butane,butanol,ccssco}_forces.json` | energy RMSE, force error against ANI-2x, cancellation ratios, instance offsets |
+| `md_populations_{butane,butanol,ccssco}_stability.json` | minimization probe and temperature ladder |
+| `md_populations_butanol_T{300,500}.npz` | the raw recorded torsion angles, temperatures and potential energies, per replica |
+| `md_populations_butanol_T{300,500}_runs.json` | the run metadata: settings, seeds, per-replica outcomes, force-field diagnostics, environment, timestep justification |
+| `md_populations_butanol_T{300,500}_analysis.json` | everything in sections 5 and 6 |
+
+The exported force fields themselves are committed at
+`benchmarks/md_populations/exported/butanol_{fitted,fitted_nominal}.frcmod`.
+
+Tests: `tests/test_md_populations.py`, **35 tests**. The suite is
+**817 passed, 1 skipped, 0 failed** with them, against 782/1 without. No test
+was weakened, skipped or deleted.
 
 ---
 
