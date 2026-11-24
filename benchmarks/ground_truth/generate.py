@@ -65,6 +65,14 @@ logger = logging.getLogger("ground_truth")
 HARTREE_TO_KCAL = 627.5094740631
 KJ_TO_KCAL = 1.0 / 4.184
 
+#: Multi-start members per grid node.  Kept in step with
+#: ``parametrizani2.conformers.DEFAULT_N_STARTS`` rather than hard-coded, so
+#: the grids are built by the policy the package actually ships.
+try:  # pragma: no cover - the package is always importable here
+    from parametrizani2.conformers import DEFAULT_N_STARTS as DEFAULT_GRID_N_STARTS
+except ImportError:  # pragma: no cover
+    DEFAULT_GRID_N_STARTS = 4
+
 
 # ==========================================================================
 # the three grids
@@ -360,18 +368,38 @@ def torsion_instances(
 
 @dataclass
 class RDKitGeometrySource:
-    """Strategy (a) of DESIGN section 4: set each dihedral, then restrained MMFF.
+    """**SUPERSEDED AND DEFECTIVE.** Do not build a grid with this.
 
-    A cached ETKDG+MMFF conformer is twisted to the target with
-    ``SetDihedralDeg`` for each driven dihedral in turn, then MMFF-minimized
-    with ``MMFFAddTorsionConstraint`` holding all ``d`` torsions.  The
-    achieved angles are verified; a deviation above ``tol_deg`` is a failure,
-    not a silently mislabelled point.
+    .. danger::
 
-    Agent A is benchmarking the alternatives (warm start, multi-start); this
-    class is the simple one, good enough to produce a dense grid where every
-    node is reached from the same starting structure (so there is no
-    path-dependence/hysteresis across the grid).
+       This source twists **one cached** ETKDG+MMFF conformer to every node of
+       the grid.  ``SetDihedralDeg`` rotates a branch rigidly, so every torsion
+       that is *not* driven keeps the value that one embedding happened to give
+       it -- for the whole grid.  On 1-butanol the non-driven C-C-O-H rotamer
+       therefore sat at -59.94 deg at **all 576** nodes and on
+       CH3CH2SSCH2OH the S-C-O-H rotamer at -175.83 deg at **all 5,832**.
+
+       A ``d``-dimensional relaxed scan is a projection: the non-driven
+       coordinates are supposed to be minimized out at every node.  Freezing
+       one of them puts the whole surface on a single, usually non-optimal,
+       branch.  Measured consequences (pre-audit item 5,
+       ``reports/changes/item5_ground_truth.md``): the stored ``E_ref`` sat a
+       *target-dependent* 0.47 (butanol) / 2.14 (ccssco) kcal/mol mean-centred
+       RMS above the lowest branch reachable at the same target -- larger than
+       the full-grid-fit floors those grids were used to measure -- and the
+       surface violated the exact mirror symmetry ``E(-phi) = E(phi)`` of these
+       achiral molecules by 0.80 / 1.27 kcal/mol RMS.
+
+       **This is a defect of this benchmark script only.**  The shipped
+       ``parametrizani2.conformers.RDKitSequentialGenerator`` re-embeds with a
+       fresh ETKDGv3 seed per start *and* presets every non-driven rotamer, so
+       the package never had this bug.
+
+    The class is kept for exactly one purpose: reproducing the superseded
+    single-start grids in ``benchmarks/ground_truth/singlestart/``, which
+    ``hysteresis.py`` does deliberately to separate the branch error from the
+    numerical protocol.  **New grids are built by** :class:`MultiStartFactory`,
+    which is what :func:`generate` uses by default.
     """
 
     molblock: str
@@ -379,8 +407,20 @@ class RDKitGeometrySource:
     tol_deg: float = 1.0
     force_constant: float = 1.0e4
     max_iters: int = 1000
-    name: str = "rdkit-sequential"
+    name: str = "rdkit-sequential-cached-template-SUPERSEDED"
     _mol: Any = field(default=None, repr=False, compare=False)
+    #: set False only inside ``hysteresis.py``, which wants the old behaviour
+    warn: bool = True
+
+    def __post_init__(self) -> None:
+        if self.warn:
+            logger.warning(
+                "RDKitGeometrySource twists ONE cached conformer to every "
+                "target, which freezes every non-driven rotamer across the "
+                "whole grid and biased the superseded grids by 0.47-2.14 "
+                "kcal/mol (pre-audit item 5). Use MultiStartFactory / "
+                "parametrizani2.conformers.make_generator instead."
+            )
 
     def _template(self):
         if self._mol is None:
@@ -706,7 +746,14 @@ class OpenMMEngine:
 
 @dataclass
 class GroundTruthFactory:
-    """Picklable factory: one :class:`PointComputer` per worker process."""
+    """**SUPERSEDED.** The single-start factory that built the old grids.
+
+    Kept only so the superseded grids in
+    ``benchmarks/ground_truth/singlestart/`` can be reproduced; it wires the
+    defective :class:`RDKitGeometrySource` (see its docstring) to the
+    hand-rolled :class:`AniReferenceEngine`.  :func:`generate` uses
+    :class:`MultiStartFactory` unless ``--legacy-single-start`` is passed.
+    """
 
     molblock: str
     numbers: Tuple[int, ...]
@@ -731,6 +778,123 @@ class GroundTruthFactory:
             instances=self.instances,
         )
         return PointComputer(geometry, reference, mm_engine, strategy="rdkit-sequential")
+
+
+@dataclass
+class ReferenceAdapter:
+    """``ReferenceOptimizer`` with the old NPZ's metadata spelling.
+
+    :func:`export_grid` reads the per-node reference instance angles from
+    ``meta['ref_instance_angles']``, which is what :class:`AniReferenceEngine`
+    produced; ``ReferenceOptimizer.optimize`` calls the same list
+    ``angles_instances``.  The alias is added here so a multi-start grid keeps
+    byte-for-byte the committed NPZ schema and nothing downstream has to know
+    which engine produced it.
+    """
+
+    optimizer: Any
+
+    @property
+    def name(self) -> str:
+        return self.optimizer.name
+
+    def optimize(self, target, positions):
+        out = self.optimizer.optimize(target, positions)
+        meta = dict(out.meta or {})
+        if "angles_instances" in meta:
+            meta["instance_angles"] = list(meta["angles_instances"])
+        out.meta = meta
+        return out
+
+    def score(self, target, positions):
+        return self.optimizer.score(target, positions)
+
+
+@dataclass
+class MultiStartFactory:
+    """The current factory: the **package's own** multi-start generator.
+
+    One :class:`PointComputer` per worker, built from
+
+    * ``parametrizani2.conformers.make_generator`` -- ``n_starts`` genuinely
+      different starts (a fresh ETKDGv3 seed ``base_seed + 97*k`` *and* a
+      preset of every non-driven rotamer), keeping the member with the lowest
+      constrained reference energy.  This is DESIGN.md 4.1's decision, and it
+      is what makes the non-driven coordinates actually get minimized out
+      instead of frozen at one embedding's value (see
+      :class:`RDKitGeometrySource` for what that cost).
+    * ``parametrizani2.reference.ReferenceOptimizer`` -- the old grids'
+      protocol (LBFGS, ``fmax = 0.01`` eV/A, 500 steps, 1 deg angle
+      tolerance) in the shipped class, which additionally refuses
+      non-convergence, non-finite energies and stereo flips.  ``cache_size``
+      is set above ``n_starts`` so the winner's optimization is reused rather
+      than repeated: a point costs ``n_starts`` reference optimizations, not
+      ``n_starts + 1``.
+    * :class:`OpenMMEngine` **verbatim**, so ``E_MM``, ``E_GAFF2``, the
+      restraint convention and the index-level zeroing are unchanged from the
+      committed grids and the old->new delta is attributable to the geometry
+      alone.
+    """
+
+    molblock: str
+    numbers: Tuple[int, ...]
+    prmtop_path: str
+    dihedrals: Tuple[Tuple[int, int, int, int], ...]
+    instances: Tuple[Tuple[int, int, int, int], ...]
+    labels: Tuple[str, ...] = ()
+    n_starts: int = 4
+    base_seed: int = 1000
+    fmax: float = 0.01
+    steps: int = 500
+
+    def __call__(self) -> PointComputer:
+        from parametrizani2.conformers import (
+            ConformerSettings,
+            MoleculeContext,
+            make_generator,
+        )
+        from parametrizani2.reference import ReferenceOptimizer, ReferenceSettings
+
+        ctx = MoleculeContext(
+            molblock=self.molblock,
+            dihedrals=self.dihedrals,
+            names=tuple(self.labels),
+        )
+        refopt = ReferenceOptimizer(
+            ctx,
+            instances=self.instances,
+            settings=ReferenceSettings(
+                backend="ani2x",
+                optimizer="LBFGS",
+                fmax=self.fmax,
+                steps=self.steps,
+                dtype="float64",
+                n_threads=1,
+                angle_tol_deg=1.0,
+                check_structure=True,
+                cache_size=max(8, 2 * int(self.n_starts)),
+            ),
+        )
+        generator = make_generator(
+            ctx,
+            settings=ConformerSettings(
+                n_starts=int(self.n_starts),
+                base_seed=int(self.base_seed),
+                selection="e_ref",
+            ),
+            scorer=refopt.score,
+        )
+        mm_engine = OpenMMEngine(
+            prmtop_path=self.prmtop_path,
+            dihedrals=self.dihedrals,
+            instances=self.instances,
+        )
+        return PointComputer(
+            generator,
+            ReferenceAdapter(refopt),
+            mm_engine,
+            strategy=f"multi-start/rdkit-sequential(n_starts={self.n_starts})",
+        )
 
 
 # ==========================================================================
@@ -848,8 +1012,18 @@ def generate(
     dry_run: bool = False,
     limit: Optional[int] = None,
     rebuild_topology: bool = False,
+    n_starts: int = DEFAULT_GRID_N_STARTS,
+    base_seed: int = 1000,
+    legacy_single_start: bool = False,
 ) -> Dict[str, Any]:
-    """Produce (or resume) one ground-truth grid and export it."""
+    """Produce (or resume) one ground-truth grid and export it.
+
+    By default the geometries come from :class:`MultiStartFactory`, i.e. the
+    package's own multi-start generator.  ``legacy_single_start=True`` selects
+    the superseded :class:`GroundTruthFactory`, which exists only to reproduce
+    the grids in ``benchmarks/ground_truth/singlestart/``; read
+    :class:`RDKitGeometrySource`'s docstring before using it for anything else.
+    """
     work_dir = os.path.join(work_root, spec.name)
     os.makedirs(work_dir, exist_ok=True)
     topo = build_topology(spec, work_dir, force=rebuild_topology)
@@ -910,12 +1084,35 @@ def generate(
                            "because the fit uses the achieved MM angle",
             "penalty_warn_kcal": 0.5,
         },
-        "geometry": {
-            "strategy": "rdkit-sequential",
-            "detail": "ETKDGv3 seed 0xF00D + MMFF94 template, SetDihedralDeg per "
-                      "dihedral, MMFF minimization with MMFFAddTorsionConstraint "
-                      "on all d torsions, achieved angles verified to 1.0 deg",
-        },
+        "geometry": (
+            {
+                "strategy": "rdkit-sequential",
+                "detail": "SUPERSEDED: ETKDGv3 seed 0xF00D + MMFF94 template "
+                          "CACHED and twisted to every node, which freezes "
+                          "every non-driven rotamer across the whole grid "
+                          "(pre-audit item 5)",
+            }
+            if legacy_single_start
+            else {
+                "strategy": "multi-start/rdkit-sequential",
+                "n_starts": int(n_starts),
+                "base_seed": int(base_seed),
+                "selection": "e_ref (lowest reference energy over the starts)",
+                "detail": "parametrizani2.conformers.make_generator: n_starts "
+                          "RDKitSequentialGenerator members, each a FRESH "
+                          "ETKDGv3 embed (seed base_seed + 97*k) with a preset "
+                          "of every non-driven rotamer, SetDihedralDeg per "
+                          "driven dihedral, restrained MMFF on all d torsions; "
+                          "the member with the lowest constrained ANI-2x "
+                          "energy wins (DESIGN.md 4.1)",
+                "supersedes": "rdkit-sequential (single cached template)",
+            }
+        ),
+        "instance_level": "atom_index (quartets sharing a driven central "
+                          "bond). The set mm.py zeroes is the atom-TYPE level "
+                          "one; both are shipped in "
+                          "benchmarks/ground_truth/topology/<name>_instances.json",
+        "topology_shipped": f"benchmarks/ground_truth/topology/{spec.name}.prmtop",
         "note": spec.note,
     }
 
@@ -927,13 +1124,27 @@ def generate(
     # so refreshing the descriptive keys is safe and keeps the committed
     # documentation in step with the code that produced the points
     store.update_meta(meta)
-    factory = GroundTruthFactory(
+    common = dict(
         molblock=topo["molblock"],
         numbers=tuple(int(z) for z in topo["numbers"]),
         prmtop_path=topo["prmtop"],
         dihedrals=tuple(tuple(int(i) for i in q) for q in spec.dihedrals),
         instances=tuple(tuple(int(i) for i in q) for q in instances),
     )
+    factory: Any
+    if legacy_single_start:
+        logger.warning(
+            "--legacy-single-start: reproducing the SUPERSEDED single-start "
+            "grid, whose non-driven rotamers are frozen across the whole grid"
+        )
+        factory = GroundTruthFactory(**common)
+    else:
+        factory = MultiStartFactory(
+            labels=tuple(str(x) for x in spec.labels),
+            n_starts=int(n_starts),
+            base_seed=int(base_seed),
+            **common,
+        )
     t0 = time.time()
     stats = compute_target_list(
         targets,
@@ -953,6 +1164,21 @@ def generate(
     stats["total_point_cpu_seconds"] = float(
         sum(p.wall_time for p in store.points)
     )
+    stats["n_starts"] = 1 if legacy_single_start else int(n_starts)
+    gaps = [
+        float(p.meta["gen_branch_gap"])
+        for p in store.points
+        if p.meta and p.meta.get("gen_branch_gap") is not None
+    ]
+    if gaps:
+        g = np.asarray(gaps, dtype=float)
+        stats["branch_gap"] = {
+            "n": int(g.size),
+            "mean": float(np.mean(g)),
+            "median": float(np.median(g)),
+            "p95": float(np.percentile(g, 95)),
+            "max": float(np.max(g)),
+        }
     # the stats must be in meta *before* the export, so the committed NPZ
     # carries the generation log of the grid it actually contains
     store.update_meta({"generation_stats": stats})
@@ -983,6 +1209,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="only the first N grid nodes (smoke test)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--rebuild-topology", action="store_true")
+    ap.add_argument(
+        "--n-starts", type=int, default=DEFAULT_GRID_N_STARTS,
+        help="multi-start members per node (default %(default)s, "
+             "conformers.DEFAULT_N_STARTS)",
+    )
+    ap.add_argument(
+        "--base-seed", type=int, default=1000,
+        help="ETKDG seed of start 0 (conformers.DEFAULT_BASE_SEED)",
+    )
+    ap.add_argument(
+        "--legacy-single-start", action="store_true",
+        help="reproduce the SUPERSEDED single-start grids (one cached "
+             "conformer twisted to every node, which freezes every non-driven "
+             "rotamer; see pre-audit item 5). For reproduction only.",
+    )
     ap.add_argument("--log", default="INFO")
     args = ap.parse_args(argv)
 
@@ -1004,6 +1245,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 dry_run=args.dry_run,
                 limit=args.limit,
                 rebuild_topology=args.rebuild_topology,
+                n_starts=args.n_starts,
+                base_seed=args.base_seed,
+                legacy_single_start=args.legacy_single_start,
             )
         )
     print(json.dumps(all_stats, indent=2, default=str))
