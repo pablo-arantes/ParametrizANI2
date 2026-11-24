@@ -179,6 +179,68 @@ def test_boltzmann_map_prefers_the_minimum():
     assert m[i60, i60] < 0.01
 
 
+def test_friction_unit_conversion():
+    """ps^-1 -> ASE inverse-time units, pinned.
+
+    ASE's time unit is 10.18 fs, so a friction quoted in ps^-1 has to be
+    multiplied by 1e-3/units.fs before ``Langevin`` sees it.  Get this wrong
+    and every leg still runs, at a silently different coupling strength --
+    and the friction was *chosen* by measuring barrier-crossing rates, so a
+    wrong conversion would invalidate that choice.
+    """
+    pytest.importorskip("ase")
+    from ase import units
+
+    from benchmarks.md_populations import engine
+
+    gamma = engine._friction_ase(1.0)  # 1 ps^-1
+    # one ASE time unit is 1/units.fs femtoseconds
+    assert 1.0 / units.fs == pytest.approx(10.18, abs=0.02)
+    assert gamma == pytest.approx(1e-3 / units.fs, rel=1e-12)
+    assert gamma == pytest.approx(0.010180, abs=1e-5)
+    # and it is linear, so a 10x friction is 10x the ASE number
+    assert engine._friction_ase(10.0) == pytest.approx(10.0 * gamma)
+
+
+def test_settings_derived_step_counts():
+    """The step counts the report quotes come from the settings, so pin them."""
+    from benchmarks.md_populations import engine
+
+    s = engine.MDSettings(
+        timestep_fs=1.0, production_ps=30.0, equilibration_ps=5.0,
+        sample_interval_fs=20.0,
+    )
+    assert s.n_production_steps == 30_000
+    assert s.n_equilibration_steps == 5_000
+    assert s.sample_every == 20
+    half = engine.MDSettings(timestep_fs=0.5, production_ps=30.0,
+                             sample_interval_fs=20.0)
+    assert half.n_production_steps == 60_000
+    assert half.sample_every == 40
+
+
+def test_rotamer_starts_seed_every_well_and_cycle_the_hydroxyl():
+    """9 starts covering the 3x3 driven wells, with the non-driven rotamer
+    cycled through its own three wells three times each.
+
+    Starting every replica at the same O-H orientation would be the MD
+    version of defect 1 in ``reports/CHANGES_PRE_AUDIT.md`` -- the frozen
+    non-driven rotamer - so the coverage is asserted rather than assumed.
+    """
+    from benchmarks.md_populations import engine
+
+    starts = engine.ROTAMER_STARTS
+    assert len(starts) == 9
+    driven = {tuple(t) for _label, t, _oh in starts}
+    assert len(driven) == 9
+    wells = set(engine.ROTAMER_ANGLES.values())
+    for _label, target, oh in starts:
+        assert set(target) <= wells
+        assert oh in wells
+    counts = {w: sum(1 for _l, _t, oh in starts if oh == w) for w in wells}
+    assert set(counts.values()) == {3}
+
+
 def test_initialisation_bias_is_zero_for_uniform_seeding():
     """The honesty metric: a perfectly non-ergodic run reports 1/9 per cell.
 
