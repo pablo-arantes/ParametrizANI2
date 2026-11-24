@@ -1,0 +1,95 @@
+{
+  "molecule": "ccssco",
+  "grid": {
+    "name": "ccssco",
+    "path": "benchmarks/ground_truth/ccssco_grid.npz",
+    "sha256": "e53cbd1c08bca89c7ae30dd4479a2cf40c7a280a731534da0a01fb9e68e0e6bc",
+    "n_nodes": 5832,
+    "n_usable": 5828,
+    "d": 3,
+    "grid_step_deg": 20.0,
+    "geometry_strategy": "rdkit-sequential"
+  },
+  "n_nodes_checked": 12,
+  "node_indices": [
+    330,
+    976,
+    1351,
+    1721,
+    2258,
+    2631,
+    2731,
+    3075,
+    3795,
+    4291,
+    4823,
+    5278
+  ],
+  "atom_types_match": true,
+  "atom_types_rebuilt": [
+    "c3",
+    "c3",
+    "ss",
+    "ss",
+    "c3",
+    "oh",
+    "hc",
+    "hc",
+    "hc",
+    "h1",
+    "h1",
+    "h2",
+    "h2",
+    "ho"
+  ],
+  "atom_types_grid": [
+    "c3",
+    "c3",
+    "ss",
+    "ss",
+    "c3",
+    "oh",
+    "hc",
+    "hc",
+    "hc",
+    "h1",
+    "h1",
+    "h2",
+    "h2",
+    "ho"
+  ],
+  "instance_list_match": true,
+  "n_ok": 12,
+  "e_mm": {
+    "n": 12,
+    "rms_centred": 0.0010413780628265098,
+    "max_abs_centred": 0.003134037484487706,
+    "mean_offset": 0.0001336394646554185
+  },
+  "e_ref": {
+    "n": 12,
+    "rms_centred": 0.014287606512402967,
+    "max_abs_centred": 0.027973581454716623,
+    "mean_offset": 0.02220088872127235
+  },
+  "reference_settings": {
+    "backend": "ani2x",
+    "optimizer": "LBFGS",
+    "fmax": 0.01,
+    "steps": 500,
+    "angle_tol_deg": 1.0,
+    "check_structure": false,
+    "n_threads": 1
+  },
+  "mm_settings": {
+    "zeroing": "atom_indices",
+    "on_zeroing_mismatch": "warn",
+    "check_structure": false,
+    "angle_tol_deg": 10.0,
+    "force_constant_kj": 1000.0,
+    "tolerance_kj_nm": 0.001,
+    "platform": "CPU",
+    "cpu_threads": 1
+  },
+  "note": "mean-centred RMS between the recomputed and stored energies over the sampled nodes; relative energies only (DESIGN 3.3)"
+}
