@@ -573,10 +573,8 @@ def analyze(
 
     # ---- block convergence ----------------------------------------------
     out["convergence"] = {
-        pot: _block_convergence(replica_maps_full, maps_by_potential[pot], arrays, pot, runs)
-        for pot, replica_maps_full in (
-            (p, replica_maps[p]) for p in usable
-        )
+        pot: _block_convergence(maps_by_potential[pot], arrays, pot, runs)
+        for pot in usable
     }
 
     # ---- the converged grid cross-check ----------------------------------
@@ -611,11 +609,13 @@ def _initialisation_bias(jarr: np.ndarray) -> Dict[str, Any]:
     }
 
 
-def _block_convergence(replica_maps, full_map, arrays, pot, runs) -> Dict[str, Any]:
+def _block_convergence(full_map, arrays, pot, runs) -> Dict[str, Any]:
     """JSD between the map from the first ``f`` of each replica and the full map."""
     per = _replica_angles(arrays, pot, [r for r in runs if r["potential"] == pot])
     out = []
-    for frac in (0.125, 0.25, 0.5, 0.75, 1.0):
+    # 1.0 is excluded: the map from all of every replica *is* the full map, so
+    # the distance is identically zero and carries no information.
+    for frac in (0.125, 0.25, 0.375, 0.5, 0.75):
         maps = []
         for _, ang in per:
             n = max(1, int(round(frac * ang.shape[0])))
