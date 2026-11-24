@@ -1,0 +1,275 @@
+"""Pre-audit item 4: the separate 1-D fits, and what they were really made of.
+
+These tests pin down, as assertions:
+
+* ``joint_vs_separate.scan_indices`` **pins** every other torsion at a fixed
+  angle -- the published "separate 1-D fits" are grid slices, not scans;
+* every one of those training nodes is also in the evaluation set, so the
+  published comparison scored the separate fit on a surface containing its
+  own training lines (8% of the butanol grid);
+* a relaxed 1-D scan is a different object: the unscanned torsions move by
+  tens of degrees along it, and none of its points is a grid node, so its
+  full-surface score is already a held-out score;
+* the three multi-start selection rules do what they say, and the resulting
+  points are accepted by ``fitting.build_fit_data`` in **both** design modes,
+  including the ``shared``-mode instance-keying verification.
+
+Everything that needs the ground-truth grids, the generated scan files, or a
+chemistry backend skips cleanly without them.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+
+import numpy as np
+import pytest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MOLECULES = [("butanol", 2), ("ccssco", 3)]
+
+
+def _grid(name: str):
+    loader = pytest.importorskip(
+        "benchmarks.ground_truth.loader", reason="loader unavailable"
+    )
+    try:
+        return loader.load_ground_truth(name)
+    except FileNotFoundError:
+        pytest.skip(f"ground-truth grid {name!r} is not in this checkout")
+
+
+def _scans(name: str):
+    path = os.path.join(REPO, "reports", "data", f"relaxed_scans_{name}.json")
+    if not os.path.isfile(path):
+        pytest.skip(
+            f"{path} not generated; run "
+            f"`python benchmarks/validation/relaxed_scans.py --molecule {name}`"
+        )
+    with open(path) as fh:
+        return json.load(fh)
+
+
+# --------------------------------------------------------------------------
+# the published "separate" fits are fixed slices
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_published_separate_scan_pins_every_other_torsion(name, d):
+    """``scan_indices`` keeps only nodes whose other angles equal the slice.
+
+    This is the fixed-slice construction, asserted directly: along the
+    returned "scan" the other ``d-1`` torsions do not move at all.  That is
+    what makes the published separate fit a strawman -- v1 relaxes them.
+    """
+    from benchmarks.validation.joint_vs_separate import scan_indices
+    from benchmarks.validation.relaxed_scans import minimum_slice
+
+    gt = _grid(name)
+    slice_at = minimum_slice(gt)
+    target = np.asarray(gt.target, dtype=float)
+    for dim in range(gt.d):
+        rows = scan_indices(gt, dim, slice_at)
+        assert rows.size > 1
+        for k in range(gt.d):
+            if k == dim:
+                continue
+            spread = np.ptp(target[rows, k])
+            assert spread == 0.0, (
+                f"{name} scan of dim {dim}: torsion {k} varies by {spread} deg"
+            )
+        # the scanned torsion covers the whole 1-D grid
+        assert np.unique(target[rows, dim]).size == int(round(360 / gt.step_deg))
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_published_comparison_scored_on_its_own_training_nodes(name, d):
+    """Every fixed-slice training node is also an evaluation node."""
+    from benchmarks.validation.joint_vs_separate import scan_node_set
+    from benchmarks.validation.relaxed_scans import minimum_slice
+
+    gt = _grid(name)
+    nodes = scan_node_set(gt, minimum_slice(gt))
+    usable = set(int(i) for i in np.flatnonzero(gt.mask()))
+    assert nodes.size > 0
+    assert set(int(i) for i in nodes) <= usable
+    frac = nodes.size / len(usable)
+    assert frac > 0.0
+    # butanol: 47 of 576 = 8.2%; ccssco: 52 of 5828 = 0.9%
+    assert frac == pytest.approx({2: 0.082, 3: 0.0089}[d], rel=0.2)
+
+
+# --------------------------------------------------------------------------
+# a relaxed scan is a different object
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_relaxed_scan_lets_the_other_torsions_move(name, d):
+    """The defining property: the unscanned torsions are free, and they move.
+
+    If this ever came out near zero the "relaxed" scans would be slices in
+    disguise and the whole comparison would be void.
+    """
+    from parametrizani2.types import wrap_deg
+
+    scans = _scans(name)
+    origin = np.asarray(scans["slice_origin"], dtype=float)
+    moved = []
+    for dim in range(int(scans["d"])):
+        rows = [r for r in scans["records"] if r["ok"] and r["dim"] == dim]
+        assert rows, f"no ok records for dim {dim}"
+        others = np.array(
+            [[a for j, a in enumerate(r["angles_all_mm"]) if j != dim] for r in rows]
+        )
+        drift = np.abs(wrap_deg(others - np.delete(origin, dim)[None, :]))
+        moved.append(float(np.max(drift)))
+    assert max(moved) > 5.0, moved
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_relaxed_scan_holds_the_scanned_torsion(name, d):
+    """The scanned torsion *is* held, to the grid's own 1 deg tolerance."""
+    from parametrizani2.types import wrap_deg
+
+    scans = _scans(name)
+    worst = 0.0
+    for r in scans["records"]:
+        if not r["ok"]:
+            continue
+        got = float(r["angles_all_ref"][int(r["dim"])])
+        worst = max(worst, abs(float(wrap_deg(got - float(r["angle"])))))
+    assert worst <= 1.0 + 1e-6, worst
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_relaxed_training_points_are_not_grid_nodes(name, d):
+    """So the relaxed fit's full-surface score is already held out."""
+    from benchmarks.validation.joint_vs_separate_relaxed import training_overlap
+    from benchmarks.validation.relaxed_scans import minimum_slice
+
+    gt = _grid(name)
+    scans = _scans(name)
+    ov = training_overlap(gt, scans, minimum_slice(gt))
+    assert ov["relaxed_training_nodes"] == 0
+    assert ov["fixed_slice_training_nodes"] > 0
+
+
+# --------------------------------------------------------------------------
+# multi-start selection
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_selection_rules(name, d):
+    from benchmarks.validation.relaxed_scans import SELECTION_RULES, select_starts
+    from parametrizani2.types import wrap_deg
+
+    scans = _scans(name)
+    n_expected = int(scans["d"]) * len(scans["scan_angles"])
+    origin = np.asarray(scans["slice_origin"], dtype=float)
+
+    for rule in SELECTION_RULES:
+        chosen = select_starts(scans, rule=rule)
+        assert len(chosen) == n_expected, (rule, len(chosen))
+
+    assert all(
+        r["start"] == 0 for r in select_starts(scans, rule="first").values()
+    )
+
+    pools: dict = {}
+    for r in scans["records"]:
+        if r["ok"]:
+            pools.setdefault((r["dim"], r["angle"]), []).append(r)
+
+    low = select_starts(scans, rule="lowest_e_ref")
+    for key, rec in low.items():
+        assert rec["e_ref"] == min(x["e_ref"] for x in pools[key])
+
+    def drift(r):
+        got = np.asarray(r["angles_all_mm"], dtype=float)
+        keep = [j for j in range(got.size) if j != int(r["dim"])]
+        return float(np.max(np.abs(wrap_deg(got[keep] - origin[keep]))))
+
+    basin = select_starts(scans, rule="in_basin")
+    for key, rec in basin.items():
+        assert drift(rec) == pytest.approx(min(drift(x) for x in pools[key]))
+
+    with pytest.raises(ValueError):
+        select_starts(scans, rule="nonsense")
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+@pytest.mark.parametrize("design_mode", ["nominal", "shared"])
+def test_relaxed_points_are_fittable_in_both_design_modes(name, d, design_mode):
+    """``build_fit_data`` accepts them, instance-keying verification included.
+
+    ``shared`` mode cross-checks the instance list against the measured
+    driven angles and raises on a mismatch, so this also asserts that the
+    relaxed scans measured their instance angles on the geometry they claim.
+    """
+    from dataclasses import replace
+
+    from benchmarks.validation.gtfit import instances_from_grid, specs_from_grid
+    from benchmarks.validation.joint_vs_separate_relaxed import points_from_scans
+    from parametrizani2 import fitting
+    from parametrizani2.types import FitSettings
+
+    gt = _grid(name)
+    scans = _scans(name)
+    base = replace(FitSettings(), design_mode=design_mode, angle_source="mm")
+    specs = specs_from_grid(gt)
+    inst = instances_from_grid(gt) if design_mode == "shared" else None
+    by_dim = points_from_scans(scans)
+    for dim, pts in sorted(by_dim.items()):
+        data = fitting.build_fit_data(pts, specs, inst, base)
+        assert data.n_points == len(pts)
+        assert not data.n_dropped, data.n_dropped
+
+
+# --------------------------------------------------------------------------
+# the relaxed scans are on the grid's own force field
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_scan_topology_matches_the_grid(name, d):
+    """Atom types and the torsion-instance list are the grid's own.
+
+    Without this the fitted series from a relaxed scan would not be additively
+    combinable with the grid's ``E_MM`` and the comparison would be measuring
+    two force fields rather than two sampling strategies.
+    """
+    gt = _grid(name)
+    scans = _scans(name)
+    assert list(scans["atom_types"]) == list(gt.meta["atom_types"])
+    assert [list(q) for q in scans["instances"]] == [
+        list(q) for q in gt.meta["instances"]
+    ]
+    assert [list(q) for q in scans["dihedrals"]] == [
+        list(q) for q in gt.meta["dihedrals"]
+    ]
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_recorded_topology_consistency_is_small(name, d):
+    """The stored consistency check: ``E_MM`` reproduces the grid's.
+
+    Generated by ``relaxed_scans.py --check-json``; the threshold is set an
+    order of magnitude below the smallest effect the comparison reports
+    (~0.1 kcal/mol), so a force-field mismatch would fail here rather than
+    quietly bias the verdict.
+    """
+    path = os.path.join(REPO, "reports", "data", f"relaxed_scans_check_{name}.json")
+    if not os.path.isfile(path):
+        pytest.skip(f"{path} not generated")
+    with open(path) as fh:
+        chk = json.load(fh)
+    assert chk["atom_types_match"] is True
+    assert chk["instance_list_match"] is True
+    assert chk["e_mm"]["rms_centred"] is not None
+    assert chk["e_mm"]["rms_centred"] < 0.01, chk["e_mm"]
+    assert chk["e_ref"]["rms_centred"] < 0.05, chk["e_ref"]

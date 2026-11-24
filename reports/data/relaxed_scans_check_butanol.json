@@ -1,0 +1,97 @@
+{
+  "molecule": "butanol",
+  "grid": {
+    "name": "butanol",
+    "path": "benchmarks/ground_truth/butanol_grid.npz",
+    "sha256": "60e979bd4e3f4ff53fa56d7b2bcd848cd35c1a93969aeadd9485d0bbcd5622a8",
+    "n_nodes": 576,
+    "n_usable": 576,
+    "d": 2,
+    "grid_step_deg": 15.0,
+    "geometry_strategy": "rdkit-sequential"
+  },
+  "n_nodes_checked": 12,
+  "node_indices": [
+    32,
+    96,
+    131,
+    169,
+    222,
+    255,
+    267,
+    300,
+    369,
+    423,
+    470,
+    518
+  ],
+  "atom_types_match": true,
+  "atom_types_rebuilt": [
+    "c3",
+    "c3",
+    "c3",
+    "c3",
+    "oh",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "h1",
+    "h1",
+    "ho"
+  ],
+  "atom_types_grid": [
+    "c3",
+    "c3",
+    "c3",
+    "c3",
+    "oh",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "hc",
+    "h1",
+    "h1",
+    "ho"
+  ],
+  "instance_list_match": true,
+  "n_ok": 12,
+  "e_mm": {
+    "n": 12,
+    "rms_centred": 0.001144701056815736,
+    "max_abs_centred": 0.003721689918485094,
+    "mean_offset": 0.0002060514405829809
+  },
+  "e_ref": {
+    "n": 12,
+    "rms_centred": 0.0030924970417039567,
+    "max_abs_centred": 0.006940767605556175,
+    "mean_offset": -0.005540235962447089
+  },
+  "reference_settings": {
+    "backend": "ani2x",
+    "optimizer": "LBFGS",
+    "fmax": 0.01,
+    "steps": 500,
+    "angle_tol_deg": 1.0,
+    "check_structure": false,
+    "n_threads": 1
+  },
+  "mm_settings": {
+    "zeroing": "atom_indices",
+    "on_zeroing_mismatch": "warn",
+    "check_structure": false,
+    "angle_tol_deg": 10.0,
+    "force_constant_kj": 1000.0,
+    "tolerance_kj_nm": 0.001,
+    "platform": "CPU",
+    "cpu_threads": 1
+  },
+  "note": "mean-centred RMS between the recomputed and stored energies over the sampled nodes; relative energies only (DESIGN 3.3)"
+}
