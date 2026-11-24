@@ -261,8 +261,10 @@ differs.
    the substituent angle, which in the ideal tetrahedral limit is a multiple
    of 120 deg. Two hydrogens at `phi +- 120` sum to `-cos(phi)`, exactly
    anti-proportional to a one-instance `+cos(phi)` column. Measured on
-   butanol's C3-C4 bond, the nine torsions hold their 0 / +-120 deg offsets
-   to **1.2-4.3 deg sd** (max 8.0 deg) across all 576 nodes.
+   butanol's C3-C4 bond (the one carrying the O), the nine torsions hold
+   their 0 / +-120 deg offsets to **1.17-3.85 deg sd** (max 8.01 deg) across
+   all 576 nodes; the worst instance anywhere on the molecule is 4.34 deg sd,
+   and on butane 3.08 deg.
 2. **Least squares spends that freedom.** Condition number **5.29e4**
    (butanol) and **9.17e5** (butane), against 1.03 and 1.02 for `nominal`.
    Both are **formally full rank**, so no rank-deficiency warning fires and
