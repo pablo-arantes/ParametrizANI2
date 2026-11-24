@@ -243,6 +243,34 @@ class Scorer:
 
     # -- draw order -------------------------------------------------------
 
+    def saturation(self, mode: str, seed: int = 0) -> Dict[str, Any]:
+        """What it costs each mode to drain the grid, as the sampler sees it.
+
+        ``sobol`` snaps a low-discrepancy sequence onto the same finite grid
+        and discards the nodes it has already used, so near saturation almost
+        every candidate is a duplicate and the engine eventually gives up.
+        ``grid-random`` is a permutation and always drains exactly.
+        """
+        sampler = Sampler(
+            self.d,
+            SamplingSettings(mode=mode, grid_step_deg=self.step, seed=int(seed)),
+        )
+        drawn = 0
+        while not sampler.exhausted:
+            batch = sampler.next_batch(32)
+            if not batch:
+                break
+            drawn += len(batch)
+        state = sampler.state()
+        return {
+            "mode": mode,
+            "n_nodes": int(state["n_nodes"]),
+            "n_drawn_before_giving_up": int(drawn),
+            "fraction_of_grid_reached": float(drawn / max(state["n_nodes"], 1)),
+            "sobol_consumed": int(state["sobol_consumed"]),
+            "sobol_duplicates": int(state["sobol_duplicates"]),
+        }
+
     def draw_order(self, mode: str, seed: int, n_max: int) -> List[int]:
         sampler = Sampler(
             self.d,
@@ -266,11 +294,22 @@ class Scorer:
 # ==========================================================================
 
 
+#: never ask for more than this fraction of the usable nodes.  A Sobol'
+#: sequence snapped to a finite grid has to reject duplicates, and near
+#: saturation it rejects almost everything and eventually gives up, so a
+#: comparison at ``N`` close to the grid size would measure that saturation
+#: rather than the spread of the two designs.  (That saturation is itself a
+#: reason ``sobol`` is not a drop-in replacement for exhausting a grid, and it
+#: is reported separately.)
+N_FRACTION_CAP = 0.75
+
+
 def one_curve(
     sc: Scorer, mode: str, design_mode: str, cv_tol: float, seed: int,
     n_list: Sequence[int],
 ) -> Dict[str, Any]:
-    n_list = [int(n) for n in n_list if int(n) <= int(np.sum(sc.mask))]
+    cap = int(N_FRACTION_CAP * int(np.sum(sc.mask)))
+    n_list = [int(n) for n in n_list if int(n) <= cap]
     order = sc.draw_order(mode, seed, max(n_list))
     out: Dict[str, Any] = {
         "n": [], "rmse_full": [], "rmse_heldout": [], "n_heldout": [],
@@ -340,7 +379,8 @@ def study(
 
     t0 = time.time()
     sc = Scorer(name, periodicities)
-    n_list = list(n_list or N_GRID[sc.d])
+    cap = int(N_FRACTION_CAP * int(np.sum(sc.mask)))
+    n_list = [int(n) for n in (n_list or N_GRID[sc.d]) if int(n) <= cap]
     floors = {dm: sc.floor(dm) for dm in design_modes}
     out: Dict[str, Any] = {
         "molecule": name,
@@ -352,12 +392,14 @@ def study(
         "basis_label": "alias_free" if periodicities else "gaff",
         "seeds": int(seeds),
         "n_list": n_list,
+        "n_fraction_cap": N_FRACTION_CAP,
         "gaff2_baseline_rmse": sc.gaff2,
         "floors": floors,
         "n_free_params": {dm: sc.n_free_params(dm) for dm in design_modes},
         "n_instances_shared": len(sc.instances),
         "zeroing": sc.gt.meta.get("zeroing"),
         "reference_floor_published": REFERENCE_FLOORS.get(name),
+        "saturation": {m: sc.saturation(m) for m in modes},
         "curves": {},
     }
     if name in REFERENCE_FLOORS and "shared" in floors:
