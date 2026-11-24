@@ -229,6 +229,13 @@ class FitResult:
     rmse_train_weighted: Optional[float] = None
     #: points excluded before fitting, by reason (failed, capped, duplicate)
     n_dropped: Dict[str, int] = field(default_factory=dict)
+    #: ``{quartet_key: how many torsion instances carried that set in the
+    #: design matrix}``.  1 for every set in ``nominal`` mode; in ``shared``
+    #: mode a methyl contributes three.  Needed to state the unexportable
+    #: constant correctly: every AMBER term contributes ``+PK/IDIVF`` **per
+    #: instance**, so the offset between ``E_fit`` and the exported energy is
+    #: ``c0 - sum_q n_q sum_n PK/IDIVF``, not ``c0 - sum_q sum_n PK/IDIVF``.
+    instances_per_set: Dict[str, int] = field(default_factory=dict)
     #: (term_sets, cv_score) for every candidate model selection visited
     selection_trace: List[Tuple[Dict[str, Tuple[int, ...]], float]] = field(
         default_factory=list

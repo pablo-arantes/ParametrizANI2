@@ -1251,7 +1251,9 @@ def cmd_refit(args: argparse.Namespace) -> int:
 
     out = _out_dir(args, "pani2_refit")
     fs = _fit_settings(args)
-    points, meta, origin = _load_points(args)
+    points, meta, origin = _load_points(
+        args, need_geometries=(fs.design_mode == "shared")
+    )
     _print(args, f"{PROG} {_version()}  --  refit from {origin}")
     _print(args, f"  {len(points)} stored point(s), "
                  f"{sum(1 for p in points if p.ok)} usable")
@@ -1391,12 +1393,21 @@ def _specs_and_instances_from_meta(meta, dihedrals, labels, idivf: int):
     return specs, instances
 
 
-def _load_points(args: argparse.Namespace):
-    """Load SamplePoints from a store, an NPZ or a ground-truth grid."""
+def _load_points(args: argparse.Namespace, *, need_geometries: bool = False):
+    """Load SamplePoints from a store, an NPZ or a ground-truth grid.
+
+    ``need_geometries`` keeps ``geom_ref``/``geom_mm``.  A ``shared``-mode
+    refit wants them: they are what lets
+    ``fitting.build_fit_data`` re-measure **every** torsion instance from its
+    own atom indices and so verify the whole position-keyed
+    ``angles_instances`` dict instead of only the driven entries.  Without
+    them a permutation of the non-driven instances is undetectable, and on
+    1-butanol that is worth 24 kcal/mol of true error (DESIGN 5.2).
+    """
     if getattr(args, "store", None):
         from .store import PointStore
 
-        store = PointStore.open(args.store, load_geometries=False)
+        store = PointStore.open(args.store, load_geometries=bool(need_geometries))
         try:
             return list(store.points), dict(store.meta), f"store {args.store}"
         finally:
