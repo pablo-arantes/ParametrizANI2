@@ -1,0 +1,914 @@
+{
+  "predictability": {
+    "basis_columns_additive": 31,
+    "basis_columns_with_cross": null,
+    "columns": [
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 1,
+        "r2_additive": 0.9999999936478864,
+        "residual_rms_additive": 5.612825743720748e-05,
+        "sd": 0.7042428245114691
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 1,
+        "r2_additive": 0.9999999940533947,
+        "residual_rms_additive": 5.474696201439325e-05,
+        "sd": 0.7099462459531755
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 2,
+        "r2_additive": 0.9999999728275724,
+        "residual_rms_additive": 0.00011667477813401024,
+        "sd": 0.7078035935699264
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 2,
+        "r2_additive": 0.9999999779870687,
+        "residual_rms_additive": 0.00010480141663618112,
+        "sd": 0.7063634426302248
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 3,
+        "r2_additive": 0.999999944528078,
+        "residual_rms_additive": 0.00016657787143061766,
+        "sd": 0.7072626137453749
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 3,
+        "r2_additive": 0.9999999447857265,
+        "residual_rms_additive": 0.00016611150259820804,
+        "sd": 0.7069261153627782
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 4,
+        "r2_additive": 0.9999999098563613,
+        "residual_rms_additive": 0.00021227058763044796,
+        "sd": 0.7070046658844488
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 4,
+        "r2_additive": 0.9999998933201448,
+        "residual_rms_additive": 0.00023098671241945646,
+        "sd": 0.707205759588833
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 6,
+        "r2_additive": 0.9999997761164344,
+        "residual_rms_additive": 0.00033452368073732137,
+        "sd": 0.7069940506203886
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 6,
+        "r2_additive": 0.9999997806946732,
+        "residual_rms_additive": 0.0003311911322261196,
+        "sd": 0.7072193090146549
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 1,
+        "r2_additive": 0.9999999956111312,
+        "residual_rms_additive": 4.646804677938618e-05,
+        "sd": 0.7014199556320181
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 1,
+        "r2_additive": 0.999999995292788,
+        "residual_rms_additive": 4.889864780538323e-05,
+        "sd": 0.7127134797212927
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 2,
+        "r2_additive": 0.9999999800755809,
+        "residual_rms_additive": 9.971215436455557e-05,
+        "sd": 0.706407441105102
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 2,
+        "r2_additive": 0.9999999836007663,
+        "residual_rms_additive": 9.061827138380183e-05,
+        "sd": 0.7076263481703678
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 3,
+        "r2_additive": 0.9999999571658678,
+        "residual_rms_additive": 0.00014636735434055332,
+        "sd": 0.7072113731637913
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 3,
+        "r2_additive": 0.9999999611314878,
+        "residual_rms_additive": 0.0001393652837956128,
+        "sd": 0.7068961966625461
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 4,
+        "r2_additive": 0.9999999316612374,
+        "residual_rms_additive": 0.00018487290181361143,
+        "sd": 0.7071958484386852
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 4,
+        "r2_additive": 0.9999999230423465,
+        "residual_rms_additive": 0.00019613507132983847,
+        "sd": 0.7070161742828168
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 6,
+        "r2_additive": 0.9999998289493474,
+        "residual_rms_additive": 0.00029240996848234763,
+        "sd": 0.7070169182639026
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-ss-ss-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 6,
+        "r2_additive": 0.9999998435561965,
+        "residual_rms_additive": 0.0002797172259932717,
+        "sd": 0.7071963810977083
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 1,
+        "r2_additive": 0.9997501859052018,
+        "residual_rms_additive": 0.011605150300202254,
+        "sd": 0.7342472022642965
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 1,
+        "r2_additive": 0.9997185683062924,
+        "residual_rms_additive": 0.012287201863138243,
+        "sd": 0.7324306182042138
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 2,
+        "r2_additive": 0.9982069112591404,
+        "residual_rms_additive": 0.027798966587559315,
+        "sd": 0.6564894629118128
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 2,
+        "r2_additive": 0.9980158126149375,
+        "residual_rms_additive": 0.029045623218727137,
+        "sd": 0.652062699024707
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 3,
+        "r2_additive": 0.9979379021151151,
+        "residual_rms_additive": 0.06405700957852353,
+        "sd": 1.41062644699438
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 3,
+        "r2_additive": 0.9978139447389152,
+        "residual_rms_additive": 0.06592352819728842,
+        "sd": 1.409970007092746
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 4,
+        "r2_additive": 0.994295531796463,
+        "residual_rms_additive": 0.06121200196230181,
+        "sd": 0.8104551785999317
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 4,
+        "r2_additive": 0.9944622784957426,
+        "residual_rms_additive": 0.060336992686028254,
+        "sd": 0.8108081487887117
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 6,
+        "r2_additive": 0.9899204550525523,
+        "residual_rms_additive": 0.14037597292075546,
+        "sd": 1.3982097183012017
+      },
+      {
+        "is_driven_key": false,
+        "key": "h1-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 6,
+        "r2_additive": 0.9896649408001034,
+        "residual_rms_additive": 0.14227127674362874,
+        "sd": 1.3994608210412975
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 1,
+        "r2_additive": 0.9998360856625984,
+        "residual_rms_additive": 0.009148716870314974,
+        "sd": 0.7145814141191192
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 1,
+        "r2_additive": 0.9997916275814711,
+        "residual_rms_additive": 0.010368532383231512,
+        "sd": 0.7182856202656676
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 2,
+        "r2_additive": 0.9987193526849298,
+        "residual_rms_additive": 0.024658435746871467,
+        "sd": 0.6890500224513776
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 2,
+        "r2_additive": 0.9985529514179088,
+        "residual_rms_additive": 0.026178519784507304,
+        "sd": 0.6881823508941157
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 3,
+        "r2_additive": 0.9987000636777216,
+        "residual_rms_additive": 0.050915528612948104,
+        "sd": 1.4121772722919748
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 3,
+        "r2_additive": 0.9986587891597888,
+        "residual_rms_additive": 0.05180120518028493,
+        "sd": 1.4144621693474386
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 4,
+        "r2_additive": 0.9950495513840552,
+        "residual_rms_additive": 0.052449442260967837,
+        "sd": 0.7454501317177125
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 4,
+        "r2_additive": 0.9951163243596923,
+        "residual_rms_additive": 0.05198747307110949,
+        "sd": 0.743918403354053
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "cos",
+        "periodicity": 6,
+        "r2_additive": 0.9937445879912127,
+        "residual_rms_additive": 0.1117507927785066,
+        "sd": 1.4129365284193716
+      },
+      {
+        "is_driven_key": false,
+        "key": "h2-c3-ss-ss",
+        "n_driven_instances": 0,
+        "n_instances": 2,
+        "part": "sin",
+        "periodicity": 6,
+        "r2_additive": 0.9935049937703186,
+        "residual_rms_additive": 0.11354346736587,
+        "sd": 1.4088746876318536
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 1,
+        "r2_additive": 0.9999999948845378,
+        "residual_rms_additive": 5.043278903755719e-05,
+        "sd": 0.7051322008012698
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 1,
+        "r2_additive": 0.9999999950266112,
+        "residual_rms_additive": 5.000544454308844e-05,
+        "sd": 0.7090732241217663
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 2,
+        "r2_additive": 0.999999979151304,
+        "residual_rms_additive": 0.00010211190499904475,
+        "sd": 0.7071913339798656
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 2,
+        "r2_additive": 0.9999999804836711,
+        "residual_rms_additive": 9.876854356167592e-05,
+        "sd": 0.7070002797426412
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 3,
+        "r2_additive": 0.9999999512775423,
+        "residual_rms_additive": 0.0001560169623201316,
+        "sd": 0.7068173868437848
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 3,
+        "r2_additive": 0.9999999579613358,
+        "residual_rms_additive": 0.00014503605709675788,
+        "sd": 0.7073779706078591
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 4,
+        "r2_additive": 0.9999999235505288,
+        "residual_rms_additive": 0.00019559144814527838,
+        "sd": 0.7073960318741885
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 4,
+        "r2_additive": 0.9999999148327217,
+        "residual_rms_additive": 0.00020627356772350675,
+        "sd": 0.7068173408195374
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 6,
+        "r2_additive": 0.9999998080732972,
+        "residual_rms_additive": 0.0003100128237711685,
+        "sd": 0.7076393220782385
+      },
+      {
+        "is_driven_key": true,
+        "key": "oh-c3-ss-ss",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 6,
+        "r2_additive": 0.9999998291155554,
+        "residual_rms_additive": 0.0002920845349727008,
+        "sd": 0.7065734221178211
+      }
+    ],
+    "d": 3,
+    "molecule": "ccssco",
+    "n_constant_columns": 0,
+    "n_instances": 7,
+    "n_live_columns": 50,
+    "n_nodes_used": 5832,
+    "n_parameter_sets": 5,
+    "periodicities": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "r2_all": {
+      "max": 0.9999999956111312,
+      "median": 0.999999836335876,
+      "median_with_cross": null,
+      "min": 0.9896649408001034,
+      "min_with_cross": null,
+      "n": 50,
+      "n_above_0.99": 48,
+      "n_below_0.9": 0
+    },
+    "r2_driven_keys": {
+      "max": 0.9999999956111312,
+      "median": 0.9999999542217051,
+      "median_with_cross": null,
+      "min": 0.9999997761164344,
+      "min_with_cross": null,
+      "n": 30,
+      "n_above_0.99": 30,
+      "n_below_0.9": 0
+    },
+    "r2_nondriven_keys": {
+      "max": 0.9998360856625984,
+      "median": 0.9979768573650263,
+      "median_with_cross": null,
+      "min": 0.9896649408001034,
+      "min_with_cross": null,
+      "n": 20,
+      "n_above_0.99": 18,
+      "n_below_0.9": 0
+    }
+  },
+  "surrogate": [
+    {
+      "basis_columns": 31,
+      "correction_sd": 3.15225049070316,
+      "d": 3,
+      "floor_shared": 1.500640061381903,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "ccssco",
+      "n_nodes": 5832,
+      "n_terms_in_fit": 20,
+      "n_test_nodes": 5432,
+      "n_train_nodes": 400,
+      "seed": 0,
+      "surrogate_error_max_all_nodes": 5.735813403640691,
+      "surrogate_error_max_out_of_sample": 5.732849850137654,
+      "surrogate_error_rms_all_nodes": 0.9318654221535037,
+      "surrogate_error_rms_out_of_sample": 0.9352755580490109,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.07003121365334947,
+          "sd": 1.409970007092746
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.06777447246202609,
+          "sd": 1.41062644699438
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06388029434296702,
+          "sd": 0.8104551785999317
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06380351835284141,
+          "sd": 0.8108081487887117
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.05595650452498106,
+          "sd": 0.7454501317177125
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.05402368919963656,
+          "sd": 1.4121772722919748
+        }
+      ]
+    },
+    {
+      "basis_columns": 31,
+      "correction_sd": 3.15225049070316,
+      "d": 3,
+      "floor_shared": 1.500640061381903,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "ccssco",
+      "n_nodes": 5832,
+      "n_terms_in_fit": 20,
+      "n_test_nodes": 5432,
+      "n_train_nodes": 400,
+      "seed": 1,
+      "surrogate_error_max_all_nodes": 5.7092247757667565,
+      "surrogate_error_max_out_of_sample": 5.71254081111158,
+      "surrogate_error_rms_all_nodes": 0.9549039537502058,
+      "surrogate_error_rms_out_of_sample": 0.9552724263069317,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.06823882755174232,
+          "sd": 1.409970007092746
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.06560044481577121,
+          "sd": 1.41062644699438
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06375317327260507,
+          "sd": 0.8104551785999317
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06230334416327856,
+          "sd": 0.8108081487887117
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.05521881983856446,
+          "sd": 0.7454501317177125
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.05427072106326301,
+          "sd": 0.743918403354053
+        }
+      ]
+    },
+    {
+      "basis_columns": 31,
+      "correction_sd": 3.15225049070316,
+      "d": 3,
+      "floor_shared": 1.500640061381903,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "ccssco",
+      "n_nodes": 5832,
+      "n_terms_in_fit": 20,
+      "n_test_nodes": 5432,
+      "n_train_nodes": 400,
+      "seed": 2,
+      "surrogate_error_max_all_nodes": 5.211893581529807,
+      "surrogate_error_max_out_of_sample": 5.211208848272861,
+      "surrogate_error_rms_all_nodes": 0.9334481370942056,
+      "surrogate_error_rms_out_of_sample": 0.9364720496135792,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.06881619710308245,
+          "sd": 1.409970007092746
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06651276751592768,
+          "sd": 0.8104551785999317
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.0656550991362051,
+          "sd": 1.41062644699438
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06243105422635077,
+          "sd": 0.8108081487887117
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.055834882329006116,
+          "sd": 1.4144621693474386
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.05512432746239028,
+          "sd": 0.7454501317177125
+        }
+      ]
+    },
+    {
+      "basis_columns": 31,
+      "correction_sd": 3.15225049070316,
+      "d": 3,
+      "floor_shared": 1.500640061381903,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "ccssco",
+      "n_nodes": 5832,
+      "n_terms_in_fit": 20,
+      "n_test_nodes": 5432,
+      "n_train_nodes": 400,
+      "seed": 3,
+      "surrogate_error_max_all_nodes": 5.374912831021447,
+      "surrogate_error_max_out_of_sample": 5.370415068968157,
+      "surrogate_error_rms_all_nodes": 0.934223387130921,
+      "surrogate_error_rms_out_of_sample": 0.9366462535945412,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.07024501656321075,
+          "sd": 1.409970007092746
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.06772399423572138,
+          "sd": 1.41062644699438
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06397912401578615,
+          "sd": 0.8104551785999317
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06337113700053633,
+          "sd": 0.8108081487887117
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.05529408803215484,
+          "sd": 0.7454501317177125
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.05406969227610821,
+          "sd": 0.743918403354053
+        }
+      ]
+    },
+    {
+      "basis_columns": 31,
+      "correction_sd": 3.15225049070316,
+      "d": 3,
+      "floor_shared": 1.500640061381903,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "ccssco",
+      "n_nodes": 5832,
+      "n_terms_in_fit": 20,
+      "n_test_nodes": 5432,
+      "n_train_nodes": 400,
+      "seed": 4,
+      "surrogate_error_max_all_nodes": 5.639352977636804,
+      "surrogate_error_max_out_of_sample": 5.641141469239926,
+      "surrogate_error_rms_all_nodes": 0.9302073591272441,
+      "surrogate_error_rms_out_of_sample": 0.9341119767124538,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.06753933813182343,
+          "sd": 1.409970007092746
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.0665115844700177,
+          "sd": 1.41062644699438
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06375874686414904,
+          "sd": 0.8104551785999317
+        },
+        {
+          "key": "h1-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.06286462919203134,
+          "sd": 0.8108081487887117
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.05431459989693799,
+          "sd": 0.743918403354053
+        },
+        {
+          "key": "h2-c3-ss-ss",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.05358073519214336,
+          "sd": 0.7454501317177125
+        }
+      ]
+    }
+  ]
+}

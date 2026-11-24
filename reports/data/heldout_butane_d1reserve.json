@@ -1,0 +1,1627 @@
+{
+  "arms": {
+    "corr_change/nominal": {
+      "best_rmse_full_seen": {
+        "max": 0.05841254416897178,
+        "mean": 0.030272788467095062,
+        "median": 0.027238697061225624,
+        "min": 0.02669162239939069,
+        "n": 20,
+        "q1": 0.02669162239939094,
+        "q3": 0.02892845395596113,
+        "sd": 0.008288838836963325
+      },
+      "first_eligible_n": {
+        "n": 0
+      },
+      "floor": 0.02669162239939097,
+      "gap_at_stop": {
+        "max": 0.03237886491424467,
+        "mean": 0.0049100135091512615,
+        "median": 0.0010678390617585055,
+        "min": -2.8102520310824275e-16,
+        "n": 17,
+        "q1": 9.165651738013772e-05,
+        "q3": 0.003216165631967513,
+        "sd": 0.010229674215022876
+      },
+      "n_fired": 17,
+      "n_free_params": 11,
+      "n_runs": 20,
+      "n_stopped_at_first_eligible": 0,
+      "reach_n": {
+        "max": 12.0,
+        "mean": 8.0,
+        "median": 7.5,
+        "min": 6.0,
+        "n": 20,
+        "q1": 7.0,
+        "q3": 9.0,
+        "sd": 1.5894388284780525
+      },
+      "reach_n_per_param": {
+        "max": 1.0909090909090908,
+        "mean": 0.7272727272727273,
+        "median": 0.6818181818181819,
+        "min": 0.5454545454545454,
+        "n": 20,
+        "q1": 0.6363636363636364,
+        "q3": 0.8181818181818182,
+        "sd": 0.14449443895255024
+      },
+      "rmse_full_at_stop": {
+        "max": 0.05907048731363564,
+        "mean": 0.03160163590854223,
+        "median": 0.027759461461149475,
+        "min": 0.02669162239939069,
+        "n": 17,
+        "q1": 0.026783278916771108,
+        "q3": 0.029907788031358483,
+        "sd": 0.010229674215022876
+      },
+      "shared_shadow_at_stop": {
+        "max": 0.10057353674542589,
+        "mean": 0.026179606363550736,
+        "median": 0.019531561219617726,
+        "min": 0.013918749606430287,
+        "n": 17,
+        "q1": 0.018631017261326772,
+        "q3": 0.020946511609845387,
+        "sd": 0.021927327411543445
+      },
+      "shared_shadow_gap_at_stop": {
+        "max": 0.09142089145081844,
+        "mean": 0.017026961068943282,
+        "median": 0.010378915925010276,
+        "min": 0.004766104311822837,
+        "n": 17,
+        "q1": 0.009478371966719322,
+        "q3": 0.011793866315237937,
+        "sd": 0.021927327411543445
+      },
+      "stop_n": {
+        "max": 36.0,
+        "mean": 30.823529411764707,
+        "median": 31.0,
+        "min": 17.0,
+        "n": 17,
+        "q1": 28.0,
+        "q3": 34.0,
+        "sd": 4.8892138186732925
+      },
+      "stop_n_per_param": {
+        "max": 3.272727272727273,
+        "mean": 2.8021390374331547,
+        "median": 2.8181818181818183,
+        "min": 1.5454545454545454,
+        "n": 17,
+        "q1": 2.5454545454545454,
+        "q3": 3.090909090909091,
+        "sd": 0.44447398351575396
+      }
+    },
+    "heldout/nominal": {
+      "best_rmse_full_seen": {
+        "max": 0.04862019606847327,
+        "mean": 0.03424072076809419,
+        "median": 0.030666834122370874,
+        "min": 0.027067681364136214,
+        "n": 20,
+        "q1": 0.028115620251469572,
+        "q3": 0.04263358355394378,
+        "sd": 0.00764556677764859
+      },
+      "first_eligible_n": {
+        "max": 30.0,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "n": 20,
+        "q1": 30.0,
+        "q3": 30.0,
+        "sd": 0.0
+      },
+      "floor": 0.02669162239939097,
+      "gap_at_stop": {
+        "max": 0.04756595227236362,
+        "mean": 0.0131401359458169,
+        "median": 0.008259344260166633,
+        "min": 0.0007830189029173519,
+        "n": 19,
+        "q1": 0.0029952933736512866,
+        "q3": 0.017254933845644676,
+        "sd": 0.013438504962371445
+      },
+      "n_fired": 19,
+      "n_free_params": 11,
+      "n_runs": 20,
+      "n_stopped_at_first_eligible": 8,
+      "reach_n": {
+        "max": 16.0,
+        "mean": 9.4,
+        "median": 8.5,
+        "min": 6.0,
+        "n": 20,
+        "q1": 8.0,
+        "q3": 11.0,
+        "sd": 2.500526260399472
+      },
+      "reach_n_per_param": {
+        "max": 1.4545454545454546,
+        "mean": 0.8545454545454545,
+        "median": 0.7727272727272727,
+        "min": 0.5454545454545454,
+        "n": 20,
+        "q1": 0.7272727272727273,
+        "q3": 1.0,
+        "sd": 0.22732056912722476
+      },
+      "rmse_full_at_stop": {
+        "max": 0.07425757467175459,
+        "mean": 0.03983175834520787,
+        "median": 0.0349509666595576,
+        "min": 0.027474641302308322,
+        "n": 19,
+        "q1": 0.029686915773042256,
+        "q3": 0.04394655624503564,
+        "sd": 0.013438504962371445
+      },
+      "shared_shadow_at_stop": {
+        "n": 0
+      },
+      "shared_shadow_gap_at_stop": {
+        "n": 0
+      },
+      "stop_n": {
+        "max": 34.0,
+        "mean": 31.31578947368421,
+        "median": 31.0,
+        "min": 30.0,
+        "n": 19,
+        "q1": 30.0,
+        "q3": 32.0,
+        "sd": 1.335524515310053
+      },
+      "stop_n_per_param": {
+        "max": 3.090909090909091,
+        "mean": 2.8468899521531097,
+        "median": 2.8181818181818183,
+        "min": 2.727272727272727,
+        "n": 19,
+        "q1": 2.727272727272727,
+        "q3": 2.909090909090909,
+        "sd": 0.12141131957364126
+      }
+    },
+    "heldout/shared": {
+      "best_rmse_full_seen": {
+        "max": 0.02404658263989161,
+        "mean": 0.02040357927227576,
+        "median": 0.020815511614966458,
+        "min": 0.01571173707719347,
+        "n": 20,
+        "q1": 0.019067167351570123,
+        "q3": 0.022106310193105383,
+        "sd": 0.002664485146025813
+      },
+      "first_eligible_n": {
+        "max": 30.0,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "n": 20,
+        "q1": 30.0,
+        "q3": 30.0,
+        "sd": 0.0
+      },
+      "floor": 0.00915264529460745,
+      "gap_at_stop": {
+        "max": 0.06769485229309112,
+        "mean": 0.01839139079670932,
+        "median": 0.014893937345284158,
+        "min": 0.008130315333021821,
+        "n": 19,
+        "q1": 0.011692417433836548,
+        "q3": 0.018200201154499877,
+        "sd": 0.013305537167524122
+      },
+      "n_fired": 19,
+      "n_free_params": 31,
+      "n_runs": 20,
+      "n_stopped_at_first_eligible": 8,
+      "reach_n": {
+        "max": 14.0,
+        "mean": 8.15,
+        "median": 7.0,
+        "min": 6.0,
+        "n": 20,
+        "q1": 6.0,
+        "q3": 9.5,
+        "sd": 2.7003898354048617
+      },
+      "reach_n_per_param": {
+        "max": 0.45161290322580644,
+        "mean": 0.26290322580645153,
+        "median": 0.22580645161290322,
+        "min": 0.1935483870967742,
+        "n": 20,
+        "q1": 0.1935483870967742,
+        "q3": 0.3064516129032258,
+        "sd": 0.08710934952918908
+      },
+      "rmse_full_at_stop": {
+        "max": 0.07684749758769857,
+        "mean": 0.02754403609131677,
+        "median": 0.02404658263989161,
+        "min": 0.01728296062762927,
+        "n": 19,
+        "q1": 0.020845062728443997,
+        "q3": 0.027352846449107328,
+        "sd": 0.013305537167524122
+      },
+      "shared_shadow_at_stop": {
+        "n": 0
+      },
+      "shared_shadow_gap_at_stop": {
+        "n": 0
+      },
+      "stop_n": {
+        "max": 36.0,
+        "mean": 31.57894736842105,
+        "median": 31.0,
+        "min": 30.0,
+        "n": 19,
+        "q1": 30.0,
+        "q3": 32.5,
+        "sd": 1.7737527534606834
+      },
+      "stop_n_per_param": {
+        "max": 1.1612903225806452,
+        "mean": 1.0186757215619695,
+        "median": 1.0,
+        "min": 0.967741935483871,
+        "n": 19,
+        "q1": 0.967741935483871,
+        "q3": 1.0483870967741935,
+        "sd": 0.05721783075679623
+      }
+    }
+  },
+  "batch": 1,
+  "cv_tol": 0.0001,
+  "d": 1,
+  "estimator": {
+    "nominal": [
+      {
+        "bias_centred": -0.007002492164153241,
+        "bias_train_offset": 0.02368947172221039,
+        "corr": 0.70555145549679,
+        "h_range": [
+          2,
+          5
+        ],
+        "n": 451,
+        "sd_centred": 0.046232102970135504,
+        "sd_train_offset": 0.05946563824374676
+      }
+    ],
+    "shared": [
+      {
+        "bias_centred": -0.0056610973820483,
+        "bias_train_offset": 0.0254003993050408,
+        "corr": 0.7679440690930083,
+        "h_range": [
+          2,
+          5
+        ],
+        "n": 456,
+        "sd_centred": 0.057790088913102534,
+        "sd_train_offset": 0.07112276266434615
+      }
+    ]
+  },
+  "floor_nominal": 0.02669162239939097,
+  "floor_shared": 0.00915264529460745,
+  "gaff2": 0.06925761867867741,
+  "heldout_settings": {
+    "assignment": "systematic",
+    "fraction_realised": 0.2,
+    "fraction_requested": 0.2,
+    "max_heldout": 5,
+    "min_heldout": 5,
+    "offset": "train",
+    "period": 5,
+    "phase": 4,
+    "seed": 0,
+    "tol_kcal": 0.01,
+    "window": 5
+  },
+  "molecule": "butane",
+  "n_max": 36,
+  "n_min_fit": 6,
+  "n_sampled": 36,
+  "runs": 20,
+  "runs_raw": [
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.0005563038489513859,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "rmse_full_at_stop": 0.027247926248342356,
+          "shared_shadow_at_stop": 0.018916898762383137,
+          "shared_shadow_gap_at_stop": 0.009764253467775687,
+          "stop_n": 33
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.013941798092371331,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "reach_n_train": 7,
+          "rmse_full_at_stop": 0.0406334204917623,
+          "stop_n": 33,
+          "stop_n_heldout": 5,
+          "stop_n_train": 28
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.01071743213090168,
+          "n_free_params": 31,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.01987007742550913,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 0,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.003216165631967513,
+          "n_free_params": 11,
+          "reach_n": 9,
+          "rmse_full_at_stop": 0.029907788031358483,
+          "shared_shadow_at_stop": 0.019208765943185244,
+          "shared_shadow_gap_at_stop": 0.010056120648577794,
+          "stop_n": 28
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.00463911302919727,
+          "n_free_params": 11,
+          "reach_n": 9,
+          "reach_n_train": 8,
+          "rmse_full_at_stop": 0.03133073542858824,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.008337080667180523,
+          "n_free_params": 31,
+          "reach_n": 14,
+          "reach_n_train": 12,
+          "rmse_full_at_stop": 0.017489725961787973,
+          "stop_n": 36,
+          "stop_n_heldout": 5,
+          "stop_n_train": 31
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 1,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": null,
+          "n_free_params": 11,
+          "reach_n": 6,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.004042068231840987,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "reach_n_train": 7,
+          "rmse_full_at_stop": 0.030733690631231957,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.015583843275871773,
+          "n_free_params": 31,
+          "reach_n": 12,
+          "reach_n_train": 10,
+          "rmse_full_at_stop": 0.024736488570479224,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 2,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.00034611190993915145,
+          "n_free_params": 11,
+          "reach_n": 10,
+          "rmse_full_at_stop": 0.02703773430933012,
+          "shared_shadow_at_stop": 0.022512913283152386,
+          "shared_shadow_gap_at_stop": 0.013360267988544935,
+          "stop_n": 34
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.003796062304661226,
+          "n_free_params": 11,
+          "reach_n": 9,
+          "reach_n_train": 8,
+          "rmse_full_at_stop": 0.030487684704052196,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.027501904048957075,
+          "n_free_params": 31,
+          "reach_n": 6,
+          "reach_n_train": 5,
+          "rmse_full_at_stop": 0.036654549343564526,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 3,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": -3.122502256758253e-17,
+          "n_free_params": 11,
+          "reach_n": 11,
+          "rmse_full_at_stop": 0.02669162239939094,
+          "shared_shadow_at_stop": 0.01686248867332652,
+          "shared_shadow_gap_at_stop": 0.007709843378719071,
+          "stop_n": 36
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.0013040543756533962,
+          "n_free_params": 11,
+          "reach_n": 12,
+          "reach_n_train": 10,
+          "rmse_full_at_stop": 0.027995676775044366,
+          "stop_n": 33,
+          "stop_n_heldout": 5,
+          "stop_n_train": 28
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.015317110750890244,
+          "n_free_params": 31,
+          "reach_n": 11,
+          "reach_n_train": 9,
+          "rmse_full_at_stop": 0.024469756045497695,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 4,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.003305389810513249,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "rmse_full_at_stop": 0.02999701220990422,
+          "shared_shadow_at_stop": 0.019670303511257477,
+          "shared_shadow_gap_at_stop": 0.010517658216650027,
+          "stop_n": 31
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.001487729754270039,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.02817935215366101,
+          "stop_n": 33,
+          "stop_n_heldout": 5,
+          "stop_n_train": 28
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.02004216544899052,
+          "n_free_params": 31,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.02919481074359797,
+          "stop_n": 31,
+          "stop_n_heldout": 5,
+          "stop_n_train": 26
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 5,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.0008138779540323195,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "rmse_full_at_stop": 0.02750550035342329,
+          "shared_shadow_at_stop": 0.019593309035127987,
+          "shared_shadow_gap_at_stop": 0.010440663740520537,
+          "stop_n": 28
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.0007830189029173519,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "reach_n_train": 7,
+          "rmse_full_at_stop": 0.027474641302308322,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.011041334322895346,
+          "n_free_params": 31,
+          "reach_n": 6,
+          "reach_n_train": 5,
+          "rmse_full_at_stop": 0.020193979617502796,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 6,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.0012861298869140773,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "rmse_full_at_stop": 0.027977752286305047,
+          "shared_shadow_at_stop": 0.020946511609845387,
+          "shared_shadow_gap_at_stop": 0.011793866315237937,
+          "stop_n": 29
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": null,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "reach_n_train": 7,
+          "rmse_full_at_stop": null,
+          "stop_n": null,
+          "stop_n_heldout": null,
+          "stop_n_train": null
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.015741313479523854,
+          "n_free_params": 31,
+          "reach_n": 11,
+          "reach_n_train": 9,
+          "rmse_full_at_stop": 0.024893958774131305,
+          "stop_n": 33,
+          "stop_n_heldout": 5,
+          "stop_n_train": 28
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 7,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": -4.163336342344337e-17,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "rmse_full_at_stop": 0.026691622399390928,
+          "shared_shadow_at_stop": 0.015465147655957287,
+          "shared_shadow_gap_at_stop": 0.0063125023613498366,
+          "stop_n": 36
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.016812591540329595,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.043504213939720565,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.014893937345284158,
+          "n_free_params": 31,
+          "reach_n": 6,
+          "reach_n_train": 5,
+          "rmse_full_at_stop": 0.02404658263989161,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 8,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": null,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.017697276150959756,
+          "n_free_params": 11,
+          "reach_n": 12,
+          "reach_n_train": 10,
+          "rmse_full_at_stop": 0.044388898550350726,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 6,
+          "reach_n_train": 5,
+          "rmse_full_at_stop": null,
+          "stop_n": null,
+          "stop_n_heldout": null,
+          "stop_n_train": null
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 9,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.002633486650259694,
+          "n_free_params": 11,
+          "reach_n": 9,
+          "rmse_full_at_stop": 0.029325109049650664,
+          "shared_shadow_at_stop": 0.013918749606430287,
+          "shared_shadow_gap_at_stop": 0.004766104311822837,
+          "stop_n": 30
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.008259344260166633,
+          "n_free_params": 11,
+          "reach_n": 11,
+          "reach_n_train": 9,
+          "rmse_full_at_stop": 0.0349509666595576,
+          "stop_n": 31,
+          "stop_n_heldout": 5,
+          "stop_n_train": 26
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.012669123102547388,
+          "n_free_params": 31,
+          "reach_n": 6,
+          "reach_n_train": 5,
+          "rmse_full_at_stop": 0.02182176839715484,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 10,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 9.165651738013772e-05,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "rmse_full_at_stop": 0.026783278916771108,
+          "shared_shadow_at_stop": 0.018949168499178985,
+          "shared_shadow_gap_at_stop": 0.009796523204571535,
+          "stop_n": 34
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.01641774018391376,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "reach_n_train": 7,
+          "rmse_full_at_stop": 0.04310936258330473,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.06769485229309112,
+          "n_free_params": 31,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.07684749758769857,
+          "stop_n": 31,
+          "stop_n_heldout": 5,
+          "stop_n_train": 26
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 11,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.03130902087276892,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "rmse_full_at_stop": 0.05800064327215989,
+          "shared_shadow_at_stop": 0.061833104477978136,
+          "shared_shadow_gap_at_stop": 0.052680459183370686,
+          "stop_n": 27
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.03217497528866252,
+          "n_free_params": 11,
+          "reach_n": 11,
+          "reach_n_train": 9,
+          "rmse_full_at_stop": 0.05886659768805349,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.008130315333021821,
+          "n_free_params": 31,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.01728296062762927,
+          "stop_n": 34,
+          "stop_n_heldout": 5,
+          "stop_n_train": 29
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 12,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.0010678390617585055,
+          "n_free_params": 11,
+          "reach_n": 12,
+          "rmse_full_at_stop": 0.027759461461149475,
+          "shared_shadow_at_stop": 0.019531561219617726,
+          "shared_shadow_gap_at_stop": 0.010378915925010276,
+          "stop_n": 32
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.04756595227236362,
+          "n_free_params": 11,
+          "reach_n": 11,
+          "reach_n_train": 9,
+          "rmse_full_at_stop": 0.07425757467175459,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.012343500544777751,
+          "n_free_params": 31,
+          "reach_n": 6,
+          "reach_n_train": 5,
+          "rmse_full_at_stop": 0.0214961458393852,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 13,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": -2.8102520310824275e-16,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "rmse_full_at_stop": 0.02669162239939069,
+          "shared_shadow_at_stop": 0.018631017261326772,
+          "shared_shadow_gap_at_stop": 0.009478371966719322,
+          "stop_n": 36
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.005943431503105397,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.032635053902496367,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.016358236860009232,
+          "n_free_params": 31,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.025510882154616683,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 14,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.004358388774721528,
+          "n_free_params": 11,
+          "reach_n": 9,
+          "rmse_full_at_stop": 0.031050011174112498,
+          "shared_shadow_at_stop": 0.022353377541176077,
+          "shared_shadow_gap_at_stop": 0.013200732246568626,
+          "stop_n": 26
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.020003978770665287,
+          "n_free_params": 11,
+          "reach_n": 9,
+          "reach_n_train": 8,
+          "rmse_full_at_stop": 0.04669560117005626,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.025439641246733785,
+          "n_free_params": 31,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.034592286541341236,
+          "stop_n": 33,
+          "stop_n_heldout": 5,
+          "stop_n_train": 28
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 15,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.03237886491424467,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "rmse_full_at_stop": 0.05907048731363564,
+          "shared_shadow_at_stop": 0.10057353674542589,
+          "shared_shadow_gap_at_stop": 0.09142089145081844,
+          "stop_n": 17
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.03755775533044697,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "reach_n_train": 7,
+          "rmse_full_at_stop": 0.06424937772983794,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.028369192629434117,
+          "n_free_params": 31,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.03752183792404157,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 16,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.0021069938221205536,
+          "n_free_params": 11,
+          "reach_n": 8,
+          "rmse_full_at_stop": 0.028798616221511524,
+          "shared_shadow_at_stop": 0.016180542079854122,
+          "shared_shadow_gap_at_stop": 0.007027896785246672,
+          "stop_n": 31
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.002194524442641347,
+          "n_free_params": 11,
+          "reach_n": 16,
+          "reach_n_train": 13,
+          "rmse_full_at_stop": 0.028886146842032317,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.01463828114969019,
+          "n_free_params": 31,
+          "reach_n": 9,
+          "reach_n_train": 8,
+          "rmse_full_at_stop": 0.02379092644429764,
+          "stop_n": 30,
+          "stop_n_heldout": 5,
+          "stop_n_train": 25
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 17,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 1.0061396160665481e-16,
+          "n_free_params": 11,
+          "reach_n": 6,
+          "rmse_full_at_stop": 0.02669162239939107,
+          "shared_shadow_at_stop": 0.019905912275139045,
+          "shared_shadow_gap_at_stop": 0.010753266980531594,
+          "stop_n": 36
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.001011215401932445,
+          "n_free_params": 11,
+          "reach_n": 6,
+          "reach_n_train": 5,
+          "rmse_full_at_stop": 0.027702837801323415,
+          "stop_n": 34,
+          "stop_n_heldout": 5,
+          "stop_n_train": 29
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.010993833981302308,
+          "n_free_params": 31,
+          "reach_n": 7,
+          "reach_n_train": 6,
+          "rmse_full_at_stop": 0.02014647927590976,
+          "stop_n": 34,
+          "stop_n_heldout": 5,
+          "stop_n_train": 29
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 18,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": null,
+          "n_free_params": 11,
+          "reach_n": 7,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 30,
+          "floor": 0.02669162239939097,
+          "gap_at_stop": 0.014029953134422159,
+          "n_free_params": 11,
+          "reach_n": 13,
+          "reach_n_train": 11,
+          "rmse_full_at_stop": 0.04072157553381313,
+          "stop_n": 31,
+          "stop_n_heldout": 5,
+          "stop_n_train": 26
+        },
+        "heldout/shared": {
+          "first_eligible_n": 30,
+          "floor": 0.00915264529460745,
+          "gap_at_stop": 0.013623326526374196,
+          "n_free_params": 31,
+          "reach_n": 14,
+          "reach_n_train": 12,
+          "rmse_full_at_stop": 0.022775971820981646,
+          "stop_n": 32,
+          "stop_n_heldout": 5,
+          "stop_n_train": 27
+        }
+      },
+      "batch": 1,
+      "cv_tol": 0.0001,
+      "d": 1,
+      "floor_nominal": 0.02669162239939097,
+      "floor_shared": 0.00915264529460745,
+      "gaff2": 0.06925761867867741,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.2,
+        "fraction_requested": 0.2,
+        "max_heldout": 5,
+        "min_heldout": 5,
+        "offset": "train",
+        "period": 5,
+        "phase": 4,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 5
+      },
+      "molecule": "butane",
+      "n_max": 36,
+      "n_min_fit": 6,
+      "n_sampled": 36,
+      "seed": 19,
+      "within": 0.1
+    }
+  ],
+  "within": 0.1
+}

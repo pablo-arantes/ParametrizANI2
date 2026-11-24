@@ -148,6 +148,18 @@ ccssco d=3 (-0.077), i.e. two molecules out of five.
    per node. Candidate generation is free -- no reference calculation is ever
    repeated -- but it is a real difference in behaviour, and both modes do
    drain the grid exactly.
+5. **It collides with pre-audit item 1's held-out stopping rule, and the
+   coordinator has to pick one.** `driver.HeldOutSplit` derives the fairness
+   of its reserve from the *exchangeability* of the draw order, which
+   `grid-random` has and `sobol` does not; its own `note_for_mode` says so and
+   the loop logs it as a warning. There is **no shipped clash today**, because
+   the held-out stop is opt-in (`ActiveLoopSettings.heldout` defaults to
+   `None`) -- but if that rule is promoted to the default stopping rule, the
+   shipped pair becomes `assignment="systematic"` + `mode="sobol"`, which is
+   exactly the combination it warns about. `assignment="hash"` is the
+   documented i.i.d. alternative and should be promoted with it. Flagged in
+   `HeldOutSplit`'s docstring, not changed: it is item 1's default, not item
+   8's.
 
 ## Decision 2: `cv_tol`
 

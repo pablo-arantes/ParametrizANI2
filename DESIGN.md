@@ -596,6 +596,34 @@ margin is **3x thinner** than for the model actually being monitored, it moves
 *outside* tolerance if `cv_tol` is loosened to 0.05, and at `d = 3` the rule
 never fires so there is nothing to check. Unsolved, not benign.
 
+> **PRE-AUDIT ITEM 2 VERDICT (Part 1). Route (ii) taken; the reasoning above
+> is right in its premise and too strong in its conclusion.**
+>
+> *The premise is correct and is now enforced in code.* A `shared` correction
+> is a function of all instance angles; the non-driven ones are outputs of the
+> relaxation. `driver.ProductionFitter.evaluate` therefore **raises** in
+> `shared` mode instead of returning the driven-only sum, and
+> `supports_grid_evaluation` is `False`, so a loop cannot quietly monitor a
+> different question from the one it asks.
+>
+> *"Unknowable" is too strong, and that was worth checking* - the metric does
+> not need the individual angles, only the column sums, and those are very
+> nearly a function of the driven angles alone (`R^2` median 0.9993-1.0000,
+> min 0.8256, regressing every shared column on the nominal basis over the
+> whole grid). So an analytic surrogate exists. *It does not help*: the metric
+> compares **corrections** against a 0.05 kcal/mol tolerance, and a surrogate
+> learned on 200 of butanol's 576 nodes is off by RMS 0.306 / max 1.11
+> kcal/mol out of sample - 44x the tolerance, and 226x at `d = 3`. Small
+> column residuals are amplified by the fitted `PK`.
+>
+> *Route (ii) dissolves the gap by construction.* The held-out stop (§5.1,
+> `driver.HeldOutMonitor`) is evaluated on **computed** points, which carry
+> every instance angle, so the same rule monitors `nominal` and `shared`
+> alike. The loop can now be given the instance list
+> (`ProductionFitter(instances=..., specs=...)`) and converge on the model it
+> ships. `benchmarks/validation/shared_metric.py`,
+> `reports/changes/part1_stopping_and_shared.md`.
+
 A related silent-fallback hazard, same area: `SamplePoint.angles_instances` is
 keyed by **position** in an instance list that nothing carries alongside it.
 The ground-truth grids store 18 instances per butanol point while
@@ -659,6 +687,49 @@ run should use a point budget calibrated from the convergence study rather than
 this criterion. Until then the shipped defaults are the
 specified ones, and both numbers - "points to reach a good fit" and "points to
 certify convergence" - are reported separately rather than conflated.
+
+> **PRE-AUDIT ITEM 1 (Part 1): the specified rule is replaced by a HELD-OUT
+> stop, and the old rule's `d = 2` behaviour was worse than reported.**
+>
+> *The specified rule, re-measured on the rebuilt grids.* Still **0/8 at
+> `d = 3`** out to 480 points at the shipped `cv_tol` - the rebuild does not
+> rescue it. At `d = 2`, 20 seeds and a 400-point cap: it fires **14/20**,
+> not 10/10, at median N = 234 with a range of 114-396. It works well only at
+> `d = 1` (17/20, median N = 31 of 36, +0.001 from the floor).
+>
+> *The replacement* (`driver.HeldOutSettings` / `HeldOutSplit` /
+> `HeldOutMonitor`): reserve 1/6 of the sampled points by a seeded systematic
+> rule on `point_id`, **never fit them**, and stop when the best held-out
+> RMSE has not improved by more than `tol_kcal = 0.01` over the last
+> `window = 8` refits. Shipped reserve 30, frozen so the plateau test is
+> paired. The reserve's fairness is inherited from `grid-random` (every
+> `period`-th element of a uniform random permutation of the grid nodes is a
+> uniform random subset of them) and checked both spatially and functionally;
+> `sobol` is the documented exception. Non-leakage is asserted on every
+> refit, and in the tests by poisoning every held-out energy and showing the
+> fitted parameters are bit-identical.
+>
+> *It fires at every `d`*: **8/8 at `d = 3`** (stop N 216/223 `nominal`/
+> `shared`, gaps +0.120/+0.274 to the consistent floors), **20/20 at
+> `d = 2`** (197/202, +0.014/+0.071), 19/20 at `d = 1` once the reserve is
+> shrunk to fit a 36-node grid. Stop-N moves under 3% between `cv_tol = 1e-4`
+> and 0.01, where this rule's certification point moved 46% - because it
+> watches prediction rather than model churn.
+>
+> *What it does not do.* The stop-N is largely set by
+> `max_heldout/fraction + window*batch`; at `d = 2` six of eight runs stop at
+> the first N they are allowed to, so adaptivity is demonstrated only at
+> `d = 3`. The `d = 3` `nominal` gap of +0.120 is **at** the ~0.1248
+> kcal/mol `d = 3` reference noise floor and is not resolved.
+>
+> *The budget fallback* is `ActiveLoopSettings.point_budget_factor`, in units
+> of `fitter.n_free_params` (not `k*d*nmax`), refused below the `1.25x`
+> column count at which item 3 found the full basis becomes CV-selectable.
+> `RECOMMENDED_POINT_BUDGET_FACTOR = 4.0`, shipped as an explicit compromise:
+> the measured factor runs 0.8-9.3 across `d` and design mode, because points
+> needed scale with the torus volume while `n_free_params` is set by the
+> torsion inventory and is not monotone in `d`.
+> `reports/changes/part1_stopping_and_shared.md`.
 
 **PRE-AUDIT ITEM 8 OVERTURNED THAT RECOMMENDATION. `cv_tol` STAYS AT `1e-4`.**
 Re-measured on five molecules including two never used in development, in both

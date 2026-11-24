@@ -2,7 +2,7 @@
 
 **Status: pre-audit revision, 2026-11-24.** This supersedes the Phase 3
 version. Several claims in that version were withdrawn or rewritten; the full
-old -> new accounting is `CHANGES_PRE_AUDIT.md`. Suite: **743 passed, 1
+old -> new accounting is `CHANGES_PRE_AUDIT.md`. Suite: **782 passed, 1
 skipped, 0 failed**.
 
 **Direction of travel, stated first: the pre-audit work made this project's
@@ -223,18 +223,73 @@ grid's nodes". Either would have caught the single-template defect on day one.
    violates mirror symmetry by 0.1248 RMS with a maximum of 4.055, so
    individual nodes remain on the wrong branch. The 4-vs-8-start check that
    would bound the residual **was not run**.
-3. **The stopping rule is not settled.** On the superseded grids the specified
-   rule never fired at d=3 (0/8 runs, every tolerance, to 360 points); on the
-   rebuilt d=2 grid it does fire — but it had missed by **0.0003** on the old
-   one, so its d=2 behaviour **is decided at the third decimal place and is not
-   robust**. On a clean reference the `max`-versus-`median` distinction
-   disappears entirely. A **held-out stopping rule is IN FLIGHT** and not yet
-   reported. Until then, calibrate a point budget from the convergence study
-   rather than relying on this criterion.
-4. **The loop converges on a `nominal` model and ships a `shared` one**
-   (DESIGN 5.2). `shared` columns need measured instance angles that do not
-   exist at an uncomputed grid node, so the grid-based metric cannot be
-   evaluated in the shipped design mode. Work on this is **IN FLIGHT**.
+3. **The stopping rule is SOLVED, by a held-out rule — but the point count it
+   certifies is set as much by its own settings as by the data.** A held-out
+   stop (reserve 1/6 of sampled points, never fitted; stop when their RMSE has
+   plateaued) fires **8/8 at d=3**, where the specified correction-change rule
+   fires **0/8**:
+
+   | | fires | stop N, median [IQR] | gap to its floor |
+   |---|---|---|---|
+   | d=3, specified rule | **0/8** | — | — |
+   | d=3, held-out (`nominal`) | **8/8** | 216 [213–225] | +0.120 |
+   | d=3, held-out (`shared`) | **8/8** | 223 [210–230] | +0.274 |
+   | d=2, specified rule | 14/20 | 234 [192–326] | +0.009 |
+   | d=2, held-out (`nominal`) | **20/20** | 197 [196–198] | +0.014 |
+   | d=1, held-out, shipped settings | **0/20** | cannot fire on a 36-node grid | — |
+
+   It watches *prediction* rather than model churn, which is the mechanism
+   claim and it is verified: stop-N moves **under 3%** between `cv_tol = 1e-4`
+   and `0.01`, where the specified rule's certification point moved **46%**
+   (234 -> 126). No leakage, asserted three ways including poisoning every
+   held-out energy and checking the fitted `pk`/`phase` are **bit-identical**.
+
+   **Caveats, all of which matter.** The criterion cannot fire before
+   `N_min = max_heldout/fraction + window*batch` (196 at d=2, 204 at d=3), and
+   at d=2 **6 of 8 runs stop exactly at `N_min`** — adaptivity is demonstrated
+   only at d=3. It **cannot fire at all at d=1** on a 36-node grid with shipped
+   settings. And the d=3 gap of +0.120 sits *at* the ~0.1248 kcal/mol d=3
+   reference noise floor, so it is not resolved.
+
+   **I previously told you the specified rule "fires at d=2, having missed by
+   0.0003".** That described **one seed on one grid**. Measured properly on the
+   rebuilt grid it fires **14 of 20** times with stop-N ranging 114–396. The
+   rebuild did not rescue it.
+
+4. **The per-free-parameter budget the brief asked for does not work as one
+   number.** Measured factors are 0.8 / 1.8 / 6.2 (`nominal`, d=1/2/3) and
+   0.2 / 1.8 / *never* (`shared`). The reason is structural: points scale with
+   **torus volume** while `n_free_params` scales with the **torsion
+   inventory**, and the inventory is *not monotone in d* — 1-butanol has 71
+   `shared` columns at d=2, CH3CH2SSCH2OH only 51 at d=3.
+   `RECOMMENDED_POINT_BUDGET_FACTOR = 4.0` ships as a labelled compromise and
+   is **deliberately not** the default, so no run's point count moves during
+   the audit for unrelated reasons. Factors below 1.25 are refused.
+
+7. **At d=3 the `shared` fit never comes within 0.1 kcal/mol of its own floor
+   at any budget tested** — best 1.6485 against a floor of 1.5006, up to
+   N = 480. So **+0.148 of the held-out stop's +0.274 gap is unreachable**,
+   which is a worse fact than a premature stop: it is a ceiling, not a
+   schedule. This is new and unexplained.
+8. **The `nominal`-converges / `shared`-ships gap is CLOSED**, and DESIGN 5.2's
+   reasoning was half right. Its *premise* is correct — a `shared` correction is
+   a function of all instance angles, which are outputs of relaxation — so
+   `ProductionFitter.evaluate` now **raises** in `shared` mode rather than
+   silently substituting. But "unknowable" was too strong: a surrogate
+   regressing the shared columns on the driven-only basis reaches R² median
+   0.9993 (min 0.8256). It is nonetheless **useless for this purpose**: out of
+   sample it is off by RMS 0.306 / max 1.11 kcal/mol at d=2 against a 0.05
+   tolerance — **44x** — and **226x** at d=3, because small column residuals are
+   amplified ~13x by the fitted `PK`. The fix is instead that the held-out
+   points of limitation 3 *are* computed points carrying every instance angle,
+   so the loop can converge on the model it ships. A test asserts the driver's
+   shared path reproduces `gtfit.consistent_full_grid_fit` exactly on all three
+   molecules.
+
+   One thing got **worse** on re-measurement: the cost of stopping on the
+   `nominal` model is now **+0.0407** kcal/mol (was +0.0368) with the margin
+   ratio **4.7x thinner** (was 3.0x) and a worst seed of +0.0977 against a 0.1
+   budget — 9.7x at d=1.
 5. **The joint-versus-separate and crossing-point numbers (§2, §3) were not
    redone on the rebuilt grids.** They are internally consistent on the
    superseded ones, and their *structure* is not expected to change, but the
@@ -243,20 +298,20 @@ grid's nodes". Either would have caught the single-template defect on day one.
    non-zero wildcard on a fitted bond: `tleap` resolves the wildcard/specific
    merge by **file order** and 26 of butane's 27 `c3-c3` terms keep 1.100
    kcal/mol. Not fixed; warned and pinned by three tests.
-7. **The <= 0.05 kcal/mol end-to-end target applies to the export only.**
+9. **The <= 0.05 kcal/mol end-to-end target applies to the export only.**
    Re-minimizing under the new parameters moves the driven angles by 1–7 deg and
    gives 0.37–0.69 kcal/mol. That is physics, not a defect — and it is also the
    explanation for v1's unexplained 0.30 kcal/mol verification gap (relaxation,
    dominant, plus restraint-energy contamination that ParametrizANI2 removes).
-8. **Defaults are unchanged** — `grid-random` and `cv_tol = 1e-4` still ship —
+10. **Defaults are unchanged** — `grid-random` and `cv_tol = 1e-4` still ship —
    because the evidence for changing them came from the superseded grids and
    the unseen-molecule comparison is still in flight. `cv_tol = 1e-4` is
    nonetheless indefensible as a physical threshold, being far below the
    reference method's own accuracy.
-9. **An MD population check on 1-butanol is IN FLIGHT** and not yet reported,
+11. **An MD population check on 1-butanol is IN FLIGHT** and not yet reported,
    so nothing here establishes that the fitted parameters improve an
    *ensemble* property rather than a potential-energy surface.
-10. **A probable ~27x unit bug in v1's AIMNet2 path** (`_calc_aimnet2` applies
+12. **A probable ~27x unit bug in v1's AIMNet2 path** (`_calc_aimnet2` applies
     `HARTREE_TO_KCAL` to an eV-valued `atoms.get_potential_energy()`), found by
     code reading across all four backends and **not executable here** for want
     of a model file. Worth checking before trusting any v1 AIMNet2 number.
