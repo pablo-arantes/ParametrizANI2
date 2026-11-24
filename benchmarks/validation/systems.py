@@ -123,23 +123,70 @@ def have_ambertools() -> bool:
     return bool(ambertools_available())
 
 
+#: Files of a cached topology, as stored in ``topology.json``.
+_TOPOLOGY_PATH_KEYS = ("prmtop", "inpcrd", "mol2", "frcmod")
+
+
+def _rebase_cached_paths(info: dict, work_dir: str) -> dict:
+    """Make a cached ``topology.json`` portable between checkouts.
+
+    ``build_topology`` writes **absolute** paths, so a committed fixture is
+    useless on any other machine - and, worse, useless *silently*: the
+    existence check below fails, ``cached_only`` returns ``None``, and every
+    test that needs a real topology skips while the suite still reports
+    success.  That is how the DESIGN section 6.1 zeroing invariant - the most
+    important cross-module consistency requirement in the project - came to be
+    asserted by 14 tests that all skipped on a clean checkout.
+
+    The fix is to trust only the *basename* from the cache and resolve it
+    against the directory the cache itself lives in.
+    """
+    out = dict(info)
+    for key in _TOPOLOGY_PATH_KEYS:
+        stored = info.get(key)
+        if isinstance(stored, str) and stored:
+            out[key] = os.path.join(work_dir, os.path.basename(stored))
+    return out
+
+
 def cached_only(name: str) -> Optional[ValidationSystem]:
     """Return the system **only if** its topology is already on disk.
 
     Used by tests, so that a bare checkout skips instead of spending a
-    minute of ``sqm`` time inside the test suite.
+    minute of ``sqm`` time inside the test suite.  Paths are resolved
+    relative to the cache directory (see :func:`_rebase_cached_paths`), so a
+    committed fixture works on any machine and **without AmberTools**.
     """
     import json
 
+    from benchmarks.ground_truth.generate import GRIDS
+
+    if name not in GRIDS:
+        return None
     work_dir = os.path.join(WORK_ROOT, name)
     cached = os.path.join(work_dir, "topology.json")
     if not os.path.isfile(cached):
         return None
     try:
         with open(cached) as fh:
-            info = json.load(fh)
+            info = _rebase_cached_paths(json.load(fh), work_dir)
         if not all(os.path.exists(info[k]) for k in ("prmtop", "mol2", "frcmod")):
             return None
+        spec = GRIDS[name]
+        return ValidationSystem(
+            name=name,
+            smiles=spec.smiles,
+            work_dir=work_dir,
+            prmtop=info["prmtop"],
+            inpcrd=info["inpcrd"],
+            mol2=info["mol2"],
+            frcmod=info["frcmod"],
+            atom_types=list(info["atom_types"]),
+            numbers=list(info["numbers"]),
+            dihedrals=tuple(tuple(int(i) for i in q) for q in spec.dihedrals),
+            labels=tuple(spec.labels),
+            step_deg=float(spec.step_deg),
+            info=info,
+        )
     except Exception:  # noqa: BLE001
         return None
-    return get_system(name)
