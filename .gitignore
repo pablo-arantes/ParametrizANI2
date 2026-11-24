@@ -27,3 +27,8 @@ PREP.INF
 # Agent worktrees
 .claude/worktrees/
 .DS_Store
+
+# ...except the ground-truth grids' own topologies, which are shipped with
+# them so that E_MM is reproducible at the stored geometry
+!benchmarks/ground_truth/topology/*.prmtop
+!benchmarks/ground_truth/topology/*.inpcrd

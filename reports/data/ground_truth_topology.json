@@ -1,0 +1,124 @@
+{
+  "generated_by": "benchmarks/ground_truth/ship_topology.py",
+  "topology_dir": "benchmarks/ground_truth/topology",
+  "grids": {
+    "butane": {
+      "molecule": "butane",
+      "natoms": 14,
+      "atom_types": [
+        "c3",
+        "c3",
+        "c3",
+        "c3",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc"
+      ],
+      "atom_types_match_grid": true,
+      "n_index_level_instances": 9,
+      "n_type_level_instances": 27,
+      "quartet_keys": [
+        "c3-c3-c3-c3"
+      ],
+      "shipped": {
+        "prmtop": "benchmarks/ground_truth/topology/butane.prmtop",
+        "mol2": "benchmarks/ground_truth/topology/butane.mol2",
+        "frcmod": "benchmarks/ground_truth/topology/butane.frcmod",
+        "instances": "benchmarks/ground_truth/topology/butane_instances.json"
+      },
+      "sizes": {
+        "prmtop": 12100,
+        "mol2": 1636,
+        "frcmod": 67,
+        "instances": 6261
+      }
+    },
+    "butanol": {
+      "molecule": "butanol",
+      "natoms": 15,
+      "atom_types": [
+        "c3",
+        "c3",
+        "c3",
+        "c3",
+        "oh",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "hc",
+        "h1",
+        "h1",
+        "ho"
+      ],
+      "atom_types_match_grid": true,
+      "n_index_level_instances": 18,
+      "n_type_level_instances": 27,
+      "quartet_keys": [
+        "c3-c3-c3-c3",
+        "c3-c3-c3-oh"
+      ],
+      "shipped": {
+        "prmtop": "benchmarks/ground_truth/topology/butanol.prmtop",
+        "mol2": "benchmarks/ground_truth/topology/butanol.mol2",
+        "frcmod": "benchmarks/ground_truth/topology/butanol.frcmod",
+        "instances": "benchmarks/ground_truth/topology/butanol_instances.json"
+      },
+      "sizes": {
+        "prmtop": 13704,
+        "mol2": 1742,
+        "frcmod": 67,
+        "instances": 7021
+      }
+    },
+    "ccssco": {
+      "molecule": "ccssco",
+      "natoms": 14,
+      "atom_types": [
+        "c3",
+        "c3",
+        "ss",
+        "ss",
+        "c3",
+        "oh",
+        "hc",
+        "hc",
+        "hc",
+        "h1",
+        "h1",
+        "h2",
+        "h2",
+        "ho"
+      ],
+      "atom_types_match_grid": true,
+      "n_index_level_instances": 7,
+      "n_type_level_instances": 7,
+      "quartet_keys": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "oh-c3-ss-ss"
+      ],
+      "shipped": {
+        "prmtop": "benchmarks/ground_truth/topology/ccssco.prmtop",
+        "mol2": "benchmarks/ground_truth/topology/ccssco.mol2",
+        "frcmod": "benchmarks/ground_truth/topology/ccssco.frcmod",
+        "instances": "benchmarks/ground_truth/topology/ccssco_instances.json"
+      },
+      "sizes": {
+        "prmtop": 13420,
+        "mol2": 1636,
+        "frcmod": 67,
+        "instances": 3003
+      }
+    }
+  }
+}
