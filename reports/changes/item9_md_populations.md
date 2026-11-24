@@ -299,7 +299,7 @@ integrability does **not** follow the force error:
 |---|---|---|
 | butane | **fails**: 500 steps, 24,561 kcal/mol downhill, **molecule broken** (bond x1.46) | **fails at every target** |
 | butanol | **fails**: 500 steps, 12,480 kcal/mol downhill, 2,243 kcal/mol/A left | **fails at every target** |
-| ccssco | converges in 109 steps, 131.9 kcal/mol downhill | runs, but **4x too hot** (1,830 K at a 300 K target) |
+| ccssco | converges in 109 steps, 131.9 kcal/mol downhill | runs, but hot at every target: **1,830 K** at a 300 K target where GAFF2 reaches 426 K, and **1,430 K at a 1 K target** |
 
 **Stated plainly because the simple story does not hold:** the two molecules
 with ~1,000x cancellation ratios are destroyed, and the one at 18x is only
@@ -348,6 +348,7 @@ combinations, or restricting the `shared` basis to the driven quartets — are
 **untested here**. Each would change the fitted numbers, and "tune until the
 MD runs" is exactly what this item was told not to do. The one data point
 that bears on it is `fitted_nominal`, which is a *different design mode*
-rather than a regularised `shared` fit: it keeps 55% of the energy
-improvement over GAFF2 (0.3567 against 0.2158 and 0.7615) with GAFF-sized
-parameters and forces indistinguishable from GAFF2's.
+rather than a regularised `shared` fit: against GAFF2's 0.7615 it reaches
+0.3567 where the reference `shared` fit reaches 0.2158, i.e. it retains
+**74%** of the available RMSE improvement (0.4048 of 0.5457 kcal/mol) with
+GAFF-sized parameters and forces indistinguishable from GAFF2's.
