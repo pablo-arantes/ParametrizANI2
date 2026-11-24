@@ -254,9 +254,18 @@ re-measured; the superseded figures are final.)*
 
 `benchmarks/validation/gtfit.full_grid_fit`, i.e. the same code that produced
 `reports/validation.md`, default `FitSettings`. **The harness reproduces every
-previously published number exactly before anything is changed** — 0.0705 /
-0.7538 / 0.3951 / 0.3254 — which is what makes the rest of the table
-trustworthy.
+previously published number exactly, on the old grids, before anything is
+changed** — which is what makes the rest of the table trustworthy:
+
+| published | re-measured here |
+|---|---|
+| GAFF2 baseline butane 0.0705 | 0.0705 |
+| GAFF2 baseline butanol 0.7538 | 0.7538 |
+| GAFF2 baseline ccssco 3.1982 | 3.1982 |
+| butanol floor `nominal` 0.3951 | 0.3951 (15 cols) |
+| butanol floor `shared` 0.3254 | 0.3254 (37 cols) |
+| ccssco floor `nominal` 1.8302 | 1.8302 (25 cols) |
+| ccssco floor `shared` 1.6217 | 1.6217 (37 cols) |
 
 ### Headline
 
@@ -399,7 +408,29 @@ Mandatory, and complete.
 
 ## 6. The rebuilt grids: residual, and the `d=3` question
 
-*(filled in below once ccssco finishes)*
+`n_starts = 4` reduces the bias; it does not axiomatically remove it. So the
+same 10% protocol is re-run **on the rebuilt grids**, with `--base-seed 7000`
+— different from the `1000` the grids were built with, so the three starts are
+statistically independent of the four that produced the grid. This is a
+measurement of the residual, not a self-consistency check.
+
+| rebuilt grid | nodes | spread mean / med / p95 | `stored_bias` max abs | **centred RMS** | on best branch |
+|---|---|---|---|---|---|
+| `butane` d=1 | 4/36 | 0.0000 / 0.0000 / 0.0000 | < 1e-07 | **< 1e-07** | 100% |
+| `butanol` d=2 | 58/576 | 0.9478 / 0.8751 / 1.7959 | **8.1e-08** | **< 1e-07** | 100% |
+| `ccssco` d=3 | 583/5832 | *pending* | | | |
+
+**The measurement has power — this is not a tautology.** On butanol the three
+independent starts still span **0.95 kcal/mol on average** (p95 1.80, max
+2.00), i.e. they genuinely land on different branches of the hidden hydroxyl
+rotamer; 98.3% of nodes show a spread above 0.05. What changed is that the
+*minimum* of those three now agrees with the stored grid value to at worst
+**8.1e-08 kcal/mol**, at **100%** of nodes, against 48% before. The grid is on
+the lowest branch everywhere the protocol can find one.
+
+So at `d = 1` and `d = 2` the reference noise floor is **numerically zero**,
+and the 0.2997 / 0.2253 butanol floors are now limited by the fit basis rather
+than by the reference. Compare with the superseded grids' 0.0051 / 0.4720.
 
 ---
 
