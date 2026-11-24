@@ -174,11 +174,14 @@ def joint_vs_separate_figure() -> List[str]:
 
     from parametrizani2.plots import INK_MUTED, INK_SECONDARY, SERIES
 
+    dms = [dm for dm in ("nominal", "shared")
+           if all(dm in r["design_modes"] for r in recs)]
     with _style() as Figure:
-        fig = Figure(figsize=(7.4, 4.4))
-        axes = fig.subplots(1, len(recs), squeeze=False)[0]
-        for ax, res in zip(axes, recs):
-            dm = "shared" if "shared" in res["design_modes"] else "nominal"
+        fig = Figure(figsize=(7.6, 3.4 * len(dms)))
+        grid = fig.subplots(len(dms), len(recs), squeeze=False)
+        pairs = [(grid[i][j], recs[j], dms[i])
+                 for i in range(len(dms)) for j in range(len(recs))]
+        for ax, res, dm in pairs:
             r = res["design_modes"][dm]
             sep_min = r["separate_at_minimum_slice"]["rmse"]
             joint = r["joint_at_same_budget"]

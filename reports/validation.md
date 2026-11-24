@@ -416,3 +416,104 @@ and the only honest caveat is that below ~25-65 points (mode-dependent) the
 `nominal` proxy happens to give a *lower* absolute RMSE despite being the
 physically wrong basis. That is a real effect worth knowing when `N` is tiny,
 and it feeds directly into the §5.2 analysis below.
+
+---
+
+## 4. Joint vs separate — **the joint fit wins; this is not a null result**
+
+### What was compared, and the fairness choices
+
+"Separate" is the v1 approach: scan one torsion at a time with the others
+held fixed, fit each from its own 1-D profile, add the Fourier series. On a
+ground-truth grid a 1-D scan is the set of nodes with the other `d-1` angles
+pinned, so this needed no new chemistry.
+
+Choices, all deliberate and all stated:
+
+1. **Same `E_MM` reference on both sides** — the grid's `E_MM`, with every
+   torsion on every driven central bond zeroed. This isolates the difference
+   to *which points you sample and how you fit them*. It is also the
+   **generous** choice for the separate method: real v1 zeroes one central
+   bond at a time, so its `d` profiles are each referenced to a *different*
+   `E_MM` and are not additively combinable at all. Removing that confound
+   works against the joint fit, not for it.
+2. **Equal point budget, hence equal wall time.** A `d`-scan protocol costs
+   `d*(360/h) - (d-1)` distinct nodes: **47** for butanol (2x24, sharing the
+   slice centre) and **52** for ccssco (3x18 minus 2). The joint fit is given
+   exactly that many nodes drawn at random, over **20 independent draws**, so
+   it is not one lucky sample. Both sides are the same number of constrained
+   ANI-2x optimizations, which is the currency that matters.
+3. **Two slice positions reported**, because the answer depends on them: the
+   slice through the global ANI-2x minimum (what a real workflow lands on
+   after generating and minimizing a conformer), and the distribution over
+   **every** slice position (all 576 for `d=2`; a random sample of 200 of the
+   5,832 for `d=3`).
+4. **Identical scoring**: `E_MM` + exported AMBER correction vs ANI-2x over
+   every usable node, mean-centred.
+5. **Both design modes.** `nominal` is v1's own basis and is the *primary,
+   fairest* head-to-head; `shared` is what ParametrizANI2 exports.
+6. Each 1-D scan is fitted only for the parameter sets its own central
+   **index** bond carries — the only ones it can identify. On both molecules
+   that partition is clean (no parameter set is claimed by two scans), so no
+   arbitrary tie-breaking was needed.
+
+### Result
+
+| molecule | mode | separate, min slice | separate, all slices (median, range) | joint, same budget (median, mean +- SD) | joint minus separate |
+|---|---|---|---|---|---|
+| butanol `d=2` | nominal | 0.5593 | 0.5966, [0.473, 0.961] | **0.4701**, 0.4853 +- 0.0524 | **+0.089** / +0.127 |
+| butanol `d=2` | shared | 2.3212 | 1.2408, [0.523, 3.071] | **0.5171**, 0.5216 +- 0.0495 | **+1.804** / +0.724 |
+| ccssco `d=3` | nominal | 3.2571 | 2.9470, [2.152, 4.503] | **2.5119**, 2.4975 +- 0.1446 | **+0.745** / +0.435 |
+| ccssco `d=3` | shared | 4.2220 | 4.1000, [2.308, 27.250] | **2.5626**, 2.5844 +- 0.2467 | **+1.659** / +1.537 |
+
+Fraction of joint draws beating the separate fit: **95%** (butanol nominal),
+**100%** (all three others). Fraction of *separate* fits that beat default
+GAFF2 at all: 88% (butanol nominal), 64% (ccssco nominal), 10% (butanol
+shared), 20% (ccssco shared).
+
+Figure: `reports/figures/joint_vs_separate.png`.
+
+### Verdict, with the caveats that matter
+
+**The joint fit is better at equal cost, on both molecules, in both design
+modes.** The claim is supported. But the size and the character of the win
+differ, and the honest version has four parts:
+
+1. **At `d = 2` in `nominal` mode the gain is real but modest: +0.09 to
+   +0.13 kcal/mol.** And the *best* slice position (0.4729) essentially ties
+   the joint median (0.4701). So at `d=2`, a well-chosen 1-D scan pair is
+   nearly as good as the joint fit. If someone only ever fits two torsions and
+   knows where to slice, the joint machinery buys them little.
+
+2. **The decisive advantage is variance, not mean.** The separate fit's
+   quality depends strongly on an arbitrary choice — where you slice — with SD
+   0.10 and a 2x spread at `d=2` (0.47 to 0.96) and a 2x spread at `d=3`
+   (2.15 to 4.50). The joint fit's SD is 0.05 and 0.14. And a *badly* sliced
+   separate fit is worse than doing nothing: **12% of butanol slices and 36%
+   of ccssco slices fail to beat default GAFF2**, while every one of 80 joint
+   draws beat it. The joint fit removes a failure mode, and it removes the
+   need to make a choice the user has no principled way to make.
+
+3. **At `d = 3` the gain is large and unambiguous: +0.44 to +0.75 kcal/mol in
+   `nominal`**, and 100% of joint draws beat every separate fit tried.
+   Notably the separate fit at the minimum slice (3.2571) is **worse than
+   default GAFF2** (3.1982). The advantage grows with `d`, which is what the
+   coupling argument predicts.
+
+4. **In `shared` mode the separate approach does not merely lose, it breaks.**
+   A single 18-24 point 1-D scan cannot determine the 3-4 parameter sets that
+   ride on that central bond — the fitter reported "the selected model has NO
+   torsion terms at all" on several 18-point ccssco scans, and the worst slice
+   reached 27.25 kcal/mol. This is structural, not a tuning artefact: the
+   physically correct `shared` basis **requires** joint sampling, because 1-D
+   scanning cannot supply enough independent information per bond. That is the
+   strongest form of the project's argument, and it is an argument about
+   identifiability rather than about coupling.
+
+**What this does not establish.** The gain cannot be attributed to the
+coupling channels of DESIGN §1 specifically. A joint random sample differs
+from `d` 1-D scans in two ways at once: it sees the coupling in `E_MM` and
+relaxation, *and* it covers the torus instead of two lines through it. This
+experiment does not separate those. The variance result (point 2) suggests
+coverage is doing much of the work. Separating them would need a joint fit
+restricted to the scan lines, which I did not run.

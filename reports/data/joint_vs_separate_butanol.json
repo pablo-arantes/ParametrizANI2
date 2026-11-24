@@ -1,0 +1,104 @@
+{
+  "molecule": "butanol",
+  "d": 2,
+  "grid_step_deg": 15.0,
+  "n_grid_nodes": 576,
+  "n_usable_nodes": 576,
+  "nodes_per_dimension": 24,
+  "rmse_gaff2_baseline": 0.75383125509992,
+  "minimum_slice": [
+    -180.0,
+    -60.0
+  ],
+  "angle_source": "mm",
+  "draws": 20,
+  "design_modes": {
+    "nominal": {
+      "rmse_full_grid_joint_fit": 0.39506768498059336,
+      "budget_nodes": 47,
+      "separate_at_minimum_slice": {
+        "rmse": 0.5593290045778397,
+        "n_scan_nodes_total": 48,
+        "n_distinct_nodes": 47,
+        "contested_keys": [],
+        "keys_per_scan": {
+          "0": [
+            "c3-c3-c3-c3"
+          ],
+          "1": [
+            "c3-c3-c3-oh"
+          ]
+        },
+        "n_terms": 8
+      },
+      "separate_over_all_slices": {
+        "exhaustive": false,
+        "n_slices": 400,
+        "mean": 0.6184021694520165,
+        "sd": 0.10215643609948906,
+        "median": 0.5965791624968565,
+        "best": 0.4729452193046613,
+        "worst": 0.9608081561171756,
+        "p90": 0.778303242749487,
+        "frac_beating_gaff2": 0.885
+      },
+      "joint_at_same_budget": {
+        "n_points": 47,
+        "mean": 0.4853209880618481,
+        "sd": 0.05235541585237188,
+        "median": 0.4701175844025367,
+        "best": 0.41982535660333936,
+        "worst": 0.6748459945549142,
+        "frac_beating_gaff2": 1.0,
+        "frac_beating_separate_at_minimum_slice": 0.95,
+        "frac_beating_median_slice": 0.95
+      }
+    },
+    "shared": {
+      "rmse_full_grid_joint_fit": 0.32543429043213473,
+      "budget_nodes": 47,
+      "separate_at_minimum_slice": {
+        "rmse": 2.321244570322615,
+        "n_scan_nodes_total": 48,
+        "n_distinct_nodes": 47,
+        "contested_keys": [],
+        "keys_per_scan": {
+          "0": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-hc",
+            "hc-c3-c3-hc"
+          ],
+          "1": [
+            "c3-c3-c3-oh",
+            "c3-c3-c3-h1",
+            "hc-c3-c3-oh",
+            "h1-c3-c3-hc"
+          ]
+        },
+        "n_terms": 10
+      },
+      "separate_over_all_slices": {
+        "exhaustive": false,
+        "n_slices": 400,
+        "mean": 1.3948873001328406,
+        "sd": 0.6144977410340248,
+        "median": 1.2407740123028153,
+        "best": 0.52331259981788,
+        "worst": 3.070557395575565,
+        "p90": 2.3153640242491793,
+        "frac_beating_gaff2": 0.0975
+      },
+      "joint_at_same_budget": {
+        "n_points": 47,
+        "mean": 0.521611813281467,
+        "sd": 0.04953053162250927,
+        "median": 0.5171475606460008,
+        "best": 0.43261579366076164,
+        "worst": 0.6098892140576321,
+        "frac_beating_gaff2": 1.0,
+        "frac_beating_separate_at_minimum_slice": 1.0,
+        "frac_beating_median_slice": 1.0
+      }
+    }
+  }
+}
