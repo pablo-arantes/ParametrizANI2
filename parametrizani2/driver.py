@@ -1728,6 +1728,33 @@ class HeldOutSettings:
         estimator's scatter against the full-grid RMSE exceeds its own
         tolerance (see the fairness table in
         ``reports/changes/part1_stopping_and_shared.md``).
+
+        Refits whose reserve is smaller than this are **not entered into the
+        plateau history at all**, only recorded with a note.  That is not
+        tidiness: a held-out RMSE over 2-5 points is biased low by ~0.3
+        kcal/mol with a standard deviation of 0.44 (measured, butanol), so a
+        spuriously small early value becomes ``min(before the window)`` and
+        the plateau test fires at the first N where it is allowed to.  Both
+        happened before this rule was added.
+    max_heldout
+        Freeze the reserve once it holds this many points; every later draw
+        goes to training.  ``None`` (default) lets it grow at ``fraction``
+        forever.
+
+        A frozen reserve makes the plateau test **paired**: every refit is
+        scored on exactly the same points, so a change in the score is a
+        change in the *model* and nothing else.  With a growing reserve each
+        refit is scored on a different (larger) set, which injects
+        between-point scatter into the very quantity the rule is watching --
+        measured on butanol ``nominal``, the held-out RMSE drifts from 0.29
+        back up to 0.39 over N = 104 -> 236 while the full-grid RMSE sits
+        still at 0.37-0.38.  Setting ``max_heldout`` costs the reserve's
+        *share* of later points (it falls below ``fraction``) and buys a
+        statistic whose movement means something.
+
+        Supported with ``assignment="systematic"`` only, where the cap is a
+        closed form in ``point_id`` and so still batch-size independent and
+        resume-safe; ``"hash"`` would need to count all earlier points.
     offset
         Which points supply the arbitrary additive constant.  Relative
         energies only (DESIGN section 3.3), so a constant must be removed
@@ -1750,6 +1777,7 @@ class HeldOutSettings:
     tol_kcal: float = 0.01
     window: int = 5
     min_heldout: int = 8
+    max_heldout: Optional[int] = None
     offset: str = "train"
 
     def __post_init__(self) -> None:
@@ -1776,6 +1804,21 @@ class HeldOutSettings:
             )
         if float(self.tol_kcal) < 0.0:
             raise ValueError("tol_kcal must be >= 0")
+        if self.max_heldout is not None:
+            if int(self.max_heldout) < int(self.min_heldout):
+                raise ValueError(
+                    f"max_heldout={self.max_heldout} is below "
+                    f"min_heldout={self.min_heldout}, so the criterion could "
+                    "never fire"
+                )
+            if self.assignment != "systematic":
+                raise ValueError(
+                    "max_heldout is only supported with "
+                    "assignment='systematic', where the cap is a closed form "
+                    "in point_id; with 'hash' it would need to count every "
+                    "earlier point and would stop being a pure function of "
+                    "the point's own id"
+                )
 
 
 class HeldOutSplit:
@@ -1846,7 +1889,13 @@ class HeldOutSplit:
         """True when this point is in the reserve and must never be fitted."""
         pid = int(point_id)
         if self.settings.assignment == "systematic":
-            return (pid - self._phase) % self.period == 0
+            off = pid - self._phase
+            if off % self.period != 0 or off < 0:
+                return False
+            if self.settings.max_heldout is None:
+                return True
+            # closed form: this is the (off // period)-th reserved point
+            return (off // self.period) < int(self.settings.max_heldout)
         # one independent, reproducible coin per point
         draw = float(
             np.random.default_rng([int(self.settings.seed), pid]).random()
@@ -1875,6 +1924,7 @@ class HeldOutSplit:
             "tol_kcal": float(self.settings.tol_kcal),
             "window": int(self.settings.window),
             "min_heldout": int(self.settings.min_heldout),
+            "max_heldout": self.settings.max_heldout,
         }
 
 
@@ -1886,6 +1936,9 @@ class HeldOutState:
     n_train: int = 0
     n_heldout: int = 0
     n_points: int = 0
+    #: how many refits are in the plateau history, i.e. had a reserve of at
+    #: least ``min_heldout`` points.  ``n_fits`` counts every refit.
+    n_eligible: int = 0
     rmse: Optional[float] = None
     best_in_window: Optional[float] = None
     best_before_window: Optional[float] = None
@@ -1926,7 +1979,12 @@ class HeldOutMonitor:
 
     def __init__(self, settings: Optional[HeldOutSettings] = None) -> None:
         self.settings = settings or HeldOutSettings()
-        self.history: List[Optional[float]] = []
+        #: every held-out RMSE ever seen, for diagnostics and plots
+        self.all_rmse: List[Optional[float]] = []
+        #: only the values the plateau test is allowed to use -- those whose
+        #: reserve was at least ``min_heldout`` points.  See the note on
+        #: ``HeldOutSettings.min_heldout`` for what including the rest cost.
+        self.history: List[float] = []
         self.states: List[HeldOutState] = []
 
     def update(
@@ -1937,15 +1995,19 @@ class HeldOutMonitor:
         val = None
         if rmse is not None and math.isfinite(float(rmse)):
             val = float(rmse)
-        self.history.append(val)
+        self.all_rmse.append(val)
         state = HeldOutState(
-            n_fits=len(self.history),
+            n_fits=len(self.all_rmse),
             n_train=int(n_train),
             n_heldout=int(n_heldout),
             n_points=int(n_train) + int(n_heldout),
             rmse=val,
         )
-        known = [v for v in self.history if v is not None]
+        eligible = val is not None and int(n_heldout) >= int(s.min_heldout)
+        if eligible:
+            self.history.append(float(val))
+        state.n_eligible = len(self.history)
+
         if val is None:
             state.ok = False
             state.notes.append(
@@ -1953,28 +2015,36 @@ class HeldOutMonitor:
                 "point, or the fit could not be evaluated on them); the "
                 "criterion cannot fire"
             )
-        elif int(n_heldout) < int(s.min_heldout):
+        elif not eligible:
             state.ok = False
             state.notes.append(
                 f"only {int(n_heldout)} held-out point(s), need "
-                f"{int(s.min_heldout)} (min_heldout) before the criterion may "
-                "fire; an RMSE over fewer is noisier than its own tolerance"
+                f"{int(s.min_heldout)} (min_heldout); this refit's held-out "
+                "RMSE is recorded for diagnostics but kept OUT of the plateau "
+                "history, because a score over a reserve that small is biased "
+                "low and would become a spurious min(before the window)"
             )
-        elif len(known) < int(s.window) + 1:
+        elif len(self.history) < int(s.window) + 1:
             state.ok = False
             state.notes.append(
-                f"only {len(known)} held-out RMSE value(s), need "
-                f"{int(s.window) + 1} for the plateau test"
+                f"only {len(self.history)} eligible held-out RMSE value(s), "
+                f"need {int(s.window) + 1} for the plateau test"
             )
         else:
-            inside = known[-int(s.window):]
-            before = known[: -int(s.window)]
+            inside = self.history[-int(s.window):]
+            before = self.history[: -int(s.window)]
             state.best_in_window = float(min(inside))
             state.best_before_window = float(min(before))
             state.improvement = float(
                 state.best_before_window - state.best_in_window
             )
             state.ok = bool(state.improvement <= float(s.tol_kcal))
+            if s.max_heldout is None:
+                state.notes.append(
+                    "the reserve is still growing (max_heldout=None), so "
+                    "consecutive held-out RMSEs are scored on different point "
+                    "sets and the plateau test is NOT paired"
+                )
         state.converged = bool(state.ok)
         self.states.append(state)
         return state
