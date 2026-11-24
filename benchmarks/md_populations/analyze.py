@@ -694,12 +694,103 @@ def _grid_boltzmann_block(name: str, temperature_K: float) -> Dict[str, Any]:
     return out
 
 
+PRETTY = {
+    "ani2x": "ANI-2x",
+    "gaff2": "default GAFF2",
+    "fitted": "fitted (reference `shared`)",
+    "fitted_nominal": "fitted (`nominal`)",
+}
+
+
+def markdown_tables(res: Dict[str, Any]) -> str:
+    """The fragment's section-6 tables, so they are regenerated not transcribed.
+
+    Printed by ``--markdown``.  Keeping the tables derivable from the stored
+    analysis JSON is what makes every number in the write-up rerunnable, which
+    is the point of recording the commands at all.
+    """
+    labels = res["dihedral_labels"]
+    out: List[str] = []
+    T = res["temperature_K"]
+    s = res["settings"]
+    out.append(
+        f"**{T:.0f} K**, {res['per_potential'].get('ani2x', {}).get('n_replicas_ok', 0)}"
+        f" replicas x {s['production_ps']:.0f} ps production "
+        f"({s['production_ps'] * 18 / 1000:.2f} ns per potential), "
+        f"{BIN_DEG:.0f} deg bins.\n"
+    )
+
+    out.append("| potential | replicas ok | mean T (K) | " + " | ".join(
+        f"{lab}: core-to-core transitions (per ns)" for lab in labels
+    ) + " | replicas with none | TV from uniform seeding |")
+    out.append("|---" * (5 + len(labels)) + "|")
+    for pot in res["per_potential"]:
+        d = res["per_potential"][pot]
+        if "transitions" not in d:
+            out.append(f"| {PRETTY.get(pot, pot)} | **0** | - | "
+                       + " | ".join("-" for _ in labels)
+                       + " | - | - |")
+            continue
+        cells = [
+            f"{d['transitions'][lab]['core_to_core_total']} "
+            f"({d['transitions'][lab]['core_to_core_per_ns']:.0f}/ns)"
+            for lab in labels
+        ]
+        zero = max(d["transitions"][lab]["replicas_with_zero"] for lab in labels)
+        out.append(
+            f"| {PRETTY.get(pot, pot)} | {d['n_replicas_ok']} | "
+            f"{d['mean_temperature_K']:.1f} | " + " | ".join(cells)
+            + f" | {zero} | {d['initialisation_bias']['tv_from_uniform_seeding']:.3f} |"
+        )
+
+    out.append("")
+    out.append("| pair | JSD (bits) | jackknife SE | half-split mean +- sd | TV | "
+               + " | ".join(f"JSD {lab}" for lab in labels) + " |")
+    out.append("|---" * (6 + len(labels) - 1) + "|")
+    for key, d in res["map_distances"].items():
+        jk = d["jsd_bits_jackknife"]
+        hs = d["jsd_bits_half_split"]
+        out.append(
+            f"| {key.replace('_vs_ani2x', '')} vs ANI-2x | {d['jsd_bits']:.4f} | "
+            f"{jk['jackknife_se']:.4f} | {hs['mean']:.4f} +- {hs['sd']:.4f} | "
+            f"{d['total_variation']:.4f} | "
+            + " | ".join(f"{d[f'marginal_{lab}']['jsd_bits']:.4f}" for lab in labels)
+            + " |"
+        )
+    for pot, n in res["nulls"].items():
+        out.append(
+            f"| **null**: {PRETTY.get(pot, pot)} split-half | "
+            f"{n['jsd_bits']:.4f} | - | - | {n['total_variation']:.4f} | "
+            + " | ".join("-" for _ in labels) + " |"
+        )
+
+    out.append("")
+    out.append("| potential | " + " | ".join(
+        f"{lab} {nm}" for lab in labels for nm, _ in WELLS
+    ) + " |")
+    out.append("|---" * (1 + len(labels) * 3) + "|")
+    for pot, d in res["per_potential"].items():
+        if "well_populations" not in d:
+            continue
+        cells = []
+        for lab in labels:
+            for nm, _ in WELLS:
+                w = d["well_populations"][lab][nm]
+                cells.append(f"{w['mean_pct']:.1f} +- {w['sem_pct']:.1f}")
+        out.append(f"| {PRETTY.get(pot, pot)} | " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--molecule", default="butanol")
     ap.add_argument("--tag", default="T300")
     ap.add_argument("--data-dir", default=DATA_DIR)
     ap.add_argument("--no-grid", action="store_true")
+    ap.add_argument(
+        "--markdown", action="store_true",
+        help="also print the fragment's section-6 tables",
+    )
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
@@ -746,6 +837,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             for lab, t in d["transitions"].items()
         )
         print(f"    {pot:16s} {bits}")
+    if args.markdown:
+        print("\n" + markdown_tables(res))
     return 0
 
 
