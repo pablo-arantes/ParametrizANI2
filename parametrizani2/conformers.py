@@ -106,6 +106,7 @@ from __future__ import annotations
 
 import logging
 import math
+import os
 import time
 from dataclasses import dataclass, field
 from typing import (
@@ -178,6 +179,9 @@ __all__ = [
     "WarmStartGenerator",
     "MultiStartGenerator",
     "make_generator",
+    # the CLI stage factory (docs/api/cli.md)
+    "context_from_prep",
+    "make_geometry_source",
 ]
 
 
@@ -1940,3 +1944,191 @@ def make_generator(
         ", ring policy: %s" % (policy.endocyclic,) if policy.is_ring_case else "",
     )
     return gen
+
+
+# ==========================================================================
+# the CLI stage factory (docs/api/cli.md, "what the CLI expects of the
+# chemistry stages")
+# ==========================================================================
+
+
+def context_from_prep(
+    prep: Any = None,
+    *,
+    specs: Optional[Sequence[DihedralSpec]] = None,
+    dihedrals: Optional[Sequence[Sequence[int]]] = None,
+    labels: Sequence[str] = (),
+    topology: Any = None,
+) -> MoleculeContext:
+    """A :class:`MoleculeContext` in the atom order of ``prep``'s topology.
+
+    ``topology.prepare_molecule`` embeds a SMILES input once into
+    ``<work_dir>/input_from_smiles.sdf`` and hands *that* file to
+    ``antechamber``, so the SDF's atom order **is** the mol2's and the
+    prmtop's.  Reading it back is therefore the only construction that is
+    guaranteed to address the same atoms as the stored index quartets; an
+    independent re-embedding of the same SMILES is not, and
+    :class:`~parametrizani2.mm.RestrainedMinimizer` would reject it.
+
+    Raises
+    ------
+    ValueError
+        When no structure file with bond orders is available, naming what is
+        needed.  A tleap PDB is deliberately not accepted: it carries no bond
+        orders, so the rotamer discovery and the stereo checks would run on a
+        proximity-guessed molecule.
+    """
+    from rdkit import Chem
+
+    quartets = (
+        [tuple(int(i) for i in s.indices) for s in specs]
+        if specs is not None
+        else [tuple(int(i) for i in q) for q in (dihedrals or ())]
+    )
+    if not quartets:
+        raise ValueError("context_from_prep needs `specs` or `dihedrals`")
+    names = [str(x) for x in labels]
+    if specs is not None and not names:
+        names = [s.name or f"t{i}" for i, s in enumerate(specs)]
+
+    path = getattr(prep, "structure_file", None)
+    source = getattr(prep, "source", None)
+    #: extensions that mean "this string is a file, not a SMILES"
+    structure_ext = (".sdf", ".mol", ".mol2", ".pdb", ".ac", ".prepi", ".prepc")
+    mol = None
+    if path and os.path.splitext(str(path))[1].lower() in (".sdf", ".mol"):
+        mol = Chem.MolFromMolFile(str(path), removeHs=False)
+    elif path and os.path.splitext(str(path))[1].lower() == ".mol2":
+        mol = Chem.MolFromMol2File(str(path), removeHs=False)
+    looks_like_smiles = bool(
+        source
+        and not os.path.exists(str(source))
+        and os.path.splitext(str(source))[1].lower() not in structure_ext
+    )
+    if mol is None and looks_like_smiles:
+        # a SMILES source whose embedded SDF is gone: re-embedding is only
+        # safe because prepare_molecule used the same AddHs order and seed
+        logger.warning(
+            "no structure file from prepare_molecule; re-embedding the SMILES "
+            "with the same seed. The atom order is cross-checked by mm.py."
+        )
+        return MoleculeContext.from_smiles(
+            str(source), quartets, names, random_seed=0xF00D
+        )
+    if mol is None:
+        raise ValueError(
+            "could not build a MoleculeContext for the conformer stage: "
+            f"prep.structure_file={path!r} is not an SDF/mol/mol2 file with "
+            "bond orders. Pass --sdf (or --smiles) rather than --pdb, or build "
+            "the MoleculeContext yourself and use the Python API "
+            "(docs/quickstart.md section 7)."
+        )
+    n_topo = getattr(topology, "n_atoms", None)
+    if n_topo is not None and int(n_topo) != mol.GetNumAtoms():
+        raise ValueError(
+            f"the structure file has {mol.GetNumAtoms()} atoms and the typed "
+            f"mol2 {int(n_topo)}; they must be the same molecule in the same "
+            "order"
+        )
+    return MoleculeContext.from_rdkit(mol, quartets, names)
+
+
+def make_geometry_source(
+    *,
+    prep: Any = None,
+    specs: Optional[Sequence[DihedralSpec]] = None,
+    dihedrals: Optional[Sequence[Sequence[int]]] = None,
+    topology: Any = None,
+    inventory: Any = None,
+    n_starts: Any = DEFAULT_N_STARTS,
+    strategy: str = "multistart",
+    warm_step_deg: float = DEFAULT_MAX_STEP_DEG,
+    prmtop: Optional[str] = None,
+    model: str = "ani2x",
+    device: str = "cpu",
+    fmax: float = 0.01,
+    steps: int = 500,
+    **_unused: Any,
+) -> Any:
+    """The ``conformers`` stage factory the CLI discovers (DESIGN 4.1).
+
+    ``strategy`` is the CLI's ``--conformer-strategy``:
+
+    * ``"multistart"`` (default) -- ``n_starts`` RDKit sequential members,
+      each a fresh ETKDG embed plus a preset of every non-driven rotamer,
+      selected on the **lowest reference energy**.  This is the decided
+      default and the policy the shipped ground-truth grids were rebuilt
+      with.
+    * ``"single"`` -- one start.  Measured 0.28-0.33 kcal/mol off the best
+      branch; kept because the CLI offers it.
+    * ``"warm"`` -- warm start alone, which the benchmark calls a trap.  Needs
+      ``prmtop`` for the full-surface ``mm.RestrainedMinimizer`` that drives
+      it.
+
+    The ``e_ref`` selector needs a reference optimizer, and the CLI builds
+    this stage *before* the reference stage and never introduces them.  So the
+    scorer comes from :func:`parametrizani2.reference.shared_reference_optimizer`,
+    which both factories call with the same arguments and which returns the
+    **same object** inside one worker process: the winner's optimization is
+    then served from that optimizer's memo instead of being recomputed, and a
+    point costs ``n_starts`` reference optimizations rather than
+    ``n_starts + 1``.
+    """
+    ctx = context_from_prep(
+        prep, specs=specs, dihedrals=dihedrals, topology=topology
+    )
+    instances = (
+        tuple(tuple(int(i) for i in ins.indices) for ins in inventory.instances)
+        if inventory is not None
+        else ()
+    )
+    settings = ConformerSettings(
+        n_starts=DEFAULT_N_STARTS if n_starts is None else n_starts,
+        selection="e_ref",
+        max_step_deg=float(warm_step_deg),
+    )
+
+    from .reference import shared_reference_optimizer
+
+    refopt = shared_reference_optimizer(
+        ctx,
+        instances=instances,
+        model=model,
+        device=device,
+        fmax=fmax,
+        steps=steps,
+        n_starts=settings.n_starts,
+    )
+
+    mm_driver = None
+    want_warm = str(strategy) == "warm" or settings.resolved_include_warm_start(ctx)
+    if want_warm:
+        if not prmtop:
+            raise ValueError(
+                f"conformer strategy {strategy!r} (or an endocyclic driven "
+                "torsion) needs a warm-start driver, which needs the prmtop; "
+                "none was given"
+            )
+        from .mm import MMSettings, RestrainedMinimizer
+
+        mm_driver = RestrainedMinimizer(
+            prmtop,
+            inventory=inventory,
+            ctx=ctx,
+            zero_driven=False,
+            settings=MMSettings(),
+        )
+
+    if str(strategy) == "warm":
+        gen = WarmStartGenerator(ctx, mm_driver, settings)
+        gen.name = "warm-start"
+        return gen
+    if str(strategy) == "single":
+        settings.n_starts = 1
+    elif str(strategy) != "multistart":
+        raise ValueError(
+            f"conformer strategy must be multistart|single|warm, got {strategy!r}"
+        )
+    return make_generator(
+        ctx, settings=settings, scorer=refopt.score, mm_driver=mm_driver
+    )

@@ -137,6 +137,8 @@ __all__ = [
     "ZeroingReport",
     "read_prmtop_atom_types",
     "RestrainedMinimizer",
+    # the CLI stage factory (docs/api/cli.md)
+    "make_mm_engine",
 ]
 
 
@@ -1056,3 +1058,147 @@ class RestrainedMinimizer:
             reason=res.reason,
             meta={**res.meta, "e_total": res.e_total, "wall_time": res.wall_time},
         )
+
+
+# ==========================================================================
+# the CLI stage factory (docs/api/cli.md, "what the CLI expects of the
+# chemistry stages")
+# ==========================================================================
+
+#: ``cli.py``'s ``--mm-mode`` spelling -> :class:`MMSettings`'s.  The CLI says
+#: ``relax``; this module has always called the same thing ``relaxed``.
+_CLI_MM_MODES = {
+    "relax": "relaxed",
+    "relaxed": "relaxed",
+    "single_point_at_reference": "single_point_at_reference",
+}
+
+#: ``cli.py``'s ``--zero-scope`` -> :attr:`MMSettings.zeroing`.  Only
+#: ``central_bond`` has an implementation: it is the DESIGN 6.1 invariant,
+#: i.e. every torsion on a driven central **type** bond.  ``exact`` -- zero
+#: only the literal driven quartets -- is *not* the same thing as
+#: ``zeroing="atom_indices"`` (which is still central-bond scoped) and has no
+#: implementation here, so it is refused rather than approximated.
+_CLI_ZERO_SCOPES = {
+    "central_bond": "atom_types",
+    "atom_types": "atom_types",
+    "atom_indices": "atom_indices",
+}
+
+
+def make_mm_engine(
+    *,
+    prmtop: Optional[str] = None,
+    prep: Any = None,
+    specs: Optional[Sequence[Any]] = None,
+    dihedrals: Optional[Sequence[Sequence[int]]] = None,
+    topology: Any = None,
+    inventory: Optional[TorsionInventory] = None,
+    force_constant: float = DEFAULT_FORCE_CONSTANT_KJ,
+    tolerance: float = DEFAULT_TOLERANCE_KJ_NM,
+    mm_mode: str = "relax",
+    zero_scope: str = "central_bond",
+    position_constraints: bool = False,
+    model: str = "ani2x",
+    device: str = "cpu",
+    fmax: float = 0.01,
+    steps: int = 500,
+    n_starts: int = 1,
+    **_unused: Any,
+) -> "RestrainedMinimizer":
+    """The ``mm`` stage factory the CLI discovers (DESIGN 6, 6.1).
+
+    Builds the ``E_MM`` minimizer: GAFF torsions on the driven central type
+    bonds zeroed, a ``k*(1 - cos(theta - theta0))`` restraint on all ``d``
+    driven torsions, the penalty reported separately and removed from
+    ``e_mm``.
+
+    Raises
+    ------
+    MMConfigurationError
+        For ``--zero-scope exact`` and for ``--position-constraints``, neither
+        of which this module implements.  Both are refused loudly: a run that
+        silently ignored them would report settings it did not use.
+    """
+    if not prmtop:
+        prmtop = getattr(prep, "prmtop", None)
+    if not prmtop:
+        raise MMConfigurationError(
+            "the MM stage needs an AMBER prmtop; `topology.prepare_molecule` "
+            "writes one unless it was called with build_topology=False"
+        )
+    if position_constraints:
+        raise MMConfigurationError(
+            "position_constraints is not implemented on the MM side: this "
+            "module minimizes every atom and restrains only the driven "
+            "torsions. v1's position constraints exist in "
+            "`conformers.ConformerSettings.position_constraints`, which acts "
+            "on the MMFF pre-minimization, and the Phase 1 benchmark "
+            "recommends leaving them off for acyclic systems. Drop "
+            "--position-constraints."
+        )
+    scope = str(zero_scope)
+    if scope not in _CLI_ZERO_SCOPES:
+        raise MMConfigurationError(
+            f"zero_scope={scope!r} has no implementation in mm.py; "
+            f"supported: {sorted(_CLI_ZERO_SCOPES)}. 'exact' (zero only the "
+            "literal driven quartets) would break the DESIGN 6.1 invariant -- "
+            "the exported frcmod zeroes by type, so E_MM must too."
+        )
+    mode = str(mm_mode)
+    if mode not in _CLI_MM_MODES:
+        raise MMConfigurationError(
+            f"mm_mode={mode!r} must be one of {sorted(_CLI_MM_MODES)}"
+        )
+
+    ctx = None
+    try:
+        from .conformers import context_from_prep
+
+        ctx = context_from_prep(
+            prep, specs=specs, dihedrals=dihedrals, topology=topology
+        )
+    except Exception as exc:  # noqa: BLE001 - optional, and said out loud
+        logger.warning(
+            "MM structural checks disabled: no MoleculeContext (%s: %s)",
+            type(exc).__name__, exc,
+        )
+
+    settings = MMSettings(
+        force_constant_kj=float(force_constant),
+        tolerance_kj_nm=float(tolerance),
+        mm_mode=_CLI_MM_MODES[mode],
+        zeroing=_CLI_ZERO_SCOPES[scope],
+        check_structure=ctx is not None,
+    )
+    reference = None
+    if settings.mm_mode == "single_point_at_reference":
+        if ctx is None:
+            raise MMConfigurationError(
+                "mm_mode='single_point_at_reference' reads the geometry out of "
+                "the reference optimizer's memo, which needs a MoleculeContext"
+            )
+        from .reference import shared_reference_optimizer
+
+        reference = shared_reference_optimizer(
+            ctx,
+            instances=(
+                tuple(tuple(int(i) for i in ins.indices)
+                      for ins in inventory.instances)
+                if inventory is not None else ()
+            ),
+            model=model,
+            device=device,
+            fmax=fmax,
+            steps=steps,
+            n_starts=n_starts,
+        )
+    return RestrainedMinimizer(
+        prmtop,
+        inventory=inventory,
+        ctx=ctx,
+        dihedrals=None if inventory is not None else dihedrals,
+        settings=settings,
+        zero_driven=True,
+        reference=reference,
+    )

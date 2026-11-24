@@ -1029,6 +1029,50 @@ def _missing_stage_message(status: Dict[str, Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+class _StageFactory:
+    """Picklable ``PointComputer`` factory: a context dict and nothing else.
+
+    **Module level on purpose.** A class defined inside a function cannot be
+    pickled (``Can't get local object``), and this object is shipped to every
+    worker process by :func:`parametrizani2.driver.compute_points`, so any
+    ``--workers > 1`` run died at the first batch while ``--workers 1`` -- the
+    default -- worked, because the single-process path never pickles it.
+
+    The stage factories are resolved **inside the worker**, in ``__call__``,
+    rather than captured: a module-level function from a lazily imported
+    module is picklable by reference, but resolving by name keeps the "first
+    callable from :data:`STAGE_MODULES`" contract in one place and keeps the
+    payload to the plain context.
+    """
+
+    def __init__(self, context: Dict[str, Any]) -> None:
+        self.context = context
+
+    def __call__(self) -> Any:
+        from .driver import PointComputer
+
+        chosen = {}
+        for name in STAGE_MODULES:
+            module, reason = _load_optional(name)
+            factory = (
+                None if module is None
+                else _resolve_factory(module, STAGE_MODULES[name]["factories"])[0]
+            )
+            if factory is None:
+                raise SystemExit(
+                    f"{PROG}: stage parametrizani2.{name} is not usable in this "
+                    f"worker process ({reason or 'no factory found'}); looked "
+                    f"for {list(STAGE_MODULES[name]['factories'])}"
+                )
+            chosen[name] = factory
+        geometry = _call_with_supported(chosen["conformers"], **self.context)
+        reference = _call_with_supported(chosen["reference"], **self.context)
+        mm = _call_with_supported(chosen["mm"], **self.context)
+        return PointComputer(
+            geometry, reference, mm, strategy=self.context.get("strategy")
+        )
+
+
 def _build_computer_factory(args: argparse.Namespace, ctx: Dict[str, Any]):
     """Assemble a picklable ``PointComputer`` factory from the three stages.
 
@@ -1038,32 +1082,10 @@ def _build_computer_factory(args: argparse.Namespace, ctx: Dict[str, Any]):
     arguments it declares.  A stage that cannot be built stops the run with a
     message naming what was looked for.
     """
-    from .driver import PointComputer
-
     status = _stage_status()
     if any(not info.get("factory") for info in status.values()):
         raise SystemExit(_missing_stage_message(status))
-
-    specs = {name: _load_optional(name)[0] for name in STAGE_MODULES}
-    chosen = {
-        name: _resolve_factory(mod, STAGE_MODULES[name]["factories"])[0]
-        for name, mod in specs.items()
-    }
-
-    class _Factory:
-        """Picklable: holds only the context dict, builds engines per worker."""
-
-        def __init__(self, context: Dict[str, Any]) -> None:
-            self.context = context
-
-        def __call__(self) -> Any:
-            geometry = _call_with_supported(chosen["conformers"], **self.context)
-            reference = _call_with_supported(chosen["reference"], **self.context)
-            mm = _call_with_supported(chosen["mm"], **self.context)
-            return PointComputer(geometry, reference, mm,
-                                 strategy=self.context.get("strategy"))
-
-    return _Factory(ctx)
+    return _StageFactory(ctx)
 
 
 # ==========================================================================

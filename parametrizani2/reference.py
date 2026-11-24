@@ -123,6 +123,9 @@ __all__ = [
     "ReferenceOptimizer",
     "AIMNet2Calculator",
     "make_calculator",
+    # the CLI stage factory (docs/api/cli.md)
+    "shared_reference_optimizer",
+    "make_reference_engine",
 ]
 
 
@@ -1013,3 +1016,122 @@ class ReferenceOptimizer:
         """
         res = self.run(target, positions)
         return res.e_ref if res.ok else None
+
+
+# ==========================================================================
+# the CLI stage factory (docs/api/cli.md, "what the CLI expects of the
+# chemistry stages")
+# ==========================================================================
+
+#: One optimizer per configuration per **process**.  The CLI builds the three
+#: stages independently inside each worker, so this is what lets the conformer
+#: selector and the reference engine share one memo (and one loaded model).
+_SHARED: "OrderedDict[Tuple[Any, ...], ReferenceOptimizer]" = OrderedDict()
+
+#: how many configurations to keep alive in one process.  A loaded ANI model
+#: is hundreds of MB, and a worker only ever needs one.
+_SHARED_MAX = 2
+
+
+def shared_reference_optimizer(
+    ctx: MoleculeContext,
+    *,
+    instances: Sequence[Sequence[int]] = (),
+    model: str = DEFAULT_BACKEND,
+    device: str = "cpu",
+    fmax: float = DEFAULT_FMAX,
+    steps: int = DEFAULT_STEPS,
+    n_starts: int = 1,
+    settings: Optional[ReferenceSettings] = None,
+) -> "ReferenceOptimizer":
+    """The process-wide :class:`ReferenceOptimizer` for this configuration.
+
+    Two callers with the same molecule, instance list and reference settings
+    get the **same object**, which matters for cost rather than for
+    correctness: ``conformers.make_geometry_source`` scores every start with
+    ``optimizer.score`` and the driver then calls ``optimizer.optimize`` on
+    the winning start's geometry, so with a shared memo (``cache_size`` is
+    raised above ``n_starts`` here) the winner's constrained optimization is
+    served from the cache instead of being run twice.
+
+    The cache key includes the molecule, the driven quartets, the instance
+    list and every reference setting, so nothing is ever silently reused
+    across configurations.
+    """
+    base = settings or ReferenceSettings(
+        backend=str(model),
+        device=str(device),
+        fmax=float(fmax),
+        steps=int(steps),
+        cache_size=max(8, 2 * int(n_starts)),
+    )
+    inst = tuple(tuple(int(i) for i in q) for q in instances)
+    key = (
+        ctx.molblock,
+        tuple(tuple(int(i) for i in q) for q in ctx.dihedrals),
+        inst,
+        normalize_backend(base.backend),
+        base.device,
+        base.dtype,
+        base.optimizer,
+        float(base.fmax),
+        int(base.steps),
+        float(base.angle_tol_deg),
+        base.input_tol_deg,
+        bool(base.check_structure),
+        int(base.n_threads),
+        base.mace_model,
+    )
+    hit = _SHARED.get(key)
+    if hit is not None:
+        _SHARED.move_to_end(key)
+        return hit
+    opt = ReferenceOptimizer(ctx, instances=inst, settings=base)
+    _SHARED[key] = opt
+    while len(_SHARED) > _SHARED_MAX:
+        _SHARED.popitem(last=False)
+    return opt
+
+
+def make_reference_engine(
+    *,
+    prep: Any = None,
+    specs: Optional[Sequence[Any]] = None,
+    dihedrals: Optional[Sequence[Sequence[int]]] = None,
+    topology: Any = None,
+    inventory: Any = None,
+    model: str = DEFAULT_BACKEND,
+    device: str = "cpu",
+    fmax: float = DEFAULT_FMAX,
+    steps: int = DEFAULT_STEPS,
+    n_starts: int = 1,
+    **_unused: Any,
+) -> "ReferenceOptimizer":
+    """The ``reference`` stage factory the CLI discovers (DESIGN 6).
+
+    Returns the :class:`ReferenceOptimizer` itself: it already satisfies
+    :class:`parametrizani2.driver.ReferenceEngine` through
+    :meth:`ReferenceOptimizer.optimize`.  The instance list comes from the
+    inventory, so ``angles_instances`` is keyed by position in
+    ``TorsionInventory.instances`` -- the keying the store records and a later
+    ``shared``-mode refit needs (DESIGN 5.2).
+    """
+    from .conformers import context_from_prep
+
+    ctx = context_from_prep(
+        prep, specs=specs, dihedrals=dihedrals, topology=topology
+    )
+    instances = (
+        tuple(tuple(int(i) for i in ins.indices) for ins in inventory.instances)
+        if inventory is not None
+        else ()
+    )
+    return shared_reference_optimizer(
+        ctx,
+        instances=instances,
+        model=model,
+        device=device,
+        fmax=fmax,
+        steps=steps,
+        n_starts=n_starts,
+    )
