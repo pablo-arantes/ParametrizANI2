@@ -19,6 +19,43 @@ gt.gaff2_baseline_rmse()   # the number a sparse fit has to beat
 gt.as_points()             # SamplePoints, ready for any Fitter
 ```
 
+> ### These grids were rebuilt (pre-audit item 5)
+>
+> The grids committed before 2026-11-24 were generated **single-start**, and
+> worse than that, **single-*template***: `generate.RDKitGeometrySource` held
+> one ETKDGv3 conformer and twisted it to every node. `SetDihedralDeg`
+> rotates a branch rigidly, so every torsion that is *not* driven kept the
+> value that one embedding gave it — for the whole grid. Butanol's non-driven
+> C-C-O-H rotamer sat at **-59.94 deg at all 576 nodes**, ccssco's S-C-O-H at
+> **-175.83 deg at all 5,832**.
+>
+> A `d`-dimensional relaxed scan is a *projection*: the non-driven coordinates
+> are supposed to be minimized out at every node. Freezing one puts the whole
+> surface on a single, usually non-optimal, branch — a systematic,
+> target-dependent error, which is exactly the shape the global constant `c0`
+> cannot absorb. Measured against the lowest branch reachable at the same
+> target: **0.47 kcal/mol** mean-centred RMS on butanol and **2.14** on
+> ccssco, both *larger than the full-grid-fit floors these grids are used to
+> measure*. The surfaces also violated the exact mirror symmetry
+> `E(-phi) = E(phi)` of these achiral molecules by 0.80 and 1.27 kcal/mol RMS.
+>
+> **This was a defect of this benchmark script only.** The shipped
+> `parametrizani2.conformers.RDKitSequentialGenerator` re-embeds with a fresh
+> ETKDGv3 seed per start *and* presets every non-driven rotamer, so the
+> package never had this bug.
+>
+> The grids here are now built by the package's own multi-start generator
+> (`conformers.make_generator`, `n_starts = 4`, lowest `E_ref` wins). The
+> superseded files are kept for comparison:
+>
+> ```python
+> load_ground_truth("butanol")                         # the rebuilt grid
+> load_ground_truth("butanol", variant="singlestart")  # the superseded one
+> ```
+>
+> Full numbers, and the old → new delta on every quantity that depends on
+> them, are in `reports/changes/item5_ground_truth.md`.
+
 ## The three grids
 
 | name | SMILES | `d` | driven torsions | step | nodes |
@@ -85,21 +122,85 @@ and that difference is in the file rather than hidden.
 
 ### Geometry at a node
 
-Strategy (a) of DESIGN section 4, `rdkit-sequential`: one cached ETKDGv3
-(seed `0xF00D`) + MMFF94 conformer is twisted with `SetDihedralDeg` for each
-driven dihedral in turn, then MMFF-minimized with
-`MMFFAddTorsionConstraint` on all `d` torsions (`k = 1e4`, 1000 iterations);
-the achieved angles are verified to 1.0 deg. Every node starts from the same
-template, so there is no path dependence (no hysteresis) across the grid.
-Agent A is benchmarking the alternatives (warm start, multi-start); when a
-better strategy wins, regenerate with it — the strategy is recorded in
-`meta["geometry"]`.
+The decision of DESIGN section 4.1, **`multi-start/rdkit-sequential`**, via
+`parametrizani2.conformers.make_generator`: `n_starts = 4` genuinely different
+starts, each a **fresh** ETKDGv3 embedding (seed `1000 + 97*k`) *plus* a preset
+of every non-driven rotamer, then `SetDihedralDeg` for each driven dihedral in
+turn and a restrained MMFF minimization on all `d` torsions; the achieved
+angles are verified to 1.0 deg. The member with the **lowest constrained
+ANI-2x energy wins**, so the non-driven coordinates are genuinely minimized out
+at every node rather than carried over from one embedding. The branch gap
+(second-best minus best) is recorded per node in `meta["gen_branch_gap"]`, and
+the strategy and `n_starts` in `meta["geometry"]`.
 
-### Topology
+The superseded single-template strategy, what it cost and why it is a defect
+of this script rather than of the package, is in the box at the top of this
+file. `generate.py --legacy-single-start` reproduces it, and nothing else
+should use it.
+
+### Topology — shipped with the grids
 
 `antechamber -c bcc -at gaff2` (AM1-BCC charges, via `sqm`) ->
 `parmchk2 -s gaff2` -> `tleap` (`source leaprc.gaff2`, single stage, no box,
 so `createSystem` uses `NoCutoff`). AmberTools 24.8.
+
+`E_MM` and `E_GAFF2` are GAFF2 energies on that topology, so without it they
+cannot be checked. **The topology is now committed** in
+[`topology/`](topology/) — `<name>.prmtop`, `.mol2`, `.frcmod` — and
+`ship_topology.py` verifies its GAFF2 atom types against the ones recorded
+inside each NPZ before shipping it, so the file you get is the one the
+energies were computed on.
+
+```python
+from benchmarks.ground_truth.loader import prmtop_path, instance_lists
+prmtop_path("butanol")      # benchmarks/ground_truth/topology/butanol.prmtop
+instance_lists("butanol")   # both torsion-instance lists, see below
+```
+
+With it, `E_MM` is reproduced at the stored `geom_mm` to **1.4e-06 kcal/mol**
+on butanol (3.7e-07 on butane) — `emm_reproduction.py`. That closes the
+0.134 kcal/mol discrepancy `reports/SUMMARY.md` limitation 6 recorded: it was
+a missing-topology artefact. (Single-pointing with `mm.py`'s *type-level*
+zeroing instead of the grid's index-level one gives -0.049 mean / 0.103
+centred RMS / 0.665 max on butanol, and 0.134 sits inside that distribution.)
+
+One thing the shipped files still cannot reproduce: **`e_gaff2`**. It comes
+from its own restrained minimization, which relaxes to its own geometry, and
+only `geom_ref` and `geom_mm` are stored. A single point of the default system
+at `geom_mm` differs by +0.169 mean / 0.096 centred RMS on butanol. Not a
+defect — a different quantity — but it means `e_gaff2` has to be taken on
+trust or regenerated.
+
+### Two torsion-instance lists, and why they differ
+
+The NPZ's `meta["instances"]` is the **atom-index** set: the quartets sharing a
+driven central bond *by index*. That is also what `generate.OpenMMEngine`
+zeroes when it computes `E_MM`. But a force field cannot tell two instances of
+the same atom-type quartet apart, so `parametrizani2.mm` (default
+`zeroing="atom_types"`) and `topology.update_frcmod` zero at the **atom-type**
+level, which is a larger set:
+
+| grid | index level | type level | extra |
+|---|---|---|---|
+| `butane` | 9 | 27 | 18 |
+| `butanol` | 18 | 27 | 9 |
+| `ccssco` | 7 | 7 | 0 |
+
+On butanol the nine extras are all methyl torsions (`c3-c3-c3-hc`,
+`hc-c3-c3-hc`) on the **non-driven** terminal C-C bond, which is why the
+mismatch looked harmless: a 3-fold symmetric methyl's terms sum to a constant.
+Measured, it is not quite a constant — the relaxed surfaces differ by mean
++0.109 but **centred RMS 0.215**, max 1.17 kcal/mol on butanol — which against
+the rebuilt grid's 0.225 `shared` floor is not a third-order effect.
+
+Both lists are shipped in `topology/<name>_instances.json`, and a type-level
+`E_MM` surface is shipped as a **sidecar** rather than a replacement, so every
+number can be quoted both ways:
+
+```python
+load_ground_truth("butanol")                   # index-level E_MM (the NPZ's own)
+load_ground_truth("butanol", zeroing="type")   # type-level, from the sidecar
+```
 
 ### Acceptance, and what counts as a failure
 
@@ -133,12 +234,32 @@ acceptance rule can be applied later without recomputing anything. Use
 |---|---|---|
 | `<name>_grid.npz` | all the numbers above + `meta_json` (self-describing) | yes |
 | `<name>_geoms.npz` | `geom_ref`, `geom_mm` stacks, `float32`, Angstrom | yes |
-| `work/<name>/` | topology (mol2/frcmod/prmtop), and the resumable `PointStore` | no (gitignored) |
+| `<name>_emm_typelevel.npz` | the type-level-zeroed `E_MM` sidecar (`zeroing="type"`) | yes |
+| `topology/<name>.{prmtop,mol2,frcmod}` | the GAFF2 topology the energies were computed on | yes |
+| `topology/<name>_instances.json` | both torsion-instance lists, index and type level | yes |
+| `singlestart/` | the **superseded** single-start grids, for comparison | yes |
+| `work/<name>/` | topology build tree and the resumable `PointStore` | no (gitignored) |
+
+### Scripts in this directory
+
+| script | what it does |
+|---|---|
+| `generate.py` | builds a grid (multi-start by default; `--legacy-single-start` reproduces the superseded one) |
+| `rebuild_multistart.py` | the rebuild driver and `--promote`, which installs a staged grid and moves the old one to `singlestart/` |
+| `hysteresis.py` | measures the residual single-start bias on a seeded sample of a grid's own nodes |
+| `surface_checks.py` | indexing, periodicity, smoothness and the `E(-phi) = E(phi)` mirror symmetry; pure NumPy, no backend |
+| `compare_grids.py` | old vs new: every headline number, the difference map, and the floors under all three zeroing conventions |
+| `ship_topology.py` | builds, verifies and ships the topology and both instance lists |
+| `type_level_emm.py` | the type-level-zeroed `E_MM` sidecar (OpenMM only, minutes) |
+| `emm_reproduction.py` | reproduces `E_MM` at the stored geometry from the shipped prmtop |
+
+The invariants they establish are enforced by `tests/test_ground_truth_quality.py`,
+which skips cleanly without RDKit or without the `singlestart/` files.
 
 `<name>_geoms.npz` is loaded only on request
 (`load_ground_truth(name, with_geometries=True)`), because a refit needs the
-energies and angles, not the coordinates. All six files together are well
-under 10 MB, so everything is committed; nothing had to be left out.
+energies and angles, not the coordinates. Everything together is well under
+20 MB, so it is all committed; nothing had to be left out.
 
 `work/<name>/store/` is the append-only `PointStore` the generation ran
 against (`points.jsonl` + `geoms.bin` + `meta.json`). It is gitignored but
@@ -155,6 +276,22 @@ python benchmarks/ground_truth/generate.py --molecule all --workers 8
 python benchmarks/ground_truth/generate.py --molecule butanol --workers 8
 python benchmarks/ground_truth/generate.py --molecule ccssco --limit 8 --workers 2
 python benchmarks/ground_truth/generate.py --molecule ccssco --dry-run
+
+# the topology and both instance lists
+python benchmarks/ground_truth/ship_topology.py
+
+# the checks: no backend needed, seconds
+python benchmarks/ground_truth/surface_checks.py --figures
+python benchmarks/ground_truth/emm_reproduction.py
+
+# the type-level E_MM sidecar: OpenMM only, minutes
+python benchmarks/ground_truth/type_level_emm.py --molecule all --workers 8
+
+# the residual single-start bias on 10% of each grid's own nodes.
+# --base-seed must differ from the grid's own (1000) for the starts to be
+# statistically independent of the ones that built it
+python benchmarks/ground_truth/hysteresis.py --molecule all --workers 10 \
+    --base-seed 7000 --n-starts 3
 ```
 
 Each worker is forced single-threaded (`torch.set_num_threads(1)`), so pick

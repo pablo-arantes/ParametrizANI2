@@ -23,7 +23,93 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-__all__ = ["GroundTruthGrid", "available", "load_ground_truth"]
+#: where the grids' own GAFF2 topologies live, so that ``E_MM`` is
+#: reproducible at the stored geometry (``ship_topology.py``)
+TOPOLOGY_DIR = os.path.join(HERE, "topology")
+
+#: the superseded **single-start** grids, kept for comparison.  Pass
+#: ``variant="singlestart"`` to :func:`load_ground_truth` to read them.
+LEGACY_DIR = os.path.join(HERE, "singlestart")
+
+#: ``variant -> directory``.  ``"default"`` is the shipped grid.
+VARIANTS: Dict[str, str] = {
+    "default": HERE,
+    "multistart": HERE,
+    "singlestart": LEGACY_DIR,
+    "legacy": LEGACY_DIR,
+}
+
+__all__ = [
+    "GroundTruthGrid",
+    "available",
+    "load_ground_truth",
+    "prmtop_path",
+    "topology_paths",
+    "instance_lists",
+    "VARIANTS",
+    "TOPOLOGY_DIR",
+    "LEGACY_DIR",
+]
+
+
+def _resolve_root(root: Optional[str], variant: str) -> str:
+    """The directory to read a grid from, from ``root`` or ``variant``."""
+    if root is not None:
+        return root
+    key = str(variant).lower()
+    if key not in VARIANTS:
+        raise ValueError(
+            f"unknown grid variant {variant!r}; available: {sorted(VARIANTS)}"
+        )
+    return VARIANTS[key]
+
+
+def prmtop_path(name: str) -> str:
+    """The grid's own AMBER prmtop, shipped next to it.
+
+    The grids store ``e_mm`` and ``e_gaff2``, which are GAFF2 energies on an
+    AM1-BCC topology; without the topology neither is reproducible.  The file
+    is committed, and ``ship_topology.py`` verifies its GAFF2 atom types
+    against the ones recorded inside the grid before shipping it.
+    """
+    path = os.path.join(TOPOLOGY_DIR, f"{name}.prmtop")
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"no shipped prmtop for {name!r} at {path}; build it with "
+            "`python benchmarks/ground_truth/ship_topology.py --molecule " + name + "`"
+        )
+    return path
+
+
+def topology_paths(name: str) -> Dict[str, str]:
+    """Every shipped topology file of one grid (``prmtop``/``mol2``/``frcmod``)."""
+    out = {}
+    for key, ext in (("prmtop", "prmtop"), ("mol2", "mol2"), ("frcmod", "frcmod")):
+        path = os.path.join(TOPOLOGY_DIR, f"{name}.{ext}")
+        if os.path.exists(path):
+            out[key] = path
+    return out
+
+
+def instance_lists(name: str) -> Dict[str, Any]:
+    """Both torsion-instance lists of one grid, index level and type level.
+
+    The NPZ's ``meta["instances"]`` is the **atom-index** set (the quartets
+    sharing a driven central bond), which is what ``generate.OpenMMEngine``
+    zeroed.  The force field zeroes at the **atom-type** level, which is a
+    different and larger set (27 vs 18 torsions on butanol).  Both are
+    shipped; see ``reports/SUMMARY.md`` limitation 6 and
+    ``benchmarks/ground_truth/emm_reproduction.py`` for what the difference is
+    worth numerically.
+    """
+    path = os.path.join(TOPOLOGY_DIR, f"{name}_instances.json")
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"no shipped instance list for {name!r} at {path}; build it with "
+            "`python benchmarks/ground_truth/ship_topology.py --molecule " + name + "`"
+        )
+    with open(path) as fh:
+        return json.load(fh)
 
 
 def available(root: Optional[str] = None) -> List[str]:
@@ -205,6 +291,146 @@ class GroundTruthGrid:
             )
         return pts
 
+    # -- the non-driven rotamer invariant ---------------------------------
+
+    def molecule_context(self):
+        """Rebuild the grid's :class:`MoleculeContext` from its own metadata.
+
+        Only connectivity is taken from it (which torsions are rotatable), so
+        the embedding seed is irrelevant; the atom **order** matters and is
+        asserted against the atomic numbers recorded in the grid.
+        """
+        from parametrizani2.conformers import MoleculeContext
+
+        ctx = MoleculeContext.from_smiles(
+            str(self.meta["smiles"]),
+            [tuple(int(i) for i in q) for q in self.meta["dihedrals"]],
+            [str(s) for s in self.meta.get("dihedral_labels", [])],
+            random_seed=0xF00D,
+        )
+        want = [int(z) for z in self.meta["numbers"]]
+        got = [int(z) for z in ctx.numbers]
+        if got != want:
+            raise ValueError(
+                f"{self.name}: the molecule rebuilt from meta['smiles'] has a "
+                f"different atom order than the grid.\n  grid: {want}\n  "
+                f"rebuilt: {got}"
+            )
+        return ctx
+
+    def nondriven_rotamer_quartets(self) -> List[tuple]:
+        """The rotatable torsions that are **not** driven: the hidden variables.
+
+        A ``d``-dimensional relaxed scan is a projection: everything not
+        driven is integrated out by the optimizer, and whichever branch of
+        those coordinates the starting geometry happens to be on is the branch
+        the scan reports (DESIGN.md 4.1).
+        """
+        from parametrizani2.conformers import nondriven_rotamer_torsions
+
+        return [
+            tuple(int(i) for i in q)
+            for q in nondriven_rotamer_torsions(self.molecule_context())
+        ]
+
+    def nondriven_rotamer_angles(self, source: str = "ref") -> np.ndarray:
+        """``(N, R)`` measured angles of the non-driven rotamers at every node.
+
+        Needs the geometries (``with_geometries=True``).  Failed nodes are
+        ``NaN``.
+        """
+        from parametrizani2.conformers import measure_quartets
+
+        if self.geometries is None:
+            raise ValueError(
+                "the non-driven rotamer angles are measured on the stored "
+                "geometries; load with "
+                f"load_ground_truth({self.name!r}, with_geometries=True)"
+            )
+        key = {"ref": "geom_ref", "mm": "geom_mm"}[source]
+        stack = np.asarray(self.geometries[key], dtype=float)
+        quartets = self.nondriven_rotamer_quartets()
+        out = np.full((stack.shape[0], len(quartets)), np.nan, dtype=float)
+        if not quartets:
+            return out
+        ok = self.mask()
+        for i in range(stack.shape[0]):
+            if not ok[i] or not np.all(np.isfinite(stack[i])):
+                continue
+            out[i] = measure_quartets(stack[i], quartets)
+        return out
+
+    def nondriven_rotamer_coverage(
+        self, source: str = "ref", n_bins: int = 3
+    ) -> List[Dict[str, Any]]:
+        """Per non-driven rotamer: how much of its own torus the grid visited.
+
+        **This is the integrity check that catches a frozen hidden
+        coordinate.**  The single-start grids were generated by twisting *one*
+        cached conformer to every node, so the non-driven rotamers never left
+        the basin that one embedding happened to land in: on the superseded
+        ``butanol`` grid the C-C-O-H rotamer sits in a single basin at every
+        one of the 576 nodes, and on ``ccssco`` the S-C-O-H rotamer does the
+        same at all 5,832.  A grid built multi-start visits several.
+
+        Returns, per rotamer: the circular mean and circular standard
+        deviation in degrees, the fraction of nodes in the most populated of
+        ``n_bins`` periodic bins, and how many bins are occupied at all.  It
+        needs **no reference calculation**, which is what makes it usable as a
+        permanent guard.
+
+        Two things make the *bin occupancy* the statistic to look at rather
+        than the raw spread.  First, the value that is frozen is the generator's
+        **input**; the reference optimization then relaxes the rotamer within
+        whatever basin it was handed, which smears the stored angle over tens
+        of degrees and can even hop a basin, so a plain spread or standard
+        deviation is a weak detector (superseded butanol: circular sd 26 deg,
+        which looks respectable).  Second, the bins are centred on the
+        staggered rotamers (``-180, -60, +60`` for ``n_bins = 3``) rather than
+        starting at ``-180``, because the minima would otherwise sit exactly on
+        the bin edges.  Measure on ``source="ref"``: the restrained MM
+        minimization pulls the hydroxyl to one orientation on *any* grid, so
+        ``source="mm"`` shows ~99% in one bin whatever the geometry source was.
+        """
+        angles = self.nondriven_rotamer_angles(source)
+        quartets = self.nondriven_rotamer_quartets()
+        out: List[Dict[str, Any]] = []
+        width = 360.0 / int(n_bins)
+        for j, quad in enumerate(quartets):
+            col = angles[:, j]
+            col = col[np.isfinite(col)]
+            if col.size == 0:
+                out.append({"quartet": list(quad), "n": 0})
+                continue
+            rad = np.radians(col)
+            # circular mean and the standard circular sd, sqrt(-2 ln R)
+            C, S = float(np.mean(np.cos(rad))), float(np.mean(np.sin(rad)))
+            R = float(np.hypot(C, S))
+            circ_sd = (
+                float(np.degrees(np.sqrt(-2.0 * np.log(R)))) if R > 1e-12 else 180.0
+            )
+            # bins CENTRED on the staggered rotamers (-180, -60, +60 for
+            # n_bins = 3), so a minimum does not sit on a bin edge
+            bins = np.floor((col + 180.0 + 0.5 * width) / width).astype(int) % int(
+                n_bins
+            )
+            counts = np.bincount(bins, minlength=int(n_bins))
+            out.append(
+                {
+                    "quartet": list(quad),
+                    "n": int(col.size),
+                    "circular_mean_deg": float(np.degrees(np.arctan2(S, C))),
+                    "circular_sd_deg": circ_sd,
+                    "resultant_length": R,
+                    "n_bins": int(n_bins),
+                    "bin_counts": [int(c) for c in counts],
+                    "max_bin_fraction": float(np.max(counts) / col.size),
+                    "n_bins_occupied": int(np.sum(counts > 0)),
+                    "span_deg": float(np.max(col) - np.min(col)),
+                }
+            )
+        return out
+
     def summary(self) -> str:
         m = self.mask()
         lines = [
@@ -233,10 +459,42 @@ class GroundTruthGrid:
 
 
 def load_ground_truth(
-    name: str, root: Optional[str] = None, with_geometries: bool = False
+    name: str,
+    root: Optional[str] = None,
+    with_geometries: bool = False,
+    variant: str = "default",
+    zeroing: str = "index",
 ) -> GroundTruthGrid:
-    """Load one grid by name (``butane``, ``butanol``, ``ccssco``)."""
-    root = root or HERE
+    """Load one grid by name (``butane``, ``butanol``, ``ccssco``).
+
+    Parameters
+    ----------
+    root
+        Directory holding the NPZ files.  Overrides ``variant``.
+    variant
+        ``"default"`` (equivalently ``"multistart"``) reads the shipped grid;
+        ``"singlestart"`` (equivalently ``"legacy"``) reads the superseded
+        single-start grid kept in ``singlestart/`` for comparison.  The
+        strategy that produced the file you get is always recorded in
+        ``meta["geometry"]["strategy"]``.
+    zeroing
+        Which ``E_MM`` surface to use.  ``"index"`` (default, and what the NPZ
+        itself stores) zeroes every torsion on a driven central bond **by atom
+        index**, which is what ``generate.OpenMMEngine`` did.  ``"type"``
+        substitutes ``e_mm``, ``e_mm_restraint``, ``angles_mm`` and
+        ``angles_instances_mm`` from the sidecar
+        ``<name>_emm_typelevel.npz``, where the zeroing is at the **atom-type**
+        level -- which is ``parametrizani2.mm``'s default and what the exported
+        frcmod actually flattens (DESIGN.md 6.1).  The two differ: on butanol
+        27 torsions against 18, and a *target-dependent* 0.10 kcal/mol
+        mean-centred RMS.  Build the sidecar with
+        ``benchmarks/ground_truth/type_level_emm.py``.
+    """
+    root = _resolve_root(root, variant)
+    if str(zeroing) not in ("index", "type"):
+        raise ValueError(
+            f"zeroing must be 'index' or 'type', got {zeroing!r}"
+        )
     table = os.path.join(root, f"{name}_grid.npz")
     if not os.path.exists(table):
         raise FileNotFoundError(
@@ -247,6 +505,37 @@ def load_ground_truth(
     with np.load(table, allow_pickle=True) as z:
         arrays = {k: z[k] for k in z.files}
     meta = json.loads(str(arrays.pop("meta_json").item()))
+    meta["zeroing"] = "atom_index"
+
+    if str(zeroing) == "type":
+        side = os.path.join(root, f"{name}_emm_typelevel.npz")
+        if not os.path.exists(side):
+            raise FileNotFoundError(
+                f"no type-level E_MM sidecar for {name!r} at {side}; build it "
+                "with `python benchmarks/ground_truth/type_level_emm.py "
+                "--molecule " + name + "`"
+            )
+        with np.load(side, allow_pickle=True) as z:
+            extra = {k: z[k] for k in z.files}
+        side_meta = json.loads(str(extra.pop("meta_json").item()))
+        if not np.array_equal(
+            np.asarray(arrays["point_id"]), np.asarray(extra["point_id"])
+        ):
+            raise ValueError(
+                f"{name}: the type-level sidecar does not line up with the grid "
+                "(different point_id order); rebuild it"
+            )
+        # a node is usable only where BOTH minimizations succeeded, so the
+        # substituted surface carries its own failures into ``ok`` rather than
+        # inheriting the index-level flag
+        arrays["ok"] = np.asarray(arrays["ok"], dtype=bool) & np.asarray(
+            extra["ok"], dtype=bool
+        )
+        for key in ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm"):
+            arrays[key] = extra[key]
+        meta["zeroing"] = "atom_types"
+        meta["type_level_emm"] = side_meta
+
     geoms = None
     if with_geometries:
         gpath = os.path.join(root, f"{name}_geoms.npz")
