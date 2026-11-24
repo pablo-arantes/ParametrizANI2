@@ -85,7 +85,101 @@ Three facts, none of them previously reported:
    underdetermined at `2*d*nmax` — it is **unreachable**. Asserted directly
    against `cv_rmse` in `tests/test_validation_linearity.py`.
 
-## 3. The crossing point, uncensored
+## 3. A standalone finding, and a quantitative refutation of the guideline as
+## this code operationalises it
+
+> **`2*d*nmax` points cannot support the `2*d*nmax`-parameter model the
+> guideline names — at any `d`, in either design mode, at any fold count.**
+
+| | `d=1` | `d=2` | `d=3` |
+|---|---|---|---|
+| the thesis's hard minimum, `2*d*nmax` | **10** | **20** | **30** |
+| N actually required for the full `gaff` basis to be *selectable*, `nominal` | **14** | **27** | **39** |
+| … `shared` (the shipped default) | **39** | **89** | **64** |
+
+This is not a footnote to §2. It is a previously unreported interaction
+between model selection and the `2*d*nmax` guidance, and it bites in exactly
+the sparse-sampling regime the method targets.
+
+`parametrizani2.fitting.cv_rmse` scores a candidate model by k-fold CV and
+returns `inf` as soon as **any** fold's training set has fewer rows than the
+candidate has columns:
+
+```python
+for train, test in _fold_indices(n, settings):
+    if train.size < A.shape[1]:
+        return float("inf")
+```
+
+A candidate wider than `n - ceil(n/k)` columns can therefore **never be
+selected**, however well it would fit. With the shipped `n_folds = 5` that
+ceiling is **16 columns at `N = 20`** and **24 at `N = 30`**. And the `inf` is
+indistinguishable from "scored badly": the forward search simply never
+accepts the candidate, and **no diagnostic anywhere says the model was capped
+rather than rejected on merit**.
+
+### What it costs: the real minimum point count
+
+| molecule | d | mode | full basis columns | N for the full basis to be **selectable**, k=5 | … at leave-one-out | 2·d·nmax | ratio |
+|---|---|---|---|---|---|---|---|
+| `butane` | 1 | `nominal` | 11 | **14** | 12 | 10 | 1.40× |
+| `butane` | 1 | `shared` | 31 | **39** | 32 | 10 | 3.90× |
+| `butanol` | 2 | `nominal` | 21 | **27** | 22 | 20 | 1.35× |
+| `butanol` | 2 | `shared` | 71 | **89** | 72 | 20 | 4.45× |
+| `ccssco` | 3 | `nominal` | 31 | **39** | 32 | 30 | 1.30× |
+| `ccssco` | 3 | `shared` | 51 | **64** | 52 | 30 | 2.13× |
+
+**`2*d*nmax` points cannot support the `2*d*nmax`-parameter model the
+guideline names — at any `d`, in either design mode, at any fold count.**
+Under 5-fold CV the full `gaff` basis becomes selectable only at roughly
+`1.25 ×` its column count, i.e. `1.25 × (2*d*nmax + 1)` in `nominal` mode and
+2–4× `2*d*nmax` in `shared` mode. Even leave-one-out, which maximises the
+reachable width at `n - 1`, cannot bring the floor down to `2*d*nmax`.
+
+### Is it binding in practice? Measured, not assumed
+
+At `N = 2*d*nmax` the forward search selects 5–13 columns (§2), comfortably
+under caps of 8–24, so at those `N` the binding constraint is **`cv_tol`, not
+the ceiling**. The ceiling is a latent hazard there, not an observed one —
+with one exception: in `shared` mode at high fold counts, runs do reach it
+(butane at `k = 10` and leave-one-out, butanol at leave-one-out).
+
+### Should `n_folds` scale with `N`? No — and that is the surprise
+
+The obvious fix for the ceiling is more folds, which widens the training
+sets. It is the wrong fix. Same points, same search, only `n_folds` changed;
+20 runs at `N = 2*d*nmax`, median RMSE against the full grid:
+
+| cell | k=3 | **k=5 (shipped)** | k=10 | leave-one-out |
+|---|---|---|---|---|
+| butane `nominal` | 0.0783 | **0.0764** | 0.0796 | 0.0796 |
+| butane `shared` | 0.0799 | 0.0852 | 0.0819 | **0.0819** |
+| butanol `nominal` | 0.7130 | **0.5624** | 0.5931 | 0.5652 |
+| butanol `shared` | 0.6779 | **0.6203** | 0.7614 | 0.8251 |
+| ccssco `nominal` | 3.4440 | **2.9110** | 3.3245 | 3.5688 |
+| ccssco `shared` | 3.4901 | **3.0710** | 3.4462 | 3.6345 |
+
+`k = 5` is best or within 0.003 of best in **all six cells**. Leave-one-out is
+**0.20–0.66 kcal/mol worse** in three cells, indistinguishable in three, and
+**never better**. `k = 3` is worse than `k = 5` in four of six. The mechanism
+is visible in the selected models: leave-one-out takes a median of 15 columns
+on ccssco `nominal` against 11 at `k = 5`, maximum 25 — its single-point test
+sets make the score noisy and the forward search over-selects.
+
+**So: do not scale `n_folds` with `N`.** Three recommendations instead:
+
+1. **Document the real minimum.** If the user wants the full periodicity set
+   to be *reachable*, the floor is `~1.25 × n_columns` under the shipped
+   `n_folds = 5`, not `2*d*nmax`. For the shipped `shared` mode on butanol
+   that is **89 points**, 4.45× the quoted guideline.
+2. **Report the rejection reason.** `cv_rmse` returning `inf` for
+   "too few points per fold" should be distinguishable from a genuinely bad
+   score, and `FitResult` should say when the selected model was ceiling-
+   limited. There is currently no way for a user to tell.
+3. **Leave `n_folds = 5`.** It is accidentally near-optimal, and raising it
+   to lift the ceiling makes the surface worse.
+
+## 4. The crossing point, uncensored
 
 Same experiment with `n_min` lowered to the genuine floor — the smallest `N`
 at which a one-term model can be cross-validated at all, which is **4** — and

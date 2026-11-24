@@ -25,36 +25,66 @@ worker processes, fixed seeds throughout.
 
 ## 1. The headline, first
 
-**(a) The published "`d` separate 1-D scans" were fixed slices of the
-`d`-dimensional grid with every other torsion pinned by `np.isclose`, not
-relaxed 1-D scans. That is a strawman, because nobody fitting torsions one at
-a time would hold the others at an arbitrary fixed value — v1 relaxes them.**
+### (a) The project's recommendation survives. Its stated mechanism does not.
 
-**(b) The coupling story does not survive. In `nominal` mode — v1's own basis
-and the primary head-to-head — the joint advantage is entirely *coverage*:
-fitting the torsions jointly on the separate fits' own points buys nothing,
-and usually costs a little. In `shared` mode the joint advantage is real and
-large, but it is *identifiability* (several parameter sets per central bond),
-not coupling either.** §3.
+**"Fit the `d` torsions jointly on a sparse random sample" remains the right
+advice.** `shared` mode is the shipped default, and there joint fitting
+dominates by **+0.676 to +4.499 kcal/mol** on identical training points. The
+recommendation is unchanged.
 
-**(c) The joint fit still wins, but one cell is now a tie.** On the primary
-cost axis — equal **reference optimizations**, §2 — against the separate
-approach at its best, scored held out:
+**What dies is the explanation.** DESIGN.md §1 attributes the advantage to
+torsional **coupling** — through `E_MM` and through geometry relaxation.
+Training the joint fitter on exactly the separate fits' own points isolates
+that channel, and in `nominal` mode — v1's own basis, and the primary
+head-to-head — **fitting jointly buys nothing and usually costs a little**
+(−0.006 to −0.169 kcal/mol in 5 of 6 cells). The real mechanisms are:
+
+1. **torus coverage** — a random sample sees the whole surface, `d` 1-D scans
+   see `d` lines through it; and
+2. **identifiability of the `shared` basis** — a central bond carries several
+   type quartets (7 on butanol), and a 1-D scan constrains only their *sum*,
+   which it cannot decompose. A joint fit on the same points can.
+
+**This is what the additive torsion form predicts, which makes the null
+result expected rather than surprising.** The model has no cross terms
+(`basis.py`: `E_corr = c0 + sum_q sum_n [a cos(n phi_q) + b sin(n phi_q)]`),
+so a point on the `phi_1` line carries almost no information about `phi_2`'s
+series — whether you fit the two series jointly or separately. There is
+nothing for a joint fit to exploit on those points that `d` separate fits
+cannot, and the measurement says exactly that.
+
+**And it is not an ill-posed-control artefact:** the joint fits on the scan
+lines are **full rank** with **condition numbers of 7–14** (13–19 columns),
+so "joint fitting buys nothing" is a real result and not a rank deficiency
+being misread. Full decomposition in §3.
+
+### (b) The published "separate 1-D scans" were fixed slices, not scans
+
+Fixed slices of the `d`-dimensional grid with every other torsion pinned by
+`np.isclose`. That is a strawman, because nobody fitting torsions one at a
+time would hold the others at an arbitrary fixed value — **v1 relaxes them**,
+and its own docstring says so. §4.
+
+### (c) Three decisive cells and one tie
+
+On the primary cost axis — equal **reference optimizations**, §2 — against
+the separate approach at its best, scored held out:
 
 | | butanol `nominal` | butanol `shared` | ccssco `nominal` | ccssco `shared` |
 |---|---|---|---|---|
 | separate at its best | **0.5249** (v1 warm-start chain, 48 calls) | 1.3215 (4-start, 192) | 2.6611 (4-start, 216) | 2.6592 (4-start, 216) |
 | joint, same reference calls | 0.5054 (48 pts, SD 0.047) | **0.3893** (192 pts) | **1.9591** (216 pts) | **1.9246** (216 pts) |
-| gap | **+0.020 — within noise** | +0.932 | +0.702 | +0.735 |
-| joint win rate | **75%** | 100% | 100% | 100% |
+| outcome | **null result — a tie** | joint better by 0.932 | joint better by 0.702 | joint better by 0.735 |
+| joint win rate | 75% | 100% | 100% | 100% |
 | published win rate | 95% | 100% | 100% | 100% |
 
-The butanol `nominal` cell is a **null result**: +0.0195 kcal/mol is smaller
-than the joint draws' own SD (0.047) and smaller than the 0.028 the joint
-median moves between adjacent budgets (N=47 → 0.4776, N=48 → 0.5054) from
-resampling alone. **At `d = 2` in v1's own basis, a competently executed v1
-warm-start scan and the joint fit are statistically indistinguishable at
-equal reference-optimization cost.** The other three cells are decisive.
+**butanol `nominal` is a null result, not a narrow win.** The difference is
+0.0195 kcal/mol against a joint-draw SD of **0.047** and a resampling jitter
+of **0.028** (the joint median moves 0.4776 → 0.5054 between N=47 and N=48 on
+nothing but a reseeded draw). **At `d = 2` in v1's own basis, a competently
+executed v1 warm-start scan and the joint fit are statistically
+indistinguishable at equal reference-optimization cost.** The honest headline
+is three decisive cells plus one tie, not four wins.
 
 ---
 
@@ -161,14 +191,16 @@ project's case. The one negative cell (ccssco `shared`, relaxed 4 starts,
 columns, condition number 1.4e3) while the separate fits' restriction to
 per-bond keys acts as regularisation.
 
-**What this means for the project's claim.** "Fitting `d` torsions
-simultaneously beats fitting them separately" is true, but the mechanism is
-**(i) covering the torus rather than `d` lines through it**, and **(ii) being
-able to identify a shared basis at all**. It is **not** that the joint fit
-sees torsional coupling the separate fits miss. The additive model has no
-cross terms; the coupling enters only through `E_MM` and relaxation, and this
-decomposition says that channel contributes nothing measurable at `d = 2` or
-`d = 3` on these molecules.
+**What this means for the project's claim: the recommendation stands, the
+mechanism is replaced.** "Fit `d` torsions jointly on a sparse random sample"
+remains the right advice — `shared` mode is the shipped default and joint
+fitting dominates there. But the mechanism is **(i) covering the torus rather
+than `d` lines through it** and **(ii) being able to identify a shared basis
+at all**, *not* that the joint fit sees torsional coupling the separate fits
+miss. The additive model has no cross terms, so coupling can enter only
+through `E_MM` and relaxation, and this decomposition says that channel
+contributes **nothing measurable** at `d = 2` or `d = 3` on these molecules.
+DESIGN.md §1 should be corrected accordingly.
 
 ## 4. How the separate fits were actually built
 

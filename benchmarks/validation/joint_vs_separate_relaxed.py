@@ -308,9 +308,11 @@ def compare(
     slice_seed: int = 1234,
     chain_scans: Optional[Dict[str, Any]] = None,
     e_mm_field: str = DEFAULT_E_MM_FIELD,
+    instance_list: str = "grid",
     grid_n_starts: Optional[int] = None,
 ) -> Dict[str, Any]:
-    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field,
+                   instance_list=instance_list)
     for tag, src in (("scan", scans), ("chain", chain_scans)):
         if src is None:
             continue
@@ -339,6 +341,9 @@ def compare(
         "grid": grid_identity(name, root, e_mm_field),
         "e_mm_field": e_mm_field,
         "e_mm_zeroing": E_MM_ZEROING.get(e_mm_field, "unknown"),
+        "instance_list": instance_list,
+        "instance_list_source": gt.meta.get("instance_list_source"),
+        "n_instances": len(gt.meta.get("instances", [])),
         "scan_grid": scans.get("grid"),
         "env": {
             "python": platform.python_version(),
@@ -710,7 +715,9 @@ def report(res: Dict[str, Any]) -> str:
         f"{res['n_usable_nodes']} usable)",
         f"  grid sha256          : {g['sha256'][:16]}...",
         f"  geometry / E_MM      : {g.get('geometry_strategy')} / "
-        f"{res['e_mm_field']} ({res['e_mm_zeroing']} zeroing)",
+        f"{res['e_mm_field']} ({res['e_mm_zeroing']} zeroing), "
+        f"{res.get('n_instances')} instances "
+        f"({res.get('instance_list')}-level list)",
         f"  GAFF2 baseline RMSE  : {res['rmse_gaff2_baseline']:.4f} kcal/mol",
         f"  slice / scan origin  : {res['minimum_slice']} "
         f"(global ANI-2x minimum; scans agree: "
@@ -875,6 +882,11 @@ def main(argv=None) -> int:
     ap.add_argument("--e-mm-field", default=DEFAULT_E_MM_FIELD,
                     help="the grid's E_MM array to score against; must match "
                          "the zeroing the scan files were generated with")
+    ap.add_argument("--instance-list", default="grid",
+                    choices=["grid", "type"],
+                    help="shared-mode torsion-instance list: 'grid' is the "
+                         "index-level list the grids shipped, 'type' the "
+                         "type-level one that matches type-level zeroing")
     ap.add_argument("--grid-n-starts", type=int, default=None,
                     help="reference optimizations per grid node (the cost of "
                          "a joint point and of a fixed-slice node). Default: "
@@ -901,6 +913,7 @@ def main(argv=None) -> int:
             angle_source=args.angle_source,
             root=args.root,
             e_mm_field=args.e_mm_field,
+            instance_list=args.instance_list,
             grid_n_starts=args.grid_n_starts,
             all_slices=not args.no_all_slices,
             max_slices=args.max_slices,

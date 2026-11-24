@@ -79,6 +79,42 @@ def item3() -> None:
                 f"{dd['full_basis_rank_deficient_frac']:.0%} |"
             )
 
+    print("\n### The cross-validation column ceiling, and whether `n_folds` "
+          "should scale\n")
+    print("| molecule | d | mode | full basis columns | N for the full basis "
+          "to be **selectable**, k=5 | ... at leave-one-out | 2·d·nmax | "
+          "ratio to 2·d·nmax (k=5) |")
+    print("|---|---|---|---|---|---|---|---|")
+    for name, d in MOLECULES:
+        res = _load(f"linearity_{name}.json")
+        if not res or "n_min_for_full_basis" not in res:
+            continue
+        for dm, v in res["n_min_for_full_basis"].items():
+            k5 = v.get("n_min_at_n_folds_5")
+            pub = v["published_n_min"]
+            print(
+                f"| `{name}` | {d} | `{dm}` | {v['full_basis_columns']} | "
+                f"**{k5}** | {v.get('n_min_at_leave_one_out')} | {pub} | "
+                f"{k5 / pub:.2f}x |"
+            )
+
+    print("\n| molecule | d | mode | n_folds | column cap | selected columns "
+          "(median, max) | a run hit the cap | RMSE median | RMSE SD |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for name, d in MOLECULES:
+        res = _load(f"linearity_{name}.json")
+        if not res or "fold_sensitivity" not in res:
+            continue
+        for dm, fs in res["fold_sensitivity"].items():
+            for k, v in fs["by_folds"].items():
+                print(
+                    f"| `{name}` | {d} | `{dm}` | {k} | {v['cv_column_cap']} | "
+                    f"{v['selected_columns_median']:.0f}, "
+                    f"{v['selected_columns_max']} | "
+                    f"{'**yes**' if v['any_at_the_cap'] else 'no'} | "
+                    f"{v['rmse_median']:.4f} | {v['rmse_sd']:.4f} |"
+                )
+
     print("\n### Crossing point, uncensored (`n_min = 4`, batch 1, 20 runs)\n")
     print("| molecule | d | term set | 2·d·nmax | mode | sampling | "
           "median | IQR | min | max | never cross | runs below 2·d·nmax |")

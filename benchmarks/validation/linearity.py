@@ -113,11 +113,71 @@ E_MM_ZEROING: Dict[str, str] = {
 }
 
 
+#: Candidate names for a **type-level** torsion-instance list shipped with a
+#: rebuilt grid, and for the angle table keyed by it.  ``meta["instances"]``
+#: as originally written is the *index*-level list (every torsion on a driven
+#: central index bond), which is not the set type-level zeroing removes --
+#: ``reports/SUMMARY.md`` limitation 6.  The fully consistent ``shared``
+#: configuration pairs type-level zeroing with the type-level list.
+TYPE_INSTANCE_KEYS: Tuple[str, ...] = (
+    "instances_types", "instances_atom_types", "type_instances",
+)
+TYPE_INSTANCE_ANGLE_KEYS: Tuple[str, ...] = (
+    "angles_instances_types_mm", "angles_instances_mm_types",
+    "angles_type_instances_mm",
+)
+
+
+def _resolve_type_instances(gt, instances_key, angles_key):
+    """Point the grid's instance list and angle table at the type-level pair.
+
+    ``gtfit.instances_from_grid`` and ``gtfit.angle_blocks`` read
+    ``meta["instances"]``, ``meta["instance_keys"]`` and
+    ``arrays["angles_instances_mm"]``, so swapping those three here makes
+    every downstream ``shared``-mode fit use the type-level list without any
+    other change -- the same trick ``e_mm_field`` uses.
+
+    The names are not yet fixed in the rebuilt grids, so a candidate list is
+    tried and anything unfound is reported explicitly rather than guessed.
+    """
+    ik = instances_key or next(
+        (k for k in TYPE_INSTANCE_KEYS if k in gt.meta), None
+    )
+    ak = angles_key or next(
+        (k for k in TYPE_INSTANCE_ANGLE_KEYS if k in gt.arrays), None
+    )
+    if ik is None or ak is None:
+        raise KeyError(
+            "instance_list='type' needs a type-level instance list and the "
+            "angle table keyed by it.  Looked for "
+            f"meta{list(TYPE_INSTANCE_KEYS)} (found: {ik!r}) and "
+            f"arrays{list(TYPE_INSTANCE_ANGLE_KEYS)} (found: {ak!r}).  "
+            f"meta has {sorted(gt.meta)}; arrays has {sorted(gt.arrays)}.  "
+            "Pass instances_key=/instance_angles_key= explicitly, or rebuild "
+            "the grid with the type-level list."
+        )
+    inst = [list(int(i) for i in q) for q in gt.meta[ik]]
+    gt.meta["instances"] = inst
+    gt.meta["instance_keys"] = list(range(len(inst)))
+    gt.arrays["angles_instances_mm"] = np.asarray(gt.arrays[ak], dtype=float)
+    ref_key = ak.replace("_mm", "_ref")
+    if ref_key in gt.arrays:
+        gt.arrays["angles_instances_ref"] = np.asarray(
+            gt.arrays[ref_key], dtype=float
+        )
+    gt.meta["instance_list_source"] = ik
+    gt.meta["instance_angles_source"] = ak
+    return gt
+
+
 def load_grid(
     name: str,
     root: Optional[str] = None,
     e_mm_field: str = DEFAULT_E_MM_FIELD,
     with_geometries: bool = False,
+    instance_list: str = "grid",
+    instances_key: Optional[str] = None,
+    instance_angles_key: Optional[str] = None,
 ):
     """Load a grid with ``e_mm`` pointed at a named stored array.
 
@@ -143,6 +203,13 @@ def load_grid(
     gt.meta = dict(gt.meta)
     gt.meta["e_mm_field"] = e_mm_field
     gt.meta["e_mm_zeroing"] = E_MM_ZEROING.get(e_mm_field, "unknown")
+    if instance_list not in ("grid", "type"):
+        raise ValueError(
+            f"instance_list must be 'grid' or 'type', got {instance_list!r}"
+        )
+    if instance_list == "type":
+        _resolve_type_instances(gt, instances_key, instance_angles_key)
+    gt.meta["instance_list"] = instance_list
     return gt
 
 
@@ -454,9 +521,11 @@ def fold_sensitivity(
 
 
 def _crossing_one(args) -> Tuple[str, str, str, int, Dict[str, Any]]:
-    (name, root, e_mm_field, term_config, design_mode, sampling_mode, seed,
-     n_min, n_max, batch, angle_source, gaff, floor, within) = args
-    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
+    (name, root, e_mm_field, instance_list, term_config, design_mode,
+     sampling_mode, seed, n_min, n_max, batch, angle_source, gaff, floor,
+     within) = args
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field,
+                   instance_list=instance_list)
     cfg = TERM_CONFIGS[term_config]
     base = FitSettings(periodicities=tuple(cfg["periodicities"]),
                        term_search=str(cfg["term_search"]))
@@ -549,10 +618,12 @@ def crossing(
     angle_source: str = "mm",
     root: Optional[str] = None,
     e_mm_field: str = DEFAULT_E_MM_FIELD,
+    instance_list: str = "grid",
     workers: int = 4,
 ) -> Dict[str, Any]:
     """Distribution of the crossing point, with ``n_min`` at the real floor."""
-    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field,
+                   instance_list=instance_list)
     gaff = float(gt.gaff2_baseline_rmse())
     floors = {}
     for dm in design_modes:
@@ -566,9 +637,9 @@ def crossing(
         for dm in design_modes:
             for sm in sampling_modes:
                 for seed in range(runs):
-                    jobs.append((name, root, e_mm_field, tc, dm, sm, seed,
-                                 n_min, n_max, batch, angle_source, gaff,
-                                 floors[dm], within))
+                    jobs.append((name, root, e_mm_field, instance_list, tc,
+                                 dm, sm, seed, n_min, n_max, batch,
+                                 angle_source, gaff, floors[dm], within))
 
     collected: Dict[Tuple[str, str, str], Dict[int, Dict]] = {}
     if workers > 1:
@@ -605,6 +676,7 @@ def crossing(
     return {
         "e_mm_field": e_mm_field,
         "e_mm_zeroing": E_MM_ZEROING.get(e_mm_field, "unknown"),
+        "instance_list": instance_list,
         "n_min_used": n_min,
         "n_max": int(n_max),
         "batch": int(batch),
@@ -633,10 +705,12 @@ def study(
     angle_source: str = "mm",
     root: Optional[str] = None,
     e_mm_field: str = DEFAULT_E_MM_FIELD,
+    instance_list: str = "grid",
     workers: int = 4,
     n_min: Optional[int] = None,
 ) -> Dict[str, Any]:
-    gt = load_grid(name, root=root, e_mm_field=e_mm_field)
+    gt = load_grid(name, root=root, e_mm_field=e_mm_field,
+                   instance_list=instance_list)
     gaff = float(gt.gaff2_baseline_rmse())
     zero = float(gt.rmse_against_reference(np.asarray(gt.e_mm, dtype=float)))
 
@@ -709,7 +783,7 @@ def study(
         name, term_configs=term_configs, design_modes=design_modes,
         sampling_modes=sampling_modes, runs=runs, n_min=n_min, n_max=n_max,
         batch=batch, within=within, angle_source=angle_source, root=root,
-        e_mm_field=e_mm_field, workers=workers,
+        e_mm_field=e_mm_field, instance_list=instance_list, workers=workers,
     )
     return out
 
@@ -814,6 +888,12 @@ def main(argv=None) -> int:
                     help="directory holding <name>_grid.npz; with "
                          "--e-mm-field, the only knobs that select the "
                          "evaluation surface")
+    ap.add_argument("--instance-list", default="grid",
+                    choices=["grid", "type"],
+                    help="shared-mode torsion-instance list: 'grid' is the "
+                         "index-level list the grids shipped, 'type' is the "
+                         "type-level one that matches type-level zeroing "
+                         "(the fully consistent shared configuration)")
     ap.add_argument("--e-mm-field", default=DEFAULT_E_MM_FIELD,
                     help="stored E_MM array to score against. 'e_mm' is the "
                          "grids' index-level zeroing; a type-level variant "
@@ -841,6 +921,7 @@ def main(argv=None) -> int:
         angle_source=args.angle_source,
         root=args.root,
         e_mm_field=args.e_mm_field,
+        instance_list=args.instance_list,
         workers=args.workers,
     )
     res["command"] = " ".join(
