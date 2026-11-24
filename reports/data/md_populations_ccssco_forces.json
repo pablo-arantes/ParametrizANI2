@@ -1,0 +1,105 @@
+{
+  "molecule": "ccssco",
+  "n_nodes": 5832,
+  "what": "energy RMSE and force error against ANI-2x, both evaluated at the SAME 576 stored relaxed geometries.  The fit saw the energies and never a gradient.",
+  "ani2x_force_rms_kcal_per_A": 7.10090318236755,
+  "ani2x_force_max_abs_kcal_per_A": 54.730949909507444,
+  "legs": {
+    "gaff2": {
+      "description": "default GAFF2 (unmodified parmchk2/tleap topology)",
+      "energy_rmse_vs_ani_kcal": 2.6768904916791554,
+      "force_rms_error_kcal_per_A": 6.932262725220035,
+      "force_max_abs_error_kcal_per_A": 54.56902631763292,
+      "force_rms_kcal_per_A": 2.1099361382815895,
+      "force_max_abs_kcal_per_A": 34.00510866857356,
+      "torsion_only_force_rms_kcal_per_A": 1.032155849826903,
+      "torsion_only_force_max_abs_kcal_per_A": 9.380117458716542
+    },
+    "fitted": {
+      "description": "fitted, reference configuration: consistent `shared` fit (type-level zeroing + type-level instance list)",
+      "energy_rmse_vs_ani_kcal": 1.500640061381903,
+      "force_rms_error_kcal_per_A": 28.475637007682682,
+      "force_max_abs_error_kcal_per_A": 199.63538581120895,
+      "force_rms_kcal_per_A": 29.390521451931814,
+      "force_max_abs_kcal_per_A": 206.77420967571388,
+      "torsion_only_force_rms_kcal_per_A": 29.15420547977706,
+      "torsion_only_force_max_abs_kcal_per_A": 198.93255476356182
+    },
+    "fitted_nominal": {
+      "description": "fitted, `nominal` design mode -- NOT the project's reference configuration; included only because the reference export is not integrable",
+      "energy_rmse_vs_ani_kcal": 1.7545853241996678,
+      "force_rms_error_kcal_per_A": 6.977846172883788,
+      "force_max_abs_error_kcal_per_A": 54.855861791211694,
+      "force_rms_kcal_per_A": 2.0931458530916447,
+      "force_max_abs_kcal_per_A": 30.495883521070088,
+      "torsion_only_force_rms_kcal_per_A": 1.2936563655023032,
+      "torsion_only_force_max_abs_kcal_per_A": 10.024208325677813
+    }
+  },
+  "cancellation": {
+    "fitted": {
+      "c3-c3-ss-ss": {
+        "sum_abs_pk": 52.318381400665515,
+        "n_instances": 1,
+        "energy_range_over_grid": 90.42966158202303,
+        "cancellation_ratio": 0.5785533251521772
+      },
+      "c3-ss-ss-c3": {
+        "sum_abs_pk": 5.077207287370558,
+        "n_instances": 1,
+        "energy_range_over_grid": 7.813451856919191,
+        "cancellation_ratio": 0.6498033622456436
+      },
+      "h1-c3-ss-ss": {
+        "sum_abs_pk": 46.25738657912171,
+        "n_instances": 2,
+        "energy_range_over_grid": 92.8513267507334,
+        "cancellation_ratio": 0.4981876748331583
+      },
+      "h2-c3-ss-ss": {
+        "sum_abs_pk": 89.2386959314979,
+        "n_instances": 2,
+        "energy_range_over_grid": 191.20413587944194,
+        "cancellation_ratio": 0.46671948554378917
+      },
+      "oh-c3-ss-ss": {
+        "sum_abs_pk": 98.84420587541979,
+        "n_instances": 1,
+        "energy_range_over_grid": 186.76600994380738,
+        "cancellation_ratio": 0.5292408715330976
+      },
+      "__total__": {
+        "sum_abs_pk": 291.73587707407546,
+        "energy_range_over_grid": 15.99176681650522,
+        "cancellation_ratio": 18.242879628095423,
+        "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
+      }
+    },
+    "fitted_nominal": {
+      "c3-c3-ss-ss": {
+        "sum_abs_pk": 1.7472561320669286,
+        "n_instances": 1,
+        "energy_range_over_grid": 2.62823670589089,
+        "cancellation_ratio": 0.6648016627081782
+      },
+      "c3-ss-ss-c3": {
+        "sum_abs_pk": 5.856664162682416,
+        "n_instances": 1,
+        "energy_range_over_grid": 8.008177334764241,
+        "cancellation_ratio": 0.7313354734613697
+      },
+      "oh-c3-ss-ss": {
+        "sum_abs_pk": 3.6340299983669864,
+        "n_instances": 1,
+        "energy_range_over_grid": 4.58289158199583,
+        "cancellation_ratio": 0.7929556991143966
+      },
+      "__total__": {
+        "sum_abs_pk": 11.23795029311633,
+        "energy_range_over_grid": 15.037961922642133,
+        "cancellation_ratio": 0.7473054095313104,
+        "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
+      }
+    }
+  }
+}

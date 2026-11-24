@@ -1,0 +1,257 @@
+#!/usr/bin/env python
+"""How fragile is the exported reference fit?  Two cheap, decisive probes.
+
+    python benchmarks/md_populations/stability.py --molecule butanol
+
+**1. Minimization.**  Before asking whether a force field can do dynamics,
+ask whether the geometry it was fitted at is near one of its minima at all.
+Each leg is L-BFGS-minimised from a stored relaxed grid geometry, and the
+result is reported as the energy drop, the final maximum force, and -- the
+part that matters -- whether the molecule is still 1-butanol afterwards
+(every bond within 25% of its starting length).
+
+**2. The temperature at which integration fails.**  The same Langevin
+protocol as the production run, at a ladder of targets from 1 K to 300 K,
+judged against one **absolute** kinetic-temperature cap so the criterion does
+not tighten as the target falls.  The question it settles is whether the
+failure is *thermal* -- a cancellation undone by thermal distortion, with a
+temperature below which the force field would be usable -- or
+unconditional.
+
+Both probes are MM-only and take seconds, so they are cheap enough to rerun.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from typing import Any, Dict, List, Optional, Sequence
+
+import numpy as np
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+
+DATA_DIR = os.path.join(REPO, "reports", "data")
+
+__all__ = ["bonds_of", "minimization_probe", "temperature_ladder", "main"]
+
+
+def bonds_of(sysinfo) -> List[tuple]:
+    """The molecule's covalent bonds, read from its own mol2.
+
+    Used as the "is it still the same molecule" test, so it has to come from
+    the topology rather than be hard-coded for one molecule.
+    """
+    from parametrizani2.topology import read_mol2
+
+    return [tuple(int(i) for i in b) for b in read_mol2(sysinfo.mol2).bonds]
+
+
+def _atoms(numbers, positions, calc):
+    from ase import Atoms
+
+    from benchmarks.md_populations.engine import OpenMMCalculator
+
+    at = Atoms(numbers=[int(z) for z in numbers],
+               positions=np.asarray(positions, dtype=float))
+    at.calc = calc
+    if isinstance(calc, OpenMMCalculator):
+        calc.atoms = at
+    return at
+
+
+def _bond_lengths(pos, bonds) -> np.ndarray:
+    pos = np.asarray(pos, dtype=float)
+    return np.array([np.linalg.norm(pos[i] - pos[j]) for i, j in bonds])
+
+
+def minimization_probe(
+    legs: Sequence[str], ffs, numbers, positions, bonds, fmax: float = 0.05,
+    steps: int = 500,
+) -> Dict[str, Any]:
+    from ase.optimize import LBFGS
+
+    from benchmarks.md_populations.engine import EV_TO_KCAL, make_potential
+
+    start_bonds = _bond_lengths(positions, bonds)
+    out: Dict[str, Any] = {
+        "what": (
+            "L-BFGS from a stored relaxed grid geometry; fmax in eV/A. "
+            "'intact' means every bond stayed within 25% of its starting "
+            "length, i.e. the result is still the same molecule."
+        ),
+        "n_bonds": len(bonds),
+        "fmax_eV_per_A": float(fmax),
+        "max_steps": int(steps),
+        "legs": {},
+    }
+    for leg in legs:
+        calc, _ = make_potential(
+            leg, prmtop=ffs[leg].prmtop if leg in ffs else None
+        )
+        at = _atoms(numbers, positions, calc)
+        e0 = float(at.get_potential_energy()) * EV_TO_KCAL
+        opt = LBFGS(at, logfile=None)
+        try:
+            converged = bool(opt.run(fmax=fmax, steps=steps))
+            err = ""
+        except Exception as exc:  # noqa: BLE001
+            converged, err = False, f"{type(exc).__name__}: {exc}"
+        pos = at.get_positions()
+        finite = bool(np.all(np.isfinite(pos)))
+        lengths = (
+            _bond_lengths(pos, bonds) if finite else np.full(len(bonds), np.nan)
+        )
+        ratio = lengths / start_bonds
+        e1 = (
+            float(at.get_potential_energy()) * EV_TO_KCAL
+            if finite else float("nan")
+        )
+        maxf = (
+            float(np.abs(at.get_forces()).max()) * EV_TO_KCAL
+            if finite else float("nan")
+        )
+        out["legs"][leg] = {
+            "converged": converged,
+            "error": err,
+            "n_steps": int(opt.get_number_of_steps()),
+            "energy_drop_kcal": float(e0 - e1) if finite else float("nan"),
+            "final_max_force_kcal_per_A": maxf,
+            "max_bond_ratio": float(np.nanmax(ratio)) if finite else float("nan"),
+            "intact": bool(finite and np.all(np.abs(ratio - 1.0) <= 0.25)),
+        }
+    return out
+
+
+#: the absolute kinetic-temperature cap used to judge the ladder.  It must be
+#: absolute, not a multiple of the target: the production run's "20x the
+#: target" criterion is 20 K at a 1 K target, which any force field with a
+#: non-zero gradient at the starting geometry would trip, so a relative
+#: criterion would say "fails at 1 K" about a perfectly usable potential.
+LADDER_CAP_K = 6000.0
+
+
+def temperature_ladder(
+    legs: Sequence[str], ffs, sysinfo, positions,
+    temperatures: Sequence[float] = (1.0, 10.0, 30.0, 100.0, 200.0, 300.0),
+    production_ps: float = 2.0,
+) -> Dict[str, Any]:
+    from benchmarks.md_populations import engine
+
+    out: Dict[str, Any] = {
+        "what": (
+            "the production Langevin protocol (dt = 1 fs, gamma = 1 ps^-1, "
+            f"fixcm=False) at a ladder of targets; failure is the SAME "
+            f"absolute cap at every target, {LADDER_CAP_K:.0f} K, so the "
+            "criterion does not get stricter as the target falls"
+        ),
+        "cap_K": LADDER_CAP_K,
+        "production_ps": float(production_ps),
+        "legs": {},
+    }
+    for leg in legs:
+        calc, _ = engine.make_potential(
+            leg, prmtop=ffs[leg].prmtop if leg in ffs else None
+        )
+        rows = []
+        for T in temperatures:
+            st = engine.MDSettings(
+                temperature_K=float(T), production_ps=production_ps,
+                equilibration_ps=0.5, sample_interval_fs=20.0,
+                abort_temperature_factor=LADDER_CAP_K / float(T),
+            )
+            traj = engine.run_replica(
+                calc, sysinfo.numbers, positions, sysinfo.dihedrals, st,
+                potential=leg, replica=0,
+            )
+            rows.append(
+                {
+                    "temperature_K": float(T),
+                    "ok": bool(traj.ok),
+                    "reason": traj.reason,
+                    "n_frames": int(traj.angles.shape[0]),
+                    "mean_temperature_K": traj.diagnostics["mean_temperature_K"],
+                    "max_temperature_K": (
+                        float(np.max(traj.temperature))
+                        if traj.temperature.size else float("nan")
+                    ),
+                }
+            )
+        ok_T = [r["temperature_K"] for r in rows if r["ok"]]
+        out["legs"][leg] = {
+            "ladder": rows,
+            "highest_ok_K": max(ok_T) if ok_T else None,
+            "lowest_failed_K": min(
+                (r["temperature_K"] for r in rows if not r["ok"]), default=None
+            ),
+        }
+    return out
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    from benchmarks.ground_truth.loader import load_ground_truth
+    from benchmarks.md_populations import engine
+    from benchmarks.md_populations.forcefield import build_force_fields
+    from benchmarks.validation.systems import cached_only
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--molecule", default="butanol")
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args(argv)
+
+    legs = ("gaff2", "fitted", "fitted_nominal")
+    sysinfo = cached_only(args.molecule)
+    ffs = build_force_fields(args.molecule, check_grid=False)
+    gt = load_ground_truth(args.molecule, zeroing="type", with_geometries=True)
+    pos = np.asarray(gt.geometries["geom_mm"][0], dtype=float)
+
+    res: Dict[str, Any] = {
+        "molecule": args.molecule,
+        "start": "stored relaxed geometry of grid node 0",
+        "minimization": minimization_probe(
+            legs, ffs, sysinfo.numbers, pos, bonds_of(sysinfo)
+        ),
+        "temperature_ladder": temperature_ladder(
+            legs, ffs, sysinfo,
+            engine.rotamer_start(
+                sysinfo, (180.0,) * len(sysinfo.dihedrals), seed=1700,
+                rotamer_presets=(180.0,) * 3,
+            )[0],
+        ),
+    }
+    out = args.out or os.path.join(
+        DATA_DIR, f"md_populations_{args.molecule}_stability.json"
+    )
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "w") as fh:
+        json.dump(res, fh, indent=2, default=str)
+    print(f"wrote {out}\n")
+
+    print("minimization from a stored relaxed grid geometry:")
+    print(f"  {'leg':16s} {'conv':>5s} {'steps':>6s} {'dE':>10s} {'maxF':>9s} "
+          f"{'maxbond':>8s}  intact")
+    for leg, d in res["minimization"]["legs"].items():
+        print(
+            f"  {leg:16s} {str(d['converged']):>5s} {d['n_steps']:6d} "
+            f"{d['energy_drop_kcal']:10.2f} {d['final_max_force_kcal_per_A']:9.3f} "
+            f"{d['max_bond_ratio']:8.2f}  {d['intact']}"
+        )
+    print(f"\nLangevin temperature ladder "
+          f"(ok = kinetic temperature stayed under {LADDER_CAP_K:.0f} K):")
+    for leg, d in res["temperature_ladder"]["legs"].items():
+        marks = "  ".join(
+            f"{r['temperature_K']:.0f}K:{'ok' if r['ok'] else 'FAIL'}"
+            f"(maxT {r['max_temperature_K']:.3g})"
+            for r in d["ladder"]
+        )
+        print(f"  {leg:16s} {marks}")
+        print(f"      highest ok {d['highest_ok_K']}, lowest failed {d['lowest_failed_K']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
