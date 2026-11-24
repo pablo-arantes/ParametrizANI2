@@ -37,15 +37,18 @@ if REPO not in sys.path:
 
 DATA_DIR = os.path.join(REPO, "reports", "data")
 
-#: the bonds of 1-butanol in the grid's atom order, used as the "is it still
-#: the same molecule" test
-BONDS = (
-    (0, 1), (1, 2), (2, 3), (3, 4), (4, 14),
-    (0, 5), (0, 6), (0, 7), (1, 8), (1, 9),
-    (2, 10), (2, 11), (3, 12), (3, 13),
-)
+__all__ = ["bonds_of", "minimization_probe", "temperature_ladder", "main"]
 
-__all__ = ["minimization_probe", "temperature_ladder", "main"]
+
+def bonds_of(sysinfo) -> List[tuple]:
+    """The molecule's covalent bonds, read from its own mol2.
+
+    Used as the "is it still the same molecule" test, so it has to come from
+    the topology rather than be hard-coded for one molecule.
+    """
+    from parametrizani2.topology import read_mol2
+
+    return [tuple(int(i) for i in b) for b in read_mol2(sysinfo.mol2).bonds]
 
 
 def _atoms(numbers, positions, calc):
@@ -61,26 +64,27 @@ def _atoms(numbers, positions, calc):
     return at
 
 
-def _bond_lengths(pos) -> np.ndarray:
+def _bond_lengths(pos, bonds) -> np.ndarray:
     pos = np.asarray(pos, dtype=float)
-    return np.array([np.linalg.norm(pos[i] - pos[j]) for i, j in BONDS])
+    return np.array([np.linalg.norm(pos[i] - pos[j]) for i, j in bonds])
 
 
 def minimization_probe(
-    legs: Sequence[str], ffs, numbers, positions, fmax: float = 0.05,
+    legs: Sequence[str], ffs, numbers, positions, bonds, fmax: float = 0.05,
     steps: int = 500,
 ) -> Dict[str, Any]:
     from ase.optimize import LBFGS
 
     from benchmarks.md_populations.engine import EV_TO_KCAL, make_potential
 
-    start_bonds = _bond_lengths(positions)
+    start_bonds = _bond_lengths(positions, bonds)
     out: Dict[str, Any] = {
         "what": (
             "L-BFGS from a stored relaxed grid geometry; fmax in eV/A. "
             "'intact' means every bond stayed within 25% of its starting "
-            "length, i.e. the result is still 1-butanol."
+            "length, i.e. the result is still the same molecule."
         ),
+        "n_bonds": len(bonds),
         "fmax_eV_per_A": float(fmax),
         "max_steps": int(steps),
         "legs": {},
@@ -99,8 +103,10 @@ def minimization_probe(
             converged, err = False, f"{type(exc).__name__}: {exc}"
         pos = at.get_positions()
         finite = bool(np.all(np.isfinite(pos)))
-        bonds = _bond_lengths(pos) if finite else np.full(len(BONDS), np.nan)
-        ratio = bonds / start_bonds
+        lengths = (
+            _bond_lengths(pos, bonds) if finite else np.full(len(bonds), np.nan)
+        )
+        ratio = lengths / start_bonds
         e1 = (
             float(at.get_potential_energy()) * EV_TO_KCAL
             if finite else float("nan")
@@ -206,11 +212,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     res: Dict[str, Any] = {
         "molecule": args.molecule,
         "start": "stored relaxed geometry of grid node 0",
-        "minimization": minimization_probe(legs, ffs, sysinfo.numbers, pos),
+        "minimization": minimization_probe(
+            legs, ffs, sysinfo.numbers, pos, bonds_of(sysinfo)
+        ),
         "temperature_ladder": temperature_ladder(
             legs, ffs, sysinfo,
             engine.rotamer_start(
-                sysinfo, (180.0, 180.0), seed=1700, rotamer_presets=(180.0,)
+                sysinfo, (180.0,) * len(sysinfo.dihedrals), seed=1700,
+                rotamer_presets=(180.0,) * 3,
             )[0],
         ),
     }

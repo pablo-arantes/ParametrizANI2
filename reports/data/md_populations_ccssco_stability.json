@@ -1,0 +1,208 @@
+{
+  "molecule": "ccssco",
+  "start": "stored relaxed geometry of grid node 0",
+  "minimization": {
+    "what": "L-BFGS from a stored relaxed grid geometry; fmax in eV/A. 'intact' means every bond stayed within 25% of its starting length, i.e. the result is still the same molecule.",
+    "n_bonds": 13,
+    "fmax_eV_per_A": 0.05,
+    "max_steps": 500,
+    "legs": {
+      "gaff2": {
+        "converged": true,
+        "error": "",
+        "n_steps": 0,
+        "energy_drop_kcal": 0.0,
+        "final_max_force_kcal_per_A": 0.14027249284536755,
+        "max_bond_ratio": 1.0,
+        "intact": true
+      },
+      "fitted": {
+        "converged": true,
+        "error": "",
+        "n_steps": 109,
+        "energy_drop_kcal": 131.8937081204851,
+        "final_max_force_kcal_per_A": 0.8727277562055755,
+        "max_bond_ratio": 1.0049962881284937,
+        "intact": true
+      },
+      "fitted_nominal": {
+        "converged": true,
+        "error": "",
+        "n_steps": 0,
+        "energy_drop_kcal": 0.0,
+        "final_max_force_kcal_per_A": 0.21026392406792377,
+        "max_bond_ratio": 1.0,
+        "intact": true
+      }
+    }
+  },
+  "temperature_ladder": {
+    "what": "the production Langevin protocol (dt = 1 fs, gamma = 1 ps^-1, fixcm=False) at a ladder of targets; failure is the SAME absolute cap at every target, 6000 K, so the criterion does not get stricter as the target falls",
+    "cap_K": 6000.0,
+    "production_ps": 2.0,
+    "legs": {
+      "gaff2": {
+        "ladder": [
+          {
+            "temperature_K": 1.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 30.51671565874912,
+            "max_temperature_K": 79.52054055486929
+          },
+          {
+            "temperature_K": 10.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 35.411228242225,
+            "max_temperature_K": 82.58877746587319
+          },
+          {
+            "temperature_K": 30.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 51.332683444972105,
+            "max_temperature_K": 109.66582298636524
+          },
+          {
+            "temperature_K": 100.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 106.90166914614713,
+            "max_temperature_K": 197.77227217807663
+          },
+          {
+            "temperature_K": 200.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 218.1612006762693,
+            "max_temperature_K": 323.3001348927449
+          },
+          {
+            "temperature_K": 300.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 323.2206579856179,
+            "max_temperature_K": 422.9558263522591
+          }
+        ],
+        "highest_ok_K": 300.0,
+        "lowest_failed_K": null
+      },
+      "fitted": {
+        "ladder": [
+          {
+            "temperature_K": 1.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 476.68755647440065,
+            "max_temperature_K": 1429.4108064403415
+          },
+          {
+            "temperature_K": 10.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 475.68449460484777,
+            "max_temperature_K": 1158.0337346809874
+          },
+          {
+            "temperature_K": 30.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 492.28566001355705,
+            "max_temperature_K": 1350.2470583835723
+          },
+          {
+            "temperature_K": 100.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 617.5909697628596,
+            "max_temperature_K": 1897.7808932549744
+          },
+          {
+            "temperature_K": 200.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 682.8727101302412,
+            "max_temperature_K": 1339.1188595067404
+          },
+          {
+            "temperature_K": 300.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 952.8994753227369,
+            "max_temperature_K": 1832.539735687649
+          }
+        ],
+        "highest_ok_K": 300.0,
+        "lowest_failed_K": null
+      },
+      "fitted_nominal": {
+        "ladder": [
+          {
+            "temperature_K": 1.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 42.10514892359704,
+            "max_temperature_K": 96.76450547155623
+          },
+          {
+            "temperature_K": 10.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 39.12615413205333,
+            "max_temperature_K": 120.22397532677084
+          },
+          {
+            "temperature_K": 30.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 64.47140410566259,
+            "max_temperature_K": 138.4146189786167
+          },
+          {
+            "temperature_K": 100.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 142.1363433365948,
+            "max_temperature_K": 258.8766422516507
+          },
+          {
+            "temperature_K": 200.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 202.24592085891376,
+            "max_temperature_K": 343.560378939333
+          },
+          {
+            "temperature_K": 300.0,
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 286.47905828657093,
+            "max_temperature_K": 454.025061572684
+          }
+        ],
+        "highest_ok_K": 300.0,
+        "lowest_failed_K": null
+      }
+    }
+  }
+}

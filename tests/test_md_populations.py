@@ -322,6 +322,58 @@ def test_cancellation_ratio_separates_the_two_fits():
     assert r_nominal < 5.0
 
 
+def _have_butane() -> bool:
+    try:
+        from benchmarks.ground_truth.loader import load_ground_truth
+        from benchmarks.validation.systems import cached_only
+    except Exception:  # noqa: BLE001  pragma: no cover
+        return False
+    if cached_only("butane") is None:
+        return False
+    try:
+        load_ground_truth("butane", zeroing="type", with_geometries=True)
+    except Exception:  # noqa: BLE001  pragma: no cover
+        return False
+    return True
+
+
+@needs_rdkit
+@pytest.mark.skipif(
+    not _have_butane(), reason="needs the committed butane grid and topology"
+)
+def test_shared_mode_degeneracy_is_not_butanol_specific():
+    """n-butane, d = 1, 36 nodes -- the project's single best RMSE.
+
+    The consistent ``shared`` fit of butane reaches **0.0092** kcal/mol
+    against GAFF2's 0.0693, the lowest floor anywhere in the project, and it
+    reaches it with ``max|PK| = 1103.66`` kcal/mol at condition number
+    9.2e5.  So the near-degeneracy is a property of the ``shared`` design
+    mode -- the sum over a methyl's three instances makes the n = 1 and
+    n = 2 columns of the quartets on one central bond linearly dependent in
+    the ideal-tetrahedral limit -- and not something peculiar to 1-butanol.
+
+    n-butane is the cheapest molecule to assert it on (36 grid nodes), which
+    is why it and not CH3CH2SSCH2OH is in the suite; the d = 3 numbers are
+    in the fragment.
+    """
+    from benchmarks.md_populations.forcefield import nominal_fit, reference_fit
+
+    _gt, _si, shared, shared_rmse = reference_fit("butane")
+    _gt2, _si2, nominal, nominal_rmse = nominal_fit("butane")
+    assert shared_rmse == pytest.approx(0.0092, abs=5e-4)
+    assert nominal_rmse == pytest.approx(0.0267, abs=5e-4)
+    assert shared_rmse < nominal_rmse
+
+    def max_pk(res):
+        return max(abs(t.pk) for ps in res.parameter_sets.values() for t in ps.terms)
+
+    assert max_pk(shared) > 500.0
+    assert max_pk(nominal) < 5.0
+    assert shared.condition_number > 1.0e4
+    assert nominal.condition_number < 10.0
+    assert not shared.rank_deficient
+
+
 # ==========================================================================
 # 3. the integrator
 # ==========================================================================
