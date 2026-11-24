@@ -1,9 +1,12 @@
 # mm -- the restrained MM side
 
-!!! info "Not yet implemented"
-    `parametrizani2/mm.py` is Phase 2.2 work. This page documents the
-    **contract** the rest of the package expects; the API reference appears
-    here once the module lands.
+!!! info "Implemented"
+    `parametrizani2/mm.py` ships. This page documents the **contract** the
+    rest of the package expects; `RestrainedMinimizer` implements it and
+    `make_mm_engine` is the factory
+    [the CLI resolves](cli.md#what-the-cli-expects-of-the-chemistry-stages),
+    which is also where the two refused flags (`--zero-scope exact`,
+    `--position-constraints`) are explained.
 
 ## What it must do
 

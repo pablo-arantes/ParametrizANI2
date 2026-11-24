@@ -42,8 +42,14 @@ parametrizani2 0.1.0.dev0  --  fit, d = 2
 `--dry-run` resolves every setting, checks the sampling grid for
 [aliasing](sampling.md#the-grid-step-decides-which-periodicities-exist), prints
 the point-count guidelines and writes `settings.json` -- without computing any
-chemistry. It is also the way to use the CLI while the `conformers`,
-`reference` and `mm` modules are still landing.
+chemistry. It also reports whether the three chemistry stages
+(`conformers`, `reference`, `mm`) resolved, so a configuration error costs a
+second rather than an hour.
+
+!!! tip "Not installed? `python -m parametrizani2` is the same entry point"
+    `pip install -e .` puts a `parametrizani2` executable on `PATH`. In a bare
+    checkout that was never installed, every command on this page also works
+    as `python -m parametrizani2 ...` from the repository root.
 
 ## 3. What a run produces
 

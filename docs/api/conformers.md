@@ -1,9 +1,10 @@
 # conformers -- geometry at an n-D target
 
-!!! info "Not yet implemented"
-    `parametrizani2/conformers.py` is Phase 2.1 work. This page documents the
-    **contract** the rest of the package expects; the API reference appears
-    here once the module lands.
+!!! info "Implemented"
+    `parametrizani2/conformers.py` ships. This page documents the **contract**
+    the rest of the package expects; `make_generator` is the decided default
+    (DESIGN 4.1) and `make_geometry_source` is the factory
+    [the CLI resolves](cli.md#what-the-cli-expects-of-the-chemistry-stages).
 
 ## What it must do
 

@@ -59,8 +59,24 @@ it: for each stage it takes the **first callable** it finds from
 | `parametrizani2.reference` | `make_reference_engine`, `reference_engine`, `make_engine`, `ReferenceEngine`, `AniReferenceEngine` |
 | `parametrizani2.mm` | `make_mm_engine`, `mm_engine`, `make_engine`, `MMEngine`, `OpenMMEngine` |
 
-and calls it with **only the keyword arguments it declares** (or everything, if
-it accepts `**kwargs`). The context offered is:
+The names the three modules ship, and which the CLI therefore resolves, are
+`conformers.make_geometry_source`, `reference.make_reference_engine` and
+`mm.make_mm_engine`. `parametrizani2 info` prints which one was found for each
+stage.
+
+!!! warning "The conformer selector needs the reference engine"
+    `conformers.make_generator(selection="e_ref")` keeps the start with the
+    lowest *reference* energy, so it needs a scorer from the reference side --
+    and the CLI builds the two stages independently and passes no such thing.
+    `make_geometry_source` therefore obtains it from
+    `reference.shared_reference_optimizer`, a per-process cache keyed on the
+    full configuration, which `make_reference_engine` calls with the same
+    arguments and so receives the **same object**. That is what makes the
+    winning start's constrained optimization come out of the optimizer's memo:
+    a point costs `n_starts` reference optimizations, not `n_starts + 1`.
+
+Each factory is called with **only the keyword arguments it declares** (or
+everything, if it accepts `**kwargs`). The context offered is:
 
 ```
 prep mol2 frcmod prmtop inpcrd pdb topology       # from topology.prepare_molecule
@@ -79,7 +95,19 @@ must satisfy the `driver.GeometrySource`, `driver.ReferenceEngine` and
 
 The factory is called **inside each worker process**, so the object it returns
 need not be picklable (an ANI model and an OpenMM context are not), but the
-context must be.
+context must be -- and so must the factory wrapper itself, which is why it is
+the module-level `cli._StageFactory` and not a closure.
+
+Three flags are configured by the CLI but spelled differently (or not
+implemented) by the module they reach, and the factory translates or refuses
+rather than ignoring them:
+
+| flag | what happens |
+|---|---|
+| `--mm-mode relax` | translated to `MMSettings.mm_mode="relaxed"` |
+| `--zero-scope central_bond` | translated to `MMSettings.zeroing="atom_types"`, the DESIGN 6.1 invariant |
+| `--zero-scope exact` | **refused**: zeroing only the literal driven quartets would break that invariant, and `mm.py` does not implement it |
+| `--position-constraints` | **refused**: `mm.py` has no such knob. v1's position constraints live in `ConformerSettings.position_constraints`, on the MMFF pre-minimization, and the Phase 1 benchmark recommends leaving them off for acyclic systems |
 
 When a stage is missing, `fit` prints exactly what it looked for, what it
 found, and which commands still work. `parametrizani2 info` reports the same

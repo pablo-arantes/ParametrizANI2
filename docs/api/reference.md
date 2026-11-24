@@ -1,9 +1,12 @@
 # reference -- the constrained reference optimization
 
-!!! info "Not yet implemented"
-    `parametrizani2/reference.py` is Phase 2.2 work. This page documents the
-    **contract** the rest of the package expects; the API reference appears
-    here once the module lands.
+!!! info "Implemented"
+    `parametrizani2/reference.py` ships. This page documents the **contract**
+    the rest of the package expects; `ReferenceOptimizer` implements it,
+    `make_reference_engine` is the factory
+    [the CLI resolves](cli.md#what-the-cli-expects-of-the-chemistry-stages),
+    and `shared_reference_optimizer` is what lets the conformer selector and
+    the reference engine share one model and one memo.
 
 ## What it must do
 
