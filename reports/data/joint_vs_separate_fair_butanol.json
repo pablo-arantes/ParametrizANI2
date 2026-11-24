@@ -114,16 +114,30 @@
           "contested_keys": [],
           "start_rule": "first",
           "max_starts": 1
+        },
+        "v1_warm_start_chain": {
+          "rmse_full": 0.5248625861082125,
+          "rmse_heldout": 0.5248625861082125,
+          "n_training_points": 48,
+          "n_reference_calls": 48,
+          "n_terms": 9,
+          "per_scan_train_rmse": [
+            0.04475410491879618,
+            0.07184353647603452
+          ],
+          "contested_keys": [],
+          "start_rule": "first",
+          "max_starts": 1
         }
       },
       "separate_best": {
         "rmse_full": {
-          "method": "relaxed_singlestart",
-          "rmse": 0.5251141490149702
+          "method": "relaxed_v1_warm_start_chain",
+          "rmse": 0.5248625861082125
         },
         "rmse_heldout": {
-          "method": "relaxed_singlestart",
-          "rmse": 0.5251141490149702
+          "method": "relaxed_v1_warm_start_chain",
+          "rmse": 0.5248625861082125
         }
       },
       "separate_fixed_slice_over_all_slices": {
@@ -186,9 +200,10 @@
             "frac_beating_separate_relaxed_multistart_4": 0.95,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 0.9,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 0.9,
             "frac_beating_separate_best": 0.9,
-            "gap_vs_separate_best": 0.05499656461243352,
-            "separate_best_method": "relaxed_singlestart"
+            "gap_vs_separate_best": 0.054745001705675755,
+            "separate_best_method": "relaxed_v1_warm_start_chain"
           },
           "heldout": {
             "mean": 0.4961744503292789,
@@ -223,9 +238,10 @@
             "frac_beating_separate_relaxed_multistart_4": 0.95,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 0.8,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 0.8,
             "frac_beating_separate_best": 0.8,
-            "gap_vs_separate_best": 0.047525318011585216,
-            "separate_best_method": "relaxed_singlestart"
+            "gap_vs_separate_best": 0.04727375510482745,
+            "separate_best_method": "relaxed_v1_warm_start_chain"
           }
         },
         "equal_reference_calls": {
@@ -264,9 +280,10 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
-            "gap_vs_separate_best": 0.11546895460099726,
-            "separate_best_method": "relaxed_singlestart"
+            "gap_vs_separate_best": 0.1152173916942395,
+            "separate_best_method": "relaxed_v1_warm_start_chain"
           },
           "heldout": {
             "mean": 0.42480426896431267,
@@ -301,9 +318,10 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
-            "gap_vs_separate_best": 0.09646307943125304,
-            "separate_best_method": "relaxed_singlestart"
+            "gap_vs_separate_best": 0.09621151652449528,
+            "separate_best_method": "relaxed_v1_warm_start_chain"
           }
         }
       }
@@ -363,6 +381,20 @@
           "per_scan_train_rmse": [
             0.030354120253025092,
             0.02025996827163624
+          ],
+          "contested_keys": [],
+          "start_rule": "first",
+          "max_starts": 1
+        },
+        "v1_warm_start_chain": {
+          "rmse_full": 3.0645368002468243,
+          "rmse_heldout": 3.0645368002468243,
+          "n_training_points": 48,
+          "n_reference_calls": 48,
+          "n_terms": 12,
+          "per_scan_train_rmse": [
+            0.03107324203004971,
+            0.024625392848489247
           ],
           "contested_keys": [],
           "start_rule": "first",
@@ -439,6 +471,7 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
             "gap_vs_separate_best": 0.8043317981852012,
             "separate_best_method": "relaxed_multistart_4"
@@ -476,6 +509,7 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
             "gap_vs_separate_best": 0.7911416375850906,
             "separate_best_method": "relaxed_multistart_4"
@@ -517,6 +551,7 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
             "gap_vs_separate_best": 0.9454954685579516,
             "separate_best_method": "relaxed_multistart_4"
@@ -554,6 +589,7 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
             "gap_vs_separate_best": 0.9216499550356393,
             "separate_best_method": "relaxed_multistart_4"
@@ -563,5 +599,6 @@
     }
   },
   "scans_file": "reports/data/relaxed_scans_butanol.json",
-  "command": "benchmarks/validation/joint_vs_separate_relaxed.py --molecule butanol --scans reports/data/relaxed_scans_butanol.json --draws 20 --json reports/data/joint_vs_separate_fair_butanol.json"
+  "v1_chain_scans_file": "reports/data/relaxed_scans_v1chain_butanol.json",
+  "command": "benchmarks/validation/joint_vs_separate_relaxed.py --molecule butanol --scans reports/data/relaxed_scans_butanol.json --v1-chain-scans reports/data/relaxed_scans_v1chain_butanol.json --draws 20 --json reports/data/joint_vs_separate_fair_butanol.json"
 }

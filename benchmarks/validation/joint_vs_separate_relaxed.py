@@ -282,11 +282,16 @@ def compare(
     all_slices: bool = True,
     max_slices: int = 400,
     slice_seed: int = 1234,
+    chain_scans: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     gt = load_ground_truth(name, root=root)
     if int(scans["d"]) != int(gt.d):
         raise ValueError(
             f"scan file is d={scans['d']} but grid {name} is d={gt.d}"
+        )
+    if chain_scans is not None and int(chain_scans["d"]) != int(gt.d):
+        raise ValueError(
+            f"chain file is d={chain_scans['d']} but grid {name} is d={gt.d}"
         )
     target = np.asarray(gt.target, dtype=float)
     nodes_per_dim = sorted(set(np.round(target[:, 0], 6)))
@@ -363,13 +368,17 @@ def compare(
         # the effect of multi-starting at all.  The best of the three is the
         # number the joint fit has to beat.
         rec["separate_relaxed"] = {}
-        for rule, starts, tag in (
-            ("lowest_e_ref", n_starts, f"multistart_{n_starts}"),
-            ("in_basin", n_starts, f"in_basin_{n_starts}"),
-            ("first", 1, "singlestart"),
-        ):
+        variants = [
+            (scans, "lowest_e_ref", n_starts, f"multistart_{n_starts}"),
+            (scans, "in_basin", n_starts, f"in_basin_{n_starts}"),
+            (scans, "first", 1, "singlestart"),
+        ]
+        if chain_scans is not None:
+            # v1's own protocol: a sequential warm-start chain, one start
+            variants.append((chain_scans, "first", 1, "v1_warm_start_chain"))
+        for src, rule, starts, tag in variants:
             srel = separate_fit_relaxed(
-                gt, scans, dm, angle_source, rule=rule, max_starts=starts,
+                gt, src, dm, angle_source, rule=rule, max_starts=starts,
             )
             rec["separate_relaxed"][tag] = {
                 "rmse_full": score(gt, srel["parameter_sets"], blocks),
@@ -599,6 +608,9 @@ def main(argv=None) -> int:
     ap.add_argument("--molecule", default="butanol")
     ap.add_argument("--scans", required=True,
                     help="relaxed_scans.py JSON for the same molecule")
+    ap.add_argument("--v1-chain-scans", default=None,
+                    help="relaxed_scans.py --v1-chain JSON, added as a fourth "
+                         "relaxed variant (v1's own protocol)")
     ap.add_argument("--draws", type=int, default=20)
     ap.add_argument("--design-modes", default="nominal,shared")
     ap.add_argument("--angle-source", default="mm")
@@ -612,11 +624,15 @@ def main(argv=None) -> int:
     logging.basicConfig(level=logging.ERROR)
     with open(args.scans) as fh:
         scans = json.load(fh)
+    chain = None
+    if args.v1_chain_scans:
+        with open(args.v1_chain_scans) as fh:
+            chain = json.load(fh)
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         res = compare(
-            args.molecule, scans,
+            args.molecule, scans, chain_scans=chain,
             design_modes=tuple(
                 m.strip() for m in args.design_modes.split(",") if m.strip()
             ),
@@ -627,6 +643,10 @@ def main(argv=None) -> int:
             max_slices=args.max_slices,
         )
     res["scans_file"] = os.path.relpath(os.path.abspath(args.scans), REPO)
+    if args.v1_chain_scans:
+        res["v1_chain_scans_file"] = os.path.relpath(
+            os.path.abspath(args.v1_chain_scans), REPO
+        )
     res["command"] = " ".join(
         [os.path.relpath(os.path.abspath(__file__), REPO)] + list(sys.argv[1:])
     )

@@ -41,15 +41,28 @@ def _grid(name: str):
         pytest.skip(f"ground-truth grid {name!r} is not in this checkout")
 
 
-def _scans(name: str):
-    path = os.path.join(REPO, "reports", "data", f"relaxed_scans_{name}.json")
+def _scans(name: str, chain: bool = False):
+    stem = f"relaxed_scans_v1chain_{name}" if chain else f"relaxed_scans_{name}"
+    path = os.path.join(REPO, "reports", "data", f"{stem}.json")
     if not os.path.isfile(path):
         pytest.skip(
             f"{path} not generated; run "
-            f"`python benchmarks/validation/relaxed_scans.py --molecule {name}`"
+            f"`python benchmarks/validation/relaxed_scans.py --molecule {name}"
+            + (" --v1-chain`" if chain else "`")
         )
     with open(path) as fh:
         return json.load(fh)
+
+
+def _unscanned(scans, dim):
+    """``(n_angles, d-1)`` unscanned MM angles along one scan, in angle order."""
+    rows = sorted(
+        (r for r in scans["records"] if r["ok"] and r["dim"] == dim),
+        key=lambda r: r["angle"],
+    )
+    return np.array(
+        [[a for j, a in enumerate(r["angles_all_mm"]) if j != dim] for r in rows]
+    )
 
 
 # --------------------------------------------------------------------------
@@ -231,12 +244,66 @@ def test_relaxed_points_are_fittable_in_both_design_modes(name, d, design_mode):
 
 
 # --------------------------------------------------------------------------
+# v1's own protocol: the sequential warm-start chain
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_v1_chain_is_a_single_start_chain(name, d):
+    scans = _scans(name, chain=True)
+    assert scans["scan_mode"] == "v1-warm-start-chain"
+    assert scans["n_starts"] == 1
+    assert scans["v1_position_constraint"] == [0.05, 200.0]
+    assert all(r["start"] == 0 for r in scans["records"])
+    assert len(scans["records"]) == int(scans["d"]) * len(scans["scan_angles"])
+    assert scans["n_ok"] == scans["n_points"]
+
+
+@pytest.mark.parametrize("name,d", MOLECULES)
+def test_v1_chain_profile_is_smoother_than_independent_starts(name, d):
+    """What a warm-start chain buys: no basin hopping between scan points.
+
+    The chain carries the previous angle's geometry forward, so the
+    *unscanned* torsions move continuously along the scan.  Independent
+    multi-start selection by lowest ``E_ref`` can put consecutive points in
+    different basins, which puts a step in the profile the Fourier series
+    then has to absorb.  Measured as the largest step between consecutive
+    scan points.
+    """
+    from parametrizani2.types import wrap_deg
+
+    chain = _scans(name, chain=True)
+    indep = _scans(name)
+
+    def worst_step(scans):
+        out = 0.0
+        for dim in range(int(scans["d"])):
+            arr = _unscanned(scans, dim)
+            if arr.shape[0] < 2:
+                continue
+            # wrap-around included: a scan is periodic in the scanned angle
+            steps = np.abs(wrap_deg(np.diff(arr, axis=0)))
+            out = max(out, float(np.max(steps)))
+        return out
+
+    chain_step = worst_step(chain)
+    # multi-start by lowest E_ref: the rule used for the headline comparison
+    from benchmarks.validation.relaxed_scans import select_starts
+
+    sel = select_starts(indep, rule="lowest_e_ref")
+    picked = {"d": indep["d"], "records": list(sel.values())}
+    indep_step = worst_step(picked)
+    assert chain_step < indep_step, (chain_step, indep_step)
+
+
+# --------------------------------------------------------------------------
 # the relaxed scans are on the grid's own force field
 # --------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("name,d", MOLECULES)
-def test_scan_topology_matches_the_grid(name, d):
+@pytest.mark.parametrize("chain", [False, True])
+def test_scan_topology_matches_the_grid(name, d, chain):
     """Atom types and the torsion-instance list are the grid's own.
 
     Without this the fitted series from a relaxed scan would not be additively
@@ -244,7 +311,7 @@ def test_scan_topology_matches_the_grid(name, d):
     two force fields rather than two sampling strategies.
     """
     gt = _grid(name)
-    scans = _scans(name)
+    scans = _scans(name, chain=chain)
     assert list(scans["atom_types"]) == list(gt.meta["atom_types"])
     assert [list(q) for q in scans["instances"]] == [
         list(q) for q in gt.meta["instances"]

@@ -231,8 +231,7 @@ def determinacy(
                     continue
                 chosen.append(idx)
         pts = [all_points[i] for i in chosen[:n]]
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
+        with _quiet():
             sel = fit_grid(gt, pts, base, design_mode, angle_source)
             full = fit_grid(gt, pts, replace(base, term_search="none"),
                             design_mode, angle_source)
@@ -325,8 +324,7 @@ def _crossing_one(args) -> Tuple[str, str, str, int, Dict[str, Any]]:
             chosen.append(idx)
         if len(chosen) < n_min:
             continue
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
+        with _quiet():
             res = fit_grid(gt, [all_points[i] for i in chosen], base,
                            design_mode, angle_source)
         model = e_mm + amber_correction(res.parameter_sets, blocks)
@@ -392,8 +390,7 @@ def crossing(
     gaff = float(gt.gaff2_baseline_rmse())
     floors = {}
     for dm in design_modes:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
+        with _quiet():
             _res, rmse = full_grid_fit(gt, dm, angle_source)
         floors[dm] = float(rmse)
     n_min = int(n_min if n_min is not None else genuine_n_min())

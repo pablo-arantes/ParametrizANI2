@@ -97,8 +97,10 @@ __all__ = [
     "scan_angles",
     "slice_template_molblock",
     "ScanWorker",
+    "V1ChainWorker",
     "check_consistency",
     "generate",
+    "generate_v1_chain",
     "select_starts",
     "SELECTION_RULES",
 ]
@@ -357,6 +359,127 @@ class ScanWorker:
         return rec
 
 
+class V1ChainWorker(ScanWorker):
+    """v1's actual 1-D scan protocol: a **sequential warm-start chain**.
+
+    ``parametrizani/conformer_gen.py`` walks the requested angles in order on
+    one conformer that it mutates in place, so each angle starts from the
+    previous angle's geometry; at every step it does
+    ``SetDihedralDeg`` on the one driven torsion, then an MMFF minimization
+    with ``MMFFAddTorsionConstraint`` on that torsion **and**
+    ``MMFFAddPositionConstraint(idx, 0.05, 200)`` on every atom
+    (:data:`parametrizani2.conformers.V1_POSITION_CONSTRAINT`).  The reference
+    step is then ``parametrizani/reference_energy.py``'s
+    ``_apply_dihedral_constraint``: ``FixInternals`` on that one torsion,
+    everything else free -- its own docstring says "the dihedral must be kept
+    fixed while all other degrees of freedom are relaxed".
+
+    One call therefore produces a **whole scan**, not one point: the chain is
+    sequential by construction and cannot be parallelized within a dimension.
+    The ANI and MM steps go through the same
+    :class:`~parametrizani2.reference.ReferenceOptimizer` and
+    :class:`~parametrizani2.mm.RestrainedMinimizer` as every other variant, so
+    only the geometry source differs.
+    """
+
+    def __call__(self, job) -> List[Dict[str, Any]]:  # type: ignore[override]
+        from rdkit import Chem
+        from rdkit.Chem import AllChem, rdMolTransforms
+
+        from parametrizani2.conformers import V1_POSITION_CONSTRAINT
+        from parametrizani2.topology import measure_dihedrals
+        from parametrizani2.types import wrap_deg
+
+        dim, angles = int(job[0]), [float(a) for a in job[1]]
+        quad = [int(i) for i in self.dihedrals[dim]]
+        tol, force = V1_POSITION_CONSTRAINT
+
+        mol = Chem.MolFromMolBlock(self.templates[0], removeHs=False)
+        if mol is None:
+            raise RuntimeError("could not rebuild the molecule from its molblock")
+        conf = mol.GetConformer()
+        quartets = [tuple(int(i) for i in q) for q in self.dihedrals]
+
+        out: List[Dict[str, Any]] = []
+        for angle in angles:
+            t0 = time.time()
+            rec: Dict[str, Any] = {
+                "dim": dim, "angle": angle, "start": 0,
+                "ok": False, "reason": "",
+            }
+            try:
+                # --- v1's geometry step, on the mutated-in-place conformer ---
+                rdMolTransforms.SetDihedralDeg(conf, *quad, float(angle))
+                props = AllChem.MMFFGetMoleculeProperties(mol)
+                if props is None:
+                    raise RuntimeError("MMFF typing failed")
+                ff = AllChem.MMFFGetMoleculeForceField(mol, props)
+                ff.MMFFAddTorsionConstraint(
+                    *quad, False, float(angle), float(angle),
+                    float(self.mmff_force_constant),
+                )
+                for idx in range(mol.GetNumAtoms()):
+                    ff.MMFFAddPositionConstraint(int(idx), float(tol), float(force))
+                ff.Minimize(maxIts=int(self.mmff_max_iters))
+                P0 = np.asarray(conf.GetPositions(), dtype=float)
+                err = float(abs(wrap_deg(
+                    rdMolTransforms.GetDihedralDeg(conf, *quad) - float(angle)
+                )))
+                if err > self.mmff_tol_deg:
+                    raise RuntimeError(
+                        f"MMFF torsion restraint held only to {err:.2f} deg"
+                    )
+            except Exception as exc:  # noqa: BLE001 - recorded as data
+                rec["reason"] = f"geometry:{type(exc).__name__}: {exc}"
+                rec["wall_s"] = time.time() - t0
+                out.append(rec)
+                continue
+
+            ref = self._reference(dim).run([angle], P0)
+            if not ref.ok:
+                rec["reason"] = f"reference:{ref.reason}"
+                rec["wall_s"] = time.time() - t0
+                out.append(rec)
+                continue
+            mmr = self._minimizer(dim).run([angle], P0)
+            if not mmr.ok:
+                rec["reason"] = f"mm:{mmr.reason}"
+                rec["wall_s"] = time.time() - t0
+                out.append(rec)
+                continue
+            rec.update(
+                ok=True,
+                e_ref=float(ref.e_ref),
+                e_mm=float(mmr.e_mm),
+                e_mm_restraint=float(mmr.e_restraint),
+                angles_all_ref=[
+                    float(x) for x in measure_dihedrals(
+                        np.asarray(ref.positions, dtype=float), quartets
+                    )
+                ],
+                angles_all_mm=[
+                    float(x) for x in measure_dihedrals(
+                        np.asarray(mmr.positions, dtype=float), quartets
+                    )
+                ],
+                angles_instances_ref=[
+                    float(ref.angles_instances[i])
+                    for i in range(len(self.instances))
+                ],
+                angles_instances_mm=[
+                    float(mmr.angles_instances[i])
+                    for i in range(len(self.instances))
+                ],
+                n_steps_ref=int(ref.n_steps),
+                angle_err_ref=float(ref.max_err),
+                angle_err_mm=float(mmr.max_err),
+                mmff_angle_err_deg=err,
+            )
+            rec["wall_s"] = time.time() - t0
+            out.append(rec)
+        return out
+
+
 class _NodeWorker(ScanWorker):
     """Same engines, but holding **all** ``d`` torsions: the grid's own job.
 
@@ -604,6 +727,86 @@ def generate(
 SELECTION_RULES: Tuple[str, ...] = ("lowest_e_ref", "first", "in_basin")
 
 
+def generate_v1_chain(
+    name: str,
+    root: Optional[str] = None,
+    work_root: Optional[str] = None,
+    workers: int = 3,
+    slice_at: Optional[Sequence[float]] = None,
+) -> Dict[str, Any]:
+    """v1's protocol verbatim: one sequential warm-start chain per torsion.
+
+    Single-start by construction (a chain has one start), so the output has
+    ``n_starts = 1`` and every record has ``start = 0``.  The chain begins at
+    the slice through the global ANI-2x minimum, so this is v1's protocol
+    given the best starting conformer -- again the separate approach's best
+    shot rather than an average one.
+    """
+    spec, info = _topology(name, work_root)
+    gt = load_ground_truth(name, root=root)
+    instances = torsion_instances(info["molblock"], spec.dihedrals)
+    origin = list(slice_at) if slice_at is not None else minimum_slice(gt)
+    angles = scan_angles(gt)
+    template = slice_template_molblock(
+        info["molblock"], spec.dihedrals, origin, embed_seed=None
+    )
+
+    worker = V1ChainWorker(
+        name, info["numbers"], info["prmtop"], spec.dihedrals, instances,
+        info["atom_types"], (template,),
+    )
+    # the chain is sequential within a dimension; the d dimensions are not
+    jobs = [(dim, angles) for dim in range(spec.d)]
+    t0 = time.time()
+    if workers > 1 and spec.d > 1:
+        with ProcessPoolExecutor(max_workers=min(int(workers), spec.d)) as pool:
+            chains = list(pool.map(worker, jobs))
+    else:
+        chains = [worker(j) for j in jobs]
+    recs = [r for chain in chains for r in chain]
+    wall = time.time() - t0
+
+    reasons: Dict[str, int] = {}
+    for r in recs:
+        if not r["ok"]:
+            reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
+    return {
+        "molecule": name,
+        "d": int(spec.d),
+        "scan_mode": "v1-warm-start-chain",
+        "grid": grid_identity(name, root),
+        "env": {
+            "python": platform.python_version(),
+            "executable": sys.executable,
+            "numpy": np.__version__,
+            "platform": platform.platform(),
+        },
+        "dihedrals": [list(q) for q in spec.dihedrals],
+        "dihedral_labels": list(spec.labels),
+        "instances": [list(q) for q in instances],
+        "atom_types": list(info["atom_types"]),
+        "numbers": list(info["numbers"]),
+        "grid_step_deg": float(spec.step_deg),
+        "scan_angles": list(angles),
+        "n_starts": 1,
+        "embed_seed_base": 0xF00D,
+        "slice_origin": origin,
+        "slice_origin_note": "the chain starts at the global ANI-2x minimum "
+                             "slice; each later angle starts from the "
+                             "previous angle's MMFF geometry, as v1 does",
+        "reference_settings": dict(REFERENCE_KW),
+        "mm_settings": dict(MM_KW),
+        "v1_position_constraint": [0.05, 200.0],
+        "selection_rule_default": "first (a chain has one start)",
+        "n_points": len(recs),
+        "n_ok": int(sum(1 for r in recs if r["ok"])),
+        "failure_reasons": reasons,
+        "wall_s": float(wall),
+        "n_reference_optimizations": len(recs),
+        "records": recs,
+    }
+
+
 def select_starts(
     scans: Dict[str, Any], rule: str = "lowest_e_ref", max_starts: Optional[int] = None
 ) -> Dict[Tuple[int, float], Dict[str, Any]]:
@@ -680,6 +883,9 @@ def main(argv=None) -> int:
     ap.add_argument("--check-nodes", type=int, default=12)
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--skip-check", action="store_true")
+    ap.add_argument("--v1-chain", action="store_true",
+                    help="generate v1's sequential warm-start chain instead "
+                         "of the independent multi-start scans")
     ap.add_argument("--json", default=None)
     ap.add_argument("--check-json", default=None)
     args = ap.parse_args(argv)
@@ -712,15 +918,22 @@ def main(argv=None) -> int:
         if args.check_only:
             return 0
 
-    res = generate(
-        args.molecule, n_starts=args.n_starts, root=args.root,
-        work_root=args.work_root, workers=args.workers,
-    )
+    if args.v1_chain:
+        res = generate_v1_chain(
+            args.molecule, root=args.root, work_root=args.work_root,
+            workers=args.workers,
+        )
+    else:
+        res = generate(
+            args.molecule, n_starts=args.n_starts, root=args.root,
+            work_root=args.work_root, workers=args.workers,
+        )
     res["command"] = " ".join(
         [os.path.relpath(os.path.abspath(__file__), REPO)] + list(sys.argv[1:])
     )
     print(
-        f"relaxed scans, {res['molecule']} (d={res['d']}): "
+        f"relaxed scans ({res.get('scan_mode', 'independent multi-start')}), "
+        f"{res['molecule']} (d={res['d']}): "
         f"{res['n_ok']}/{res['n_points']} ok "
         f"({len(res['scan_angles'])} angles x {res['d']} torsions x "
         f"{res['n_starts']} starts) in {res['wall_s']:.0f} s"

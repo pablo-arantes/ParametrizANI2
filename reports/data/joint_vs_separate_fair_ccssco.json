@@ -120,6 +120,21 @@
           "contested_keys": [],
           "start_rule": "first",
           "max_starts": 1
+        },
+        "v1_warm_start_chain": {
+          "rmse_full": 3.3770125173970884,
+          "rmse_heldout": 3.3770125173970884,
+          "n_training_points": 54,
+          "n_reference_calls": 54,
+          "n_terms": 10,
+          "per_scan_train_rmse": [
+            0.05633616480637151,
+            0.9164130384509489,
+            0.7981595213496627
+          ],
+          "contested_keys": [],
+          "start_rule": "first",
+          "max_starts": 1
         }
       },
       "separate_best": {
@@ -192,6 +207,7 @@
             "frac_beating_separate_relaxed_multistart_4": 0.9,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 0.9,
             "gap_vs_separate_best": 0.14913641734680327,
             "separate_best_method": "relaxed_multistart_4"
@@ -229,6 +245,7 @@
             "frac_beating_separate_relaxed_multistart_4": 0.9,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 0.9,
             "gap_vs_separate_best": 0.1423766898515222,
             "separate_best_method": "relaxed_multistart_4"
@@ -270,6 +287,7 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
             "gap_vs_separate_best": 0.7013403524414763,
             "separate_best_method": "relaxed_multistart_4"
@@ -307,6 +325,7 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
             "gap_vs_separate_best": 0.6975659967014394,
             "separate_best_method": "relaxed_multistart_4"
@@ -373,6 +392,21 @@
             0.0750422299628756,
             1.1118588037021435,
             0.5643448142233151
+          ],
+          "contested_keys": [],
+          "start_rule": "first",
+          "max_starts": 1
+        },
+        "v1_warm_start_chain": {
+          "rmse_full": 10.780997199249839,
+          "rmse_heldout": 10.780997199249839,
+          "n_training_points": 54,
+          "n_reference_calls": 54,
+          "n_terms": 10,
+          "per_scan_train_rmse": [
+            0.07195608949203111,
+            0.9164130384509489,
+            0.6789635093827726
           ],
           "contested_keys": [],
           "start_rule": "first",
@@ -449,6 +483,7 @@
             "frac_beating_separate_relaxed_multistart_4": 0.75,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 0.75,
             "gap_vs_separate_best": 0.0965875581164215,
             "separate_best_method": "relaxed_multistart_4"
@@ -486,6 +521,7 @@
             "frac_beating_separate_relaxed_multistart_4": 0.75,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 0.75,
             "gap_vs_separate_best": 0.08834070407356576,
             "separate_best_method": "relaxed_multistart_4"
@@ -527,6 +563,7 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
             "gap_vs_separate_best": 0.7449695201993252,
             "separate_best_method": "relaxed_multistart_4"
@@ -564,6 +601,7 @@
             "frac_beating_separate_relaxed_multistart_4": 1.0,
             "frac_beating_separate_relaxed_in_basin_4": 1.0,
             "frac_beating_separate_relaxed_singlestart": 1.0,
+            "frac_beating_separate_relaxed_v1_warm_start_chain": 1.0,
             "frac_beating_separate_best": 1.0,
             "gap_vs_separate_best": 0.7409400231625773,
             "separate_best_method": "relaxed_multistart_4"
@@ -573,5 +611,6 @@
     }
   },
   "scans_file": "reports/data/relaxed_scans_ccssco.json",
-  "command": "benchmarks/validation/joint_vs_separate_relaxed.py --molecule ccssco --scans reports/data/relaxed_scans_ccssco.json --draws 20 --json reports/data/joint_vs_separate_fair_ccssco.json"
+  "v1_chain_scans_file": "reports/data/relaxed_scans_v1chain_ccssco.json",
+  "command": "benchmarks/validation/joint_vs_separate_relaxed.py --molecule ccssco --scans reports/data/relaxed_scans_ccssco.json --v1-chain-scans reports/data/relaxed_scans_v1chain_ccssco.json --draws 20 --json reports/data/joint_vs_separate_fair_ccssco.json"
 }
