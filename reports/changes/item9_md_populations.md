@@ -193,20 +193,29 @@ Two protocol facts were **measured rather than assumed**:
 
 ### 3.1 What happens
 
-300 K Langevin, 1 fs, from a geometry whose two driven torsions are at
-(180, 180) deg to 1.3e-09 deg:
+300 K Langevin, 1 fs, gamma = 1 ps<sup>-1</sup>, from a geometry whose two
+driven torsions are at (180, 180) deg to 1.3e-09 deg — the production
+protocol exactly, per-step trace:
 
-| | t = 0 | t = 15 fs | t = 42 fs |
-|---|---|---|---|
-| kinetic temperature | 351 K | 1e12 K | — |
-| max atomic force | 154 kcal/mol/A | 1e7 kcal/mol/A | — |
-| longest bond | 1.53 A | — | 8.4e5 A |
-| C-C-C / C-C-O angles | 112 / 109 deg | collapsing to 0 and 180 deg | — |
+| t (fs) | kinetic temperature (K) | max atomic force (kcal/mol/A) | C-C-C / C-C-C / C-C-O (deg) | longest bond (A) |
+|---|---|---|---|---|
+| 0 | 351 | 154 | 111.5 / 111.7 / 108.9 | 1.53 |
+| 4 | 13,829 | 1,215 | 111.0 / 109.7 / 107.1 | 1.57 |
+| 13 | 200,868 | 3,835 | 70.4 / 90.5 / 130.8 | 2.71 |
+| 20 | 1.65e6 | 3,730 | 74.6 / 125.8 / 59.3 | 3.33 |
+| 29 | 8.4e5 | 5,478 | 110.7 / 64.5 / 41.4 | 7.60 |
+| 39 | 1.2e12 | 3.5e6 | 14.8 / 73.7 / 108.8 | **468** |
+
+For comparison, default GAFF2 from the same geometry with the same seed stays
+at 160-280 K with max forces of 30-70 kcal/mol/A and bonds within 0.08 A of
+their starting lengths. The bond-angle column is the mechanism arriving: the
+C-C-C and C-C-O angles leave their 109-112 deg range within 10 fs and head
+for 0 and 180 deg, where a dihedral derivative is singular.
 
 All **18 of 18** replicas failed at 300 K, every one inside the first
 recorded frame (20 fs). `engine.run_replica` reports this as `ok=False` with
-the step and the temperature rather than returning a trajectory; the
-production JSON carries the reasons. Figure:
+the temperature and the step rather than returning a trajectory; the
+production JSON carries every reason. Figure:
 `reports/figures/md_populations_butanol_blowup.png`.
 
 ### 3.2 It is not thermal, and it is not the timestep
