@@ -34,8 +34,8 @@ rather than by argument.
 * The **old `corr_change` numbers are confirmed, not improved**: it still
   never fires at `d = 3` on the rebuilt grid, at the shipped `cv_tol`.
 
-Env: `parametrizani2`, CPU, fixed seeds. Suite **769 passed, 1 skipped, 0
-failed** (743 + 26 before the grid tests; see §8). No test was weakened,
+Env: `parametrizani2`, CPU, fixed seeds. Suite **781 passed, 1 skipped, 0
+failed** (743 before this work, + 38 new tests; see §8). No test was weakened,
 skipped or deleted.
 
 ---
@@ -267,12 +267,61 @@ Both gaps have to be read against two things the rule does not control:
   +0.274, about +0.148 is unreachable at any budget, and the rule's own
   contribution is ~+0.126 — again at the noise floor.
 
+  That probe is run with `tol = 0`, a 100,000-refit window (so nothing can
+  fire) and a *growing* 1/6 reserve, i.e. 400 training points at N = 480
+  rather than the 450 the shipped frozen reserve would give. It is therefore
+  a slightly **pessimistic** bound on what is reachable; the exact command is
+  in §8.
+
 `N` to *reach* within 0.1 of the floor (not to certify it): `nominal`
 median 193 [184–193], **6.23x** its 31 columns; `shared` **never**.
 
-<!-- BUTANOL_TABLE -->
+### d = 2, `butanol`, 20 seeds, cap N = 400
 
-<!-- BUTANE_TABLE -->
+| arm | fires | stop N med [IQR] min–max | stop N / param | gap to floor med [min,max] |
+|---|---|---|---|---|
+| `corr_change/nominal` | **14/20** | 234 [192–326] 114–396 | 11.14 | +0.0086 [+0.003,+0.045] |
+| `heldout/nominal` | **20/20** | 197 [196–198] 196–212 | 9.38 | **+0.0144** [+0.006,+0.046] |
+| `heldout/shared` | **20/20** | 202 [198–212] 196–228 | 2.85 | **+0.0714** [+0.032,+0.084] |
+
+**A result that got worse, and it is the specified rule's.** On the
+superseded single-start grid the `corr_change` rule fired **10/10** at
+`cv_tol = 1e-4` with median N = 208. On the rebuilt grid, 20 seeds and a
+higher cap (400 vs 320), it fires **14/20** at median N = 234, with a range
+of 114–396. So the rebuild did not rescue it: its firing rate at `d = 2`
+went from 100% to **70%**, and when it does fire the spread is a factor of
+3.5. The CHANGES line "fires at `d = 2`, having missed by 0.0003" is true of
+the seed it was measured on and **is not a property of the rule**.
+
+`N` to *reach* within 0.1 of the floor: `nominal` 38 [32–44] = 1.81x its 21
+columns, `shared` 121 [108–126] = 1.70x its 71 columns.
+
+### d = 1, `butane`, 20 seeds, 36-node grid
+
+At the **shipped** settings the held-out rule **cannot fire**: a 1/6 reserve
+of a 36-node grid is 6 points against `min_heldout = 30`. That is reported
+as the limitation it is, not worked around.
+
+| arm | fires | stop N med [IQR] min–max | gap to floor med [min,max] |
+|---|---|---|---|
+| `corr_change/nominal` | 17/20 | 31 [28–34] 17–36 | +0.0011 [−0.000,+0.032] |
+| `heldout/*`, shipped settings | **0/20** | — | — |
+| `heldout/nominal`, reserve 5 at 1/5 | 19/20 | 31 [30–32] 30–34 | +0.0083 [+0.001,+0.048] |
+| `heldout/shared`, reserve 5 at 1/5 | 19/20 | 31 [30–32] 30–36 | +0.0149 [+0.008,+0.068] |
+
+With a `d = 1`-sized reserve it fires in 19 of 20 runs — at **N = 31 of the
+36 points that exist**, so it saves 5 reference optimizations. Three
+further reasons `d = 1` is not a usable test bed for a stopping rule:
+
+* a full `d = 1` scan is 36 points, so there is nothing to save;
+* the `shared` floor is **0.0092**, which is *below* the rule's own
+  0.01 kcal/mol tolerance — the criterion is vacuous when the whole
+  achievable improvement is smaller than the tolerance;
+* the full `shared` basis is 31 columns and needs N >= 39 to be
+  CV-selectable at all (item 3), which **exceeds the entire grid**.
+
+The specified `corr_change` rule, by contrast, works fine at `d = 1`
+(17/20, median N = 31, gap +0.001) — the one regime where it does.
 
 ### 4.1 The stop-N is mostly set by the settings, not by the data
 
@@ -464,16 +513,200 @@ Two guards were added because this path is new:
   back to the position-keyed `angles_instances` — the silent-failure class
   item 6 measured at up to 134 kcal/mol with the training RMSE unchanged.
 
-<!-- ITEM2_D2COST -->
+### 6.3 The `d = 2` cost of option (i), re-measured — it got worse
+
+Phase 3's claim was: a `nominal`-mode stop leaves the shipped `shared` fit
+**+0.037** above its floor against a 0.1 budget, with a margin **3x
+thinner** than for the model actually monitored. That was on the superseded
+single-start grid, against index-level floors. Re-measured on the rebuilt
+grids against the consistent floors, same rule, same shipped `cv_tol`, at
+the point the `nominal` rule certifies convergence:
+
+| | old (single-start, index floors) | **new (rebuilt, consistent floors)** |
+|---|---|---|
+| runs in which the rule fires, `d = 2` | 10/10 | **14/20** |
+| median certification N | 208 | 234 |
+| `nominal` fit above the `nominal` floor | +0.0122 | **+0.0086** |
+| **`shared` fit above the `shared` floor** | **+0.0368** | **+0.0407** |
+| margin ratio (shared / nominal) | **3.0x** | **4.7x** |
+| worst `shared` excess across seeds | not reported | **+0.0977** |
+| `d = 1` margin ratio | not measured | **9.7x** (+0.0011 vs +0.0104) |
+| `d = 3` | rule never fires — uncheckable | rule still never fires — **still uncheckable by this route** |
+
+So the re-measurement makes the claim **worse on both axes that matter**:
+the absolute cost rose slightly (+0.0368 → +0.0407) and the margin got
+**thinner, not fatter** (3.0x → 4.7x), with a worst case of +0.0977 — right
+at the 0.1 budget. At `d = 1` the ratio is 9.7x. Phase 3's "currently
+harmless" verdict survives only as "within budget on the median seed at
+`d = 2`"; it is **not** a property of the method.
+
+**And at `d = 3` option (i) is still unanswerable**, because the `nominal`
+rule still never fires (0/8 on the rebuilt grid, §4). That is exactly why
+option (i) had to be abandoned rather than patched.
+
+### 6.4 `d = 3` is now checkable, which was the point of the item
+
+With the held-out rule the question "does a `nominal` stop certify the
+`shared` fit?" does not need answering: `shared` is monitored **directly**,
+at every `d`, and the cost of doing so is about five extra points.
+
+| | stop N, `nominal`-monitored | stop N, **`shared`-monitored** | extra points | `shared` gap at its own stop |
+|---|---|---|---|---|
+| `d = 1` (reserve 5) | 31 | 31 | 0 | +0.0149 |
+| `d = 2` | 197 | 202 | **+5** | +0.0714 |
+| **`d = 3`** | 216 | 223 | **+7** | **+0.2743** |
+
+`d = 3` was previously a blank row in every table in DESIGN 5.2 and
+`validation.md`. It is now a measured one. The number in it is not good —
++0.274 above the `shared` floor — but §4 shows +0.148 of that is unreachable
+at any N up to 480, and the rest is at the `d = 3` reference noise floor.
 
 ---
 
-## 7. What got worse, and what remains unsolved
+## 7. Every number that moved
 
-<!-- WORSE -->
+| report | quantity | old | new | reason |
+|---|---|---|---|---|
+| DESIGN 5.1 / `validation.md` | stopping rule fires at `d = 3` | 0/8 (old grid) | **0/8 (rebuilt grid)**, and **8/8** with the held-out rule | the rebuild does not rescue the specified rule; the held-out rule replaces it |
+| DESIGN 5.1 | `corr_change` firing rate at `d = 2`, `cv_tol = 1e-4` | 10/10 | **14/20 (WORSE)** | 20 seeds and a 400-point cap on the rebuilt grid; the 100% was 10 seeds on the contaminated one |
+| DESIGN 5.1 | `corr_change` certification N at `d = 2` | 208 | 234, IQR 192–326, range 114–396 | same |
+| DESIGN 5.1 | "`max` vs `median` `corr_statistic` is a distinction" | documented | **vanishes** (coordinator's finding, confirmed) | clean reference |
+| DESIGN 5.2 | `shared` excess at the `nominal` stop, `d = 2` | +0.0368 | **+0.0407 (WORSE)**, worst seed +0.0977 | rebuilt grid, consistent floors |
+| DESIGN 5.2 | margin ratio shared/nominal, `d = 2` | 3.0x | **4.7x (WORSE)** | same |
+| DESIGN 5.2 | `shared` excess at the stop, `d = 3` | not measurable | **+0.2743** | the held-out rule monitors `shared` directly |
+| DESIGN 5.2 | "the shared-mode metric cannot be evaluated analytically" | asserted | **premise confirmed, "unknowable" refuted, conclusion upheld** | column `R^2` 0.826–1.000, but surrogate correction error 44x–226x the tolerance |
+| DESIGN 5 | hard minimum / budget guidance | `2*d*nmax`, then `30*d*nmax` cap | **`4.0 x n_free_params`**, refused below 1.25x | per-parameter form respects item 3's CV floor; labelled a compromise for coverage |
+| — | held-out stop N, `d = 1`/`2`/`3` (`shared`) | not measured | 31 / 202 / 223 | new |
+| — | gap to the `shared` floor at the stop | not measured | +0.015 / +0.071 / +0.274 | new |
+| — | best `shared` RMSE reachable at `d = 3`, N <= 480 | not measured | **1.6485** against a 1.5006 floor | new; the `shared` fit never gets within 0.1 of its floor at `d = 3` |
+| — | held-out RMSE bias as an estimator of full-grid RMSE | not measured | −0.43 at `h = 2–5`, **−0.02 / +0.08 at `h = 20–30`** | new; the measured reason `min_heldout = 30` |
+
+### 7.1 What got worse or did not survive
+
+1. **The specified rule's `d = 2` behaviour is worse than reported.** 14/20,
+   not 10/10; N spread 114–396. The CHANGES line "fires at `d = 2`, having
+   missed by 0.0003" describes one seed on one grid.
+2. **Option (i)'s `d = 2` cost rose and its margin thinned** (§6.3):
+   +0.0368 → +0.0407, 3.0x → 4.7x, worst seed +0.0977 against a 0.1 budget.
+3. **The held-out rule's `d = 3` margin is not resolved.** +0.120
+   (`nominal`) sits at the ~0.1248 kcal/mol `d = 3` reference noise floor.
+   Nothing at `d = 3` below ~0.12 is claimed here.
+4. **At `d = 3` the `shared` fit never reaches within 0.1 of its floor** at
+   any N up to 480 (best 1.6485 vs 1.5006). The stop's +0.274 is mostly
+   unreachable accuracy, which is a worse fact than a premature stop.
+5. **At `d = 2` the stop-N is nearly degenerate with a fixed budget**: 6 of 8
+   `nominal` runs stop at the first N the criterion is allowed to (§4.1).
+   The rule's adaptivity is demonstrated only at `d = 3`.
+6. **At `d = 1` the rule cannot fire at the shipped settings**, and with a
+   reserve small enough to fit it saves 5 points out of 36. `d = 1` is not a
+   test bed.
+7. **The per-parameter budget does not work as one number** (§5): the
+   measured factor runs 0.8–9.3. Shipped as a labelled compromise.
+8. **My own first version of the rule was wrong twice** (§3) and fired ~150
+   points too early. Found by measuring it, not by review.
+
+### 7.2 What remains unsolved
+
+* **The 4-vs-8-start `d = 3` residual check was still not run** (it is item
+  5's, not mine). Until it is, every `d = 3` number here carries a ~0.12
+  kcal/mol unresolvable band, including my stop gaps.
+* **`cli.py` is not wired up.** `HeldOutSettings` and
+  `point_budget_factor` are reachable from `driver.ActiveLoop` but have no
+  CLI flags. Deliberate: the brief scoped the code change to `driver.py`,
+  and adding flags under the audit risks the 100+ CLI tests for no
+  measurement.
+* **`point_budget_factor` is not the `ActiveLoopSettings` default.** The
+  calibrated value is `RECOMMENDED_POINT_BUDGET_FACTOR = 4.0` and must be
+  passed. Turning a new stopping behaviour on by default during the audit
+  would change every run's point count for unrelated reasons.
+* **A reserve scaling as `10 * d`** reproduces both measured optima (20 at
+  `d = 2`, 30 at `d = 3`) and is not shipped, because two values of `d` do
+  not establish a law. Worth testing on the unseen molecules of item 7.
+* **`sobol` + `systematic` is flagged but not measured.** The note is
+  emitted; nobody has checked whether a systematic subsequence of a
+  low-discrepancy order is actually worse in practice (it may well be
+  better).
+* **Nothing here was tested on an unseen molecule** (item 7), so the
+  defaults are calibrated on the three molecules whose floors they are
+  measured against. That is the honest limit of their justification.
 
 ---
 
 ## 8. Reproduction
 
-<!-- REPRO -->
+Env `parametrizani2`, CPU, `PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python`.
+Every held-out knob defaults to whatever `HeldOutSettings` ships and the
+effective settings are printed with each run, so a recorded command cannot
+silently diverge from its own number.
+
+```bash
+# the reference floors every gap is measured against
+$PY -c "import sys; sys.path.insert(0,'.');
+from benchmarks.ground_truth.loader import load_ground_truth
+from benchmarks.validation import gtfit
+from benchmarks.validation.systems import cached_only
+for n in ('butane','butanol','ccssco'):
+    gt = load_ground_truth(n, zeroing='type', with_geometries=True)
+    print(n, gtfit.consistent_full_grid_fit(gt, cached_only(n))[1])"
+
+# item 1: the stop-N distributions and gaps (section 4)
+$PY benchmarks/validation/heldout_stopping.py --molecule ccssco \
+    --runs 8  --workers 8  --n-max 480 --cv-tol 1e-4 \
+    --json reports/data/heldout_ccssco.json
+$PY benchmarks/validation/heldout_stopping.py --molecule butanol \
+    --runs 20 --workers 10 --n-max 400 --cv-tol 1e-4 \
+    --json reports/data/heldout_butanol.json
+$PY benchmarks/validation/heldout_stopping.py --molecule butane \
+    --runs 20 --workers 6  --n-max 36  --cv-tol 1e-4 \
+    --json reports/data/heldout_butane.json
+# d = 1 with a reserve the 36-node grid can host (section 4, d=1 table)
+$PY benchmarks/validation/heldout_stopping.py --molecule butane \
+    --runs 20 --workers 6 --n-max 36 --cv-tol 1e-4 \
+    --fraction 0.2 --min-heldout 5 --max-heldout 5 --window 5 \
+    --json reports/data/heldout_butane_d1reserve.json
+
+# item 1: how the defaults were chosen (section 2.5), cv_tol = 0.01
+$PY benchmarks/validation/heldout_stopping.py --molecule butanol \
+    --variants --variant-set first  --runs 8 --workers 8 --n-max 300
+$PY benchmarks/validation/heldout_stopping.py --molecule ccssco \
+    --variants --variant-set first  --runs 8 --workers 8 --n-max 420
+$PY benchmarks/validation/heldout_stopping.py --molecule butanol \
+    --variants --variant-set paired --runs 8 --workers 8 --n-max 400
+$PY benchmarks/validation/heldout_stopping.py --molecule ccssco \
+    --variants --variant-set paired --runs 8 --workers 8 --n-max 420
+$PY benchmarks/validation/heldout_stopping.py --molecule butane \
+    --variants --variant-set d1     --runs 20 --workers 3 --n-max 36
+
+# section 4 / section 5: the no-stop trajectory, for "best reachable" and
+# the budget calibration.  tol 0 + a huge window means nothing can fire.
+$PY benchmarks/validation/heldout_stopping.py --molecule ccssco \
+    --runs 8 --workers 10 --n-max 480 --tol 0 --window 100000 \
+    --min-heldout 8 --no-max-heldout --no-corr-arm
+
+# item 2: is DESIGN 5.2's obstruction real?  (section 6.1)
+$PY benchmarks/validation/shared_metric.py --molecule butane  --no-cross \
+    --n-train 24  --seeds 5 --json reports/data/shared_metric_butane.json
+$PY benchmarks/validation/shared_metric.py --molecule butanol --no-cross \
+    --n-train 200 --seeds 5 --json reports/data/shared_metric_butanol.json
+$PY benchmarks/validation/shared_metric.py --molecule ccssco  --no-cross \
+    --n-train 400 --seeds 5 --json reports/data/shared_metric_ccssco.json
+
+$PY -m pytest -q                     # 781 passed, 1 skipped
+```
+
+Raw data: `reports/data/heldout_{butane,butanol,ccssco}.json`,
+`reports/data/heldout_butane_d1reserve.json`,
+`reports/data/shared_metric_{butane,butanol,ccssco}.json`.
+
+Code: `parametrizani2/driver.py` (`HeldOutSettings`, `HeldOutSplit`,
+`HeldOutMonitor`, `HeldOutState`, `heldout_rmse`, `assert_no_leak`,
+`HeldOutLeak`, `RECOMMENDED_POINT_BUDGET_FACTOR`;
+`ProductionFitter(instances=, specs=)`, `supports_grid_evaluation`,
+`correction_on_points`; `ActiveLoopSettings.heldout` /
+`.point_budget_factor`; `ActiveLoop._refit_and_test`, `.point_budget`,
+`.budget_respects_cv_floor`).
+Tests: `tests/test_driver_heldout.py` (27, backend-free),
+`tests/test_validation_heldout.py` (11, on the real grids, skipping cleanly
+without them).
+Benchmarks: `benchmarks/validation/heldout_stopping.py`,
+`benchmarks/validation/shared_metric.py`.
