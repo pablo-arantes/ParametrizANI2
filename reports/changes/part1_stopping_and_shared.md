@@ -26,16 +26,27 @@ rather than by argument.
 * **At `d = 1` the held-out rule cannot fire at the shipped settings**, and
   that is a property of the benchmark: the butane grid is 36 nodes, so a 1/6
   reserve is 6 points against `min_heldout = 30`. With the reserve shrunk to
-  fit it fires, at N = 25–33 of the 36 available, i.e. saving almost
-  nothing. `d = 1` is not a usable test bed for a stopping rule.
+  fit it fires 19/20, at **N = 31 of the 36 points that exist**, i.e. saving
+  five reference optimizations. `d = 1` is not a usable test bed for a
+  stopping rule, for three further reasons given in §4.
 * **My own first version of the rule was wrong**, in two ways that only
-  measurement exposed (§3). Both are fixed and pinned by tests. The
-  intermediate numbers are kept here rather than deleted.
-* The **old `corr_change` numbers are confirmed, not improved**: it still
-  never fires at `d = 3` on the rebuilt grid, at the shipped `cv_tol`.
+  measurement exposed (§3). It fired about 150 points too early. Both are
+  fixed and pinned by tests, and the intermediate numbers are kept here
+  rather than deleted.
+* The **specified rule is worse at `d = 2` than published.** It fires
+  **14/20**, not 10/10, at median N = 234 with a range of 114–396. The
+  rebuild did not rescue it, and the CHANGES line "fires at `d = 2`, having
+  missed by 0.0003" describes one seed on one grid rather than the rule.
+* **DESIGN 5.2's option (i) got more expensive, not less** (§6.3): the
+  `shared` fit's excess at the `nominal` rule's stop rose from +0.0368 to
+  **+0.0407**, and the margin ratio *thinned* from 3.0x to **4.7x**, with a
+  worst seed of +0.0977 against a 0.1 budget.
+* **The stop-N is largely set by the settings, not the data** (§4.1): at
+  `d = 2` six of eight `nominal` runs stop at the first N the criterion is
+  allowed to. The rule's adaptivity is demonstrated only at `d = 3`.
 
-Env: `parametrizani2`, CPU, fixed seeds. Suite **781 passed, 1 skipped, 0
-failed** (743 before this work, + 38 new tests; see §8). No test was weakened,
+Env: `parametrizani2`, CPU, fixed seeds. Suite **782 passed, 1 skipped, 0
+failed** (743 before this work, + 39 new tests; see §8). No test was weakened,
 skipped or deleted.
 
 ---
@@ -691,7 +702,7 @@ $PY benchmarks/validation/shared_metric.py --molecule butanol --no-cross \
 $PY benchmarks/validation/shared_metric.py --molecule ccssco  --no-cross \
     --n-train 400 --seeds 5 --json reports/data/shared_metric_ccssco.json
 
-$PY -m pytest -q                     # 781 passed, 1 skipped
+$PY -m pytest -q                     # 782 passed, 1 skipped
 ```
 
 Raw data: `reports/data/heldout_{butane,butanol,ccssco}.json`,
@@ -705,7 +716,7 @@ Code: `parametrizani2/driver.py` (`HeldOutSettings`, `HeldOutSplit`,
 `correction_on_points`; `ActiveLoopSettings.heldout` /
 `.point_budget_factor`; `ActiveLoop._refit_and_test`, `.point_budget`,
 `.budget_respects_cv_floor`).
-Tests: `tests/test_driver_heldout.py` (27, backend-free),
+Tests: `tests/test_driver_heldout.py` (28, backend-free),
 `tests/test_validation_heldout.py` (11, on the real grids, skipping cleanly
 without them).
 Benchmarks: `benchmarks/validation/heldout_stopping.py`,

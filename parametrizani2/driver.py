@@ -2773,6 +2773,11 @@ class ActiveLoop:
             subset = ordered[:cut]
             try:
                 fit, _conv, _ho = self._refit_and_test(subset)
+            except HeldOutLeak:
+                # a leak is never a "this refit did not work out" -- it means
+                # the reserve is not a reserve, so it must not be swallowed
+                # by the broad handler below
+                raise
             except Exception as exc:  # noqa: BLE001
                 logger.warning("resume replay refit at %d point(s) failed: %s", cut, exc)
                 continue
@@ -3056,6 +3061,8 @@ class ActiveLoop:
             # trained on the training points only, so the reserve stays clean
             try:
                 fit, _conv, _ho = self._refit_and_test(self.points)
+            except HeldOutLeak:
+                raise
             except Exception as exc:  # noqa: BLE001
                 logger.warning("final refit failed: %s", exc)
 

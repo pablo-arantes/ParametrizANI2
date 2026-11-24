@@ -268,6 +268,33 @@ def test_poisoning_the_reserve_leaves_the_fit_bit_identical():
     )
 
 
+def test_a_leak_is_never_swallowed_by_a_broad_handler():
+    """Three code paths call the fit; none may treat a leak as "oh well".
+
+    `_refit_and_test` is the only place a fit is produced, and its two
+    callers that wrap it in a broad `except Exception` -- the resume replay
+    and the final best-available refit -- must re-raise `HeldOutLeak`.  A
+    swallowed leak would leave the run reporting a held-out RMSE that is an
+    in-sample number.
+    """
+    surf = SyntheticSurface(d=2, seed=11)
+    loop = ActiveLoop(
+        2,
+        fitter=make_fitter(2, prefer="production"),
+        computer=surf.computer(),
+        settings=ActiveLoopSettings(
+            batch_size=4, heldout=HeldOutSettings(min_heldout=4, max_heldout=4)
+        ),
+    )
+    # force a leak: a split that reserves nothing at all, so the "fit solved
+    # more rows than the training set has" check cannot be what trips, and a
+    # duplicated id is what does
+    loop.points = surface_points(surf, 40, seed=3)
+    loop.points.append(loop.points[0])
+    with pytest.raises(HeldOutLeak, match="duplicate point_id"):
+        loop._refit_and_test(loop.points)
+
+
 def test_the_loop_never_fits_a_reserved_point():
     surf = SyntheticSurface(d=2, seed=11)
     loop = ActiveLoop(
