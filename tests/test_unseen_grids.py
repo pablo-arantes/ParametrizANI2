@@ -265,3 +265,28 @@ def test_the_alias_puts_unconstrained_amplitude_in_the_exported_model():
     # ... and yet the unconstrained amplitude is of the order of the floor
     assert ac["total_unconstrained_amplitude"] > 1.0
     assert ac["total_unconstrained_amplitude"] == pytest.approx(2.45, abs=0.3)
+
+
+def test_glycol_grid_is_clean_and_the_contrast_is_the_molecule():
+    """The d=3 grid is clean; the d=2 one is not. Both have 0 rotamers.
+
+    This pins the item 7 finding that neither ``d`` nor the non-driven rotamer
+    count predicts branch risk -- which matters because the rotamer count is
+    the input to DESIGN 4.1's ``recommended_n_starts`` scaling rule, so that
+    rule would prescribe the fewest starts for exactly the molecule that
+    needed more.
+    """
+    gly = _checks("glycol")
+    ace = _checks("acetanilide")
+    gms = gly["surface_checks"]["surfaces"]["e_ref"]["mirror_symmetry"]
+    ams = ace["surface_checks"]["surfaces"]["e_ref"]["mirror_symmetry"]
+    assert gly["surface_checks"]["d"] == 3
+    assert ace["surface_checks"]["d"] == 2
+    # the d=3 grid is clean: better than the shipped butanol d=2 grid (0.0075)
+    assert gms["rms"] < 0.005
+    assert gly["mirror_pairs"]["n_discordant_pairs"] == 0
+    # the d=2 grid is not
+    assert ams["rms"] > 10 * gms["rms"]
+    # and neither molecule has a non-driven rotamer to blame it on
+    assert gly["rotamers"]["nondriven_rotamer_quartets"] == []
+    assert ace["rotamers"]["nondriven_rotamer_quartets"] == []

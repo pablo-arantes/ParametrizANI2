@@ -74,13 +74,18 @@ No test was weakened, and the path it covered is now covered live by
 
 | | acetanilide | glycol |
 |---|---|---|
-| nodes | 144 / 144 usable | *(see below)* |
-| failed points | **0** | |
-| wall time | 452 s at 4 workers | |
-| strategy recorded | `multi-start/rdkit-sequential`, `n_starts = 4` | |
+| nodes | 144 / 144 usable | **1,728 / 1,728 usable** |
+| failed points | **0** | **0** |
+| wall time | 452 s at 4 workers | 1,285 s at 4 workers |
+| strategy recorded | `multi-start/rdkit-sequential`, `n_starts = 4` | same |
 | non-driven rotamers | none (the methyl is a symmetric terminal rotor, correctly excluded) | none: every rotatable torsion is driven |
-| parameter sets (driven) | `c3-c-ns-ca`, `c-ns-ca-ca` | |
-| torsion instances: inventory / on a driven central **type** bond | 38 / **8** | |
+| parameter sets (driven) | `c3-c-ns-ca`, `c-ns-ca-ca` | `c3-c3-oh-ho`, `oh-c3-c3-oh` -- **two sets for three driven torsions**: H-O-C-C and C-C-O-H are the same atom-type quartet and are tied into one parameter set (DESIGN 3.5), which no development molecule exercises |
+| torsion instances: inventory / on a driven central **type** bond | 38 / **8** | 15 / **15** -- every bond in the molecule is a driven central type bond, so `E_MM` has the molecule's *entire* torsion energy removed |
+
+1,872 reference nodes, 7,488 constrained ANI-2x optimizations (4 starts per
+node), **zero failures and zero non-convergences**. The shipped pipeline is
+robust on molecules it has never seen; what is not robust is the conformer
+policy's *branch* selection, below.
 
 ## Grid quality: the mirror-symmetry guard, and the bad news
 
@@ -93,7 +98,26 @@ reference recomputation, and is the guard that caught the defect of item 5.
 | butanol d=2 (shipped, rebuilt) | 0.0075 | | | clean |
 | ccssco d=3 (shipped, rebuilt) | 0.1248 | 4.055 | | improved 10x, **not clean** |
 | **acetanilide d=2, 30 deg** | **0.4805** | **3.121** | 2.70% of 17.78 | **fails the shipped 0.178 limit** |
-| **glycol d=3, 30 deg** | *(see below)* | | | |
+| **glycol d=3, 30 deg** | **0.0001** | 0.002 | 0.00% of 16.25 | **clean -- the cleanest grid in the project** |
+
+**The determinant is the molecule, not `d`, and not the rotamer count.** The
+d=3 grid is clean to 1e-4 kcal/mol -- better than the rebuilt butanol d=2 grid
+(0.0075) and three orders of magnitude better than the d=3 ccssco grid
+(0.1248) -- with 0 discordant pairs out of 860 and a branch gap whose maximum
+over 1,728 nodes is 0.002 kcal/mol. The d=2 grid fails. **Both molecules have
+*zero* non-driven rotamers** by `conformers.nondriven_rotamer_torsions`, so:
+
+* `d` does not predict the risk (d=3 clean, d=2 not);
+* the **non-driven rotamer count does not predict it either**, and that is the
+  input to DESIGN 4.1's scaling rule `recommended_n_starts(n_rotamers)` --
+  which would therefore prescribe the *minimum* number of starts for exactly
+  the molecule that needed more.
+
+What acetanilide has and glycol has not: a 15-20 kcal/mol conjugated amide
+barrier, a pyramidalizable amide nitrogen, and an aromatic ring whose
+orientation is a discrete degree of freedom. None of those is a *rotamer*, and
+all of them make the relaxed surface multi-valued. The hidden coordinates that
+decide a branch are not only torsions.
 
 **The violation is not diffuse noise: it is 2 nodes of 144.** Two discordant
 mirror pairs out of 70 above a 0.05 kcal/mol tolerance, worst excess 3.121
@@ -199,6 +223,41 @@ workers for these two molecules). It was not rebuilt, because the item
 specifies 30 deg and the alias-free control answers the question the rebuild
 would answer.
 
+## Floors and baselines, glycol (d = 3)
+
+| configuration | basis | RMSE | columns | cond |
+|---|---|---|---|---|
+| default GAFF2 (the bar) | - | **1.1635** | - | - |
+| `nominal` full-grid fit | gaff | 0.6966 | 15 | 1.02 |
+| `nominal` full-grid fit | {1,2,3,4} | 0.6981 | 13 | 1.01 |
+| **consistent `shared` full-grid fit** | gaff | **0.6545** | 23 | 6.5e4 |
+| **consistent `shared` full-grid fit** | {1,2,3,4} | **0.6559** | 21 | 6.5e4 |
+| `shared`, full basis forced | gaff | 0.5991 | 51 | 1.2e5 |
+| `shared`, full basis forced | {1,2,3,4} | 0.6271 | 41 | 1.0e5 |
+
+Three things to note.
+
+1. **The aliasing confound is negligible here**: 0.6545 against 0.6559, and the
+   one `n = 6` term the search keeps has PK 0.031, leaving 0.0012 kcal/mol
+   unconstrained. So glycol is a *clean* d=3 test bed for item 8 in a way
+   acetanilide is not, and the two unseen molecules bracket the question.
+2. **`nominal` and `shared` nearly coincide** (0.6966 against 0.6545), unlike
+   butanol (0.3567 against 0.2158). That is what the additive model predicts
+   for a molecule where the driven torsions' own type quartets already cover
+   most instances -- and it means the DESIGN 5.2 gap between the model the
+   loop converges on and the model that ships is **molecule-dependent**, not a
+   fixed property of the method.
+3. The `shared` fit is **badly conditioned** (6.5e4, and 1.2e5 with the basis
+   forced), far above `cond_warn = 1e8`'s... no: below it, so **nothing warns**,
+   although 15 instances over 5 parameter sets on a 4-heavy-atom molecule is
+   exactly the nearly-cancelling-coefficients regime that
+   `CHANGES_PRE_AUDIT.md` section 0 identifies as dangerous. The fit is
+   reported as healthy.
+
+The method's improvement over default GAFF2 is **0.509 kcal/mol** at d=3 on
+this molecule, against 1.176 on ccssco. Two d=3 data points now exist and they
+differ by more than a factor of two.
+
 ## Floors and baselines, acetanilide
 
 All from `gtfit`, scored against ANI-2x on all 144 nodes, mean-centred.
@@ -269,12 +328,27 @@ Grids: `benchmarks/ground_truth/unseen/*.npz` (committed; 39 KB + 65 KB
 compressed for acetanilide), topologies in
 `benchmarks/ground_truth/topology/acetanilide.*`.
 
+## Old -> new, in the form the fragment README asks for
+
+Nothing previously published changes value: these are two new molecules. What
+they add or qualify:
+
+| report | quantity | old | new | reason |
+|---|---|---|---|---|
+| DESIGN 4.1 | "`n_starts = 4` suffices at d=2 (0.001 kcal/mol from the best branch)" | stated for d=2 without qualification | **holds on 10-15 atom molecules; fails on 19-atom acetanilide** (mirror 0.4805, 2 nodes on the wrong branch) | first drug-like fragment tested |
+| DESIGN 4.1 | `recommended_n_starts(n_rotamers)` as the scaling rule | the non-driven rotamer count scales the starts | **the count does not predict branch risk**: both unseen molecules have 0 rotamers, one grid is clean to 1e-4 and the other fails | measured |
+| DESIGN 5.2 | the `nominal` / `shared` gap | 0.3951 vs 0.3254 on butanol, presented as a property of the method | **molecule-dependent**: 1.63 vs 0.78 on acetanilide (2.1x), 0.70 vs 0.65 on glycol (1.07x) | two new molecules |
+| DESIGN 3.9 | the alias as a rank loss | "costs 1 column per parameter set" | **no rank loss at all** in a real fit (achieved angles, not nodes), but 2.45 kcal/mol of unconstrained amplitude in the exported frcmod | measured on acetanilide |
+| `validation.md` | method improvement over default GAFF2 | 0.04 (d=1), 0.54 (d=2), 1.18 (d=3) | **+1.13 (acetanilide d=2), +0.51 (glycol d=3)** | two new, independent data points |
+| DESIGN 11.3 / `cli.py` | "two fitted torsions in one ring are refused" | a CLI refusal | the CLI's refusal is **dead code**; the real one is `RingPolicyError`, after antechamber | verified |
+
 ## What got worse, or did not survive
 
 1. **The mirror-symmetry guard fails on the acetanilide grid** (0.4805 against
    a 0.178 limit). `n_starts = 4` is not enough for a 19-atom drug-like
    fragment at a 30 deg step. The grid is kept, with the defect measured, the
    2 bad nodes identified, and the floor shown to be insensitive to them.
+   The d=3 glycol grid, by contrast, is the cleanest in the project (0.0001).
 2. **The shipped `gaff` basis carries 2.45 kcal/mol of unconstrained amplitude
    on a 30 deg grid**, and the grid cannot detect it. DESIGN 3.9's rank
    argument does not catch this because the fit uses achieved angles, not
@@ -286,3 +360,11 @@ compressed for acetanilide), topologies in
    This affects every floor in `reports/`, not only the new ones.
 5. The CLI's ring refusal is **dead code** (finding 13) -- the project's
    headline refusal is enforced somewhere else and later than documented.
+6. **A badly conditioned `shared` fit does not warn.** Glycol's shipped fit
+   has condition number 6.5e4 (1.2e5 with the basis forced) on a 4-heavy-atom
+   molecule with 15 instances over 5 parameter sets, and `cond_warn = 1e8`
+   lets it through silently. The nearly-cancelling-coefficient regime that
+   `CHANGES_PRE_AUDIT.md` section 0 blames for inflated magnitudes is
+   therefore reachable without any warning. Not changed -- lowering
+   `cond_warn` is a decision for the owner, and it would fire on the shipped
+   butanol grid too (3.3e4).

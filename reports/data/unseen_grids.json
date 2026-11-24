@@ -24,6 +24,30 @@
         "geometries": 64681,
         "sidecar": 16312
       }
+    },
+    "glycol": {
+      "molecule": "glycol",
+      "run_dir": "work/item7/glycol",
+      "exported": {
+        "table": "benchmarks/ground_truth/unseen/glycol_grid.npz",
+        "geometries": "benchmarks/ground_truth/unseen/glycol_geoms.npz"
+      },
+      "sidecar": "benchmarks/ground_truth/unseen/glycol_emm_typelevel.npz",
+      "topology": {
+        "prmtop": "benchmarks/ground_truth/topology/glycol.prmtop",
+        "mol2": "benchmarks/ground_truth/topology/glycol.mol2",
+        "frcmod": "benchmarks/ground_truth/topology/glycol.frcmod",
+        "instances": "benchmarks/ground_truth/topology/glycol_instances.json"
+      },
+      "n_points": 1728,
+      "n_ok": 1728,
+      "n_instances": 15,
+      "n_inventory_instances": 15,
+      "sizes": {
+        "table": 583220,
+        "geometries": 390777,
+        "sidecar": 268142
+      }
     }
   }
 }

@@ -1,0 +1,284 @@
+{
+  "molecule": "glycol",
+  "atom_types": [
+    "oh",
+    "c3",
+    "c3",
+    "oh",
+    "ho",
+    "h1",
+    "h1",
+    "h1",
+    "h1",
+    "ho"
+  ],
+  "dihedrals": [
+    [
+      4,
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      2,
+      3,
+      9
+    ]
+  ],
+  "index_level": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      7
+    ],
+    [
+      0,
+      1,
+      2,
+      8
+    ],
+    [
+      1,
+      2,
+      3,
+      9
+    ],
+    [
+      2,
+      1,
+      0,
+      4
+    ],
+    [
+      3,
+      2,
+      1,
+      5
+    ],
+    [
+      3,
+      2,
+      1,
+      6
+    ],
+    [
+      4,
+      0,
+      1,
+      5
+    ],
+    [
+      4,
+      0,
+      1,
+      6
+    ],
+    [
+      5,
+      1,
+      2,
+      7
+    ],
+    [
+      5,
+      1,
+      2,
+      8
+    ],
+    [
+      6,
+      1,
+      2,
+      7
+    ],
+    [
+      6,
+      1,
+      2,
+      8
+    ],
+    [
+      7,
+      2,
+      3,
+      9
+    ],
+    [
+      8,
+      2,
+      3,
+      9
+    ]
+  ],
+  "n_index_level": 15,
+  "type_level": [
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "quartet_key": "oh-c3-c3-oh",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "quartet_key": "h1-c3-c3-oh",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        8
+      ],
+      "quartet_key": "h1-c3-c3-oh",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        1,
+        2,
+        3,
+        9
+      ],
+      "quartet_key": "c3-c3-oh-ho",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        2,
+        1,
+        0,
+        4
+      ],
+      "quartet_key": "c3-c3-oh-ho",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        3,
+        2,
+        1,
+        5
+      ],
+      "quartet_key": "h1-c3-c3-oh",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        3,
+        2,
+        1,
+        6
+      ],
+      "quartet_key": "h1-c3-c3-oh",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        4,
+        0,
+        1,
+        5
+      ],
+      "quartet_key": "h1-c3-oh-ho",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        4,
+        0,
+        1,
+        6
+      ],
+      "quartet_key": "h1-c3-oh-ho",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        5,
+        1,
+        2,
+        7
+      ],
+      "quartet_key": "h1-c3-c3-h1",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        5,
+        1,
+        2,
+        8
+      ],
+      "quartet_key": "h1-c3-c3-h1",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        6,
+        1,
+        2,
+        7
+      ],
+      "quartet_key": "h1-c3-c3-h1",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        6,
+        1,
+        2,
+        8
+      ],
+      "quartet_key": "h1-c3-c3-h1",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        7,
+        2,
+        3,
+        9
+      ],
+      "quartet_key": "h1-c3-oh-ho",
+      "in_index_level": true
+    },
+    {
+      "indices": [
+        8,
+        2,
+        3,
+        9
+      ],
+      "quartet_key": "h1-c3-oh-ho",
+      "in_index_level": true
+    }
+  ],
+  "n_type_level": 15,
+  "n_type_level_not_in_index_level": 0,
+  "n_all_proper_torsions": 15,
+  "note": "unlike the shipped grids, this grid's stored instance columns are the TYPE-level list, because the shipped mm.py zeroes by type; index_level is reported for comparison only."
+}
