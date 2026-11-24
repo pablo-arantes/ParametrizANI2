@@ -27,7 +27,6 @@ PREP.INF
 # Agent worktrees
 .claude/worktrees/
 .DS_Store
-
 # ...but DO commit the small GAFF2 topology fixtures the validation tests need.
 # Without these, benchmarks/validation/systems.py:cached_only() returns None and
 # every invariant test on a real molecule SKIPS while the suite reports success.
@@ -38,3 +37,6 @@ PREP.INF
 !benchmarks/ground_truth/work/*/*.inpcrd
 !benchmarks/ground_truth/work/*/*.mol2
 !benchmarks/ground_truth/work/*/*.frcmod
+
+# the relaxed 1-D scans' own GAFF2 topology (rebuilt on demand, not a fixture)
+benchmarks/validation/work/

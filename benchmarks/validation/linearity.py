@@ -1,0 +1,630 @@
+#!/usr/bin/env python
+"""
+Pre-audit item 3: is "points to beat GAFF2 are exactly linear in ``d``" a
+measurement, or an artifact of where the measurement was allowed to start?
+
+The claim under test
+--------------------
+``reports/SUMMARY.md`` reports 20 points at ``d = 2`` and 30 at ``d = 3`` to
+beat default GAFF2, and calls the scaling "exactly linear (= ``2*d*nmax``)".
+
+Both numbers are identically ``2*d*nmax``, and ``2*d*nmax`` is also
+``benchmarks/validation/convergence.py``'s ``n_min`` -- **the first ``N`` at
+which any fit is attempted at all**.  The crossing point is therefore
+*censored from below*: the study could not have observed a crossing earlier
+than the number it reports, so the two numbers cannot demonstrate linearity.
+They demonstrate only that the crossing happens *at or before* ``2*d*nmax``.
+
+What this module measures instead
+---------------------------------
+1. :func:`determinacy` -- what the fit at ``N = 2*d*nmax`` is actually doing:
+   the full-basis column count, the *selected* model's column count, rank,
+   condition number, and the hard column cap the k-fold cross-validation
+   imposes (``n - ceil(n/k)``).  Also a forced full-basis fit at the same
+   ``N``, which is the underdetermined object the thesis's arithmetic
+   describes.
+2. :func:`crossing` -- the same convergence experiment with ``n_min`` lowered
+   to the genuine floor (the smallest ``N`` at which a one-term model can be
+   cross-validated), optionally with a reduced periodicity set or a fixed
+   term set, at batch size 1 so the crossing point is resolved to a single
+   point.  Reported as a **distribution over runs** -- median, IQR, min, max,
+   and the fraction that never cross -- not a single number.
+3. A control: the RMSE of the **zero-correction** surface (``E_MM`` alone, no
+   fitted terms).  If that already beat default GAFF2 the bar would be
+   meaningless; it does not, on any of the three molecules.
+
+Run for ``d = 1, 2, 3`` (``butane``, ``butanol``, ``ccssco``) so a scaling
+statement has three points rather than two.
+
+The grid source is a single parameter (``--root``) and the grid's SHA256 goes
+into the output, so every number can be regenerated against a rebuilt grid
+with one command.
+
+    python benchmarks/validation/linearity.py --molecule butanol \
+        --json reports/data/linearity_butanol.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import hashlib
+import json
+import logging
+import math
+import os
+import platform
+import sys
+import warnings
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+
+from benchmarks.ground_truth.loader import HERE as GT_HERE  # noqa: E402
+from benchmarks.ground_truth.loader import load_ground_truth  # noqa: E402
+from benchmarks.validation.gtfit import (  # noqa: E402
+    angle_blocks,
+    fit_grid,
+    full_grid_fit,
+)
+from parametrizani2.sampling import Sampler, SamplingSettings  # noqa: E402
+from parametrizani2.types import FitSettings  # noqa: E402
+
+__all__ = [
+    "TERM_CONFIGS",
+    "grid_identity",
+    "cv_column_cap",
+    "genuine_n_min",
+    "determinacy",
+    "crossing",
+    "study",
+]
+
+
+# --------------------------------------------------------------------------
+# term-set configurations
+# --------------------------------------------------------------------------
+
+#: The configurations compared.  ``gaff`` is what the project ships and what
+#: the published numbers used; the others exist so that a fit is *possible*
+#: at genuinely smaller ``N``, which is the only way to see whether the
+#: crossing point was censored.
+TERM_CONFIGS: Dict[str, Dict[str, Any]] = {
+    # the shipped default: 5 periodicities, forward-stepwise search
+    "gaff": {"periodicities": (1, 2, 3, 4, 6), "term_search": "greedy"},
+    # nmax = 3, so 2*d*nmax is 6 / 12 / 18 instead of 10 / 20 / 30
+    "n123": {"periodicities": (1, 2, 3), "term_search": "greedy"},
+    # the smallest honest model: one fixed term per parameter set, no search
+    "n3fixed": {"periodicities": (3,), "term_search": "none"},
+}
+
+
+@contextlib.contextmanager
+def _quiet():
+    """Silence the fitter's rank/underdetermination chatter.
+
+    Rank deficiency and underdetermination are *expected* here -- measuring
+    them at small ``N`` is the point -- and they are recorded per fit in the
+    output, so the warning stream would only be noise.  Nothing is swallowed
+    that is not also reported.
+    """
+    lvl = logging.getLogger("parametrizani2.fitting").level
+    logging.getLogger("parametrizani2.fitting").setLevel(logging.ERROR)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            yield
+    finally:
+        logging.getLogger("parametrizani2.fitting").setLevel(lvl)
+
+
+def grid_identity(name: str, root: Optional[str] = None) -> Dict[str, Any]:
+    """Which grid file a number came from: path, SHA256, node count.
+
+    Recorded in every output so that a reader can tell whether a number
+    predates or postdates a grid rebuild.
+    """
+    root = root or GT_HERE
+    path = os.path.join(root, f"{name}_grid.npz")
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    gt = load_ground_truth(name, root=root)
+    return {
+        "name": name,
+        "path": os.path.relpath(path, REPO),
+        "sha256": h.hexdigest(),
+        "n_nodes": int(gt.n_points),
+        "n_usable": int(np.sum(gt.mask())),
+        "d": int(gt.d),
+        "grid_step_deg": float(gt.step_deg),
+        "geometry_strategy": gt.meta.get("geometry", {}).get("strategy"),
+    }
+
+
+# --------------------------------------------------------------------------
+# what the fit can and cannot do at a given N
+# --------------------------------------------------------------------------
+
+
+def cv_column_cap(n: int, n_folds: int = 5) -> int:
+    """Largest column count ``cv_rmse`` will score at ``n`` points.
+
+    :func:`parametrizani2.fitting.cv_rmse` returns ``inf`` as soon as **any**
+    fold's training set has fewer rows than the candidate has columns, so a
+    candidate model with more than ``n - ceil(n/k)`` columns can never be
+    selected, however well it would fit.  This is a hard, and previously
+    unreported, ceiling on the model the data are allowed to support.
+    """
+    k = min(int(n_folds), int(n))
+    if k < 2:
+        return 0
+    largest_fold = int(math.ceil(n / k))
+    return max(0, int(n) - largest_fold)
+
+
+def genuine_n_min(n_folds: int = 5, n_columns: int = 3) -> int:
+    """Smallest ``N`` at which a model of ``n_columns`` can be scored at all.
+
+    With the default ``n_folds = 5`` and the smallest non-trivial model
+    (global constant + one cos/sin pair = 3 columns) this is 4.  That -- not
+    ``2*d*nmax`` -- is the floor the convergence study could have started at.
+    """
+    for n in range(2, 10_000):
+        if cv_column_cap(n, n_folds) >= n_columns:
+            return n
+    raise RuntimeError("unreachable")
+
+
+def _full_basis_columns(gt, design_mode: str, periodicities: Sequence[int],
+                        angle_source: str = "mm") -> int:
+    """``1 + 2*|N|*n_parameter_sets``: the whole basis, before any search."""
+    blocks = angle_blocks(gt, design_mode, angle_source)
+    return 1 + 2 * len(tuple(periodicities)) * len(blocks)
+
+
+def determinacy(
+    gt,
+    design_mode: str,
+    sampling_mode: str,
+    n: int,
+    runs: int = 20,
+    angle_source: str = "mm",
+    term_config: str = "gaff",
+) -> Dict[str, Any]:
+    """Rank and conditioning of the fit at exactly ``n`` points.
+
+    Two fits per run at the same points:
+
+    ``selected``
+        the shipped path -- forward-stepwise term search scored by 5-fold CV.
+    ``full_basis``
+        ``term_search="none"``: every periodicity on every parameter set,
+        which is the object the ``2*d*nmax`` parameter count refers to.
+    """
+    cfg = TERM_CONFIGS[term_config]
+    base = FitSettings(periodicities=tuple(cfg["periodicities"]),
+                       term_search=str(cfg["term_search"]))
+    all_points = gt.as_points()
+    mask = gt.mask()
+    lookup = {tuple(np.round(row, 6)): i for i, row in enumerate(gt.target)}
+
+    rows: List[Dict[str, Any]] = []
+    for seed in range(runs):
+        sampler = Sampler(
+            gt.d,
+            SamplingSettings(mode=sampling_mode, grid_step_deg=gt.step_deg,
+                             seed=seed),
+        )
+        chosen: List[int] = []
+        while len(chosen) < n and not sampler.exhausted:
+            for target in sampler.next_batch(1):
+                idx = lookup.get(tuple(np.round(np.asarray(target), 6)))
+                if idx is None or not mask[idx]:
+                    continue
+                chosen.append(idx)
+        pts = [all_points[i] for i in chosen[:n]]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            sel = fit_grid(gt, pts, base, design_mode, angle_source)
+            full = fit_grid(gt, pts, replace(base, term_search="none"),
+                            design_mode, angle_source)
+        rows.append({
+            "seed": seed,
+            "n_points_used": int(sel.n_points),
+            "selected_columns": int(sel.n_params),
+            "selected_rank": int(sel.rank),
+            "selected_cond": float(sel.condition_number),
+            "selected_rank_deficient": bool(sel.rank_deficient),
+            "selected_terms": int(
+                sum(len(ps.terms) for ps in sel.parameter_sets.values())
+            ),
+            "full_basis_columns": int(full.n_params),
+            "full_basis_rank": int(full.rank),
+            "full_basis_cond": float(full.condition_number),
+            "full_basis_rank_deficient": bool(full.rank_deficient),
+        })
+
+    def col(k):
+        return [r[k] for r in rows]
+
+    return {
+        "n_requested": int(n),
+        "design_mode": design_mode,
+        "sampling_mode": sampling_mode,
+        "term_config": term_config,
+        "periodicities": list(cfg["periodicities"]),
+        "n_parameter_sets": len(angle_blocks(gt, design_mode, angle_source)),
+        "full_basis_columns": _full_basis_columns(
+            gt, design_mode, cfg["periodicities"], angle_source
+        ),
+        "cv_column_cap": cv_column_cap(n, base.n_folds),
+        "n_folds": int(base.n_folds),
+        "runs": int(runs),
+        "selected_columns_median": float(np.median(col("selected_columns"))),
+        "selected_columns_min": int(min(col("selected_columns"))),
+        "selected_columns_max": int(max(col("selected_columns"))),
+        "selected_rank_deficient_frac": float(
+            np.mean(col("selected_rank_deficient"))
+        ),
+        "selected_cond_median": float(np.median(col("selected_cond"))),
+        "selected_cond_max": float(max(col("selected_cond"))),
+        "full_basis_rank_median": float(np.median(col("full_basis_rank"))),
+        "full_basis_rank_deficient_frac": float(
+            np.mean(col("full_basis_rank_deficient"))
+        ),
+        "per_run": rows,
+    }
+
+
+# --------------------------------------------------------------------------
+# the crossing point, uncensored
+# --------------------------------------------------------------------------
+
+
+def _crossing_one(args) -> Tuple[str, str, str, int, Dict[str, Any]]:
+    (name, root, term_config, design_mode, sampling_mode, seed, n_min, n_max,
+     batch, angle_source, gaff, floor, within) = args
+    gt = load_ground_truth(name, root=root)
+    cfg = TERM_CONFIGS[term_config]
+    base = FitSettings(periodicities=tuple(cfg["periodicities"]),
+                       term_search=str(cfg["term_search"]))
+    all_points = gt.as_points()
+    mask = gt.mask()
+    lookup = {tuple(np.round(row, 6)): i for i, row in enumerate(gt.target)}
+    blocks = angle_blocks(gt, design_mode, angle_source)
+    e_mm = np.asarray(gt.e_mm, dtype=float)
+
+    from parametrizani2.fitting import amber_correction
+
+    sampler = Sampler(
+        gt.d,
+        SamplingSettings(mode=sampling_mode, grid_step_deg=gt.step_deg,
+                         seed=seed),
+    )
+    chosen: List[int] = []
+    ns: List[int] = []
+    rmses: List[float] = []
+    ranks: List[int] = []
+    rankdef: List[bool] = []
+    nterms: List[int] = []
+    first_beat: Optional[int] = None
+    first_within: Optional[int] = None
+    while len(chosen) < n_max and not sampler.exhausted:
+        for target in sampler.next_batch(batch):
+            idx = lookup.get(tuple(np.round(np.asarray(target), 6)))
+            if idx is None or not mask[idx]:
+                continue
+            chosen.append(idx)
+        if len(chosen) < n_min:
+            continue
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            res = fit_grid(gt, [all_points[i] for i in chosen], base,
+                           design_mode, angle_source)
+        model = e_mm + amber_correction(res.parameter_sets, blocks)
+        rmse = float(gt.rmse_against_reference(model))
+        ns.append(len(chosen))
+        rmses.append(rmse)
+        ranks.append(int(res.rank))
+        rankdef.append(bool(res.rank_deficient))
+        nterms.append(int(sum(len(ps.terms) for ps in res.parameter_sets.values())))
+        if first_beat is None and rmse < gaff:
+            first_beat = len(chosen)
+        if first_within is None and rmse <= floor + within:
+            first_within = len(chosen)
+    return (term_config, design_mode, sampling_mode, seed, {
+        "n": ns, "rmse": rmses, "rank": ranks, "rank_deficient": rankdef,
+        "n_terms": nterms,
+        "n_beats_gaff2": first_beat, "n_within_full": first_within,
+    })
+
+
+def _dist(values: Sequence[Optional[int]], runs: int) -> Dict[str, Any]:
+    """Distribution summary that states the censoring explicitly."""
+    got = [int(v) for v in values if v is not None]
+    if not got:
+        return {
+            "n_runs": int(runs), "n_crossed": 0, "frac_never_crossed": 1.0,
+            "median": None, "mean": None, "sd": None, "min": None, "max": None,
+            "p25": None, "p75": None, "iqr": None, "values": list(values),
+        }
+    arr = np.array(got, dtype=float)
+    return {
+        "n_runs": int(runs),
+        "n_crossed": int(arr.size),
+        "frac_never_crossed": float(1.0 - arr.size / runs),
+        "median": float(np.median(arr)),
+        "mean": float(np.mean(arr)),
+        "sd": float(np.std(arr)),
+        "min": int(np.min(arr)),
+        "max": int(np.max(arr)),
+        "p25": float(np.percentile(arr, 25)),
+        "p75": float(np.percentile(arr, 75)),
+        "iqr": float(np.percentile(arr, 75) - np.percentile(arr, 25)),
+        "values": [None if v is None else int(v) for v in values],
+    }
+
+
+def crossing(
+    name: str,
+    term_configs: Sequence[str] = tuple(TERM_CONFIGS),
+    design_modes: Sequence[str] = ("nominal", "shared"),
+    sampling_modes: Sequence[str] = ("grid-random", "sobol"),
+    runs: int = 20,
+    n_min: Optional[int] = None,
+    n_max: int = 120,
+    batch: int = 1,
+    within: float = 0.1,
+    angle_source: str = "mm",
+    root: Optional[str] = None,
+    workers: int = 4,
+) -> Dict[str, Any]:
+    """Distribution of the crossing point, with ``n_min`` at the real floor."""
+    gt = load_ground_truth(name, root=root)
+    gaff = float(gt.gaff2_baseline_rmse())
+    floors = {}
+    for dm in design_modes:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            _res, rmse = full_grid_fit(gt, dm, angle_source)
+        floors[dm] = float(rmse)
+    n_min = int(n_min if n_min is not None else genuine_n_min())
+
+    jobs = []
+    for tc in term_configs:
+        for dm in design_modes:
+            for sm in sampling_modes:
+                for seed in range(runs):
+                    jobs.append((name, root, tc, dm, sm, seed, n_min, n_max,
+                                 batch, angle_source, gaff, floors[dm], within))
+
+    collected: Dict[Tuple[str, str, str], Dict[int, Dict]] = {}
+    if workers > 1:
+        with ProcessPoolExecutor(max_workers=int(workers)) as pool:
+            for tc, dm, sm, seed, curve in pool.map(_crossing_one, jobs,
+                                                    chunksize=1):
+                collected.setdefault((tc, dm, sm), {})[seed] = curve
+    else:
+        for job in jobs:
+            tc, dm, sm, seed, curve = _crossing_one(job)
+            collected.setdefault((tc, dm, sm), {})[seed] = curve
+
+    out: Dict[str, Any] = {}
+    for tc in term_configs:
+        out[tc] = {}
+        nmax_terms = len(TERM_CONFIGS[tc]["periodicities"])
+        for dm in design_modes:
+            out[tc][dm] = {}
+            for sm in sampling_modes:
+                curves = collected[(tc, dm, sm)]
+                beats = [curves[s]["n_beats_gaff2"] for s in sorted(curves)]
+                close = [curves[s]["n_within_full"] for s in sorted(curves)]
+                out[tc][dm][sm] = {
+                    "nmax": nmax_terms,
+                    "published_n_min_2_d_nmax": 2 * gt.d * nmax_terms,
+                    "n_beats_gaff2": _dist(beats, runs),
+                    "n_within_full": _dist(close, runs),
+                    "n_crossed_below_published_n_min": int(sum(
+                        1 for b in beats
+                        if b is not None and b < 2 * gt.d * nmax_terms
+                    )),
+                    "curves": {str(s): curves[s] for s in sorted(curves)},
+                }
+    return {
+        "n_min_used": n_min,
+        "n_max": int(n_max),
+        "batch": int(batch),
+        "within_kcal": float(within),
+        "runs": int(runs),
+        "rmse_gaff2_baseline": gaff,
+        "rmse_full_grid_fit": floors,
+        "by_term_config": out,
+    }
+
+
+# --------------------------------------------------------------------------
+# the whole study for one molecule
+# --------------------------------------------------------------------------
+
+
+def study(
+    name: str,
+    runs: int = 20,
+    n_max: int = 120,
+    batch: int = 1,
+    within: float = 0.1,
+    term_configs: Sequence[str] = tuple(TERM_CONFIGS),
+    design_modes: Sequence[str] = ("nominal", "shared"),
+    sampling_modes: Sequence[str] = ("grid-random", "sobol"),
+    angle_source: str = "mm",
+    root: Optional[str] = None,
+    workers: int = 4,
+    n_min: Optional[int] = None,
+) -> Dict[str, Any]:
+    gt = load_ground_truth(name, root=root)
+    gaff = float(gt.gaff2_baseline_rmse())
+    zero = float(gt.rmse_against_reference(np.asarray(gt.e_mm, dtype=float)))
+
+    out: Dict[str, Any] = {
+        "grid": grid_identity(name, root),
+        "env": {
+            "python": platform.python_version(),
+            "executable": sys.executable,
+            "numpy": np.__version__,
+            "platform": platform.platform(),
+        },
+        "rmse_gaff2_baseline": gaff,
+        "control_zero_correction": {
+            "rmse": zero,
+            "beats_gaff2": bool(zero < gaff),
+            "note": "E_MM alone (every driven torsion zeroed, no fitted "
+                    "terms).  If this beat default GAFF2 the 'beats GAFF2' "
+                    "bar would be vacuous; it does not.",
+        },
+        "cv_column_cap_at_published_n_min": {},
+        "determinacy": {},
+    }
+
+    # determinacy at the published n_min = 2*d*nmax of the shipped basis
+    nmax_gaff = len(TERM_CONFIGS["gaff"]["periodicities"])
+    published_n_min = 2 * gt.d * nmax_gaff
+    out["published_n_min_2_d_nmax"] = int(published_n_min)
+    out["cv_column_cap_at_published_n_min"] = {
+        "n": int(published_n_min),
+        "cap": cv_column_cap(published_n_min, FitSettings().n_folds),
+        "n_folds": int(FitSettings().n_folds),
+    }
+    for dm in design_modes:
+        out["determinacy"][dm] = {}
+        for sm in sampling_modes:
+            out["determinacy"][dm][sm] = determinacy(
+                gt, dm, sm, published_n_min, runs=runs,
+                angle_source=angle_source, term_config="gaff",
+            )
+
+    out["crossing"] = crossing(
+        name, term_configs=term_configs, design_modes=design_modes,
+        sampling_modes=sampling_modes, runs=runs, n_min=n_min, n_max=n_max,
+        batch=batch, within=within, angle_source=angle_source, root=root,
+        workers=workers,
+    )
+    return out
+
+
+def report(res: Dict[str, Any]) -> str:
+    g = res["grid"]
+    c = res["control_zero_correction"]
+    lines = [
+        f"Item 3 -- linearity of the crossing point: {g['name']} "
+        f"(d={g['d']}, {g['n_nodes']} nodes at {g['grid_step_deg']:g} deg, "
+        f"{g['n_usable']} usable)",
+        f"  grid sha256         : {g['sha256'][:16]}...",
+        f"  GAFF2 baseline RMSE : {res['rmse_gaff2_baseline']:.4f} kcal/mol "
+        "(the bar)",
+        f"  zero-correction RMSE: {c['rmse']:.4f}  beats GAFF2: {c['beats_gaff2']}",
+        f"  published n_min     : {res['published_n_min_2_d_nmax']} "
+        f"(= 2*d*nmax, nmax=5), CV column cap there: "
+        f"{res['cv_column_cap_at_published_n_min']['cap']}",
+        "",
+        "  --- what the fit at N = 2*d*nmax is actually doing ---",
+    ]
+    for dm, modes in res["determinacy"].items():
+        for sm, dd in modes.items():
+            lines.append(
+                f"  {dm:8s} {sm:12s}: full basis {dd['full_basis_columns']:3d} "
+                f"cols ({dd['n_parameter_sets']} param sets) | selected "
+                f"{dd['selected_columns_min']}-{dd['selected_columns_max']} "
+                f"cols (median {dd['selected_columns_median']:.0f}), "
+                f"rank-deficient {dd['selected_rank_deficient_frac']:.0%}, "
+                f"cond median {dd['selected_cond_median']:.3g} | forced full "
+                f"basis: rank median {dd['full_basis_rank_median']:.0f}, "
+                f"rank-deficient {dd['full_basis_rank_deficient_frac']:.0%}"
+            )
+    cr = res["crossing"]
+    lines += [
+        "",
+        f"  --- crossing point, n_min lowered to {cr['n_min_used']} "
+        f"(batch {cr['batch']}, n_max {cr['n_max']}, {cr['runs']} runs) ---",
+        "  config   design    sampling      2*d*nmax  median  IQR        "
+        "min  max  never  below 2*d*nmax",
+    ]
+    for tc, dms in cr["by_term_config"].items():
+        for dm, sms in dms.items():
+            for sm, r in sms.items():
+                b = r["n_beats_gaff2"]
+                med = "-" if b["median"] is None else f"{b['median']:.1f}"
+                iqr = ("-" if b["p25"] is None
+                       else f"{b['p25']:.0f}-{b['p75']:.0f}")
+                lines.append(
+                    f"  {tc:8s} {dm:9s} {sm:12s} "
+                    f"{r['published_n_min_2_d_nmax']:8d}  {med:>6s}  {iqr:9s}  "
+                    f"{str(b['min']):>4s} {str(b['max']):>4s}  "
+                    f"{b['frac_never_crossed']:5.0%}  "
+                    f"{r['n_crossed_below_published_n_min']}/{b['n_runs']}"
+                )
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--molecule", default="butanol",
+                    help="butane (d=1), butanol (d=2) or ccssco (d=3)")
+    ap.add_argument("--runs", type=int, default=20)
+    ap.add_argument("--n-min", type=int, default=None,
+                    help="default: genuine_n_min() = 4")
+    ap.add_argument("--n-max", type=int, default=120)
+    ap.add_argument("--batch", type=int, default=1)
+    ap.add_argument("--within", type=float, default=0.1)
+    ap.add_argument("--term-configs", default=",".join(TERM_CONFIGS))
+    ap.add_argument("--design-modes", default="nominal,shared")
+    ap.add_argument("--sampling-modes", default="grid-random,sobol")
+    ap.add_argument("--angle-source", default="mm")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--root", default=None,
+                    help="directory holding <name>_grid.npz; the ONLY knob "
+                         "that selects the grid source")
+    ap.add_argument("--json", default=None)
+    args = ap.parse_args(argv)
+
+    res = study(
+        args.molecule,
+        runs=args.runs,
+        n_min=args.n_min,
+        n_max=args.n_max,
+        batch=args.batch,
+        within=args.within,
+        term_configs=tuple(
+            t.strip() for t in args.term_configs.split(",") if t.strip()
+        ),
+        design_modes=tuple(
+            m.strip() for m in args.design_modes.split(",") if m.strip()
+        ),
+        sampling_modes=tuple(
+            m.strip() for m in args.sampling_modes.split(",") if m.strip()
+        ),
+        angle_source=args.angle_source,
+        root=args.root,
+        workers=args.workers,
+    )
+    res["command"] = " ".join(
+        [os.path.relpath(os.path.abspath(__file__), REPO)] + list(sys.argv[1:])
+    )
+    print(report(res))
+    if args.json:
+        os.makedirs(os.path.dirname(os.path.abspath(args.json)), exist_ok=True)
+        with open(args.json, "w") as fh:
+            json.dump(res, fh, indent=2)
+        print(f"\nwrote {args.json}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
