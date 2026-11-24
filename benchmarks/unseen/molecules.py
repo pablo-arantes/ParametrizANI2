@@ -1,0 +1,119 @@
+"""The two molecules of pre-audit item 7, and why they were chosen.
+
+Neither appears anywhere in the project's development: the ground-truth grids,
+the conformer benchmark, the v1 regression and the Phase 3 validation use
+butane, 1-butanol, CH3CH2SSCH2OH, N-methylformamide, H-S-S-H and vinyl
+acetate, and nothing else.
+
+**acetanilide** (N-phenylacetamide, ``CC(=O)Nc1ccccc1``), ``d = 2``
+    The drug-like fragment the item asks for: an **amide** torsion (the
+    omega rotation about the C-N bond, 0-1-3-4) plus an **aromatic-adjacent**
+    one (the anilide twist about N-C(aryl), 1-3-4-5).  It is the acetamido
+    head of paracetamol with the ring hydroxyl removed, so it is a genuine
+    fragment of a marketed drug rather than a model compound.  It stresses
+    three things the project's own molecules do not: a conjugated, high
+    barrier torsion (GAFF2 gives the amide a stiff 2-fold term), an aromatic
+    carbon type (``ca``) in a driven quartet, and 19 atoms instead of 10-15.
+    The two driven central bonds (C-N and N-C(aryl)) **share the nitrogen**,
+    which is a coupling topology neither butanol nor CH3CH2SSCH2OH has.
+    No driven torsion lies *in* the ring, so the DESIGN 11.3 refusal does not
+    apply.
+
+**ethylene glycol** (1,2-ethanediol, ``OCCO``), ``d = 3``
+    The heteroatom-rich case: two of its four heavy atoms are oxygen, all
+    three rotatable torsions are driven (H-O-C-C, O-C-C-O, C-C-O-H) and the
+    surface is dominated by an intramolecular O-H...O hydrogen bond, i.e. by
+    exactly the non-bonded physics an additive torsion series cannot see and
+    must absorb.  It is also small enough (10 atoms) that the full
+    ``12^3 = 1728`` node grid is affordable at ``n_starts = 4``, which is what
+    makes a *second* ``d = 3`` data point possible at all -- the project's
+    entire d=3 evidence currently rests on one molecule whose grid is
+    "improved but NOT clean".
+
+Both are **achiral with no stereocentre**, so ``E(-phi) = E(phi)`` holds
+node-for-node and the mirror-symmetry guard of
+``tests/test_ground_truth_quality.py`` -- the cheapest detector of a bad
+relaxed scan, and the one that needs no reference recomputation -- applies to
+both grids.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from dataclasses import dataclass
+from typing import Dict, Tuple
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+
+#: where the item 7 grids live.  **A subdirectory on purpose**: the guards in
+#: ``tests/test_ground_truth_quality.py`` are parametrized over
+#: ``loader.available()``, which scans only the top level of
+#: ``benchmarks/ground_truth/``, and two of them
+#: (``test_shipped_grid_is_multi_start_and_the_old_one_is_kept``) require every
+#: grid found there to also have a superseded *single-start* twin in
+#: ``singlestart/``.  A new grid dropped next to the three shipped ones would
+#: therefore fail a test for a reason that has nothing to do with its quality.
+#: ``load_ground_truth(name, root=UNSEEN_DIR)`` reads these, and
+#: ``tests/test_unseen_grids.py`` applies the same guards explicitly.
+UNSEEN_DIR = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
+
+#: The ETKDG seed ``topology.prepare_molecule`` embeds a SMILES with, and the
+#: seed ``MoleculeContext.from_smiles`` must be given to reproduce that atom
+#: order.
+TEMPLATE_SEED = 0xF00D
+
+
+@dataclass(frozen=True)
+class UnseenMolecule:
+    """One item 7 molecule: what to hand the CLI, verbatim."""
+
+    name: str
+    smiles: str
+    dihedrals: Tuple[Tuple[int, int, int, int], ...]
+    labels: Tuple[str, ...]
+    step_deg: float
+    note: str = ""
+
+    @property
+    def d(self) -> int:
+        return len(self.dihedrals)
+
+    @property
+    def n_nodes(self) -> int:
+        return int(round(360.0 / self.step_deg)) ** self.d
+
+    @property
+    def cli_dihedrals(self) -> str:
+        """The ``--dihedrals`` string, as typed."""
+        return ";".join(",".join(str(i) for i in q) for q in self.dihedrals)
+
+    @property
+    def cli_labels(self) -> str:
+        return ",".join(self.labels)
+
+
+MOLECULES: Dict[str, UnseenMolecule] = {
+    "acetanilide": UnseenMolecule(
+        name="acetanilide",
+        smiles="CC(=O)Nc1ccccc1",
+        dihedrals=((0, 1, 3, 4), (1, 3, 4, 5)),
+        labels=("C-C-N-C", "C-N-C-C"),
+        step_deg=30.0,
+        note="N-phenylacetamide: amide omega (C-N) + anilide twist (N-Car). "
+             "19 atoms, aromatic ca type in a driven quartet, both central "
+             "bonds share the nitrogen.",
+    ),
+    "glycol": UnseenMolecule(
+        name="glycol",
+        smiles="OCCO",
+        dihedrals=((4, 0, 1, 2), (0, 1, 2, 3), (1, 2, 3, 9)),
+        labels=("H-O-C-C", "O-C-C-O", "C-C-O-H"),
+        step_deg=30.0,
+        note="1,2-ethanediol: every rotatable torsion is driven, so the "
+             "surface is a genuine d=3 projection with no hidden rotamer; "
+             "dominated by the intramolecular O-H...O hydrogen bond.",
+    ),
+}

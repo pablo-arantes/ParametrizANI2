@@ -1,0 +1,29 @@
+{
+  "generated_by": "benchmarks/unseen/export_grid.py",
+  "grids": {
+    "acetanilide": {
+      "molecule": "acetanilide",
+      "run_dir": "work/item7/acetanilide",
+      "exported": {
+        "table": "benchmarks/ground_truth/unseen/acetanilide_grid.npz",
+        "geometries": "benchmarks/ground_truth/unseen/acetanilide_geoms.npz"
+      },
+      "sidecar": "benchmarks/ground_truth/unseen/acetanilide_emm_typelevel.npz",
+      "topology": {
+        "prmtop": "benchmarks/ground_truth/topology/acetanilide.prmtop",
+        "mol2": "benchmarks/ground_truth/topology/acetanilide.mol2",
+        "frcmod": "benchmarks/ground_truth/topology/acetanilide.frcmod",
+        "instances": "benchmarks/ground_truth/topology/acetanilide_instances.json"
+      },
+      "n_points": 144,
+      "n_ok": 144,
+      "n_instances": 8,
+      "n_inventory_instances": 38,
+      "sizes": {
+        "table": 39245,
+        "geometries": 64681,
+        "sidecar": 16312
+      }
+    }
+  }
+}
