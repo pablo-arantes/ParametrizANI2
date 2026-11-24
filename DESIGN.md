@@ -582,6 +582,34 @@ margin is **3x thinner** than for the model actually being monitored, it moves
 *outside* tolerance if `cv_tol` is loosened to 0.05, and at `d = 3` the rule
 never fires so there is nothing to check. Unsolved, not benign.
 
+> **PRE-AUDIT ITEM 2 VERDICT (Part 1). Route (ii) taken; the reasoning above
+> is right in its premise and too strong in its conclusion.**
+>
+> *The premise is correct and is now enforced in code.* A `shared` correction
+> is a function of all instance angles; the non-driven ones are outputs of the
+> relaxation. `driver.ProductionFitter.evaluate` therefore **raises** in
+> `shared` mode instead of returning the driven-only sum, and
+> `supports_grid_evaluation` is `False`, so a loop cannot quietly monitor a
+> different question from the one it asks.
+>
+> *"Unknowable" is too strong, and that was worth checking* - the metric does
+> not need the individual angles, only the column sums, and those are very
+> nearly a function of the driven angles alone (`R^2` median 0.9993-1.0000,
+> min 0.8256, regressing every shared column on the nominal basis over the
+> whole grid). So an analytic surrogate exists. *It does not help*: the metric
+> compares **corrections** against a 0.05 kcal/mol tolerance, and a surrogate
+> learned on 200 of butanol's 576 nodes is off by RMS 0.306 / max 1.11
+> kcal/mol out of sample - 44x the tolerance, and 226x at `d = 3`. Small
+> column residuals are amplified by the fitted `PK`.
+>
+> *Route (ii) dissolves the gap by construction.* The held-out stop (§5.1,
+> `driver.HeldOutMonitor`) is evaluated on **computed** points, which carry
+> every instance angle, so the same rule monitors `nominal` and `shared`
+> alike. The loop can now be given the instance list
+> (`ProductionFitter(instances=..., specs=...)`) and converge on the model it
+> ships. `benchmarks/validation/shared_metric.py`,
+> `reports/changes/part1_stopping_and_shared.md`.
+
 A related silent-fallback hazard, same area: `SamplePoint.angles_instances` is
 keyed by **position** in an instance list that nothing carries alongside it.
 The ground-truth grids store 18 instances per butanol point while
