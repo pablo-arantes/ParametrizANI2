@@ -428,6 +428,24 @@ measurements of how well the additive torsion basis can reproduce an ANI-2x
 Nothing in the project claimed otherwise, but nothing in the project tested
 it either, which is what this item was for.
 
+### Interaction with Part 1 (items 1 and 2)
+
+Part 1 recommends the held-out stopping rule **in `shared` design mode**,
+because its points are computed points and that is what makes `d = 3`
+checkable. Nothing here contradicts that: Part 1's subject is *which points
+to compute and when to stop*, and it is right that `shared` is the mode in
+which the question can be asked. This item's subject is *what the resulting
+parameters do in dynamics*. Read together, the two say: keep selecting
+points in `shared` mode, and do not ship the `shared` parameter set as a
+force field until the near-degeneracy is dealt with.
+
+Part 1 also reports that `shared`'s free-parameter count is set by the
+torsion inventory and is not monotone in `d` — 71 columns on butanol at
+`d = 2` against 51 on ccssco at `d = 3`. That is the same structure measured
+here from the other side: butanol's inventory gives it more quartet keys on
+one central bond, hence more near-collinear instance sums, hence the 1,043x
+cancellation ratio against ccssco's 18x.
+
 ### Not done, and deliberately not done
 
 The obvious remedies — a ridge penalty, dropping the near-null column
