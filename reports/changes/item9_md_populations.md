@@ -328,6 +328,30 @@ GAFF2 — and its force RMS error against ANI-2x is 21.78 kcal/mol/A where
 GAFF2's is 3.23 and ANI-2x's own force RMS is 3.26. The best energy number in
 the project belongs to a parameter set that cannot be minimised.
 
+### 4.4 This is the shipped default export path, not a benchmark-only setting
+
+`FitSettings.design_mode` ships as **`"shared"`**, and
+`cli._final_fit` — *"the fit the parameters are exported from"*, in its own
+docstring — uses it. Its docstring also explains why: DESIGN 3.4 and a Phase
+1 measurement (nominal exported parameters wrong by 1.33 kcal/mol on a
+symmetric system, with an indistinguishable training RMSE) require the export
+to come from a `shared`-mode fit, and the CLI records a loud note if it has
+to fall back to `nominal`. So `parametrizani2 fit` exports from exactly the
+design mode measured above.
+
+Nothing in the fitting engine flags it. `FitSettings.cond_warn` is **1e8**,
+and the worst condition number here is 9.2e5 — two orders of magnitude
+below the threshold. All three fits are **full rank**, `dependent_columns` is
+empty, and `FitResult.warnings` is empty.
+
+**Scope, stated honestly.** This was measured on the three ground-truth
+molecules and nothing else. The mechanism, though, is generic to any central
+bond whose substituents sit at the ideal tetrahedral offsets — a methyl, or a
+CH2 — because that is what makes the instance sums of the different quartet
+keys on the bond linear combinations of each other. That is the common case,
+not a special one. How far it reaches is **not established here**; item 7
+(unseen molecules) is still NOT DONE and is where it would be settled.
+
 ---
 
 ## 5. The converged population comparison, which needs no MD
