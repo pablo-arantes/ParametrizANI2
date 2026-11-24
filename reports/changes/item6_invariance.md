@@ -321,6 +321,26 @@ and two logs of the same molecule disagreed. Now sorted.
   the audit's criterion is energy-on-the-fitted-molecule, B1 would read as a
   non-finding; the case for it is transferability.
 
+## Where each number is reproduced
+
+Every measurement in this fragment is a test with a fixed seed, so the
+reproduction command is the test id. Seeds are stated in the test bodies
+(`numpy.random.default_rng(...)`); nothing here depends on an ambient seed.
+
+| number | test |
+|---|---|
+| atom relabelling: worst \|dPK\| 0.196 -> 7.4e-15, driven set emptied | `test_relabelling_the_atoms_leaves_the_fitted_parameters_invariant` (perm `[11,10,7,6,4,1,12,3,8,0,2,9,5,13]`, geometries seed 0) |
+| atom relabelling: identical exported DIHE lines | `test_relabelling_the_atoms_leaves_the_exported_frcmod_identical` |
+| scan order, no chemistry | `test_the_term_search_scan_order_is_canonical_not_positional` (seed 0) |
+| butanol 0.3764 -> 24.1997, ccssco 2.3733 -> 134.8275 | `test_a_non_driven_permutation_costs_tens_of_kcal_per_mol[butanol-...]` / `[ccssco-...]` (160 points from `default_rng(0)`, permutation from `default_rng(1)` upward until it crosses a key) |
+| the same corruption refused with geometries loaded | `test_the_butanol_permutation_is_caught_once_the_geometries_are_loaded` |
+| butane `to_frcmod` offset 6.1416 -> 3.6797 | `test_the_stated_constant_offset_counts_instances_not_parameter_sets` (geometries seed 0) |
+| wildcard leak 1.100 kcal/mol, and the file-order mechanism | `test_leaving_the_wildcard_alone_leaks_and_says_so`, `test_the_order_of_the_dihe_lines_is_what_decides_the_merge` |
+| the shipped default does not leak | `test_the_shipped_zeroing_survives_a_loud_nonzero_wildcard` |
+| round-trip false alarm | `test_an_appended_zero_term_is_not_a_round_trip_failure` |
+| `IDIVF` 1 / 3 give the same prmtop energy | `test_the_rebuilt_prmtop_reproduces_the_shared_mode_total[1]` / `[3]` |
+| the `cv_tol` floors (table above) | `benchmarks.validation.audit.cv_tol_floors(name)` for `name` in butanol / ccssco / butane; pinned by `tests/test_validation_audit.py` |
+
 ## Files touched
 
 ```
