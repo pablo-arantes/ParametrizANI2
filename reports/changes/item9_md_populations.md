@@ -14,7 +14,13 @@ cannot be made in the configuration it was written for.
 **Second finding, which is the answer to the physics question:** on a
 converged, sampling-error-free population comparison — exact Boltzmann
 populations on the 576-node relaxed scan — **both fitted variants beat GAFF2
-by a wide margin.** So the fitted torsion *surface* does reproduce ANI-2x's
+by a wide margin.** Jensen-Shannon divergence from ANI-2x falls from
+**0.1718 bits (GAFF2)** to **0.0226 (reference `shared`)** and 0.0481
+(`nominal`); total variation from 0.4348 to 0.1414 and 0.1922. The error
+GAFF2 makes is qualitative: ANI-2x makes 1-butanol's C-C-C-O torsion
+*gauche*-preferring (17% anti), GAFF2 makes it anti-preferring (49% anti),
+and both fitted variants land within 1.1 percentage points of ANI-2x on
+every well. So the fitted torsion *surface* does reproduce ANI-2x's
 conformer populations better than GAFF2's does. It is the exported *force
 field* of the reference configuration that is unusable, not the torsion
 profile it encodes.
