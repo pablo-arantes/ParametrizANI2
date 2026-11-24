@@ -1716,30 +1716,59 @@ class HeldOutSettings:
         recommended value, and well below the accuracy the method claims.
     window
         ``k``: how many further refits must buy less than ``tol_kcal``.
-        Default 5, the same ``k`` DESIGN section 5 specifies, so the two
-        rules are compared at equal patience.
+        Default **8**.  DESIGN section 5 specifies ``k = 5`` for the
+        correction-change rule and 5 was tried first; 8 is measurably better
+        here and 12 is not better than 8.  On butanol ``shared``, 8 seeds:
+        ``k = 5`` stops at N = 133 with a gap of +0.139 to the floor,
+        ``k = 8`` at N = 142 with +0.096, ``k = 12`` at N = 154 with +0.117.
+        At d = 3 the same ordering holds (+0.430 / +0.334 / +0.322).
     min_heldout
         The criterion is not allowed to fire with fewer than this many
-        usable held-out points, however flat the curve looks.  Default
-        **8**.  An RMSE over ``h`` points has a relative standard error of
-        about ``1/sqrt(2h)``, so ``h = 8`` gives ~25%: enough to see a
-        0.01 kcal/mol plateau on a 0.2-1.5 kcal/mol surface, and small
-        enough to be reachable at the N this method targets.  Below 8 the
-        estimator's scatter against the full-grid RMSE exceeds its own
-        tolerance (see the fairness table in
-        ``reports/changes/part1_stopping_and_shared.md``).
+        usable held-out points, however flat the curve looks.
 
         Refits whose reserve is smaller than this are **not entered into the
         plateau history at all**, only recorded with a note.  That is not
         tidiness: a held-out RMSE over 2-5 points is biased low by ~0.3
         kcal/mol with a standard deviation of 0.44 (measured, butanol), so a
         spuriously small early value becomes ``min(before the window)`` and
-        the plateau test fires at the first N where it is allowed to.  Both
-        happened before this rule was added.
+        the plateau test fires at the first N where it is allowed to.  That
+        is what the first version of this rule did.
     max_heldout
         Freeze the reserve once it holds this many points; every later draw
-        goes to training.  ``None`` (default) lets it grow at ``fraction``
-        forever.
+        goes to training.  ``None`` lets it grow at ``fraction`` forever.
+
+        **The default sets ``min_heldout == max_heldout == 30``**, so the
+        criterion becomes eligible exactly when the reserve is complete and
+        frozen, and every comparison inside the window is then scored on
+        *identical* points.  Measured, 8 seeds, gap to the consistent floor
+        at the stop (``nominal`` / ``shared``):
+
+        =========  ==================  ==================
+        reserve    butanol (d = 2)     ccssco (d = 3)
+        =========  ==================  ==================
+        20         N 142, +0.020/+0.096  N 174, +0.215/+0.334
+        **30**     N 196, +0.021/+0.086  N 217, +0.104/+0.250
+        40         N 256, +0.012/+0.086  N 286, +0.111/+0.239
+        =========  ==================  ==================
+
+        20 is enough at d = 2 and **not** at d = 3; 40 buys 0.01 for another
+        40-70 points.  30 is the knee at d = 3 and costs 54 extra points at
+        d = 2, and is shipped because a default that is adequate only at the
+        lowest ``d`` tested is not a default.  A reserve scaling as
+        ``10 * d`` reproduces both optima and is the obvious alternative, but
+        it would be a line fitted to two values of ``d``, so it is recorded
+        here rather than shipped.
+
+        Note what 30 costs: the reserve is complete only at
+        ``N = 30 / fraction = 180``, so **the rule cannot fire below N = 180**
+        and is unusable on a grid smaller than that -- including the d = 1
+        butane benchmark, whose whole grid is 36 nodes.  For a run that must
+        be cheaper than 180 points, the fallback is
+        ``ActiveLoopSettings.point_budget_factor``, not a smaller reserve.
+
+        Supported with ``assignment="systematic"`` only, where the cap is a
+        closed form in ``point_id`` and so still batch-size independent and
+        resume-safe; ``"hash"`` would need to count all earlier points.
 
         A frozen reserve makes the plateau test **paired**: every refit is
         scored on exactly the same points, so a change in the score is a
@@ -1775,9 +1804,9 @@ class HeldOutSettings:
     assignment: str = "systematic"
     seed: int = 0
     tol_kcal: float = 0.01
-    window: int = 5
-    min_heldout: int = 8
-    max_heldout: Optional[int] = None
+    window: int = 8
+    min_heldout: int = 30
+    max_heldout: Optional[int] = 30
     offset: str = "train"
 
     def __post_init__(self) -> None:
