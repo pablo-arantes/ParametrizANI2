@@ -1,0 +1,881 @@
+{
+  "arms": {
+    "corr_change/nominal": {
+      "best_rmse_full_seen": {
+        "max": 1.801338864028025,
+        "mean": 1.7864341297417037,
+        "median": 1.7838361188676295,
+        "min": 1.777968277275727,
+        "n": 8,
+        "q1": 1.7813126297498543,
+        "q3": 1.7905887834335583,
+        "sd": 0.007954171350140147
+      },
+      "first_eligible_n": {
+        "n": 0
+      },
+      "floor": 1.7545853241996678,
+      "gap_at_stop": {
+        "n": 0
+      },
+      "n_fired": 0,
+      "n_free_params": 31,
+      "n_runs": 8,
+      "n_stopped_at_first_eligible": 0,
+      "reach_n": {
+        "max": 316.0,
+        "mean": 211.75,
+        "median": 196.0,
+        "min": 97.0,
+        "n": 8,
+        "q1": 170.5,
+        "q3": 274.75,
+        "sd": 75.49976348118109
+      },
+      "reach_n_per_param": {
+        "max": 10.193548387096774,
+        "mean": 6.830645161290322,
+        "median": 6.32258064516129,
+        "min": 3.129032258064516,
+        "n": 8,
+        "q1": 5.5,
+        "q3": 8.862903225806452,
+        "sd": 2.435476241328422
+      },
+      "rmse_full_at_stop": {
+        "n": 0
+      },
+      "stop_n": {
+        "n": 0
+      },
+      "stop_n_per_param": {
+        "n": 0
+      }
+    },
+    "heldout/nominal": {
+      "best_rmse_full_seen": {
+        "max": 1.9517337934800605,
+        "mean": 1.8624415312758402,
+        "median": 1.839414343266633,
+        "min": 1.8292661023470314,
+        "n": 8,
+        "q1": 1.8345161670766632,
+        "q3": 1.8783734377372214,
+        "sd": 0.044044537890958406
+      },
+      "first_eligible_n": {
+        "max": 205.0,
+        "mean": 205.0,
+        "median": 205.0,
+        "min": 205.0,
+        "n": 8,
+        "q1": 205.0,
+        "q3": 205.0,
+        "sd": 0.0
+      },
+      "floor": 1.7545853241996678,
+      "gap_at_stop": {
+        "max": 0.2601160584163875,
+        "mean": 0.14068588099635615,
+        "median": 0.11967249928663715,
+        "min": 0.08237725170264576,
+        "n": 8,
+        "q1": 0.0965518516596286,
+        "q3": 0.16344679136719859,
+        "sd": 0.06312404630245005
+      },
+      "n_fired": 8,
+      "n_free_params": 31,
+      "n_runs": 8,
+      "n_stopped_at_first_eligible": 1,
+      "reach_n": {
+        "max": 211.0,
+        "mean": 190.0,
+        "median": 193.0,
+        "min": 169.0,
+        "n": 5,
+        "q1": 184.0,
+        "q3": 193.0,
+        "sd": 15.297058540778355
+      },
+      "reach_n_per_param": {
+        "max": 6.806451612903226,
+        "mean": 6.129032258064517,
+        "median": 6.225806451612903,
+        "min": 5.451612903225806,
+        "n": 5,
+        "q1": 5.935483870967742,
+        "q3": 6.225806451612903,
+        "sd": 0.493453501315431
+      },
+      "rmse_full_at_stop": {
+        "max": 2.0147013826160554,
+        "mean": 1.8952712051960239,
+        "median": 1.874257823486305,
+        "min": 1.8369625759023136,
+        "n": 8,
+        "q1": 1.8511371758592965,
+        "q3": 1.9180321155668665,
+        "sd": 0.06312404630245005
+      },
+      "stop_n": {
+        "max": 247.0,
+        "mean": 221.125,
+        "median": 215.5,
+        "min": 205.0,
+        "n": 8,
+        "q1": 213.25,
+        "q3": 225.25,
+        "sd": 14.865468134476723
+      },
+      "stop_n_per_param": {
+        "max": 7.967741935483871,
+        "mean": 7.133064516129032,
+        "median": 6.951612903225806,
+        "min": 6.612903225806452,
+        "n": 8,
+        "q1": 6.879032258064516,
+        "q3": 7.266129032258064,
+        "sd": 0.4795312301444104
+      }
+    },
+    "heldout/shared": {
+      "best_rmse_full_seen": {
+        "max": 1.8018845997553203,
+        "mean": 1.743313315744965,
+        "median": 1.7328129261673824,
+        "min": 1.695935456898629,
+        "n": 8,
+        "q1": 1.7147963536809052,
+        "q3": 1.7751209106329555,
+        "sd": 0.04038885447347901
+      },
+      "first_eligible_n": {
+        "max": 205.0,
+        "mean": 205.0,
+        "median": 205.0,
+        "min": 205.0,
+        "n": 8,
+        "q1": 205.0,
+        "q3": 205.0,
+        "sd": 0.0
+      },
+      "floor": 1.500640061381903,
+      "gap_at_stop": {
+        "max": 0.3605809274695051,
+        "mean": 0.2894020293908998,
+        "median": 0.2742572219678777,
+        "min": 0.20274738431168782,
+        "n": 8,
+        "q1": 0.2524114486370372,
+        "q3": 0.3521169822006845,
+        "sd": 0.05903098004713966
+      },
+      "n_fired": 8,
+      "n_free_params": 51,
+      "n_runs": 8,
+      "n_stopped_at_first_eligible": 1,
+      "reach_n": {
+        "n": 0
+      },
+      "reach_n_per_param": {
+        "n": 0
+      },
+      "rmse_full_at_stop": {
+        "max": 1.8612209888514082,
+        "mean": 1.790042090772803,
+        "median": 1.7748972833497807,
+        "min": 1.703387445693591,
+        "n": 8,
+        "q1": 1.7530515100189403,
+        "q3": 1.8527570435825875,
+        "sd": 0.05903098004713966
+      },
+      "stop_n": {
+        "max": 247.0,
+        "mean": 222.625,
+        "median": 223.0,
+        "min": 205.0,
+        "n": 8,
+        "q1": 210.25,
+        "q3": 230.5,
+        "sd": 14.381908277912418
+      },
+      "stop_n_per_param": {
+        "max": 4.8431372549019605,
+        "mean": 4.365196078431373,
+        "median": 4.372549019607843,
+        "min": 4.019607843137255,
+        "n": 8,
+        "q1": 4.122549019607844,
+        "q3": 4.519607843137255,
+        "sd": 0.28199820152769434
+      }
+    }
+  },
+  "batch": 3,
+  "cv_tol": 0.0001,
+  "d": 3,
+  "estimator": {
+    "nominal": [
+      {
+        "bias_centred": -1.211971505195419,
+        "bias_train_offset": -0.4308097897289449,
+        "corr": 0.5857451199262086,
+        "h_range": [
+          2,
+          5
+        ],
+        "n": 64,
+        "sd_centred": 1.117638044455086,
+        "sd_train_offset": 1.2664372919737403
+      },
+      {
+        "bias_centred": -0.42096586115309675,
+        "bias_train_offset": -0.18446972652090393,
+        "corr": 0.5677197754079244,
+        "h_range": [
+          6,
+          7
+        ],
+        "n": 32,
+        "sd_centred": 0.7040360690410478,
+        "sd_train_offset": 0.8573403816036806
+      },
+      {
+        "bias_centred": -0.4322404023577396,
+        "bias_train_offset": -0.3795519606890386,
+        "corr": 0.5566539015008378,
+        "h_range": [
+          8,
+          11
+        ],
+        "n": 64,
+        "sd_centred": 0.4111514623053114,
+        "sd_train_offset": 0.42436486654273226
+      },
+      {
+        "bias_centred": -0.29835049701952443,
+        "bias_train_offset": -0.2393661129819079,
+        "corr": 0.07234986821053487,
+        "h_range": [
+          12,
+          19
+        ],
+        "n": 128,
+        "sd_centred": 0.3947616801215519,
+        "sd_train_offset": 0.3966649149832918
+      },
+      {
+        "bias_centred": -0.057851472808921646,
+        "bias_train_offset": -0.02047849595407431,
+        "corr": -0.2159435971366922,
+        "h_range": [
+          20,
+          30
+        ],
+        "n": 275,
+        "sd_centred": 0.36724843535136814,
+        "sd_train_offset": 0.37137419536855293
+      }
+    ],
+    "shared": [
+      {
+        "bias_centred": -1.2615730177701823,
+        "bias_train_offset": -0.48170400483398573,
+        "corr": 0.6051538599344007,
+        "h_range": [
+          2,
+          5
+        ],
+        "n": 64,
+        "sd_centred": 1.140864055797062,
+        "sd_train_offset": 1.2609302411443724
+      },
+      {
+        "bias_centred": -0.058131089961610205,
+        "bias_train_offset": 0.16094082647479752,
+        "corr": 0.550545196084882,
+        "h_range": [
+          6,
+          7
+        ],
+        "n": 32,
+        "sd_centred": 1.2853222380108789,
+        "sd_train_offset": 1.3405145220097847
+      },
+      {
+        "bias_centred": -0.28209828035246853,
+        "bias_train_offset": -0.200126274596904,
+        "corr": 0.4197497744092875,
+        "h_range": [
+          8,
+          11
+        ],
+        "n": 64,
+        "sd_centred": 0.7520195850312816,
+        "sd_train_offset": 0.7849679032938153
+      },
+      {
+        "bias_centred": -0.11761382145103338,
+        "bias_train_offset": -0.04483863653730014,
+        "corr": 0.5586932393904404,
+        "h_range": [
+          12,
+          19
+        ],
+        "n": 128,
+        "sd_centred": 0.9941984060124368,
+        "sd_train_offset": 1.0771018804052614
+      },
+      {
+        "bias_centred": 0.04734447894848675,
+        "bias_train_offset": 0.07653567784978484,
+        "corr": 0.5154770738744962,
+        "h_range": [
+          20,
+          30
+        ],
+        "n": 279,
+        "sd_centred": 0.6365515426311862,
+        "sd_train_offset": 0.6568844780624541
+      }
+    ]
+  },
+  "floor_nominal": 1.7545853241996678,
+  "floor_shared": 1.500640061381903,
+  "gaff2": 2.6768904916791554,
+  "heldout_settings": {
+    "assignment": "systematic",
+    "fraction_realised": 0.16666666666666666,
+    "fraction_requested": 0.16666666666666666,
+    "max_heldout": 30,
+    "min_heldout": 30,
+    "offset": "train",
+    "period": 6,
+    "phase": 5,
+    "seed": 0,
+    "tol_kcal": 0.01,
+    "window": 8
+  },
+  "molecule": "ccssco",
+  "n_max": 480,
+  "n_min_fit": 10,
+  "n_sampled": 480,
+  "runs": 8,
+  "runs_raw": [
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 268,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 205,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": 0.2601160584163875,
+          "n_free_params": 31,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 2.0147013826160554,
+          "stop_n": 211,
+          "stop_n_heldout": 30,
+          "stop_n_train": 181
+        },
+        "heldout/shared": {
+          "first_eligible_n": 205,
+          "floor": 1.500640061381903,
+          "gap_at_stop": 0.3605809274695051,
+          "n_free_params": 51,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.8612209888514082,
+          "stop_n": 211,
+          "stop_n_heldout": 30,
+          "stop_n_train": 181
+        }
+      },
+      "batch": 3,
+      "cv_tol": 0.0001,
+      "d": 3,
+      "floor_nominal": 1.7545853241996678,
+      "floor_shared": 1.500640061381903,
+      "gaff2": 2.6768904916791554,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.16666666666666666,
+        "fraction_requested": 0.16666666666666666,
+        "max_heldout": 30,
+        "min_heldout": 30,
+        "offset": "train",
+        "period": 6,
+        "phase": 5,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 8
+      },
+      "molecule": "ccssco",
+      "n_max": 480,
+      "n_min_fit": 10,
+      "n_sampled": 480,
+      "seed": 0,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 190,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 205,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": 0.2081950364328733,
+          "n_free_params": 31,
+          "reach_n": 211,
+          "reach_n_train": 181,
+          "rmse_full_at_stop": 1.9627803606325411,
+          "stop_n": 217,
+          "stop_n_heldout": 30,
+          "stop_n_train": 187
+        },
+        "heldout/shared": {
+          "first_eligible_n": 205,
+          "floor": 1.500640061381903,
+          "gap_at_stop": 0.2683690021389824,
+          "n_free_params": 51,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.7690090635208855,
+          "stop_n": 235,
+          "stop_n_heldout": 30,
+          "stop_n_train": 205
+        }
+      },
+      "batch": 3,
+      "cv_tol": 0.0001,
+      "d": 3,
+      "floor_nominal": 1.7545853241996678,
+      "floor_shared": 1.500640061381903,
+      "gaff2": 2.6768904916791554,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.16666666666666666,
+        "fraction_requested": 0.16666666666666666,
+        "max_heldout": 30,
+        "min_heldout": 30,
+        "offset": "train",
+        "period": 6,
+        "phase": 5,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 8
+      },
+      "molecule": "ccssco",
+      "n_max": 480,
+      "n_min_fit": 10,
+      "n_sampled": 480,
+      "seed": 1,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 97,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 205,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": 0.08728078643128478,
+          "n_free_params": 31,
+          "reach_n": 193,
+          "reach_n_train": 163,
+          "rmse_full_at_stop": 1.8418661106309526,
+          "stop_n": 214,
+          "stop_n_heldout": 30,
+          "stop_n_train": 184
+        },
+        "heldout/shared": {
+          "first_eligible_n": 205,
+          "floor": 1.500640061381903,
+          "gap_at_stop": 0.24268989845293754,
+          "n_free_params": 51,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.7433299598348406,
+          "stop_n": 229,
+          "stop_n_heldout": 30,
+          "stop_n_train": 199
+        }
+      },
+      "batch": 3,
+      "cv_tol": 0.0001,
+      "d": 3,
+      "floor_nominal": 1.7545853241996678,
+      "floor_shared": 1.500640061381903,
+      "gaff2": 2.6768904916791554,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.16666666666666666,
+        "fraction_requested": 0.16666666666666666,
+        "max_heldout": 30,
+        "min_heldout": 30,
+        "offset": "train",
+        "period": 6,
+        "phase": 5,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 8
+      },
+      "molecule": "ccssco",
+      "n_max": 480,
+      "n_min_fit": 10,
+      "n_sampled": 480,
+      "seed": 2,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 178,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 205,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": 0.08237725170264576,
+          "n_free_params": 31,
+          "reach_n": 169,
+          "reach_n_train": 141,
+          "rmse_full_at_stop": 1.8369625759023136,
+          "stop_n": 214,
+          "stop_n_heldout": 30,
+          "stop_n_train": 184
+        },
+        "heldout/shared": {
+          "first_eligible_n": 205,
+          "floor": 1.500640061381903,
+          "gap_at_stop": 0.35171815660524786,
+          "n_free_params": 51,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.852358217987151,
+          "stop_n": 247,
+          "stop_n_heldout": 30,
+          "stop_n_train": 217
+        }
+      },
+      "batch": 3,
+      "cv_tol": 0.0001,
+      "d": 3,
+      "floor_nominal": 1.7545853241996678,
+      "floor_shared": 1.500640061381903,
+      "gaff2": 2.6768904916791554,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.16666666666666666,
+        "fraction_requested": 0.16666666666666666,
+        "max_heldout": 30,
+        "min_heldout": 30,
+        "offset": "train",
+        "period": 6,
+        "phase": 5,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 8
+      },
+      "molecule": "ccssco",
+      "n_max": 480,
+      "n_min_fit": 10,
+      "n_sampled": 480,
+      "seed": 3,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 316,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 205,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": 0.12942477783031747,
+          "n_free_params": 31,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.8840101020299853,
+          "stop_n": 247,
+          "stop_n_heldout": 30,
+          "stop_n_train": 217
+        },
+        "heldout/shared": {
+          "first_eligible_n": 205,
+          "floor": 1.500640061381903,
+          "gap_at_stop": 0.20274738431168782,
+          "n_free_params": 51,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.703387445693591,
+          "stop_n": 223,
+          "stop_n_heldout": 30,
+          "stop_n_train": 193
+        }
+      },
+      "batch": 3,
+      "cv_tol": 0.0001,
+      "d": 3,
+      "floor_nominal": 1.7545853241996678,
+      "floor_shared": 1.500640061381903,
+      "gaff2": 2.6768904916791554,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.16666666666666666,
+        "fraction_requested": 0.16666666666666666,
+        "max_heldout": 30,
+        "min_heldout": 30,
+        "offset": "train",
+        "period": 6,
+        "phase": 5,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 8
+      },
+      "molecule": "ccssco",
+      "n_max": 480,
+      "n_min_fit": 10,
+      "n_sampled": 480,
+      "seed": 4,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 295,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 205,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": 0.14853070967864035,
+          "n_free_params": 31,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.9031160338783082,
+          "stop_n": 220,
+          "stop_n_heldout": 30,
+          "stop_n_train": 190
+        },
+        "heldout/shared": {
+          "first_eligible_n": 205,
+          "floor": 1.500640061381903,
+          "gap_at_stop": 0.3533134589869944,
+          "n_free_params": 51,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.8539535203688975,
+          "stop_n": 223,
+          "stop_n_heldout": 30,
+          "stop_n_train": 193
+        }
+      },
+      "batch": 3,
+      "cv_tol": 0.0001,
+      "d": 3,
+      "floor_nominal": 1.7545853241996678,
+      "floor_shared": 1.500640061381903,
+      "gaff2": 2.6768904916791554,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.16666666666666666,
+        "fraction_requested": 0.16666666666666666,
+        "max_heldout": 30,
+        "min_heldout": 30,
+        "offset": "train",
+        "period": 6,
+        "phase": 5,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 8
+      },
+      "molecule": "ccssco",
+      "n_max": 480,
+      "n_min_fit": 10,
+      "n_sampled": 480,
+      "seed": 5,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 202,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 205,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": 0.10992022074295682,
+          "n_free_params": 31,
+          "reach_n": 193,
+          "reach_n_train": 163,
+          "rmse_full_at_stop": 1.8645055449426247,
+          "stop_n": 205,
+          "stop_n_heldout": 30,
+          "stop_n_train": 175
+        },
+        "heldout/shared": {
+          "first_eligible_n": 205,
+          "floor": 1.500640061381903,
+          "gap_at_stop": 0.2556519653650704,
+          "n_free_params": 51,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.7562920267469735,
+          "stop_n": 205,
+          "stop_n_heldout": 30,
+          "stop_n_train": 175
+        }
+      },
+      "batch": 3,
+      "cv_tol": 0.0001,
+      "d": 3,
+      "floor_nominal": 1.7545853241996678,
+      "floor_shared": 1.500640061381903,
+      "gaff2": 2.6768904916791554,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.16666666666666666,
+        "fraction_requested": 0.16666666666666666,
+        "max_heldout": 30,
+        "min_heldout": 30,
+        "offset": "train",
+        "period": 6,
+        "phase": 5,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 8
+      },
+      "molecule": "ccssco",
+      "n_max": 480,
+      "n_min_fit": 10,
+      "n_sampled": 480,
+      "seed": 6,
+      "within": 0.1
+    },
+    {
+      "arms": {
+        "corr_change/nominal": {
+          "first_eligible_n": null,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": null,
+          "n_free_params": 31,
+          "reach_n": 148,
+          "rmse_full_at_stop": null,
+          "shared_shadow_at_stop": null,
+          "shared_shadow_gap_at_stop": null,
+          "stop_n": null
+        },
+        "heldout/nominal": {
+          "first_eligible_n": 205,
+          "floor": 1.7545853241996678,
+          "gap_at_stop": 0.0996422067357432,
+          "n_free_params": 31,
+          "reach_n": 184,
+          "reach_n_train": 154,
+          "rmse_full_at_stop": 1.854227530935411,
+          "stop_n": 241,
+          "stop_n_heldout": 30,
+          "stop_n_train": 211
+        },
+        "heldout/shared": {
+          "first_eligible_n": 205,
+          "floor": 1.500640061381903,
+          "gap_at_stop": 0.28014544179677303,
+          "n_free_params": 51,
+          "reach_n": null,
+          "reach_n_train": null,
+          "rmse_full_at_stop": 1.7807855031786761,
+          "stop_n": 208,
+          "stop_n_heldout": 30,
+          "stop_n_train": 178
+        }
+      },
+      "batch": 3,
+      "cv_tol": 0.0001,
+      "d": 3,
+      "floor_nominal": 1.7545853241996678,
+      "floor_shared": 1.500640061381903,
+      "gaff2": 2.6768904916791554,
+      "heldout_settings": {
+        "assignment": "systematic",
+        "fraction_realised": 0.16666666666666666,
+        "fraction_requested": 0.16666666666666666,
+        "max_heldout": 30,
+        "min_heldout": 30,
+        "offset": "train",
+        "period": 6,
+        "phase": 5,
+        "seed": 0,
+        "tol_kcal": 0.01,
+        "window": 8
+      },
+      "molecule": "ccssco",
+      "n_max": 480,
+      "n_min_fit": 10,
+      "n_sampled": 480,
+      "seed": 7,
+      "within": 0.1
+    }
+  ],
+  "within": 0.1
+}
