@@ -77,5 +77,354 @@
         "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
       }
     }
+  },
+  "instance_offsets": {
+    "bond_0_1": {
+      "n_instances": 9,
+      "instances": [
+        {
+          "quartet": [
+            2,
+            1,
+            0,
+            4
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 0.0,
+          "deviation_max_abs_deg": 0.0
+        },
+        {
+          "quartet": [
+            2,
+            1,
+            0,
+            5
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": 120.0,
+          "deviation_sd_deg": 0.40573467039500577,
+          "deviation_max_abs_deg": 1.2841493620421716
+        },
+        {
+          "quartet": [
+            2,
+            1,
+            0,
+            6
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": -120.0,
+          "deviation_sd_deg": 0.3512460168183828,
+          "deviation_max_abs_deg": 0.6759287233313955
+        },
+        {
+          "quartet": [
+            4,
+            0,
+            1,
+            7
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": -120.0,
+          "deviation_sd_deg": 2.323152221642655,
+          "deviation_max_abs_deg": 3.039676219385399
+        },
+        {
+          "quartet": [
+            4,
+            0,
+            1,
+            8
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 120.0,
+          "deviation_sd_deg": 2.336024504020249,
+          "deviation_max_abs_deg": 3.0830078219486268
+        },
+        {
+          "quartet": [
+            5,
+            0,
+            1,
+            7
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.1407498725823664,
+          "deviation_max_abs_deg": 3.5205566912120503
+        },
+        {
+          "quartet": [
+            5,
+            0,
+            1,
+            8
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.557246662398769,
+          "deviation_max_abs_deg": 4.054396646086445
+        },
+        {
+          "quartet": [
+            6,
+            0,
+            1,
+            7
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.334878682752781,
+          "deviation_max_abs_deg": 3.3684933398255907
+        },
+        {
+          "quartet": [
+            6,
+            0,
+            1,
+            8
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.3844683322569304,
+          "deviation_max_abs_deg": 3.520661099216113
+        }
+      ]
+    },
+    "bond_1_2": {
+      "n_instances": 9,
+      "instances": [
+        {
+          "quartet": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "quartet_key": "c3-c3-c3-c3",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 0.0,
+          "deviation_max_abs_deg": 0.0
+        },
+        {
+          "quartet": [
+            0,
+            1,
+            2,
+            9
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.08883120540473,
+          "deviation_max_abs_deg": 2.6603490339432483
+        },
+        {
+          "quartet": [
+            0,
+            1,
+            2,
+            10
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.073530096577557,
+          "deviation_max_abs_deg": 2.660484918193646
+        },
+        {
+          "quartet": [
+            3,
+            2,
+            1,
+            7
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": 120.0,
+          "deviation_sd_deg": 2.1193954756687035,
+          "deviation_max_abs_deg": 2.660302068902979
+        },
+        {
+          "quartet": [
+            3,
+            2,
+            1,
+            8
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": -120.0,
+          "deviation_sd_deg": 2.031939023520577,
+          "deviation_max_abs_deg": 2.6604692031377795
+        },
+        {
+          "quartet": [
+            7,
+            1,
+            2,
+            9
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 3.0844422235602287,
+          "deviation_max_abs_deg": 5.320651102846256
+        },
+        {
+          "quartet": [
+            7,
+            1,
+            2,
+            10
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.9987277780250183,
+          "deviation_max_abs_deg": 5.26454751594099
+        },
+        {
+          "quartet": [
+            8,
+            1,
+            2,
+            9
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.8969024006863524,
+          "deviation_max_abs_deg": 5.259178918493916
+        },
+        {
+          "quartet": [
+            8,
+            1,
+            2,
+            10
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.942790206694722,
+          "deviation_max_abs_deg": 5.320954121331397
+        }
+      ]
+    },
+    "bond_2_3": {
+      "n_instances": 9,
+      "instances": [
+        {
+          "quartet": [
+            1,
+            2,
+            3,
+            11
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 0.0,
+          "deviation_max_abs_deg": 0.0
+        },
+        {
+          "quartet": [
+            1,
+            2,
+            3,
+            12
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": -120.0,
+          "deviation_sd_deg": 0.44955509622259526,
+          "deviation_max_abs_deg": 1.2840698127485268
+        },
+        {
+          "quartet": [
+            1,
+            2,
+            3,
+            13
+          ],
+          "quartet_key": "c3-c3-c3-hc",
+          "nominal_offset_deg": 120.0,
+          "deviation_sd_deg": 0.49455739341645866,
+          "deviation_max_abs_deg": 1.351898449404871
+        },
+        {
+          "quartet": [
+            9,
+            2,
+            3,
+            11
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.3124903028990955,
+          "deviation_max_abs_deg": 3.082351832956249
+        },
+        {
+          "quartet": [
+            9,
+            2,
+            3,
+            12
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 60.0,
+          "deviation_sd_deg": 2.5389478310759097,
+          "deviation_max_abs_deg": 4.054325056213202
+        },
+        {
+          "quartet": [
+            9,
+            2,
+            3,
+            13
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": -60.0,
+          "deviation_sd_deg": 2.097114857601967,
+          "deviation_max_abs_deg": 3.427831764330165
+        },
+        {
+          "quartet": [
+            10,
+            2,
+            3,
+            11
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 0.0,
+          "deviation_sd_deg": 2.3558818557785375,
+          "deviation_max_abs_deg": 3.047602812315631
+        },
+        {
+          "quartet": [
+            10,
+            2,
+            3,
+            12
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": 60.0,
+          "deviation_sd_deg": 2.2033467207270827,
+          "deviation_max_abs_deg": 3.520710272125257
+        },
+        {
+          "quartet": [
+            10,
+            2,
+            3,
+            13
+          ],
+          "quartet_key": "hc-c3-c3-hc",
+          "nominal_offset_deg": -60.0,
+          "deviation_sd_deg": 2.6569848084548844,
+          "deviation_max_abs_deg": 4.196637905798127
+        }
+      ]
+    },
+    "__summary__": {
+      "worst_deviation_sd_deg": 3.0844422235602287,
+      "note": "the torsions on one central bond hold their ideal 0/+-120 degree offsets to this spread on the geometries the fit was trained on, which is why the shared design matrix is near-collinear while remaining formally full rank"
+    }
+  },
+  "condition_numbers": {
+    "fitted": 916926.608195523,
+    "fitted_nominal": 1.018470752841085
   }
 }

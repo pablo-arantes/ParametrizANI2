@@ -74,6 +74,65 @@ def _forces_on(calc, numbers, geoms, mask) -> np.ndarray:
     return out
 
 
+def _instance_offsets(instances, table) -> Dict[str, Any]:
+    """How close the torsions on one central bond are to 0 / +-120 degrees.
+
+    This is where the near-degeneracy comes from, and it is geometry rather
+    than numerics.  On a central bond, every torsion about it is the *same*
+    dihedral shifted by the angle between the substituents, which in the
+    ideal tetrahedral limit is a multiple of 120 degrees.  When that holds
+    exactly, the ``shared`` design matrix's low-``n`` columns for the
+    different quartet keys on the bond are linear combinations of each other
+    -- e.g. two hydrogens at ``phi +- 120`` sum to ``-cos(phi)``, exactly
+    anti-proportional to the one-instance ``+cos(phi)`` column.
+
+    Reported per central bond: each instance's nominal offset from the first
+    instance on that bond, and the spread of its actual offset about the
+    nearest multiple of 120 degrees over every grid node.  A small spread is
+    a near-degeneracy; the residual is what the huge coefficients multiply.
+    """
+    from parametrizani2.types import wrap_deg
+
+    groups: Dict[tuple, List[int]] = {}
+    for j, ins in enumerate(instances):
+        q = ins.indices
+        groups.setdefault(tuple(sorted((q[1], q[2]))), []).append(j)
+
+    out: Dict[str, Any] = {}
+    worst = 0.0
+    for key, cols in sorted(groups.items()):
+        j0 = cols[0]
+        rows = []
+        for j in cols:
+            off = wrap_deg(table[:, j] - table[:, j0])
+            nominal = 120.0 * np.round(off / 120.0)
+            dev = wrap_deg(off - nominal)
+            sd = float(np.nanstd(dev))
+            worst = max(worst, sd)
+            rows.append(
+                {
+                    "quartet": [int(i) for i in instances[j].indices],
+                    "quartet_key": instances[j].quartet_key,
+                    "nominal_offset_deg": float(np.nanmedian(nominal)),
+                    "deviation_sd_deg": sd,
+                    "deviation_max_abs_deg": float(np.nanmax(np.abs(dev))),
+                }
+            )
+        out[f"bond_{key[0]}_{key[1]}"] = {
+            "n_instances": len(cols), "instances": rows
+        }
+    out["__summary__"] = {
+        "worst_deviation_sd_deg": worst,
+        "note": (
+            "the torsions on one central bond hold their ideal 0/+-120 degree "
+            "offsets to this spread on the geometries the fit was trained "
+            "on, which is why the shared design matrix is near-collinear "
+            "while remaining formally full rank"
+        ),
+    }
+    return out
+
+
 def _torsion_only_forces(prmtop: str, numbers, geoms, mask) -> np.ndarray:
     """Forces from the ``PeriodicTorsionForce`` **alone**, kcal/mol/A.
 
@@ -205,6 +264,11 @@ def force_comparison(name: str = "butanol") -> Dict[str, Any]:
             "fitted": _cancellation(shared_res.parameter_sets, shared_blocks),
             "fitted_nominal": _cancellation(nom_res.parameter_sets, nom_blocks),
         },
+        "instance_offsets": _instance_offsets(instances, table),
+        "condition_numbers": {
+            "fitted": float(shared_res.condition_number),
+            "fitted_nominal": float(nom_res.condition_number),
+        },
     }
     for leg in ("gaff2", "fitted", "fitted_nominal"):
         calc, _ = make_potential(leg, prmtop=ffs[leg].prmtop)
@@ -263,8 +327,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         t = c["__total__"]
         print(
             f"  {leg:16s} {t['sum_abs_pk']:10.2f} / {t['energy_range_over_grid']:7.3f}"
-            f" = {t['cancellation_ratio']:8.1f}x"
+            f" = {t['cancellation_ratio']:8.1f}x   cond "
+            f"{res['condition_numbers'][leg]:.3g}"
         )
+    print(
+        "\nthe torsions on one central bond hold their ideal 0/+-120 deg "
+        f"offsets to {res['instance_offsets']['__summary__']['worst_deviation_sd_deg']:.2f}"
+        " deg sd (worst instance) on the fitted geometries"
+    )
     return 0
 
 
