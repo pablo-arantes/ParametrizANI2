@@ -1,5 +1,43 @@
 # Phase 3 validation report
 
+> # SUPERSEDED IN PART — read `CHANGES_PRE_AUDIT.md` first
+>
+> **Pre-audit review (2026-11-24) invalidated or rewrote several conclusions
+> below.** This document is kept because its *method* is still the record of
+> how each quantity was measured, but these specific findings have changed:
+>
+> 1. **Every RMSE here was measured against ground-truth grids that were
+>    built single-*template***, freezing the non-driven rotamer across the
+>    whole surface. The bias (mean-centred RMS) was **0.005 / 0.472 / 2.144**
+>    kcal/mol for butane / butanol / ccssco — at d=2 and d=3 **larger than the
+>    full-grid-fit floors measured against it**. The grids have been rebuilt
+>    multi-start; current floors are **0.0092 / 0.2158 / 1.5006** and GAFF2
+>    baselines **0.0693 / 0.7615 / 2.6769**.
+> 2. **"Beating GAFF2 costs a number of points exactly linear in `d`" is
+>    withdrawn** (§7 item 4 below): 20 and 30 are identically the first N at
+>    which a fit was attempted, so the crossing was censored from below; and
+>    the GAFF2 bar is a different threshold at each `d`, so that quantity
+>    cannot carry a scaling law at all.
+> 3. **The "separate" fits below are fixed slices, not relaxed 1-D scans, and
+>    calling that "the v1 approach" (§4) is a factual error** — v1 relaxes the
+>    other degrees of freedom. Against relaxed scans the joint advantage
+>    shrinks to +0.047 / +0.791 / +0.142 / +0.088 with win rates 80 / 100 / 90
+>    / 75%, and on the equal-reference-optimizations axis butanol `nominal` is
+>    **a tie**.
+> 4. **"At d=3 the separate fit is worse than doing nothing" is struck**
+>    (true of a fixed slice, false of a relaxed 4-start scan at 2.661), and
+>    **"in `shared` mode the separate approach breaks outright" is partly
+>    struck** (holds on butanol, fails on ccssco).
+> 5. **The coupling hypothesis is refuted.** A joint fit trained on exactly
+>    the separate fits' points buys nothing in `nominal` mode; the mechanism is
+>    torus coverage plus shared-basis identifiability. §4's "What this does not
+>    establish" is now answered — see the note there.
+> 6. **The 20 skipped tests reported here as clean skips were not.** Their
+>    fixture lived under a gitignored path, so all 14 tests asserting the
+>    DESIGN 6.1 zeroing invariant silently skipped on any clean checkout. The
+>    measurements in this report were real; the permanent guards were vacuous
+>    until fixed.
+
 **Author:** Phase 3 independent validator (wrote none of the code under test).
 **Date:** 2026-11-23. **Environment:** `parametrizani_package` conda env,
 Python 3.12.13, NumPy 2.4.6, AmberTools 24.8, OpenMM 8.5.1, RDKit 2025.09.5,
@@ -423,6 +461,12 @@ and it feeds directly into the §5.2 analysis below.
 
 ### What was compared, and the fairness choices
 
+> **CORRECTION (pre-audit item 4): the sentence below is factually wrong
+> about v1.** What is implemented here pins the other torsions to a fixed
+> slice value; **v1 relaxes them** (its own docstring says so). A fixed slice
+> is a strawman, and the comparison was redone against relaxed 1-D scans —
+> see `reports/changes/item4_joint_vs_separate.md`, which keeps both versions.
+
 "Separate" is the v1 approach: scan one torsion at a time with the others
 held fixed, fit each from its own 1-D profile, add the Fourier series. On a
 ground-truth grid a 1-D scan is the set of nodes with the other `d-1` angles
@@ -509,6 +553,13 @@ differ, and the honest version has four parts:
    scanning cannot supply enough independent information per bond. That is the
    strongest form of the project's argument, and it is an argument about
    identifiability rather than about coupling.
+
+> **ANSWERED (pre-audit item 4).** The experiment named here was run: train
+> the joint fit on exactly the separate fits' points and score it held out. In
+> `nominal` mode joint fitting buys **nothing** (-0.006 to -0.169 kcal/mol in
+> 5 of 6 cells) while coverage is worth +0.109 to +0.766; controls are full
+> rank, cond 7-14. **The answer is coverage**, plus identifiability of the
+> shared basis — not coupling.
 
 **What this does not establish.** The gain cannot be attributed to the
 coupling channels of DESIGN §1 specifically. A joint random sample differs
@@ -864,7 +915,9 @@ with position constraints effectively off.
 3. **The DESIGN 6.1 zeroing invariant holds**, per torsion term, on all three
    molecules in the default path — and the key-set formulation is proven too
    weak (butanol 9 terms, butane 18 terms escape it).
-4. **Beating default GAFF2 costs a number of points exactly linear in `d`**:
+4. ~~**Beating default GAFF2 costs a number of points exactly linear in
+   `d`**~~ — **WITHDRAWN, see the banner at the top of this file.** The
+   original wording follows for the record:
    `2*d*nmax` = 20 and 30, which is the thesis's hard minimum, reached by the
    median run at the very first fit. 160/160 runs beat GAFF2 by `4*d*nmax`.
 5. **The joint fit beats `d` separate 1-D fits at equal cost**, on both
