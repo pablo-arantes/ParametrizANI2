@@ -2,7 +2,7 @@
 
 **Status: pre-audit revision, 2026-11-24.** This supersedes the Phase 3
 version. Several claims in that version were withdrawn or rewritten; the full
-old -> new accounting is `CHANGES_PRE_AUDIT.md`. Suite: **782 passed, 1
+old -> new accounting is `CHANGES_PRE_AUDIT.md`. Suite: **864 passed, 2
 skipped, 0 failed**.
 
 **Direction of travel, stated first: the pre-audit work made this project's
@@ -13,6 +13,65 @@ Guidelines quoted from C. Hopkins, PhD thesis, University of Florida, Ch. 3.
 Credits: Rotational Profiler (Rusu *et al.*); Hopkins & Roitberg (the sampling
 idea); ParametrizANI v1 (Arantes *et al.*, JCIM 2025,
 doi:10.1021/acs.jcim.5c01957).
+
+---
+
+## 0. CRITICAL: the reference `shared` force field reproduces energies and cannot run dynamics
+
+Found by the MD check (item 9) and it reframes everything below. The
+configuration this project treats as its reference — the fully consistent
+`shared` fit — reaches a full-grid RMSE of **0.2158 kcal/mol** against ANI-2x
+where default GAFF2 reaches 0.7615, and that accuracy **survives export**
+(0.2381 on the rebuilt prmtop). **And the exported force field destroys
+1-butanol within the first 20 fs of Langevin dynamics — at 300 K and also at
+1 K**, so it is neither a thermostat nor a timestep problem.
+
+The mechanism, measured in four steps:
+
+1. **The `shared` design matrix is near-collinear for a geometric reason.** On a
+   central bond every torsion is the *same* dihedral shifted by the substituent
+   angle — a multiple of ~120 deg in the tetrahedral limit — and two hydrogens
+   at `phi +- 120` sum to `-cos(phi)`, exactly anti-proportional to a
+   one-instance `+cos(phi)` column. On butanol's C3-C4 bond the nine torsions
+   hold those offsets to **1.17-3.85 deg sd**.
+2. **Least squares spends that freedom.** Condition number **5.29e4** (butanol)
+   and **9.17e5** (butane), against **1.03** for `nominal`. **Both are formally
+   full rank, so no rank-deficiency warning fires and `FitResult.warnings` is
+   empty.**
+3. **The exported parameters are kilocalorie-scale and nearly cancel.**
+   `sum|PK| = 7,123.86` kcal/mol over 26 terms, `max|PK| = **1,632.96**`, for a
+   total correction whose range over the grid is **6.83** — a **cancellation
+   ratio of 1,043x**. `nominal`: 4.26 / 1.54 / **0.6x**.
+4. **Energies were fitted; gradients never were.** The gradient residual is of
+   order `1,633 kcal/mol/rad x (a few degrees)` — a 201 kcal/mol/A torsion
+   force. A 1,043x amplification applied to a coordinate the fit never
+   constrained.
+
+**Why nothing caught it.** `FitSettings.cond_warn` is `1.0e8`; the failure mode
+sits at `5.29e4`, three orders of magnitude below the threshold. The physically
+meaningful diagnostic is not the condition number but the **cancellation
+ratio** `sum|PK| / range(correction)`, which is 1,043x here and 0.6x for a
+healthy fit. Neither is currently checked or exported.
+
+**What this means for the claims below.** Every RMSE in this document is an
+**energy-surface** result. They stand as such — and the population comparison
+in §1a is genuine and favourable — but **the project does not currently ship a
+`shared` force field that can be used for dynamics**, and `nominal` (which is
+integrable) is the mode whose parameters §3 showed to be wrong by 1.33 kcal/mol
+when applied to all instances. That tension is unresolved and is the single
+most important open problem.
+
+### 1a. The physics question is nonetheless answered, and favourably
+
+On exact Boltzmann populations over the 576-node relaxed scan — no sampling
+error at all — both fitted variants beat GAFF2 by a wide margin. Jensen-Shannon
+divergence from ANI-2x: **0.1718 bits (GAFF2) -> 0.0226 (reference `shared`)**
+and 0.0481 (`nominal`); total variation 0.4348 -> 0.1414 and 0.1922. The error
+GAFF2 makes is qualitative, not just quantitative.
+
+*The MD leg's agent was stopped before it reported, so this section is taken
+from its committed fragment (`reports/changes/item9_md_populations.md`) and has
+not been through a hand-back review.*
 
 ---
 
@@ -150,13 +209,28 @@ redone on the rebuilt ones.*
 > them is superseded.
 
 Floors and baselines on the rebuilt grids (fully consistent `shared`
-configuration: type-level zeroing + type-level instance list):
+configuration: type-level zeroing + type-level instance list).
 
-| | butane | 1-butanol | ccssco |
-|---|---|---|---|
-| default GAFF2 | 0.0693 | 0.7615 | 2.6769 |
-| **full-grid fit (the floor)** | **0.0092** | **0.2158** | **1.5006** |
-| improvement delivered | 0.060 | 0.546 | 1.176 |
+> **Two qualifications, both material.** (a) These are **energy-surface**
+> numbers; the `shared` export is not integrable (§0). (b) **They are the
+> optimistic end of a distribution.** `fitting._fold_indices` assigns CV folds
+> by **row position**, so the selected model depends on the row order of the
+> training matrix, not just the set of points. Over 10 permutations: butane
+> **0.0146 +- 0.0058** (quoted 0.0092), butanol **0.2247 +- 0.0054** (quoted
+> 0.2158), ccssco 1.4992 +- 0.0007, acetanilide **0.8805 +- 0.1050** (quoted
+> 0.7806), glycol 0.6499 +- 0.0059. Keying folds on point identity is the fix
+> and is **not implemented**, because it would move every floor in `reports/`.
+
+| | butane | 1-butanol | ccssco | acetanilide | glycol |
+|---|---|---|---|---|---|
+| `d` | 1 | 2 | 3 | 2 | 3 |
+| default GAFF2 | 0.0693 | 0.7615 | 2.6769 | 1.9104 | 1.1635 |
+| **full-grid fit (the floor)** | **0.0092** | **0.2158** | **1.5006** | **0.7806** | **0.6545** |
+| improvement delivered | 0.060 | 0.546 | 1.176 | **1.130** | **0.509** |
+
+The last two columns are the **unseen** molecules (§7a). Note the two `d = 3`
+points differ by more than 2x (1.176 vs 0.509), so `d` alone does not predict
+how much the method buys.
 
 **At d=3 that improvement is 25% smaller than published** (1.576 -> 1.176),
 because the contaminated reference had made *default GAFF2* look worse than it
@@ -214,11 +288,42 @@ grid's nodes". Either would have caught the single-template defect on day one.
 
 ## 7. Known limitations
 
-1. **Three small acyclic molecules**, one per `d`. No ring system, no charge, no
-   stereocentre; `d = 4` untouched. **Two unseen molecules (an amide plus
-   aromatic-adjacent case, and a heteroatom-rich case) are IN FLIGHT and not
-   yet reported** — until they land, every quantitative claim rests on
-   development molecules.
+1. **Five molecules, still no ring system, no charge, no stereocentre, and
+   `d = 4` untouched.** Two unseen molecules were run end to end: **acetanilide**
+   (`CC(=O)Nc1ccccc1`, d=2, amide + anilide twist, 19 atoms, aromatic `ca` in a
+   driven quartet) and **ethylene glycol** (`OCCO`, d=3, all three torsions
+   driven, two of them **tied into one parameter set**). 1,872 nodes, 7,488
+   ANI-2x optimizations, zero failures.
+
+### 7a. What the unseen molecules exposed
+
+**`parametrizani2 fit` could not run at all** — not "ran badly"; it stopped
+before any chemistry in a complete checkout. **15 manual fixes, 5 blocking:**
+no stage factory existed (`cli.STAGE_MODULES` looked for names none of
+`conformers`/`reference`/`mm` defined, so all three reported MISSING while
+being present and complete); the `e_ref` start selector had no scorer; **every
+parallel run died** on an unpicklable worker factory, including the
+quickstart's own `--workers 4` example; there was **no entry point**; and three
+documented CLI spellings had no counterpart. Also found: no documented way to
+build a grid for a new molecule, and **the CLI's ring refusal is dead code**
+(`in_ring` is never derived). Agent F had flagged that no point had ever been
+computed through the CLI; this is what that was hiding.
+
+**`n_starts = 4` is not enough on a drug-like fragment, and the project's
+heuristic for choosing it is backwards.** The acetanilide grid **fails the
+mirror-symmetry guard at 0.4805 kcal/mol RMS** (limit 0.178, max 3.121), all of
+it from **2 of 144 nodes** — and nothing in the pipeline acts on `branch_gap`,
+which flags them. Meanwhile the glycol `d = 3` grid is the **cleanest in the
+project** (0.0001 RMS). Both molecules have **zero non-driven rotamers**, so
+neither `d` nor the rotamer count predicts branch risk — and the rotamer count
+is exactly the input to DESIGN 4.1's `recommended_n_starts`, which would
+therefore prescribe the *fewest* starts for the molecule that needed more.
+
+**A 30 deg step aliases `n = 6` and it bites the fit, not just the grid.** No
+rank loss (the design matrix uses achieved angles), but `PK*|sin(PHASE)|` —
+zero at every node, so neither fitted nor scored — totals **2.45 kcal/mol** in
+acetanilide's exported model, 3x its floor. The fix is a 24 deg step; not done,
+because the item specified 30.
 2. **`n_starts = 4` is unvalidated at `d = 3`.** The rebuilt d=3 grid still
    violates mirror symmetry by 0.1248 RMS with a maximum of 4.055, so
    individual nodes remain on the wrong branch. The 4-vs-8-start check that
@@ -303,14 +408,31 @@ grid's nodes". Either would have caught the single-template defect on day one.
    gives 0.37–0.69 kcal/mol. That is physics, not a defect — and it is also the
    explanation for v1's unexplained 0.30 kcal/mol verification gap (relaxation,
    dominant, plus restraint-energy contamination that ParametrizANI2 removes).
-10. **Defaults are unchanged** — `grid-random` and `cv_tol = 1e-4` still ship —
-   because the evidence for changing them came from the superseded grids and
-   the unseen-molecule comparison is still in flight. `cv_tol = 1e-4` is
-   nonetheless indefensible as a physical threshold, being far below the
-   reference method's own accuracy.
-11. **An MD population check on 1-butanol is IN FLIGHT** and not yet reported,
-   so nothing here establishes that the fitted parameters improve an
-   *ensemble* property rather than a potential-energy surface.
+10. **Defaults, decided on unseen-molecule evidence.** `SamplingSettings.mode`
+   is now **`sobol`** (`grid-random` kept and documented as "the mode that
+   reproduces Hopkins"): 42 of 42 cell means favour sobol over 391 matched
+   comparisons, and the largest adverse point is 1.39 SE. Caveats: at `d = 3`
+   the advantage (0.05-0.10) is **below the 0.12 noise floor**; sobol moves the
+   mean, not the variance; and **"the advantage grows with `d`" does not
+   survive** — the largest of five is a `d = 2` molecule. "6 points saved at
+   d=2" reproduces exactly; **"74 at d=3" does not reproduce** on the rebuilt
+   grid.
+
+   **`cv_tol` stays at `1e-4`, overturning DESIGN 5.1's recommendation of 0.01
+   — which I had pushed for.** 0.01 looks free in the sparse regime but is
+   worse on **held-out** nodes in **26 of 28 cells** and costs **+0.054**
+   (glycol) and **+0.356** (acetanilide) on the achievable floor, discarding
+   35-73% of the selected terms. So the terms `1e-4` admits do **generalise**,
+   which answers the "physically indefensible" objection I raised: `cv_tol`
+   thresholds *cross-validated improvement*, not physical accuracy. The
+   published "0.05 costs 0.10-0.22 in shared mode" is confirmed.
+11. **The MD population check ran and split in two**: the ensemble question is
+   answered favourably (§1a, JS divergence 0.1718 -> 0.0226 bits) but **on
+   exact Boltzmann populations, not on trajectories**, because the exported
+   `shared` force field is not integrable (§0). So the method improves a
+   *population* derived from the energy surface; it has **not** been shown to
+   improve a property obtained by actually running dynamics. Its agent was
+   stopped before reporting, so that fragment has not had a hand-back review.
 12. **A probable ~27x unit bug in v1's AIMNet2 path** (`_calc_aimnet2` applies
     `HARTREE_TO_KCAL` to an eV-valued `atoms.get_potential_energy()`), found by
     code reading across all four backends and **not executable here** for want
