@@ -71,9 +71,15 @@ i.e. how far above the lowest reachable branch the committed value sits.
 | `butanol` d=2 | 58/576 | 0.9610 / 0.8751 / 1.8479 / 2.3066 | 0.3916 / 0.1658 / 1.3102 / 1.5570 | **0.4720** | 48% |
 | `ccssco` d=3 | 583/5832 | 3.0776 / 3.8921 / 5.6244 / 7.0668 | 2.9062 / 3.8335 / 5.5740 / 7.0161 | **2.1444** | 31% |
 
-kcal/mol throughout. "On best branch" = `stored_bias <= 0.05`, the loop's own
-tolerance. 51.7% of butanol nodes and 70.0% of ccssco nodes are more than 0.05
-above the lowest of just three starts.
+kcal/mol throughout. "On best branch" = `stored_bias <= 0.05`, the convergence
+tolerance DESIGN 5 sets for the whole loop. **51.7%** of butanol nodes and
+**68.6%** of ccssco nodes sit more than 0.05 *above* the lowest of just three
+starts.
+
+On ccssco, 1.4% of nodes come out *below* — the grid's own four starts found a
+lower branch there than the three used to probe it, which is the expected
+behaviour of a stochastic search and a useful sanity check that the probe is
+not simply reproducing the grid. Those nodes count as on-best-branch.
 
 **Not a numerical artefact.** Re-running the grid's *own* single-start recipe
 here reproduces the stored values: `stored_minus_replica` centred RMS 0.0050
