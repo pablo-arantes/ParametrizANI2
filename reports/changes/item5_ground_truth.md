@@ -381,7 +381,7 @@ Mandatory, and complete.
    not a degradation of the fit. It very slightly raises the bar a sparse fit
    has to clear.
 3. **Defect B is now the largest known defect in the rebuilt grids, and the
-   rebuild promoted it.** Index-level minus type-level zeroing on butanol is
+   rebuild promoted it** (section 7). Index-level minus type-level zeroing on butanol is
    mean +0.1089 but **centred RMS 0.2147** (max 1.1749) on the relaxed
    surfaces — target-dependent, not the constant the methyl symmetry argument
    implies. Against the old 0.325 floor that was third-order; against the new
@@ -404,7 +404,7 @@ Mandatory, and complete.
    butanol. Not a defect, a different quantity — but it means `e_gaff2` must
    be taken on trust. Documented in the README; regenerating it was judged not
    worth another pass.
-7. **Two existing tests had to be re-measured** (section 7). Neither was
+7. **Two existing tests had to be re-measured** (section 9). Neither was
    weakened; both keep the old observation in the docstring.
 8. **`n_starts = 4` is the shipped default, not a proof of sufficiency at
    `d = 3`.** Section 6 measures the residual rather than assuming it away.
@@ -470,7 +470,7 @@ shipped both ways, not fixed.** Counts, from `topology/<name>_instances.json`:
 The documented 18-vs-27 on butanol is reproduced exactly, and butane turns out
 to be 9 vs 27. The "harmless by methyl symmetry" reading is true of the *mean*
 only (+0.1089) and false of the structure (centred RMS 0.2147) — see "what got
-worse" item 3. A type-level `E_MM` surface is shipped as a sidecar
+worse" item 3 above. A type-level `E_MM` surface is shipped as a sidecar
 (`<name>_emm_typelevel.npz`, `load_ground_truth(name, zeroing="type")`) so
 every number is quotable both ways, and `compare_grids.py` additionally reports
 the **fully consistent** `shared` fit, where the design matrix uses the
@@ -478,7 +478,52 @@ type-level instance list that matches the zeroing.
 
 ---
 
-## 8. Tests
+## 8. Instance keying: the files now say which quartet each column is
+
+Added at the coordinator's request, on behalf of item 6, while the grids were
+being regenerated — so it cost no compute at all; the quartets are a property
+of the topology.
+
+`angles_instances_mm` and `angles_instances_ref` are keyed by **position** in a
+`TorsionInstance` list the file did not state per column: column `j` was
+instance `meta["instance_keys"][j]` of `meta["instances"]`. The quartets were
+*derivable*, but only through that indirection — which is the DESIGN 5.2
+failure mode itself, and the reason item 6's non-driven-only permutation is
+invisible.
+
+Every grid and every type-level sidecar now carries:
+
+| array / key | contents |
+|---|---|
+| `instance_quartets` | `(n_columns, 4)` int64, the `(i,j,k,l)` of each instance angle column, **in column order** |
+| `meta["instance_level"]` | strictly `"atom_index"` or `"atom_types"` — machine-readable, never prose |
+| `meta["n_instances"]`, `meta["instance_zeroing"]` | length and which zeroing convention the list belongs to |
+
+`gt.instance_quartets()` and `gt.instance_column(quartet)` expose it;
+`instance_column` matches up to reversal and raises rather than guessing.
+`generate.export_grid` and `type_level_emm.py` write it for every new file, and
+`add_instance_quartets.py` back-fills files already on disk, in place and
+idempotently, refusing any file whose column count, quartet validity or
+uniqueness does not check out. Counts: 9 (butane), 18 (butanol), 7 (ccssco).
+
+**The test checks that the array is right, not that it is present.** Measuring
+the quartet named in column `j` on the stored `geom_mm` must return the angle
+stored in column `j`, to 0.5 deg, over a seeded sample of nodes. A permuted or
+mislabelled list fails immediately, because the geometry cannot be permuted
+along with the labels. That is the invariant item 6's bug actually violates,
+and it is now enforced on every committed grid.
+
+This does **not** fix the keying bug — re-keying `angles_instances` by quartet
+is item 6's call — it removes the excuse for not fixing it, which was that the
+change would require regenerating the NPZs.
+
+One collision fixed on the way: `meta["instance_level"]` had been written as a
+prose sentence, which would have made it unparseable. It is now the strict
+token, with the prose in `instance_level_note`.
+
+---
+
+## 9. Tests
 
 `tests/test_ground_truth_quality.py` is new: the mirror symmetry as the primary
 guard (with a companion test asserting it **fails** on the superseded grids,
@@ -528,3 +573,16 @@ somewhere to hide and licensed wild coefficients. **The guard is still
 necessary** (5x worse true error, training RMSE rising by far less than the
 damage it conceals), but limitation 5's "17 and 67 kcal/mol" and "no in-fit
 diagnostic can see it" both need re-stating at the new magnitudes.
+
+**Important caveat, and do not read the above as softening limitation 5.**
+This test permutes the *whole* instance list, driven positions included, which
+is what the shipped keying guard is built to catch. Item 6 measured the
+residual case the guard does **not** catch — permuting only the **non-driven**
+positions — and there the "invisible" claim survives in full even on a clean
+reference: the training RMSE does not move at all (1.4475 → 1.4475) while the
+true full-grid RMSE goes **2.37 → 134.83** kcal/mol on CH₃CH₂SSCH₂OH (0.38 →
+24.20 on butanol). So the honest combined statement is: *cleaning the
+reference made the fully-permuted case partly visible and much less damaging,
+and did nothing at all for the non-driven-only case, which remains
+catastrophic and completely silent.* Item 6 owns that; this item's
+contribution to it is section 8.
