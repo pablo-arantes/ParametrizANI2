@@ -21,7 +21,8 @@ profile it encodes.
 
 **Third finding: the 300 K MD is not converged, and this fragment reports it
 as under-sampled rather than quoting its populations as measurements.**
-Evidence in section 5.
+Evidence in section 6 — transition counts, the same-potential split-half
+null, and how far the ensemble moved off its own uniform initial condition.
 
 **Nothing previously published moved.** Item 9 was listed as NOT DONE in
 `reports/CHANGES_PRE_AUDIT.md` section 4, so there are no old numbers to
