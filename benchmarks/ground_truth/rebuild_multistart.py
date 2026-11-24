@@ -11,10 +11,14 @@ full-grid-fit floor those grids are used to measure.  A reference surface with
 more error than the thing it measures is not a reference surface.
 
 This script regenerates every node with the project's decided default
-(DESIGN.md 4.1): ``conformers.make_generator`` with ``n_starts = 4`` genuinely
-different starts, selecting the lowest ``E_ref`` through
-``reference.ReferenceOptimizer.score``.  **Exactly one thing changes** -- the
-geometry handed to the three expensive stages:
+(DESIGN.md 4.1), through ``generate.MultiStartFactory``: the package's own
+``conformers.make_generator`` with ``n_starts = 4`` genuinely different starts,
+selecting the lowest ``E_ref`` through
+``reference.ReferenceOptimizer.score``.  The factory lives in ``generate.py``
+so that ``generate.py --molecule X`` and this script build the *same* grid by
+the *same* code; this script adds only the staging tree, the ``--promote``
+step and the comparison bookkeeping.  **Exactly one thing changes** relative
+to the superseded grids -- the geometry handed to the three expensive stages:
 
 * reference: ``reference.ReferenceOptimizer``, ``optimizer="LBFGS"``,
   ``fmax=0.01`` eV/A, ``steps=500``, ``angle_tol=1`` deg -- the old grids'
@@ -58,8 +62,7 @@ import os
 import shutil
 import sys
 import time
-from dataclasses import dataclass, field
-from typing import Any, Dict, Optional, Sequence, Tuple
+from typing import Any, Dict, Optional, Sequence
 
 import numpy as np
 
@@ -70,7 +73,7 @@ if REPO not in sys.path:
 
 from benchmarks.ground_truth.generate import (  # noqa: E402
     GRIDS,
-    OpenMMEngine,
+    MultiStartFactory,
     build_topology,
     export_grid,
     torsion_instances,
@@ -81,8 +84,7 @@ from parametrizani2.conformers import (  # noqa: E402
     make_generator,
     nondriven_rotamer_torsions,
 )
-from parametrizani2.driver import PointComputer, compute_target_list  # noqa: E402
-from parametrizani2.reference import ReferenceOptimizer, ReferenceSettings  # noqa: E402
+from parametrizani2.driver import compute_target_list  # noqa: E402
 from parametrizani2.sampling import full_grid  # noqa: E402
 from parametrizani2.store import PointStore  # noqa: E402
 from parametrizani2.types import DihedralSpec  # noqa: E402
@@ -98,104 +100,6 @@ STAGING = os.path.join(WORK_ROOT, "export")
 
 #: where the single-start grids are preserved
 LEGACY_DIR = os.path.join(HERE, "singlestart")
-
-
-# ==========================================================================
-# the reference adapter
-# ==========================================================================
-
-
-@dataclass
-class ReferenceAdapter:
-    """``ReferenceOptimizer`` with the old NPZ's metadata spelling.
-
-    ``generate.export_grid`` reads the per-node reference instance angles from
-    ``meta['ref_instance_angles']``, which is what
-    ``generate.AniReferenceEngine`` produced.  ``ReferenceOptimizer.optimize``
-    calls the same list ``angles_instances``.  This adapter adds the old alias
-    so the exported NPZ keeps **exactly** the committed schema, and nothing
-    downstream has to know which engine produced the grid.
-    """
-
-    optimizer: ReferenceOptimizer
-
-    @property
-    def name(self) -> str:
-        return self.optimizer.name
-
-    def optimize(self, target, positions):
-        out = self.optimizer.optimize(target, positions)
-        meta = dict(out.meta or {})
-        if "angles_instances" in meta:
-            meta["instance_angles"] = list(meta["angles_instances"])
-        out.meta = meta
-        return out
-
-    def score(self, target, positions):
-        return self.optimizer.score(target, positions)
-
-
-# ==========================================================================
-# the picklable factory
-# ==========================================================================
-
-
-@dataclass
-class MultiStartFactory:
-    """One :class:`PointComputer` per worker, multi-start geometry source."""
-
-    name: str
-    molblock: str
-    numbers: Tuple[int, ...]
-    prmtop_path: str
-    dihedrals: Tuple[Tuple[int, int, int, int], ...]
-    labels: Tuple[str, ...]
-    instances: Tuple[Tuple[int, int, int, int], ...]
-    n_starts: int = 4
-    base_seed: int = 1000
-    fmax: float = 0.01
-    steps: int = 500
-
-    def __call__(self) -> PointComputer:
-        ctx = MoleculeContext(
-            molblock=self.molblock, dihedrals=self.dihedrals, names=self.labels
-        )
-        refopt = ReferenceOptimizer(
-            ctx,
-            instances=self.instances,
-            settings=ReferenceSettings(
-                backend="ani2x",
-                optimizer="LBFGS",
-                fmax=self.fmax,
-                steps=self.steps,
-                dtype="float64",
-                n_threads=1,
-                angle_tol_deg=1.0,
-                check_structure=True,
-                # must exceed n_starts so the winning start's optimization is
-                # still memoized when PointComputer asks for it: a complete
-                # point then costs n_starts reference optimizations, not n+1
-                cache_size=max(8, 2 * int(self.n_starts)),
-            ),
-        )
-        adapter = ReferenceAdapter(refopt)
-        settings = ConformerSettings(
-            n_starts=int(self.n_starts),
-            base_seed=int(self.base_seed),
-            selection="e_ref",
-        )
-        generator = make_generator(ctx, settings=settings, scorer=refopt.score)
-        mm_engine = OpenMMEngine(
-            prmtop_path=self.prmtop_path,
-            dihedrals=self.dihedrals,
-            instances=self.instances,
-        )
-        return PointComputer(
-            generator,
-            adapter,
-            mm_engine,
-            strategy=f"multi-start/rdkit-sequential(n_starts={self.n_starts})",
-        )
 
 
 # ==========================================================================
@@ -325,7 +229,6 @@ def rebuild(
     )
     store.update_meta(meta)
     factory = MultiStartFactory(
-        name=name,
         molblock=ctx.molblock,
         numbers=tuple(int(z) for z in topo["numbers"]),
         prmtop_path=topo["prmtop"],
