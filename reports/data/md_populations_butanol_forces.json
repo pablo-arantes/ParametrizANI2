@@ -11,7 +11,9 @@
       "force_rms_error_kcal_per_A": 5.403602371588379,
       "force_max_abs_error_kcal_per_A": 30.382306976093165,
       "force_rms_kcal_per_A": 1.140465014081897,
-      "force_max_abs_kcal_per_A": 13.83665637270749
+      "force_max_abs_kcal_per_A": 13.83665637270749,
+      "torsion_only_force_rms_kcal_per_A": 0.5054613192468883,
+      "torsion_only_force_max_abs_kcal_per_A": 2.9091539840778564
     },
     "fitted": {
       "description": "fitted, reference configuration: consistent `shared` fit (type-level zeroing + type-level instance list)",
@@ -19,7 +21,9 @@
       "force_rms_error_kcal_per_A": 17.769508714157478,
       "force_max_abs_error_kcal_per_A": 198.1472667021559,
       "force_rms_kcal_per_A": 17.801391535813316,
-      "force_max_abs_kcal_per_A": 209.32226890384624
+      "force_max_abs_kcal_per_A": 209.32226890384624,
+      "torsion_only_force_rms_kcal_per_A": 17.525110263433454,
+      "torsion_only_force_max_abs_kcal_per_A": 201.18109355759609
     },
     "fitted_nominal": {
       "description": "fitted, `nominal` design mode -- NOT the project's reference configuration; included only because the reference export is not integrable",
@@ -27,7 +31,9 @@
       "force_rms_error_kcal_per_A": 5.48448708336145,
       "force_max_abs_error_kcal_per_A": 28.46116672644345,
       "force_rms_kcal_per_A": 1.8793466720145857,
-      "force_max_abs_kcal_per_A": 23.449552661579915
+      "force_max_abs_kcal_per_A": 23.449552661579915,
+      "torsion_only_force_rms_kcal_per_A": 1.2032981160011889,
+      "torsion_only_force_max_abs_kcal_per_A": 11.431089357870498
     }
   },
   "cancellation": {

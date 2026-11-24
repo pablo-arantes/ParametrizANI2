@@ -74,6 +74,45 @@ def _forces_on(calc, numbers, geoms, mask) -> np.ndarray:
     return out
 
 
+def _torsion_only_forces(prmtop: str, numbers, geoms, mask) -> np.ndarray:
+    """Forces from the ``PeriodicTorsionForce`` **alone**, kcal/mol/A.
+
+    Attribution, not inference: the whole claim is that the exported torsion
+    terms are what produce the huge gradient, so the torsion force group is
+    evaluated on its own rather than argued about.
+    """
+    import openmm
+    from openmm import Context, VerletIntegrator, unit
+    from openmm.app import AmberPrmtopFile
+
+    from benchmarks.md_populations.engine import EV_TO_KCAL
+
+    system = AmberPrmtopFile(prmtop).createSystem(
+        constraints=None, rigidWater=False, removeCMMotion=False
+    )
+    for i in range(system.getNumForces()):
+        force = system.getForce(i)
+        force.setForceGroup(1 if isinstance(force, openmm.PeriodicTorsionForce) else 0)
+    context = Context(
+        system, VerletIntegrator(1.0 * unit.femtosecond),
+        openmm.Platform.getPlatformByName("Reference"),
+    )
+    out = np.full(geoms.shape, np.nan)
+    conv = (1.0 / 96.48533212331001) * 0.1 * EV_TO_KCAL
+    for i in range(geoms.shape[0]):
+        if not mask[i]:
+            continue
+        context.setPositions(np.asarray(geoms[i], dtype=float) * 0.1)
+        state = context.getState(getForces=True, groups={1})
+        out[i] = np.asarray(
+            state.getForces(asNumpy=True).value_in_unit(
+                unit.kilojoule_per_mole / unit.nanometer
+            ),
+            dtype=float,
+        ) * conv
+    return out
+
+
 def _cancellation(parameter_sets, blocks) -> Dict[str, Any]:
     """Per-series ``sum|PK|`` against the energy range that series produces."""
     from parametrizani2.fitting import amber_correction
@@ -171,6 +210,7 @@ def force_comparison(name: str = "butanol") -> Dict[str, Any]:
         calc, _ = make_potential(leg, prmtop=ffs[leg].prmtop)
         f = _forces_on(calc, numbers, geoms, mask)
         d = f[good] - f_ani[good]
+        ft = _torsion_only_forces(ffs[leg].prmtop, numbers, geoms, mask)
         out["legs"][leg] = {
             "description": LEG_DESCRIPTIONS[leg],
             "energy_rmse_vs_ani_kcal": float(
@@ -180,6 +220,12 @@ def force_comparison(name: str = "butanol") -> Dict[str, Any]:
             "force_max_abs_error_kcal_per_A": float(np.max(np.abs(d))),
             "force_rms_kcal_per_A": float(np.sqrt(np.mean(f[good] ** 2))),
             "force_max_abs_kcal_per_A": float(np.max(np.abs(f[good]))),
+            "torsion_only_force_rms_kcal_per_A": float(
+                np.sqrt(np.mean(ft[good] ** 2))
+            ),
+            "torsion_only_force_max_abs_kcal_per_A": float(
+                np.max(np.abs(ft[good]))
+            ),
         }
     return out
 
@@ -201,13 +247,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"{res['n_nodes']} relaxed grid geometries; ANI-2x itself: "
           f"RMS |F| {res['ani2x_force_rms_kcal_per_A']:.2f}, "
           f"max |F| {res['ani2x_force_max_abs_kcal_per_A']:.2f} kcal/mol/A")
-    print(f"{'leg':16s} {'E RMSE':>8s} {'F RMS err':>10s} {'F max err':>10s} {'F max':>10s}")
+    print(f"{'leg':16s} {'E RMSE':>8s} {'F RMS err':>10s} {'F max err':>10s} "
+          f"{'F max':>10s} {'tors RMS':>9s} {'tors max':>9s}")
     for leg, d in res["legs"].items():
         print(
             f"{leg:16s} {d['energy_rmse_vs_ani_kcal']:8.4f} "
             f"{d['force_rms_error_kcal_per_A']:10.2f} "
             f"{d['force_max_abs_error_kcal_per_A']:10.2f} "
-            f"{d['force_max_abs_kcal_per_A']:10.2f}"
+            f"{d['force_max_abs_kcal_per_A']:10.2f} "
+            f"{d['torsion_only_force_rms_kcal_per_A']:9.2f} "
+            f"{d['torsion_only_force_max_abs_kcal_per_A']:9.2f}"
         )
     print("\ncancellation ratio (sum|PK| / range of the exported correction):")
     for leg, c in res["cancellation"].items():
