@@ -61,7 +61,7 @@ or that silently did the wrong thing.
 | 12 | `benchmarks/validation/systems.py:get_system` and `tests/test_ground_truth_quality.py` are both keyed to `generate.GRIDS`, and two of those tests require every grid in `benchmarks/ground_truth/` to have a superseded **single-start** twin | the new grids live in `benchmarks/ground_truth/unseen/`, which `loader.available()` does not scan, and `tests/test_unseen_grids.py` applies the same guards explicitly. A grid dropped next to the shipped three would have failed a test for a reason unrelated to its quality |
 | 13 | **the CLI's ring refusal cannot fire.** `cli._check_ring_refusal` tests `DihedralSpec.in_ring`, which `fit` never sets and `resolve_dihedral_specs` never derives -- it is passed through from the input and defaults to `False` | verified: two endocyclic torsions on cyclohexane pass `_check_ring_refusal` untouched. The refusal *does* happen, from `conformers.check_ring_policy` (`RingPolicyError`) -- but only when the generator is constructed, i.e. **after** antechamber, parmchk2 and tleap have run. Not fixed; the real guard works, the documented one is dead code |
 | 14 | the row order of a store is the **draw** order, and `tests/test_ground_truth_quality.py` asserts C order for a grid | the export sorts into C order. Harmless in itself -- but see finding 15, which it uncovered |
-| 15 | **the fitted model depends on the row order of the training matrix, not just on the set of points.** `fitting._fold_indices` permutes row *positions* with a fixed `random_state`, so which point lands in which CV fold depends on the order | the identical 144 acetanilide points gave full-grid floors of **0.8368** (draw order) and **0.7806** (C order), selecting 27 and 33 columns. Quantified across all five molecules in item 8; not "fixed", because positional k-fold is a legitimate design -- but a published floor is reproducible only together with its row order |
+| 15 | **the fitted model depends on the row order of the training matrix, not just on the set of points.** `fitting._fold_indices` permutes row *positions* with a fixed `random_state`, so which point lands in which CV fold depends on the order | the identical 144 acetanilide points gave full-grid floors of **0.8368** (draw order) and **0.7806** (C order), selecting 27 and 33 columns. Quantified across all five molecules in item 8, where it turns out to qualify two *published* floors (butane's 0.0092 is 0.0146 +- 0.0058 over 10 row permutations, butanol's 0.2158 is 0.2247 +- 0.0054); not "fixed", because positional k-fold is a legitimate design -- but a published floor is reproducible only together with its row order |
 
 Suite effect of the fixes: **743 passed / 1 skipped -> 759 / 2** at the
 blocking-fix commit, then 770 / 2 with the grid guards. The single flip is
@@ -271,6 +271,16 @@ All from `gtfit`, scored against ANI-2x on all 144 nodes, mean-centred.
 | **consistent `shared` full-grid fit** | {1,2,3,4} | **1.1436** | 17 | 332 |
 | `shared`, full basis forced (`--term-search none`) | gaff | 0.6591 | 61 | 1.9e4 |
 | `shared`, full basis forced | {1,2,3,4} | 0.8671 | 49 | 1.3e4 |
+
+!!! warning "Quote the acetanilide floor as a distribution, not as 0.7806"
+    Item 8 measured the same full-grid fit over 10 random row permutations of
+    these same 144 points: **0.8805 +- 0.1050, spread 0.3044**, with the
+    selected model ranging from 21 to 35 columns. With 144 points, a
+    `shared` design of condition number 456 and the two defective nodes above,
+    acetanilide's full-grid fit is genuinely unstable, and 0.7806 is the
+    favourable end of its own distribution. The `shared`-beats-`nominal` and
+    `shared`-beats-GAFF2 conclusions survive that spread comfortably; the
+    third decimal does not.
 
 Two things worth stating about the `nominal` numbers. First, `nominal` barely
 beats default GAFF2 here (1.63 against 1.91): on a molecule whose two driven
