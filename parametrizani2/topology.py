@@ -73,6 +73,18 @@ AmberTools 24.8 ``tleap`` and ParmEd 4.3.1 on this machine)
   additionally zeroed in place (never deleted: deleting it could leave
   ``tleap`` with no parameter at all).
 
+* That in-place zeroing of the baseline wildcard is **not** a second line of
+  defence - it is load-bearing, and the direction of the merge is decided by
+  **file order**.  Measured on AmberTools 24.8 with n-butane and a baseline
+  ``X -c3-c3-X  9  9.900  0.000  3.000``: an explicit ``c3-c3-c3-hc`` zero
+  written *before* the wildcard does not suppress it - ``tleap`` appends
+  ``PK/IDIVF = 1.100`` kcal/mol to the specific series - while the same zero
+  written *after* the wildcard does suppress it.  :func:`update_frcmod` inserts
+  its lines at the top of the ``DIHE`` section, i.e. in the losing order, so
+  ``zero_wildcards=False`` leaks a non-zero baseline wildcard onto every
+  specific quartet on the bond.  The default is ``True`` and the non-default
+  records a loud warning in :attr:`FrcmodUpdate.warnings`.
+
 * ``PK >= 0`` always.  The fitting engine folds the sign into ``PHASE``
   (DESIGN.md 3.1).  A negative ``PK`` is legal AMBER but is refused here;
   :func:`fold_to_positive_pk` does the conversion explicitly, and *changes the
@@ -144,6 +156,7 @@ __all__ = [
     "FrcmodUpdate",
     "format_type_field",
     "format_dihe_line",
+    "phase_in_range",
     "parameter_set_lines",
     "fold_to_positive_pk",
     "write_frcmod",
@@ -1096,11 +1109,14 @@ class TorsionInventory:
 
         The set :func:`update_frcmod` zeroes under ``zero_scope='central_bond'``,
         fitted quartets included (the caller removes those).
+
+        Sorted within each central bond, so the list depends on the molecule
+        and not on the order the atoms happen to be numbered in the input.
         """
         bonds = {_quartet_key_central_bond(k) for k in quartet_keys}
         out: List[str] = []
         for bond in sorted(bonds):
-            for key in self.type_bond_quartets.get(bond, ()):
+            for key in sorted(self.type_bond_quartets.get(bond, ())):
                 if key not in out:
                     out.append(key)
         return out
@@ -1202,6 +1218,10 @@ def build_torsion_inventory(
         )
     for key in inv.by_quartet:
         inv.by_quartet[key] = sorted(inv.by_quartet[key])
+    # the quartet lists are reported and consumed as sets; sorting them makes
+    # the report a function of the molecule rather than of its atom numbering
+    for bond in inv.type_bond_quartets:
+        inv.type_bond_quartets[bond] = sorted(inv.type_bond_quartets[bond])
     logger.info("torsion inventory: %s", inv.describe().splitlines()[0])
     return inv
 
@@ -1236,6 +1256,29 @@ def format_type_field(atom_types: Sequence[str]) -> str:
                 f"holds at most 2 per type, so {types!r} cannot be written"
             )
     return "-".join(f"{t:<2s}" for t in types)
+
+
+def phase_in_range(phase: float, decimals: int = DEFAULT_PHASE_DECIMALS) -> float:
+    """``phase`` wrapped into ``[0, 360)`` **at the written precision**.
+
+    ``amber_terms_from_coefficients`` builds ``PHASE`` as
+    ``degrees(atan2(b, a)) % 360``, so a term whose sine coefficient is
+    numerically zero but very slightly *negative* comes out as
+    ``359.9999999999996`` -- inside the documented ``[0, 360)`` as a float,
+    but rendered ``360.0000``, which is not.  Rounding first and wrapping
+    after keeps the written number inside the range, and - since whether
+    that last bit of the sine coefficient is ``+0`` or ``-0`` depends on the
+    order the design-matrix columns were summed in - keeps the exported file
+    identical when the input atoms are relabelled.
+
+    ``cos(n phi - 360)`` and ``cos(n phi)`` are the same function, so this
+    changes no energy; it changes what the file *says*.
+    """
+    value = float(phase) % 360.0
+    rounded = round(value, int(decimals))
+    if rounded >= 360.0:
+        return 0.0
+    return value
 
 
 def _right_field(text: str, width: int) -> str:
@@ -1283,7 +1326,10 @@ def format_dihe_line(
         f"{format_type_field(atom_types):<{_TYPE_FIELD_WIDTH}s}"
         + _right_field(f"{int(idivf):d}", _IDIVF_WIDTH)
         + _right_field(f"{pk:.{pk_decimals}f}", _PK_WIDTH)
-        + _right_field(f"{float(phase):.{phase_decimals}f}", _PHASE_WIDTH)
+        + _right_field(
+            f"{phase_in_range(phase, phase_decimals):.{phase_decimals}f}",
+            _PHASE_WIDTH,
+        )
         + _right_field(f"{float(pn):.3f}", _PN_WIDTH)
     )
     if comment:
@@ -1692,7 +1738,14 @@ def update_frcmod(
     zero_wildcards
         Also zero matching ``X -a-b-X `` records in the baseline.  They are
         zeroed in place, never deleted: deleting one could leave ``tleap`` with
-        no parameter for a torsion at all.
+        no parameter for a torsion at all.  **Leave this at True.**  It is not
+        a belt-and-braces extra: because ``tleap`` resolves wildcard-versus-
+        specific by *file order* and this function inserts its specific lines
+        above the surviving baseline records, a non-zero wildcard left in place
+        is appended to every specific quartet on the bond rather than
+        overridden by it (measured: 1.100 kcal/mol per term on n-butane, on 26
+        of its 27 ``c3-c3`` terms).  ``False`` is kept for diagnostics and
+        records that leak in :attr:`FrcmodUpdate.warnings`.
     title
         Replacement for the frcmod title line.  The frcmod format has exactly
         one free-text line, so this is where the constant-offset caveat goes.
@@ -1767,8 +1820,31 @@ def update_frcmod(
     zero_keys = [k for k in zero_keys if k not in fitted]
     wildcard_keys = [k for k in zero_keys if _is_wildcard_key(k)]
     if not zero_wildcards:
+        kept_nonzero = sorted({
+            r.quartet_key
+            for r in baseline_records
+            if r.is_wildcard
+            and r.quartet_key in wildcard_keys
+            and abs(r.pk) > 0.0
+        })
         zero_keys = [k for k in zero_keys if k not in wildcard_keys]
         wildcard_keys = []
+        if kept_nonzero:
+            report.warnings.append(
+                "zero_wildcards=False left the NON-ZERO baseline wildcard(s) "
+                + ", ".join(kept_nonzero)
+                + " on a central bond that is being zeroed, and that LEAKS. "
+                "tleap merges a wildcard with a specific record by file order: "
+                "the specific lines this function inserts go at the top of the "
+                "DIHE section, so a wildcard further down is APPENDED as an "
+                "extra term to every specific quartet on the bond instead of "
+                "being overridden by it. Measured on n-butane with a baseline "
+                "'X -c3-c3-X  9  9.900  0.000  3.000': after the update both "
+                "c3-c3-c3-hc and hc-c3-c3-hc come back from tleap carrying "
+                "PK/IDIVF = 1.100 kcal/mol on top of their explicit zero, i.e. "
+                "26 of the molecule's 27 c3-c3 torsion terms keep GAFF energy "
+                "that E_MM had removed. Use zero_wildcards=True (the default)."
+            )
     report.zeroed_wildcards = sorted(wildcard_keys)
     report.zeroed_quartets = sorted(zero_keys)
 
@@ -2380,6 +2456,18 @@ def verify_frcmod_round_trip(
 
     Only *parameters* are compared; the fitted global constant is not
     exportable and is not part of the round trip (see the module docstring).
+
+    Terms whose ``PK`` is zero are **ignored on the actual side**.  A fitted
+    term is never zero (:func:`parametrizani2.fitting.amber_terms_from_coefficients`
+    drops anything below ``export_pk_tol``), while ``tleap`` routinely *adds*
+    one: when the baseline frcmod carried a wildcard on the fitted central
+    bond, the zeroed wildcard is appended to the fitted quartet's series as an
+    extra ``PK = 0`` term.  Counting it made this function report "expected 1
+    term(s), found 2 - check the PN signs" on a round trip whose ``PK`` and
+    ``PHASE`` were both exact, which is a false alarm *and* points at the
+    wrong cause.  A wrongly signed series shows up as **fewer** terms, so
+    ignoring the zeros does not weaken that detection; the number ignored is
+    reported in :attr:`RoundTripReport.messages`.
     """
     report = RoundTripReport(ok=True)
     targets: List[Tuple[str, Dict[str, ParameterSet], float]] = []
@@ -2399,21 +2487,31 @@ def verify_frcmod_round_trip(
                 report.missing_quartets.append(f"{label}:{canon}")
                 report.messages.append(f"{label} has no parameters for {canon}")
                 continue
-            if len(got.terms) != len(expected.terms):
+            # AMBER's wildcard merge appends PK = 0 terms; a fitted term is
+            # never zero, so they cannot be ours and must not be counted
+            live = [t for t in got.terms if abs(t.pk) > 0.0]
+            n_ignored = len(got.terms) - len(live)
+            if n_ignored:
+                report.messages.append(
+                    f"{label} {canon}: ignored {n_ignored} PK=0 term(s) that "
+                    "AMBER appended (a zeroed wildcard on the same central "
+                    "bond); they add no energy"
+                )
+            if len(live) != len(expected.terms):
                 report.ok = False
                 report.term_count_mismatch[f"{label}:{canon}"] = (
                     len(expected.terms),
-                    len(got.terms),
+                    len(live),
                 )
                 report.messages.append(
                     f"{label} {canon}: expected {len(expected.terms)} term(s), "
-                    f"found {len(got.terms)} - check the PN signs"
+                    f"found {len(live)} - check the PN signs"
                 )
                 continue
             expected_terms = sorted(
                 expected.terms, key=lambda t: (t.periodicity, t.pk / t.idivf)
             )
-            got_terms = sorted(got.terms, key=lambda t: (t.periodicity, t.pk / t.idivf))
+            got_terms = sorted(live, key=lambda t: (t.periodicity, t.pk / t.idivf))
             for want, have in zip(expected_terms, got_terms):
                 if int(want.periodicity) != int(have.periodicity):
                     report.ok = False

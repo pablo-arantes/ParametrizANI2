@@ -1,0 +1,7 @@
+source leaprc.gaff2
+LIG = loadmol2 butane.mol2
+loadamberparams butane.frcmod
+check LIG
+saveamberparm LIG butane.prmtop butane.inpcrd
+savepdb LIG butane_gaff.pdb
+quit

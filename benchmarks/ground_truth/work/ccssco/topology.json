@@ -1,0 +1,40 @@
+{
+  "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/work/ccssco/ccssco.prmtop",
+  "inpcrd": "/Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/work/ccssco/ccssco.inpcrd",
+  "mol2": "/Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/work/ccssco/ccssco.mol2",
+  "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/work/ccssco/ccssco.frcmod",
+  "molblock": "\n     RDKit          3D\n\n 14 13  0  0  0  0  0  0  0  0999 V2000\n   -2.3582    0.2319   -0.1194 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.3826   -0.1336    0.9855 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.3557   -1.5802    0.5602 S   0  0  0  0  0  0  0  0  0  0  0  0\n    0.8508   -0.8719   -0.9516 S   0  0  0  0  0  0  0  0  0  0  0  0\n    2.2132   -0.1121   -0.0294 C   0  0  0  0  0  0  0  0  0  0  0  0\n    3.1308    0.5200   -0.9099 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.9972    1.0580    0.2104 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.8458    0.5608   -1.0285 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.0113   -0.6101   -0.3720 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7383    0.7156    1.2345 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9441   -0.3881    1.8903 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.8252    0.6465    0.6560 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.7499   -0.8816    0.5329 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.8634    0.8450   -0.3620 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0\n  2  3  1  0\n  3  4  1  0\n  4  5  1  0\n  5  6  1  0\n  1  7  1  0\n  1  8  1  0\n  1  9  1  0\n  2 10  1  0\n  2 11  1  0\n  5 12  1  0\n  5 13  1  0\n  6 14  1  0\nM  END\n",
+  "numbers": [
+    6,
+    6,
+    16,
+    16,
+    6,
+    8,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "atom_types": [
+    "c3",
+    "c3",
+    "ss",
+    "ss",
+    "c3",
+    "oh",
+    "hc",
+    "hc",
+    "hc",
+    "h1",
+    "h1",
+    "h2",
+    "h2",
+    "ho"
+  ],
+  "natoms": 14
+}

@@ -1,0 +1,7 @@
+source leaprc.gaff2
+LIG = loadmol2 ccssco.mol2
+loadamberparams ccssco.frcmod
+check LIG
+saveamberparm LIG ccssco.prmtop ccssco.inpcrd
+savepdb LIG ccssco_gaff.pdb
+quit
