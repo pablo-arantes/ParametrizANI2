@@ -107,6 +107,7 @@ __all__ = [
     "HeldOutLeak",
     "assert_no_leak",
     "heldout_rmse",
+    "RECOMMENDED_POINT_BUDGET_FACTOR",
     "ActiveLoopSettings",
     "IterationRecord",
     "DriverResult",
@@ -2131,6 +2132,25 @@ def assert_no_leak(
         )
 
 
+#: The calibrated fallback budget, in units of ``fitter.n_free_params``.
+#:
+#: Measured in ``benchmarks/validation/heldout_stopping.py`` on the rebuilt
+#: grids.  **It is a compromise, not a constant of nature**, and the reason
+#: is structural: the number of points a surface needs is set by the volume
+#: of the torus (``d``), while ``n_free_params`` is set by the molecule's
+#: torsion inventory and is not monotone in ``d``.  See
+#: ``ActiveLoopSettings.point_budget_factor`` for the measured spread, which
+#: runs from 0.8 to 9.3 depending on ``d`` and design mode.
+#:
+#: 4.0 was chosen because it clears item 3's ``1.25 x`` CV-selectability
+#: floor by 3.2x and lands within ~10% of where the held-out rule stops at
+#: d = 3 in the shipped ``shared`` mode; it over-samples d <= 2.  It is
+#: **not** the ``ActiveLoopSettings`` default: switching the loop's stopping
+#: behaviour by default, during a pre-audit, would change every run's point
+#: count for reasons unrelated to the audit.  Pass it explicitly.
+RECOMMENDED_POINT_BUDGET_FACTOR = 4.0
+
+
 def _usable_for_scoring(points: Sequence[SamplePoint]) -> List[SamplePoint]:
     """Points with both energies finite -- the only ones that can be scored."""
     out = []
@@ -2268,13 +2288,17 @@ class ActiveLoopSettings:
         as a constant: the loop stops at
         ``ceil(point_budget_factor * fitter.n_free_params)`` usable points
         even if no stopping rule has fired, and says so in
-        ``DriverResult.stop_reason``.  ``None`` disables it.
+        ``DriverResult.stop_reason``.  **Default ``None``, i.e. off**: the
+        calibrated value is :data:`RECOMMENDED_POINT_BUDGET_FACTOR` and has
+        to be passed explicitly, because turning a new stopping behaviour on
+        by default would change every run's point count during the audit for
+        reasons unrelated to it.  Values below 1.25 are refused.
 
         Expressing it per parameter rather than as ``k * d * nmax`` is not
         cosmetic.  ``fitter.n_free_params`` is the **column count of the
         design matrix that will actually be solved**, which in ``shared``
         mode is 31 / 71 / 51 at d = 1 / 2 / 3 against ``nominal``'s 11 / 21 /
-        31 -- a factor of 2.8 at d = 2 that ``2*d*nmax`` does not see at all.
+        31 -- a factor of 3.4 at d = 2 that ``2*d*nmax`` does not see at all.
         And item 3 measured a hard floor underneath it: under the shipped
         5-fold CV the full ``gaff`` basis is only *selectable* at about
         ``1.25 x`` its column count (N >= 14 / 27 / 39 ``nominal``,
@@ -2286,6 +2310,25 @@ class ActiveLoopSettings:
         :meth:`ActiveLoop.budget_respects_cv_floor` reports whether the
         resulting budget clears it instead of leaving the user to work it
         out.
+
+        **What the per-parameter form does NOT fix, measured.** The points a
+        surface needs are set by the volume of the torus, i.e. by ``d``; the
+        ``shared`` column count is set by the molecule's torsion inventory
+        and is not even monotone in ``d`` (butanol has 7 parameter sets and
+        71 columns at d = 2, ccssco has 5 and 51 at d = 3).  So the two do
+        not track each other, and no single factor can be right at every
+        ``d``.  Measured N to come within 0.1 kcal/mol of the full-grid
+        floor, in units of ``n_free_params``: **0.8 / 1.8 / 6.2**
+        (``nominal``, d = 1 / 2 / 3) and 0.2 / 1.8 / *never reached*
+        (``shared``).  Where the held-out rule actually stops, same units:
+        9.3 / 7.0 (``nominal``, d = 2 / 3) and 2.8 / 4.3 (``shared``).
+
+        The default is therefore a compromise and is labelled as one: it
+        clears item 3's floor by 3.2x and reproduces the d = 3 ``shared``
+        held-out stop to within about 10% (245 against 217), while
+        over-shooting d = 2 by about 70% (341 against 201).  The budget is a
+        fallback for when a stopping rule cannot fire -- which with the
+        shipped reserve of 30 means N < 180 -- not a substitute for one.
     point_budget
         Explicit override of the above, in points.
     """
@@ -2307,6 +2350,19 @@ class ActiveLoopSettings:
     heldout: Optional[HeldOutSettings] = None
     point_budget_factor: Optional[float] = None
     point_budget: Optional[int] = None
+
+    def __post_init__(self) -> None:
+        if (
+            self.point_budget_factor is not None
+            and float(self.point_budget_factor) < 1.25
+        ):
+            raise ValueError(
+                f"point_budget_factor={self.point_budget_factor} is below the "
+                "1.25x column count at which item 3 measured the full gaff "
+                "basis to become CV-selectable at all; a budget under it caps "
+                "the model the greedy search may choose, and nothing reports "
+                "that it was capped rather than rejected on merit"
+            )
 
 
 @dataclass

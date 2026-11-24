@@ -1,0 +1,694 @@
+{
+  "predictability": {
+    "basis_columns_additive": 11,
+    "basis_columns_with_cross": null,
+    "columns": [
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 1,
+        "r2_additive": 0.9999995223419155,
+        "residual_rms_additive": 0.00048800655997267893,
+        "sd": 0.7061014342276335
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 1,
+        "r2_additive": 0.9999996851171851,
+        "residual_rms_additive": 0.0003973516390036558,
+        "sd": 0.708109676453703
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 2,
+        "r2_additive": 0.9999980091057874,
+        "residual_rms_additive": 0.0009982933375612603,
+        "sd": 0.707512440493693
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 2,
+        "r2_additive": 0.9999987655150097,
+        "residual_rms_additive": 0.000785190507990433,
+        "sd": 0.7066951876448916
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 3,
+        "r2_additive": 0.9999959438212552,
+        "residual_rms_additive": 0.0014233657640076052,
+        "sd": 0.7067372351272289
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 3,
+        "r2_additive": 0.9999956455827024,
+        "residual_rms_additive": 0.0014762335462578,
+        "sd": 0.707440708331218
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 4,
+        "r2_additive": 0.9999899040927781,
+        "residual_rms_additive": 0.0022474714884093776,
+        "sd": 0.7073290835196564
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 4,
+        "r2_additive": 0.9999907438405391,
+        "residual_rms_additive": 0.002150617759501909,
+        "sd": 0.7068834501675435
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "cos",
+        "periodicity": 6,
+        "r2_additive": 0.9999744079822916,
+        "residual_rms_additive": 0.003576914830566908,
+        "sd": 0.7070601085021493
+      },
+      {
+        "is_driven_key": true,
+        "key": "c3-c3-c3-c3",
+        "n_driven_instances": 1,
+        "n_instances": 1,
+        "part": "sin",
+        "periodicity": 6,
+        "r2_additive": 0.9999815728984683,
+        "residual_rms_additive": 0.0030355807448239768,
+        "sd": 0.7071528157242875
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "cos",
+        "periodicity": 1,
+        "r2_additive": 0.999999793603531,
+        "residual_rms_additive": 0.0006861064652965292,
+        "sd": 1.5102205660655108
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "sin",
+        "periodicity": 1,
+        "r2_additive": 0.9999987017408434,
+        "residual_rms_additive": 0.0017074423166536826,
+        "sd": 1.4985296606928193
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "cos",
+        "periodicity": 2,
+        "r2_additive": 0.9999987745303169,
+        "residual_rms_additive": 0.001380824886282354,
+        "sd": 1.2473470945663359
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "sin",
+        "periodicity": 2,
+        "r2_additive": 0.9999977157629056,
+        "residual_rms_additive": 0.0018630567133724367,
+        "sd": 1.2326945773877112
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "cos",
+        "periodicity": 3,
+        "r2_additive": 0.9999069673159497,
+        "residual_rms_additive": 0.026695464863733316,
+        "sd": 2.767704452964566
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "sin",
+        "periodicity": 3,
+        "r2_additive": 0.9982810462663373,
+        "residual_rms_additive": 0.1371443116790827,
+        "sd": 3.307849221529891
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "cos",
+        "periodicity": 4,
+        "r2_additive": 0.9999403606071876,
+        "residual_rms_additive": 0.013483330734053965,
+        "sd": 1.7459450894406463
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "sin",
+        "periodicity": 4,
+        "r2_additive": 0.9999252555731548,
+        "residual_rms_additive": 0.01510059195298658,
+        "sd": 1.7466446753182363
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "cos",
+        "periodicity": 6,
+        "r2_additive": 0.9954637908258497,
+        "residual_rms_additive": 0.18647638364695884,
+        "sd": 2.7687089334516255
+      },
+      {
+        "is_driven_key": false,
+        "key": "c3-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 10,
+        "part": "sin",
+        "periodicity": 6,
+        "r2_additive": 0.9902942449913787,
+        "residual_rms_additive": 0.32121354179044476,
+        "sd": 3.2604623059675326
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "cos",
+        "periodicity": 1,
+        "r2_additive": 0.9999995350640853,
+        "residual_rms_additive": 0.0005508257963787204,
+        "sd": 0.8078258075460796
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "sin",
+        "periodicity": 1,
+        "r2_additive": 0.9999969408301187,
+        "residual_rms_additive": 0.0013868334246233392,
+        "sd": 0.7929074580125627
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "cos",
+        "periodicity": 2,
+        "r2_additive": 0.9999925334300304,
+        "residual_rms_additive": 0.0015022875430873905,
+        "sd": 0.5497845060854755
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "sin",
+        "periodicity": 2,
+        "r2_additive": 0.9999913482926928,
+        "residual_rms_additive": 0.0015831253221623189,
+        "sd": 0.5382256441979767
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "cos",
+        "periodicity": 3,
+        "r2_additive": 0.9995695248913913,
+        "residual_rms_additive": 0.05691909216534441,
+        "sd": 2.743367204186569
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "sin",
+        "periodicity": 3,
+        "r2_additive": 0.995612502813479,
+        "residual_rms_additive": 0.2565692214730237,
+        "sd": 3.8734337371477014
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "cos",
+        "periodicity": 4,
+        "r2_additive": 0.9997481375766705,
+        "residual_rms_additive": 0.0171292932310891,
+        "sd": 1.079338715048218
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "sin",
+        "periodicity": 4,
+        "r2_additive": 0.9996786379887572,
+        "residual_rms_additive": 0.019395671959103813,
+        "sd": 1.08195092330356
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "cos",
+        "periodicity": 6,
+        "r2_additive": 0.9816202675562482,
+        "residual_rms_additive": 0.3745822289053784,
+        "sd": 2.7629789551783683
+      },
+      {
+        "is_driven_key": false,
+        "key": "hc-c3-c3-hc",
+        "n_driven_instances": 0,
+        "n_instances": 16,
+        "part": "sin",
+        "periodicity": 6,
+        "r2_additive": 0.9774606748859345,
+        "residual_rms_additive": 0.611670589678572,
+        "sd": 4.0742450377583665
+      }
+    ],
+    "d": 1,
+    "molecule": "butane",
+    "n_constant_columns": 0,
+    "n_instances": 27,
+    "n_live_columns": 30,
+    "n_nodes_used": 36,
+    "n_parameter_sets": 3,
+    "periodicities": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "r2_all": {
+      "max": 0.999999793603531,
+      "median": 0.9999903239666585,
+      "median_with_cross": null,
+      "min": 0.9774606748859345,
+      "min_with_cross": null,
+      "n": 30,
+      "n_above_0.99": 28,
+      "n_below_0.9": 0
+    },
+    "r2_driven_keys": {
+      "max": 0.9999996851171851,
+      "median": 0.9999957947019789,
+      "median_with_cross": null,
+      "min": 0.9999744079822916,
+      "min_with_cross": null,
+      "n": 10,
+      "n_above_0.99": 10,
+      "n_below_0.9": 0
+    },
+    "r2_nondriven_keys": {
+      "max": 0.999999793603531,
+      "median": 0.9999161114445523,
+      "median_with_cross": null,
+      "min": 0.9774606748859345,
+      "min_with_cross": null,
+      "n": 20,
+      "n_above_0.99": 18,
+      "n_below_0.9": 0
+    }
+  },
+  "surrogate": [
+    {
+      "basis_columns": 11,
+      "correction_sd": 1.029886971025559,
+      "d": 1,
+      "floor_shared": 0.00915264529460745,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "butane",
+      "n_nodes": 36,
+      "n_terms_in_fit": 9,
+      "n_test_nodes": 12,
+      "n_train_nodes": 24,
+      "seed": 0,
+      "surrogate_error_max_all_nodes": 0.08857446125693968,
+      "surrogate_error_max_out_of_sample": 0.0782812806100992,
+      "surrogate_error_rms_all_nodes": 0.03255967612749024,
+      "surrogate_error_rms_out_of_sample": 0.04597276063427875,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.1473008176773427,
+          "sd": 4.0742450377583665
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.7157927995686725,
+          "sd": 2.7629789551783683
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.40473142210794816,
+          "sd": 3.8734337371477014
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.14512820658505193,
+          "sd": 2.743367204186569
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 2,
+          "residual_rms_out_of_sample": 0.003976591726214418,
+          "sd": 0.5497845060854755
+        },
+        {
+          "key": "c3-c3-c3-c3",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.0038908388555930385,
+          "sd": 0.7073290835196564
+        }
+      ]
+    },
+    {
+      "basis_columns": 11,
+      "correction_sd": 1.029886971025559,
+      "d": 1,
+      "floor_shared": 0.00915264529460745,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "butane",
+      "n_nodes": 36,
+      "n_terms_in_fit": 9,
+      "n_test_nodes": 12,
+      "n_train_nodes": 24,
+      "seed": 1,
+      "surrogate_error_max_all_nodes": 0.07501204889558721,
+      "surrogate_error_max_out_of_sample": 0.06483677305732272,
+      "surrogate_error_rms_all_nodes": 0.027378528867167396,
+      "surrogate_error_rms_out_of_sample": 0.027810697751804326,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.3331851249966413,
+          "sd": 4.0742450377583665
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.794070088093564,
+          "sd": 2.7629789551783683
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.5567680031630493,
+          "sd": 3.8734337371477014
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.12002942065375674,
+          "sd": 2.743367204186569
+        },
+        {
+          "key": "c3-c3-c3-c3",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.005327173605549347,
+          "sd": 0.7073290835196564
+        },
+        {
+          "key": "c3-c3-c3-c3",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.003787637153514533,
+          "sd": 0.7068834501675435
+        }
+      ]
+    },
+    {
+      "basis_columns": 11,
+      "correction_sd": 1.029886971025559,
+      "d": 1,
+      "floor_shared": 0.00915264529460745,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "butane",
+      "n_nodes": 36,
+      "n_terms_in_fit": 9,
+      "n_test_nodes": 12,
+      "n_train_nodes": 24,
+      "seed": 2,
+      "surrogate_error_max_all_nodes": 0.08550834796551499,
+      "surrogate_error_max_out_of_sample": 0.0894163563134498,
+      "surrogate_error_rms_all_nodes": 0.02913933094732424,
+      "surrogate_error_rms_out_of_sample": 0.03907937403245492,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.2591218253690273,
+          "sd": 4.0742450377583665
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.5786408928002827,
+          "sd": 3.8734337371477014
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.5407081154119117,
+          "sd": 2.7629789551783683
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.08897329122054873,
+          "sd": 2.743367204186569
+        },
+        {
+          "key": "c3-c3-c3-c3",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.00425387168334798,
+          "sd": 0.7073290835196564
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 2,
+          "residual_rms_out_of_sample": 0.004038864825255294,
+          "sd": 0.5382256441979767
+        }
+      ]
+    },
+    {
+      "basis_columns": 11,
+      "correction_sd": 1.029886971025559,
+      "d": 1,
+      "floor_shared": 0.00915264529460745,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "butane",
+      "n_nodes": 36,
+      "n_terms_in_fit": 9,
+      "n_test_nodes": 12,
+      "n_train_nodes": 24,
+      "seed": 3,
+      "surrogate_error_max_all_nodes": 0.11706040483841207,
+      "surrogate_error_max_out_of_sample": 0.10129168660205323,
+      "surrogate_error_rms_all_nodes": 0.03717362752952827,
+      "surrogate_error_rms_out_of_sample": 0.05683057535512778,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.0568895490748635,
+          "sd": 2.7629789551783683
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.0200713119118945,
+          "sd": 4.0742450377583665
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.3677787573241518,
+          "sd": 3.8734337371477014
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.14389920690147848,
+          "sd": 2.743367204186569
+        },
+        {
+          "key": "c3-c3-c3-c3",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.00447292603155192,
+          "sd": 0.7073290835196564
+        },
+        {
+          "key": "c3-c3-c3-c3",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.0028330865943423573,
+          "sd": 0.7068834501675435
+        }
+      ]
+    },
+    {
+      "basis_columns": 11,
+      "correction_sd": 1.029886971025559,
+      "d": 1,
+      "floor_shared": 0.00915264529460745,
+      "metric_tolerance_kcal": 0.05,
+      "molecule": "butane",
+      "n_nodes": 36,
+      "n_terms_in_fit": 9,
+      "n_test_nodes": 12,
+      "n_train_nodes": 24,
+      "seed": 4,
+      "surrogate_error_max_all_nodes": 0.06537219720485155,
+      "surrogate_error_max_out_of_sample": 0.06416734761296539,
+      "surrogate_error_rms_all_nodes": 0.025679924217830052,
+      "surrogate_error_rms_out_of_sample": 0.030036584177321524,
+      "with_cross": false,
+      "worst_columns": [
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.8165650214576976,
+          "sd": 4.0742450377583665
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.47935367355543834,
+          "sd": 2.7629789551783683
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.32079005358493806,
+          "sd": 3.8734337371477014
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 3,
+          "residual_rms_out_of_sample": 0.07325337244527266,
+          "sd": 2.743367204186569
+        },
+        {
+          "key": "c3-c3-c3-c3",
+          "part": "sin",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.002812467348304936,
+          "sd": 0.7068834501675435
+        },
+        {
+          "key": "c3-c3-c3-c3",
+          "part": "cos",
+          "periodicity": 4,
+          "residual_rms_out_of_sample": 0.0025699030961517607,
+          "sd": 0.7073290835196564
+        }
+      ]
+    }
+  ]
+}

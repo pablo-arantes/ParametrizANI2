@@ -511,6 +511,15 @@ def study(
                 ]
             ),
             "first_eligible_n": _stats([a.get("first_eligible_n") for a in got]),
+            # DESIGN 5.2 option (i), on the corr_change arm: how far the
+            # shipped shared fit sits above its own floor at the point the
+            # nominal rule certifies convergence
+            "shared_shadow_gap_at_stop": _stats(
+                [a.get("shared_shadow_gap_at_stop") for a in got]
+            ),
+            "shared_shadow_at_stop": _stats(
+                [a.get("shared_shadow_at_stop") for a in got]
+            ),
             "n_stopped_at_first_eligible": sum(
                 1
                 for a in got
@@ -738,6 +747,26 @@ def report(res: Dict[str, Any]) -> str:
             f"[{r['q1']:.0f}-{r['q3']:.0f}], "
             f"{rp['median']:.2f} x the {m['n_free_params']} free parameters"
         )
+    old = res["arms"].get("corr_change/nominal")
+    if old is not None and old["n_fired"]:
+        g, s = old["gap_at_stop"], old["shared_shadow_gap_at_stop"]
+        lines.append("")
+        lines.append(
+            "  DESIGN 5.2 option (i): at the point the NOMINAL rule certifies "
+            "convergence,"
+        )
+        lines.append(
+            f"    the nominal fit sits {g['median']:+.4f} above the nominal "
+            f"floor [{g['min']:+.4f},{g['max']:+.4f}]"
+        )
+        if s.get("n"):
+            lines.append(
+                f"    the shipped SHARED fit sits {s['median']:+.4f} above the "
+                f"shared floor [{s['min']:+.4f},{s['max']:+.4f}]"
+                f"  -- margin ratio {s['median'] / g['median']:.1f}x"
+            )
+        else:
+            lines.append("    the shared shadow fit could not be scored")
     if res.get("estimator"):
         lines.append("")
         lines.append(
@@ -771,15 +800,22 @@ def main(argv=None) -> int:
     ap.add_argument("--n-min-fit", type=int, default=None)
     ap.add_argument("--batch", type=int, default=None)
     ap.add_argument("--within", type=float, default=DEFAULT_WITHIN)
-    ap.add_argument("--fraction", type=float, default=1.0 / 6.0)
-    ap.add_argument("--assignment", default="systematic",
+    # every held-out knob defaults to None and is then left at whatever
+    # HeldOutSettings ships.  Hard-coding the shipped values here once let
+    # the CLI silently diverge from them when the defaults moved, which is
+    # the sort of thing that makes a recorded command not reproduce its own
+    # number.
+    ap.add_argument("--fraction", type=float, default=None)
+    ap.add_argument("--assignment", default=None,
                     choices=("systematic", "hash"))
-    ap.add_argument("--tol", type=float, default=0.01)
-    ap.add_argument("--window", type=int, default=5)
-    ap.add_argument("--min-heldout", type=int, default=8)
+    ap.add_argument("--tol", type=float, default=None)
+    ap.add_argument("--window", type=int, default=None)
+    ap.add_argument("--min-heldout", type=int, default=None)
     ap.add_argument("--max-heldout", type=int, default=None)
-    ap.add_argument("--offset", default="train", choices=("train", "heldout"))
-    ap.add_argument("--heldout-seed", type=int, default=0)
+    ap.add_argument("--no-max-heldout", action="store_true",
+                    help="let the reserve grow forever (max_heldout=None)")
+    ap.add_argument("--offset", default=None, choices=("train", "heldout"))
+    ap.add_argument("--heldout-seed", type=int, default=None)
     ap.add_argument("--modes", default="nominal,shared")
     ap.add_argument("--no-corr-arm", action="store_true")
     ap.add_argument("--variants", action="store_true",
@@ -791,12 +827,24 @@ def main(argv=None) -> int:
                     help="keep every per-refit series in the JSON (large)")
     args = ap.parse_args(argv)
 
-    hs = HeldOutSettings(
-        fraction=args.fraction, assignment=args.assignment,
-        seed=args.heldout_seed, tol_kcal=args.tol, window=args.window,
-        min_heldout=args.min_heldout, max_heldout=args.max_heldout,
-        offset=args.offset,
-    )
+    over = {
+        k: v
+        for k, v in (
+            ("fraction", args.fraction),
+            ("assignment", args.assignment),
+            ("seed", args.heldout_seed),
+            ("tol_kcal", args.tol),
+            ("window", args.window),
+            ("min_heldout", args.min_heldout),
+            ("max_heldout", args.max_heldout),
+            ("offset", args.offset),
+        )
+        if v is not None
+    }
+    if args.no_max_heldout:
+        over["max_heldout"] = None
+    hs = replace(HeldOutSettings(), **over)
+    print(f"# held-out settings: {HeldOutSplit(hs).state()}")
     if args.variants:
         res = variant_study(
             args.molecule, runs=args.runs,

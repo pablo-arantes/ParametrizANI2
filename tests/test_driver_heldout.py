@@ -80,12 +80,21 @@ def test_systematic_split_holds_out_exactly_one_in_period():
     coin: the rule has to work at N = 30, where a binomial reserve size is
     +-40% of its mean.
     """
-    split = HeldOutSplit(HeldOutSettings(fraction=1.0 / 6.0))
+    split = HeldOutSplit(
+        HeldOutSettings(fraction=1.0 / 6.0, max_heldout=None, min_heldout=8)
+    )
     assert split.period == 6
     assert split.realised_fraction == pytest.approx(1.0 / 6.0)
     for n in range(6, 300):
         held = sum(1 for i in range(n) if split.is_heldout(i))
         assert abs(held / n - 1.0 / 6.0) <= 1.0 / n + 1e-12, n
+    # with the shipped cap the reserve stops at max_heldout, so the *share*
+    # falls away after N = max_heldout / fraction.  That is the documented
+    # price of a paired plateau test, not an accident.
+    capped = HeldOutSplit(HeldOutSettings())
+    assert capped.settings.max_heldout == 30
+    assert sum(1 for i in range(180) if capped.is_heldout(i)) == 30
+    assert sum(1 for i in range(600) if capped.is_heldout(i)) == 30
 
 
 def test_hash_split_reserve_size_is_binomial_and_that_is_why_it_is_not_default():
@@ -99,7 +108,10 @@ def test_hash_split_reserve_size_is_binomial_and_that_is_why_it_is_not_default()
     counts = []
     for seed in range(200):
         split = HeldOutSplit(
-            HeldOutSettings(assignment="hash", fraction=1.0 / 6.0, seed=seed)
+            HeldOutSettings(
+                assignment="hash", fraction=1.0 / 6.0, seed=seed,
+                max_heldout=None, min_heldout=8,
+            )
         )
         counts.append(sum(1 for i in range(30) if split.is_heldout(i)))
     counts = np.asarray(counts, dtype=float)
@@ -115,7 +127,9 @@ def test_hash_split_reserve_size_is_binomial_and_that_is_why_it_is_not_default()
 
 
 def test_max_heldout_freezes_the_reserve_and_stays_a_closed_form():
-    split = HeldOutSplit(HeldOutSettings(fraction=1.0 / 6.0, max_heldout=12))
+    split = HeldOutSplit(
+        HeldOutSettings(fraction=1.0 / 6.0, min_heldout=12, max_heldout=12)
+    )
     held = [i for i in range(400) if split.is_heldout(i)]
     assert len(held) == 12
     # and it is still a pure function of the id: evaluating out of order
@@ -127,7 +141,7 @@ def test_max_heldout_freezes_the_reserve_and_stays_a_closed_form():
 
 def test_max_heldout_is_refused_with_the_hash_assignment():
     with pytest.raises(ValueError, match="only supported with"):
-        HeldOutSettings(assignment="hash", max_heldout=12)
+        HeldOutSettings(assignment="hash", min_heldout=5, max_heldout=12)
     with pytest.raises(ValueError, match="below"):
         HeldOutSettings(min_heldout=20, max_heldout=12)
 
@@ -140,7 +154,7 @@ def test_settings_refuse_nonsense():
     with pytest.raises(ValueError, match="offset"):
         HeldOutSettings(offset="whatever")
     with pytest.raises(ValueError, match="min_heldout"):
-        HeldOutSettings(min_heldout=1)
+        HeldOutSettings(min_heldout=1, max_heldout=None)
 
 
 def test_the_sobol_caveat_is_stated_not_assumed():
@@ -151,10 +165,8 @@ def test_the_sobol_caveat_is_stated_not_assumed():
     note = split.note_for_mode("sobol")
     assert note and "not a" in note.lower()
     # with the i.i.d. assignment the caveat does not apply
-    assert (
-        HeldOutSplit(HeldOutSettings(assignment="hash")).note_for_mode("sobol")
-        is None
-    )
+    iid = HeldOutSettings(assignment="hash", max_heldout=None)
+    assert HeldOutSplit(iid).note_for_mode("sobol") is None
 
 
 def test_the_reserve_is_a_fair_sample_of_the_torus():
@@ -332,7 +344,7 @@ def test_a_reserve_below_min_heldout_is_kept_out_of_the_plateau_history():
 
 
 def test_the_growing_reserve_is_flagged_as_an_unpaired_comparison():
-    hs = HeldOutSettings(window=1, min_heldout=2)
+    hs = HeldOutSettings(window=1, min_heldout=2, max_heldout=None)
     grow = HeldOutMonitor(hs)
     for v in (0.5, 0.4):
         st = grow.update(v, n_train=20, n_heldout=4)
@@ -346,7 +358,7 @@ def test_the_growing_reserve_is_flagged_as_an_unpaired_comparison():
 
 
 def test_a_missing_score_cannot_fire_the_criterion():
-    m = HeldOutMonitor(HeldOutSettings(window=1, min_heldout=2))
+    m = HeldOutMonitor(HeldOutSettings(window=1, min_heldout=2, max_heldout=2))
     for v in (0.5, 0.5):
         m.update(v, n_train=20, n_heldout=4)
     st = m.update(None, n_train=20, n_heldout=0)
@@ -431,14 +443,43 @@ def test_the_budget_is_inflated_for_the_reserve_and_checked_against_item3():
     assert chk["cv_selectability_floor"] == math.ceil(1.25 * cols)
     assert chk["n_train_at_budget"] >= chk["cv_selectability_floor"]
     assert chk["respects_floor"] is True
-    # a budget below the floor is reported as such rather than passing
+    # a budget below item 3's floor is refused outright, not silently used:
+    # it would cap the model the greedy search may choose, and nothing
+    # reports that a candidate was capped rather than rejected on merit
+    with pytest.raises(ValueError, match="1.25x column count"):
+        ActiveLoopSettings(point_budget_factor=1.0)
+    # with a reserve the inflation can still leave it short of the floor,
+    # and that is reported rather than hidden
     tight = ActiveLoop(
         2,
         fitter=make_fitter(2, prefer="production"),
         computer=surf.computer(),
-        settings=ActiveLoopSettings(point_budget_factor=1.0),
+        settings=ActiveLoopSettings(
+            point_budget=math.ceil(1.1 * 21), heldout=HeldOutSettings()
+        ),
     )
     assert tight.budget_respects_cv_floor()["respects_floor"] is False
+
+
+def test_the_recommended_budget_factor_clears_the_item3_floor():
+    from parametrizani2.driver import RECOMMENDED_POINT_BUDGET_FACTOR
+
+    assert RECOMMENDED_POINT_BUDGET_FACTOR >= 1.25
+    surf = SyntheticSurface(d=3, seed=5)
+    loop = ActiveLoop(
+        3,
+        fitter=make_fitter(3, prefer="production"),
+        computer=surf.computer(),
+        settings=ActiveLoopSettings(
+            point_budget_factor=RECOMMENDED_POINT_BUDGET_FACTOR,
+            heldout=HeldOutSettings(),
+        ),
+    )
+    chk = loop.budget_respects_cv_floor()
+    assert chk["respects_floor"] is True
+    # and it is not the ActiveLoopSettings default: the loop's stopping
+    # behaviour was deliberately left unchanged
+    assert ActiveLoopSettings().point_budget_factor is None
 
 
 def test_no_budget_by_default_and_the_stop_reason_names_it():
@@ -458,7 +499,7 @@ def test_no_budget_by_default_and_the_stop_reason_names_it():
         settings=ActiveLoopSettings(
             batch_size=4,
             point_budget=48,
-            heldout=HeldOutSettings(min_heldout=40),
+            heldout=HeldOutSettings(min_heldout=40, max_heldout=40),
             n_min=20,
         ),
     )
