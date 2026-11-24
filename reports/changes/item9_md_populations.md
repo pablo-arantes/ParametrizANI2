@@ -323,7 +323,61 @@ the project belongs to a parameter set that cannot be minimised.
 
 ---
 
-<!-- SECTIONS 5 AND 6 ARE FILLED IN FROM THE PRODUCTION RUNS -->
+## 5. The converged population comparison, which needs no MD
+
+The ground-truth grid **is** a 24 x 24 relaxed energy surface for each
+potential, so the Boltzmann populations on it can be computed exactly:
+`p(phi) ~ exp(-E(phi)/kT)` over the 576 nodes. This carries **no sampling
+error at all**. It is not the true population either — it drops the Jacobian
+and the vibrational entropy of the other 13 degrees of freedom — but it is
+the right instrument for the question "does the fitted *surface* put the
+population where ANI-2x puts it", because it separates that question
+completely from whether the MD sampled it.
+
+It also covers the `fitted` leg, which has no MD at all.
+
+### 5.1 Well populations at 300 K, in percent
+
+| potential | C-C-C-C anti | g+ | g- | **C-C-C-O anti** | **g+** | **g-** |
+|---|---|---|---|---|---|---|
+| **ANI-2x (reference)** | 52.3 | 23.8 | 23.8 | **16.8** | **41.6** | **41.6** |
+| default GAFF2 | 51.6 | 24.2 | 24.2 | **49.2** | **25.4** | **25.4** |
+| fitted (reference `shared`) | 52.2 | 23.9 | 23.9 | **17.7** | **41.4** | **41.0** |
+| fitted (`nominal`) | 55.8 | 22.1 | 22.1 | **16.3** | **41.9** | **41.8** |
+
+**GAFF2 gets the C-C-C-O preference qualitatively backwards.** ANI-2x makes
+1-butanol's C-C-C-O torsion *gauche*-preferring, 83% gauche against 17%
+anti; GAFF2 makes it anti-preferring, 49% anti. Both fitted variants
+reproduce ANI-2x's split to within **1.1 percentage points** on every well.
+The carbon-backbone C-C-C-C torsion, by contrast, was already right in GAFF2
+(51.6 against 52.3% anti), so the entire population error is in the one
+torsion the hydroxyl sits on, and the fit removes it.
+
+### 5.2 Map distances, 300 K, exact Boltzmann
+
+| pair | Jensen-Shannon (bits) | total variation | vs GAFF2 |
+|---|---|---|---|
+| default GAFF2 vs ANI-2x | 0.1718 | 0.4348 | — |
+| **fitted (reference `shared`) vs ANI-2x** | **0.0226** | **0.1414** | **7.6x / 3.1x closer** |
+| fitted (`nominal`) vs ANI-2x | 0.0481 | 0.1922 | 3.6x / 2.3x closer |
+
+Both distances are **symmetric**, so there is no "other way round" to report.
+A Kullback-Leibler divergence would be the asymmetric choice and is
+deliberately not used: it is infinite wherever one map has an empty bin and
+the other does not, which happens throughout here, so it would need a
+smoothing constant and the answer would depend on it.
+
+**So the answer to the item's physics question is yes.** The fitted torsion
+surface reproduces ANI-2x's conformer populations substantially better than
+GAFF2 does, the reference `shared` fit best of the three, and GAFF2's error
+is a qualitative one rather than a matter of a few percent. What does *not*
+follow — and section 3 is why — is that the exported reference force field
+can be used to compute those populations by dynamics.
+
+Figures: `reports/figures/md_populations_butanol_T300_grid_*.png` and
+`..._griddiff_*.png`.
+
+<!-- SECTION 6 IS FILLED IN FROM THE PRODUCTION RUNS -->
 
 ## 7. What this does to existing claims
 
