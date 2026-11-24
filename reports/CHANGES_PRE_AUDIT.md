@@ -7,7 +7,7 @@ project's claims smaller, not larger, in almost every case.**
 
 Branch `pre-audit-fixes`. Env `parametrizani2` (a clone of
 `parametrizani_package`, verified to reproduce the suite identically - see
-`ENV.md`). Suite: **741 passed, 2 skipped, 0 failed** after the ccssco rebuild
+`ENV.md`). Suite: **782 passed, 1 skipped, 0 failed** after the ccssco rebuild
 promoted (it was 737 passed / 4 failed, the 4 being the new ground-truth guards
 correctly reporting that the d = 3 grid had not yet been rebuilt). No test was
 weakened, skipped or deleted at any point.
@@ -187,8 +187,10 @@ agreeing atom for atom.
 
 | item | state |
 |---|---|
-| **1. Held-out stopping rule** | **NOT DONE.** The agent died to an auth failure with **zero commits**. The problem it was to solve is re-characterised though: the rule's d=2 behaviour "is decided at the third decimal place and is therefore not robust" - it fires on a clean reference having missed by 0.0003 on the old one - and whether anything fires at d=3 is still unknown. |
-| **2. Shared-model convergence** | **NOT DONE**, same cause. DESIGN 5.2 still stands as the statement of the gap. |
+| **1. Held-out stopping rule** | **DONE** (second attempt, after the first agent died with zero commits). Fires **8/8 at d=3** where the specified rule fires 0/8; 20/20 at d=2; **0/20 at d=1** with shipped settings on a 36-node grid. Stop-N insensitive to `cv_tol` (<3% vs the specified rule's 46%), confirming it watches prediction not model churn. Caveats: 6 of 8 d=2 runs stop exactly at the earliest eligible N, and the d=3 gap sits *at* the d=3 noise floor. **Correction to an earlier entry in this file:** "fires at d=2 having missed by 0.0003" described one seed on one grid; measured properly the specified rule fires **14/20** with stop-N 114-396. |
+| **2. Shared-model convergence** | **DONE.** DESIGN 5.2's premise was right, its conclusion too strong: a surrogate for the shared columns does exist (R² median 0.9993, min 0.8256) but is off by **44x** the tolerance at d=2 and **226x** at d=3, so that route is dead. The held-out points dissolve the problem instead, being computed points that carry every instance angle. `ProductionFitter.evaluate` now raises in `shared` mode instead of silently substituting. Re-measured cost of the nominal stop got **worse**: +0.0368 -> **+0.0407**, margin 3.0x -> **4.7x thinner**. |
+| **NEW: d=3 `shared` cannot reach its own floor** | At no budget up to N=480 does the d=3 `shared` fit come within 0.1 kcal/mol of its 1.5006 floor (best 1.6485). **+0.148 of the measured stop gap is unreachable at any budget** - a ceiling, not a schedule. New, unexplained, and arguably the most important open question. |
+| **NEW: the per-parameter budget does not work as one number** | The brief asked for the fallback budget "expressed per free parameter, not as a constant". Measured factors: 0.8 / 1.8 / 6.2 (`nominal` d=1/2/3), 0.2 / 1.8 / never (`shared`). Structural: points scale with torus volume, parameters with the torsion inventory, and the inventory is **not monotone in d** (butanol 71 `shared` columns at d=2, ccssco 51 at d=3). `RECOMMENDED_POINT_BUDGET_FACTOR = 4.0` ships labelled and **not** as the default. |
 | **5. ccssco rebuild** | **DONE**, driven by the coordinator after the agent died. Resumed from the surviving 2,480-point store, 49 min wall / 66,907 CPU-seconds for the remaining 3,352 nodes at 9 workers; promoted; all three grids now `multi-start/rdkit-sequential`, `n_starts=4`, every node usable. The four guards are green. **The 4-vs-8-start residual check at d=3 was NOT run** (agent died), so the d=3 residual is measured but not bounded. |
 | **7. Unseen molecules** | **NOT DONE.** Held off the queue to keep cores free for the rebuild, then blocked by the auth failure. |
 | **8. `sobol` vs `grid-random`, `cv_tol`** | **NOT DONE** on unseen molecules, so **the defaults are unchanged**, which is the documented fallback: `grid-random` and `cv_tol=1e-4` still ship. Agent I's fold study does recommend keeping `n_folds=5`. |
