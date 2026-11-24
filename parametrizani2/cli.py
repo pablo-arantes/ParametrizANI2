@@ -429,9 +429,12 @@ def _add_sampling_args(p: argparse.ArgumentParser) -> None:
     g = p.add_argument_group("sampling (DESIGN 5)")
     g.add_argument("--mode", default=ss.mode,
                    choices=("grid-random", "sobol", "continuous-random"),
-                   help="grid-random = uniform without replacement over the "
-                        "d-dimensional grid, the thesis's method; sobol = the "
-                        "same node set in low-discrepancy order; "
+                   help="sobol (DEFAULT since pre-audit item 8) = the same "
+                        "node set in low-discrepancy order, better or equal "
+                        "in all 42 measured cells over 5 molecules; "
+                        "grid-random = uniform without replacement over the "
+                        "d-dimensional grid, the thesis's method and the mode "
+                        "the 2/4/6*d*nmax guidelines were measured with; "
                         "continuous-random = uniform on the torus")
     g.add_argument("--grid-step", type=float, default=ss.grid_step_deg,
                    metavar="DEG",

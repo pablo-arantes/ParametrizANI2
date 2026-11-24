@@ -1,0 +1,272 @@
+{
+  "generated_by": "benchmarks/validation/defaults_study.py --row-order",
+  "molecules": {
+    "butane": {
+      "molecule": "butane",
+      "basis_label": "gaff",
+      "n_points": 36,
+      "shuffles": 10,
+      "by_cv_tol": {
+        "0.0001": {
+          "rmse_as_stored": 0.00915264529460745,
+          "rmse_mean": 0.014625117265272386,
+          "rmse_sd": 0.005834819442248044,
+          "rmse_min": 0.005819166880491871,
+          "rmse_max": 0.01984046626885035,
+          "rmse_spread": 0.014021299388358478,
+          "n_columns_distinct": [
+            11,
+            13,
+            19,
+            21
+          ],
+          "n_terms_min": 5,
+          "n_terms_max": 10
+        },
+        "0.01": {
+          "rmse_as_stored": 0.06733133967525781,
+          "rmse_mean": 0.026119738522498773,
+          "rmse_sd": 0.013705745396384217,
+          "rmse_min": 0.01896295607296992,
+          "rmse_max": 0.06733133967525781,
+          "rmse_spread": 0.04836838360228789,
+          "n_columns_distinct": [
+            5,
+            9,
+            11
+          ],
+          "n_terms_min": 2,
+          "n_terms_max": 5
+        },
+        "0.05": {
+          "rmse_as_stored": 0.07319058233072447,
+          "rmse_mean": 0.11355529394135143,
+          "rmse_sd": 0.013387460318335185,
+          "rmse_min": 0.07319058233072447,
+          "rmse_max": 0.11759176510241426,
+          "rmse_spread": 0.04440118277168979,
+          "n_columns_distinct": [
+            3,
+            5
+          ],
+          "n_terms_min": 1,
+          "n_terms_max": 2
+        }
+      }
+    },
+    "butanol": {
+      "molecule": "butanol",
+      "basis_label": "gaff",
+      "n_points": 576,
+      "shuffles": 10,
+      "by_cv_tol": {
+        "0.0001": {
+          "rmse_as_stored": 0.2158395093951357,
+          "rmse_mean": 0.22468240260373953,
+          "rmse_sd": 0.005418156184682563,
+          "rmse_min": 0.21393641229685784,
+          "rmse_max": 0.22917135776770303,
+          "rmse_spread": 0.015234945470845196,
+          "n_columns_distinct": [
+            39,
+            41,
+            43,
+            45,
+            49,
+            53
+          ],
+          "n_terms_min": 19,
+          "n_terms_max": 26
+        },
+        "0.01": {
+          "rmse_as_stored": 0.29124863386781685,
+          "rmse_mean": 0.2912486338678168,
+          "rmse_sd": 4.1168171577819285e-16,
+          "rmse_min": 0.29124863386781613,
+          "rmse_max": 0.2912486338678173,
+          "rmse_spread": 1.1657341758564144e-15,
+          "n_columns_distinct": [
+            17
+          ],
+          "n_terms_min": 8,
+          "n_terms_max": 8
+        },
+        "0.05": {
+          "rmse_as_stored": 0.3923130991461823,
+          "rmse_mean": 0.4283282992553746,
+          "rmse_sd": 0.022956290469992837,
+          "rmse_min": 0.3923130991461822,
+          "rmse_max": 0.4417313130243606,
+          "rmse_spread": 0.04941821387817841,
+          "n_columns_distinct": [
+            7,
+            9
+          ],
+          "n_terms_min": 3,
+          "n_terms_max": 4
+        }
+      }
+    },
+    "ccssco": {
+      "molecule": "ccssco",
+      "basis_label": "gaff",
+      "n_points": 5832,
+      "shuffles": 10,
+      "by_cv_tol": {
+        "0.0001": {
+          "rmse_as_stored": 1.500640061381903,
+          "rmse_mean": 1.4991794688185587,
+          "rmse_sd": 0.0007221362905691042,
+          "rmse_min": 1.4988548926933705,
+          "rmse_max": 1.500640061381903,
+          "rmse_spread": 0.0017851686885326234,
+          "n_columns_distinct": [
+            41,
+            43
+          ],
+          "n_terms_min": 20,
+          "n_terms_max": 21
+        },
+        "0.01": {
+          "rmse_as_stored": 1.5395449237858523,
+          "rmse_mean": 1.539544923785852,
+          "rmse_sd": 3.510833468576701e-16,
+          "rmse_min": 1.5395449237858516,
+          "rmse_max": 1.5395449237858527,
+          "rmse_spread": 1.1102230246251565e-15,
+          "n_columns_distinct": [
+            31
+          ],
+          "n_terms_min": 15,
+          "n_terms_max": 15
+        },
+        "0.05": {
+          "rmse_as_stored": 1.6829838346317336,
+          "rmse_mean": 1.6829838346317343,
+          "rmse_sd": 4.550560269027492e-16,
+          "rmse_min": 1.6829838346317336,
+          "rmse_max": 1.6829838346317345,
+          "rmse_spread": 8.881784197001252e-16,
+          "n_columns_distinct": [
+            17
+          ],
+          "n_terms_min": 8,
+          "n_terms_max": 8
+        }
+      }
+    },
+    "acetanilide": {
+      "molecule": "acetanilide",
+      "basis_label": "gaff",
+      "n_points": 144,
+      "shuffles": 10,
+      "by_cv_tol": {
+        "0.0001": {
+          "rmse_as_stored": 0.780622753477404,
+          "rmse_mean": 0.880491173549687,
+          "rmse_sd": 0.10501995475566867,
+          "rmse_min": 0.780622753477404,
+          "rmse_max": 1.0850076259522898,
+          "rmse_spread": 0.3043848724748859,
+          "n_columns_distinct": [
+            21,
+            23,
+            27,
+            29,
+            31,
+            33,
+            35
+          ],
+          "n_terms_min": 10,
+          "n_terms_max": 17
+        },
+        "0.01": {
+          "rmse_as_stored": 1.1366595245289877,
+          "rmse_mean": 0.9879548038224246,
+          "rmse_sd": 0.13601193885828713,
+          "rmse_min": 0.8368389351431207,
+          "rmse_max": 1.1668239049462608,
+          "rmse_spread": 0.32998496980314007,
+          "n_columns_distinct": [
+            17,
+            19,
+            21,
+            25,
+            27,
+            29
+          ],
+          "n_terms_min": 8,
+          "n_terms_max": 14
+        },
+        "0.05": {
+          "rmse_as_stored": 0.9470849628166605,
+          "rmse_mean": 1.0512960391622383,
+          "rmse_sd": 0.12025104946429091,
+          "rmse_min": 0.9186653218483402,
+          "rmse_max": 1.2248263268173107,
+          "rmse_spread": 0.3061610049689706,
+          "n_columns_distinct": [
+            13,
+            17,
+            19,
+            21,
+            23
+          ],
+          "n_terms_min": 6,
+          "n_terms_max": 11
+        }
+      }
+    },
+    "glycol": {
+      "molecule": "glycol",
+      "basis_label": "gaff",
+      "n_points": 1728,
+      "shuffles": 10,
+      "by_cv_tol": {
+        "0.0001": {
+          "rmse_as_stored": 0.6544713206854649,
+          "rmse_mean": 0.6498994316269456,
+          "rmse_sd": 0.005904559395426573,
+          "rmse_min": 0.6432416603799429,
+          "rmse_max": 0.6580301432518554,
+          "rmse_spread": 0.014788482871912478,
+          "n_columns_distinct": [
+            19,
+            21,
+            23,
+            25,
+            29
+          ],
+          "n_terms_min": 9,
+          "n_terms_max": 14
+        },
+        "0.01": {
+          "rmse_as_stored": 0.7087576626903994,
+          "rmse_mean": 0.7087576626903995,
+          "rmse_sd": 1.1102230246251565e-16,
+          "rmse_min": 0.7087576626903994,
+          "rmse_max": 0.7087576626903995,
+          "rmse_spread": 1.1102230246251565e-16,
+          "n_columns_distinct": [
+            9
+          ],
+          "n_terms_min": 4,
+          "n_terms_max": 4
+        },
+        "0.05": {
+          "rmse_as_stored": 0.7087576626903994,
+          "rmse_mean": 0.7087576626903995,
+          "rmse_sd": 1.1102230246251565e-16,
+          "rmse_min": 0.7087576626903994,
+          "rmse_max": 0.7087576626903995,
+          "rmse_spread": 1.1102230246251565e-16,
+          "n_columns_distinct": [
+            9
+          ],
+          "n_terms_min": 4,
+          "n_terms_max": 4
+        }
+      }
+    }
+  }
+}

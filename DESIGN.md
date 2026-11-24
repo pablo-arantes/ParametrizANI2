@@ -524,10 +524,24 @@ be trusted at `d >= 3`. Open question, assigned to Phase 3.
 
 ## 5. Sampling and the active loop
 
-Modes: **`grid-random` (default)** - without replacement from the `d`-dimensional
-grid, **step 15 deg** (24 nodes per dimension); `sobol` - low-discrepancy on the
-same grid, to test whether better spread converges faster;
-`continuous-random` - uniform on the torus.
+Modes: **`sobol` (default since pre-audit item 8)** - a scrambled
+low-discrepancy sequence snapped to the `d`-dimensional grid, **step 15 deg**
+(24 nodes per dimension); `grid-random` - without replacement from the same
+grid, the thesis's method and **the mode the point-count guidelines below were
+measured with**; `continuous-random` - uniform on the torus.
+
+**The default moved on measurement, not on principle.** Item 8 compared the
+two on five molecules (butane d=1, 1-butanol d=2, CH3CH2SSCH2OH d=3, and two
+molecules never used in development: acetanilide d=2, ethylene glycol d=3), in
+both design modes, at three model-selection tolerances, 10 seeds each: 42
+cells and 391 matched `(N, cell)` comparisons, scored against the full ANI-2x
+grid. `sobol` wins all 42 cell means and 348 of 391 points, and no adverse
+point exceeds 1.4 standard errors. The advantage is 0.01-0.48 kcal/mol and
+**does not grow with `d`** - it tracks how hard the surface is, and the
+largest of the five is a `d = 2` molecule. At `d = 3` it sits below the 0.12
+kcal/mol reference noise floor and is not resolved there on its own.
+`grid-random` stays supported because the `2/4/6*d*nmax` guidelines are
+Hopkins's, measured with gridded random.
 
 | knob | default | why |
 |---|---|---|
@@ -645,6 +659,28 @@ run should use a point budget calibrated from the convergence study rather than
 this criterion. Until then the shipped defaults are the
 specified ones, and both numbers - "points to reach a good fit" and "points to
 certify convergence" - are reported separately rather than conflated.
+
+**PRE-AUDIT ITEM 8 OVERTURNED THAT RECOMMENDATION. `cv_tol` STAYS AT `1e-4`.**
+Re-measured on five molecules including two never used in development, in both
+design modes, 10 seeds: `cv_tol = 0.01` is nearly free in the sparse regime
+(-0.013 to +0.037 kcal/mol, no resolved adverse point) but it is worse on
+**held-out** nodes in **26 of 28 cells** and it costs **+0.054 (ethylene
+glycol) and +0.356 (acetanilide)** kcal/mol on the achievable full-grid floor,
+discarding 35-73% of the selected terms. The terms `1e-4` admits therefore
+*generalise*; the physical objection above conflates two quantities, because
+`cv_tol` is a threshold on **cross-validated improvement**, not a claim about
+physical accuracy. The 0.05 cost of 0.10-0.22 is confirmed, and reproduced
+exactly as a full-grid effect (+0.177 butanol, +0.182 ccssco).
+
+What a looser tolerance *does* buy is a reproducible model, and the reason is
+a separate defect: `fitting._fold_indices` assigns CV folds by **row
+position**, so the greedy search depends on the row order of the training
+matrix and not only on the set of points (the same 576 butanol points
+reordered give floors spanning 0.0152 kcal/mol and models of 39 to 53
+columns; butane's published 0.0092 floor is 0.0146 +- 0.0058 over row orders).
+Keying the folds on point identity would remove that without the accuracy cost
+of a looser tolerance. Not done: it would move every published floor in
+`reports/`. See `reports/changes/item8_defaults.md`.
 
 **Checkpointing.** Every computed point - geometry, both energies, achieved
 angles, all instance angles, and failures with reasons - is appended to a

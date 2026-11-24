@@ -614,6 +614,161 @@ def paired_comparison(res: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def decision_table(studies: Dict[str, Any]) -> Dict[str, Any]:
+    """Apply the owner's decision rule to a finished study, from the JSON.
+
+    The rule for ``sobol`` is "better or equal in **every case**", and the
+    answer depends on what a case is, so both readings are computed and
+    reported rather than one being chosen silently:
+
+    * **per cell** -- one (molecule, design mode, ``cv_tol``) cell, compared on
+      the mean RMSE over the whole ``N`` ladder;
+    * **per N** -- every individual ``N`` inside every cell, where an adverse
+      point counts as *resolved* only if it exceeds twice the standard error
+      of the difference, ``sqrt(sd_a^2/n + sd_b^2/n)``, and (at d=3) the 0.12
+      kcal/mol reference noise floor.
+
+    For ``cv_tol`` the quantity that decides is the cost in the **shipped**
+    design mode (``shared``) on the **unseen** molecules, with the churn
+    reduction in ``nominal`` mode -- the mode the stopping rule actually runs
+    in (DESIGN 5.2) -- reported alongside it.
+    """
+    out: Dict[str, Any] = {
+        "sobol": {"cells": [], "n_cells": 0, "n_cells_adverse": 0,
+                  "n_resolved_adverse_points": 0},
+        "cv_tol": {"cells": []},
+        "points_to_reach_the_floor": {},
+    }
+    for label, res in studies.items():
+        d = res["d"]
+        noise = D3_NOISE_FLOOR if d >= 3 else 0.0
+        curves = res["curves"]
+        tols = sorted({c["cv_tol"] for c in curves.values()})
+        for dm in ("nominal", "shared"):
+            for cv in tols:
+                a = curves.get(f"{dm}|grid-random|{cv:g}")
+                b = curves.get(f"{dm}|sobol|{cv:g}")
+                if not a or not b:
+                    continue
+                rows = []
+                for ra, rb in zip(a["rows"], b["rows"]):
+                    if ra["n"] != rb["n"]:
+                        continue
+                    diff = rb["rmse_mean"] - ra["rmse_mean"]
+                    se = float(np.sqrt(
+                        ra["rmse_sd"] ** 2 / max(ra["n_seeds"], 1)
+                        + rb["rmse_sd"] ** 2 / max(rb["n_seeds"], 1)
+                    ))
+                    rows.append((ra["n"], diff, se))
+                if not rows:
+                    continue
+                diffs = np.array([r[1] for r in rows])
+                resolved = [
+                    {"n": int(r[0]), "diff": float(r[1]), "se": float(r[2])}
+                    for r in rows
+                    if r[1] > max(2.0 * r[2], noise)
+                ]
+                cell = {
+                    "study": label, "d": d, "design_mode": dm, "cv_tol": cv,
+                    "mean_diff": float(np.mean(diffs)),
+                    "max_adverse": float(np.max(diffs)),
+                    "n_points": len(rows),
+                    "n_adverse_points": int(np.sum(diffs > 0)),
+                    "n_resolved_adverse_points": len(resolved),
+                    "resolved_adverse": resolved,
+                    "cell_favours_sobol": bool(np.mean(diffs) < 0),
+                }
+                out["sobol"]["cells"].append(cell)
+                out["sobol"]["n_cells"] += 1
+                out["sobol"]["n_cells_adverse"] += int(not cell["cell_favours_sobol"])
+                out["sobol"]["n_resolved_adverse_points"] += len(resolved)
+        base = min(tols)
+        for dm in ("nominal", "shared"):
+            for mode in ("grid-random", "sobol"):
+                ref = curves.get(f"{dm}|{mode}|{base:g}")
+                if not ref:
+                    continue
+                for cv in tols:
+                    if cv == base:
+                        continue
+                    alt = curves.get(f"{dm}|{mode}|{cv:g}")
+                    if not alt:
+                        continue
+                    rows = [
+                        (ra["n"], rb["rmse_mean"] - ra["rmse_mean"],
+                         float(np.sqrt(
+                             ra["rmse_sd"] ** 2 / max(ra["n_seeds"], 1)
+                             + rb["rmse_sd"] ** 2 / max(rb["n_seeds"], 1)
+                         )))
+                        for ra, rb in zip(ref["rows"], alt["rows"])
+                        if ra["n"] == rb["n"]
+                    ]
+                    diffs = np.array([r[1] for r in rows])
+                    out["cv_tol"]["cells"].append({
+                        "study": label, "d": d, "design_mode": dm,
+                        "mode": mode, "cv_tol": cv, "versus": base,
+                        "mean_diff": float(np.mean(diffs)),
+                        "max_adverse": float(np.max(diffs)),
+                        "n_resolved_adverse_points": int(sum(
+                            1 for r in rows if r[1] > max(2.0 * r[2], noise)
+                        )),
+                        "term_switches": alt["term_switches_mean"],
+                        "term_switches_at_base": ref["term_switches_mean"],
+                    })
+        out["points_to_reach_the_floor"][label] = {
+            key: c["n_within_0.1_of_floor_median"] for key, c in curves.items()
+        }
+    sob = out["sobol"]
+    out["verdict"] = {
+        "sobol_better_or_equal_in_every_cell": sob["n_cells_adverse"] == 0,
+        "sobol_better_or_equal_at_every_N": sob["n_resolved_adverse_points"] == 0,
+        "n_cells": sob["n_cells"],
+        "n_cells_adverse": sob["n_cells_adverse"],
+        "n_resolved_adverse_points": sob["n_resolved_adverse_points"],
+    }
+    return out
+
+
+def decision_report(table: Dict[str, Any]) -> str:
+    lines = ["sobol vs grid-random, per cell (negative favours sobol):",
+             "  study                  dm       cv_tol  mean     worst    "
+             "adverse N (resolved)"]
+    for c in table["sobol"]["cells"]:
+        lines.append(
+            f"  {c['study']:<22s} {c['design_mode']:<8s} {c['cv_tol']:<7.4g} "
+            f"{c['mean_diff']:+.4f}  {c['max_adverse']:+.4f}  "
+            f"{c['n_adverse_points']}/{c['n_points']} "
+            f"({c['n_resolved_adverse_points']} resolved)"
+        )
+    v = table["verdict"]
+    lines += [
+        "",
+        f"  cells: {v['n_cells']}, adverse on the cell mean: "
+        f"{v['n_cells_adverse']}, resolved adverse N points: "
+        f"{v['n_resolved_adverse_points']}",
+        f"  sobol better or equal in every CELL : "
+        f"{v['sobol_better_or_equal_in_every_cell']}",
+        f"  sobol better or equal at every N    : "
+        f"{v['sobol_better_or_equal_at_every_N']}",
+        "",
+        "cv_tol against the shipped 1e-4 (negative favours the looser one):",
+        "  study                  dm       mode         cv_tol  mean     "
+        "worst    resolved  switches",
+    ]
+    for c in table["cv_tol"]["cells"]:
+        lines.append(
+            f"  {c['study']:<22s} {c['design_mode']:<8s} {c['mode']:<12s} "
+            f"{c['cv_tol']:<7.4g} {c['mean_diff']:+.4f}  "
+            f"{c['max_adverse']:+.4f}  {c['n_resolved_adverse_points']:>8d}  "
+            f"{c['term_switches_at_base']:.1f} -> {c['term_switches']:.1f}"
+        )
+    lines += ["", "N to come within 0.1 kcal/mol of the floor (median over seeds):"]
+    for label, cells in table["points_to_reach_the_floor"].items():
+        for key, n in sorted(cells.items()):
+            lines.append(f"  {label:<22s} {key:<28s} {n}")
+    return "\n".join(lines)
+
+
 def text_report(res: Dict[str, Any]) -> str:
     lines = [
         f"{res['molecule']} (d={res['d']}, {res['n_grid_nodes']} nodes at "
@@ -679,6 +834,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--design-modes", default="nominal,shared")
     ap.add_argument("--n-list", default=None,
                     help="comma-separated N values (default: by d)")
+    ap.add_argument("--decide", action="store_true",
+                    help="apply the decision rule to a finished study JSON; "
+                         "reads, computes and prints, runs nothing")
     ap.add_argument("--row-order", action="store_true",
                     help="only the row-order sensitivity of the full-grid fit")
     ap.add_argument("--shuffles", type=int, default=10)
@@ -701,6 +859,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     n_list = (
         tuple(int(x) for x in args.n_list.split(",")) if args.n_list else None
     )
+
+    if args.decide:
+        with open(args.json) as fh:
+            payload = json.load(fh)
+        table = decision_table(payload["studies"])
+        print(decision_report(table))
+        path = args.json.replace(".json", "_decision.json")
+        with open(path, "w") as fh:
+            json.dump(
+                {"generated_by":
+                    "benchmarks/validation/defaults_study.py --decide",
+                 "d3_noise_floor": D3_NOISE_FLOOR,
+                 "decision": table}, fh, indent=2, default=str,
+            )
+        print(f"\nwrote {path}")
+        return 0
 
     if args.row_order:
         out = {}

@@ -60,16 +60,20 @@ def convergence_figure(studies: Dict[str, Any], out_dir: str,
             ax.fill_between(ns, mean - sd, mean + sd, color=colours[mode],
                             alpha=0.18, linewidth=0)
         if floor:
-            ax.axhline(floor, color="k", ls="--", lw=1,
-                       label=f"full-grid fit {floor:.3f}")
+            ax.axhline(floor, color="k", ls="--", lw=1, label="full-grid fit")
         gaff = res.get("gaff2_baseline_rmse")
         if gaff:
             ax.axhline(gaff, color="0.5", ls=":", lw=1, label="default GAFF2")
-        ax.set_title(f"{name}  (d={res['d']})", fontsize=10)
+        ax.set_title(
+            f"{name}  (d={res['d']})\nfloor {floor:.3f}   GAFF2 {gaff:.3f}",
+            fontsize=9,
+        )
         ax.set_xlabel("N training points")
-        ax.set_xscale("log")
         ax.set_yscale("log")
         ax.grid(alpha=0.3, which="both")
+        ticks = [n for i, n in enumerate(ns) if i % 2 == 0] or ns
+        ax.set_xticks(ticks)
+        ax.set_xticklabels([str(t) for t in ticks], fontsize=7, rotation=45)
     axes[0][0].set_ylabel(
         f"RMSE vs ANI-2x on the full grid ({design_mode})\nkcal/mol"
     )

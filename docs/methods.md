@@ -146,6 +146,15 @@ stops, and `n = 2` is never tried -- CV RMSE **0.576 (ladder) against 0.008
 long a run takes** -- see
 [the stopping rule](sampling.md#the-number-that-is-not-cheap).
 
+Pre-audit item 8 tested `0.01` and `0.05` against it on five molecules, two of
+them never used in development, and **kept `1e-4`**: a looser tolerance is
+worse on *held-out* nodes in 26 of 28 cells and costs up to +0.36 kcal/mol on
+the achievable floor, so the terms `1e-4` admits generalise rather than fit
+noise. What a looser tolerance does buy is a *reproducible* selected model,
+because at `1e-4` the greedy search is sensitive to the row order of the
+training matrix (the CV folds are positional). The cheaper fix for that is to
+key the folds on point identity; see `reports/changes/item8_defaults.md`.
+
 ## Numerics
 
 | knob | default | why |

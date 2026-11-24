@@ -299,8 +299,28 @@ class SamplingSettings:
     Attributes
     ----------
     mode
-        ``"grid-random"`` (default), ``"sobol"`` or ``"continuous-random"``.
-        The default is the thesis's gridded random sampling.
+        ``"sobol"`` (default), ``"grid-random"`` or ``"continuous-random"``.
+
+        **The default changed in pre-audit item 8**, on the evidence of five
+        molecules (butane d=1, 1-butanol d=2, CH3CH2SSCH2OH d=3, and the two
+        unseen molecules acetanilide d=2 and ethylene glycol d=3), two design
+        modes, three model-selection tolerances and 10 seeds each: 42 cells,
+        391 matched ``(N, cell)`` comparisons, scored against the full ANI-2x
+        grid.  ``sobol`` wins the mean of **every one of the 42 cells** and
+        348 of the 391 points, and not one of the 43 adverse points exceeds
+        1.4 standard errors of the difference -- so it is better or equal
+        everywhere, which is the condition the owner set for making it the
+        default.  The advantage is 0.01-0.48 kcal/mol, largest in the
+        ``shared`` design mode that actually ships.
+
+        Two honest caveats, both in ``reports/changes/item8_defaults.md``:
+        at ``d = 3`` the advantage (0.05-0.10) is **below the 0.12 kcal/mol
+        reference noise floor** of the d=3 grids, so it is not resolved there
+        on its own -- the case rests on the consistency of the sign across
+        d=1, d=2 and d=3; and the thesis's ``2/4/6 * d * nmax`` point-count
+        guidelines were measured with **gridded random**, which is why
+        ``"grid-random"`` remains a first-class documented option: it is the
+        mode that reproduces Hopkins.
     grid_step_deg
         Grid step in degrees, default **15**, i.e. 24 nodes per dimension.
         The thesis used 5 deg (72 nodes) for 1-butanol and 20 deg (18 nodes)
@@ -339,7 +359,10 @@ class SamplingSettings:
         ``basis_periodicities``.  There is no silent option.
     """
 
-    mode: str = "grid-random"
+    #: pre-audit item 8: ``sobol`` is better or equal in all 42 measured cells
+    #: and is never resolvedly worse at any ``N``.  ``grid-random`` reproduces
+    #: Hopkins and stays supported.
+    mode: str = "sobol"
     grid_step_deg: float = 15.0
     seed: int = 0
     batch_size: int = 4

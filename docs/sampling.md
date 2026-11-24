@@ -19,9 +19,19 @@ while the grid grows exponentially.
 
 | mode | what it does | why it exists |
 |---|---|---|
-| **`grid-random`** (default) | uniform **without replacement** over the nodes of a `d`-dimensional grid | the thesis's "gridded random" method, which its guidelines were measured on. The grid enforces spread; the randomness removes the energy bias. |
-| `sobol` | a scrambled Sobol' low-discrepancy sequence **snapped to the same grid**, duplicates discarded | tests whether better spread converges faster. Snapping keeps the candidate set identical to `grid-random`, so only the *order* differs. |
+| **`sobol`** (default) | a scrambled Sobol' low-discrepancy sequence **snapped to the grid**, duplicates discarded | better spread converges faster, and the measurement is now in: better or equal in **all 42 cells** of the pre-audit item 8 study (5 molecules, 2 design modes, 3 model-selection tolerances, 10 seeds, 391 matched comparisons), never resolvedly worse at any `N`. Snapping keeps the candidate set identical to `grid-random`, so only the *order* differs. |
+| `grid-random` | uniform **without replacement** over the nodes of a `d`-dimensional grid | the thesis's "gridded random" method, and **the mode the `2/4/6*d*nmax` guidelines below were measured with**. Select it to reproduce Hopkins. The grid enforces spread; the randomness removes the energy bias. |
 | `continuous-random` | uniform on the torus, no grid | checks that the grid discretization is not itself the error floor |
+
+!!! note "What the default change is and is not"
+    The advantage is 0.01-0.48 kcal/mol, largest in the `shared` design mode
+    that ships and largest on the *hardest* surface rather than on the highest
+    `d` -- it does **not** grow with `d` (the biggest of the five is a `d = 2`
+    molecule). Most individual cells are smaller than the seed-to-seed spread;
+    what carries the decision is that all 42 point the same way. At `d = 3`
+    the advantage sits below the 0.12 kcal/mol reference noise floor of those
+    grids and is not resolved on its own. `sobol` moves the mean, not the
+    variance. See `reports/changes/item8_defaults.md`.
 
 Guarantees, all tested:
 
@@ -156,9 +166,34 @@ Two conclusions, both stated as measured:
    below the accuracy of any reference method -- and a looser one also yields
    fewer parameters, which helps transferability.
 
-**The default has not been moved.** That table is five seeds on one molecule,
-and `cv_tol` is a fitting default, so it will be settled across both the 2-D
-and 3-D ground truths before the shipped value changes. Until then:
+**The default has not been moved, and pre-audit item 8 settled that it should
+not be.** The question was re-measured on five molecules -- butane, 1-butanol,
+CH3CH2SSCH2OH and two molecules never used in development (acetanilide d=2,
+ethylene glycol d=3) -- in both design modes with 10 seeds each:
+
+| what was measured | `cv_tol = 0.01` against `1e-4` |
+|---|---|
+| sparse regime, `shared` mode, unseen molecules | -0.013 to +0.037 kcal/mol, **no resolved adverse point**: it looks free |
+| **held-out** nodes at the largest `N` | **`1e-4` is better in 26 of 28 cells** (13 of 14 in `shared` mode) |
+| the achievable floor (full-grid consistent `shared` fit) | **+0.054 (glycol), +0.356 (acetanilide)**, +0.039 to +0.075 elsewhere, discarding 35-73% of the selected terms |
+| model churn | term switches fall 0-40%, mostly in `nominal` mode |
+
+So the terms a `1e-4` tolerance admits **generalise** -- they improve
+predictions on nodes the fit never saw -- which answers the physical objection
+above: `cv_tol` is not a claim about physical accuracy, it is a threshold on
+*cross-validated improvement*. `0.05` remains expensive, and its published
+cost of 0.10-0.22 kcal/mol in `shared` mode is reproduced exactly as a
+full-grid effect (+0.177 butanol, +0.182 ccssco).
+
+The real driver of churn turns out not to be the tolerance at all:
+`fitting._fold_indices` assigns CV folds by **row position**, so the selected
+model depends on the order of the training rows and not only on the set of
+points. The same 576 butanol points reordered give floors spanning 0.0152
+kcal/mol and selected models of 39 to 53 columns. Keying the folds on point
+identity would remove that without the accuracy cost of a looser tolerance;
+see `reports/changes/item8_defaults.md`.
+
+Either tolerance is one flag away:
 
 ```bash
 parametrizani2 fit --smiles "CCCCO" --dihedrals "0,1,2,3;1,2,3,4" --cv-tol 0.05

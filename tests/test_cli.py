@@ -198,7 +198,10 @@ def test_fit_defaults_match_the_owning_dataclasses():
     assert args.n_folds == fs.n_folds
     assert args.rcond == fs.rcond
     assert args.idivf == fs.idivf
-    assert args.mode == ss.mode == "grid-random"
+    # pre-audit item 8 changed this default from "grid-random" to "sobol";
+    # the literal is updated with the decision, the equality to ss.mode -- the
+    # point of the test -- is untouched.
+    assert args.mode == ss.mode == "sobol"
     assert args.grid_step == ss.grid_step_deg == 15.0
     assert args.batch_size == ss.batch_size == 4
     assert args.on_alias == ss.on_alias == "warn"
