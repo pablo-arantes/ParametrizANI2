@@ -17,41 +17,66 @@ dedicated clone described in `ENV.md`. **Nothing was installed into either
 env.** CPU only, every worker `torch.set_num_threads(1)`, 10 workers, all
 seeds fixed.
 
+In order. Steps 1–3 measure the superseded grids and must run **before** the
+rebuild; step 5 only works after `--promote` has moved the old grid into
+`singlestart/`.
+
 ```bash
 PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python
+GT=benchmarks/ground_truth
 
-# the measurements (no backend needed for the second one)
-$PY benchmarks/ground_truth/hysteresis.py --molecule all --workers 10          # seed 20261124, 3 starts
-$PY benchmarks/ground_truth/surface_checks.py --figures
-$PY benchmarks/ground_truth/ship_topology.py
-$PY benchmarks/ground_truth/emm_reproduction.py
+# 1. the topology and both instance lists (antechamber; ~1 min)
+$PY $GT/ship_topology.py
 
-# the rebuild (n_starts = conformers.DEFAULT_N_STARTS = 4, base_seed 1000)
-$PY benchmarks/ground_truth/rebuild_multistart.py --molecule butane  --workers 10
-$PY benchmarks/ground_truth/rebuild_multistart.py --molecule butanol --workers 10
-$PY benchmarks/ground_truth/rebuild_multistart.py --molecule ccssco  --workers 10
-$PY benchmarks/ground_truth/rebuild_multistart.py --molecule <name> --promote
+# 2. the bias of the superseded grids: 10% of nodes, 3 independent starts.
+#    ~9 min wall at 10 workers, dominated by ccssco.
+$PY $GT/hysteresis.py --molecule all --workers 10        # seed 20261124
+#    and the backend-free checks: indexing, periodicity, smoothness, mirror
+$PY $GT/surface_checks.py --molecule ccssco --out /tmp/sc_ccssco_old.json
 
-# the type-level E_MM sidecar, then the comparison
-$PY benchmarks/ground_truth/type_level_emm.py --molecule all --workers 8
-$PY benchmarks/ground_truth/type_level_emm.py --molecule all --workers 8 --variant singlestart
-$PY benchmarks/ground_truth/compare_grids.py --figures
+# 3. the rebuild, one molecule at a time (resumable). ~17 s / 6 min / 100 min.
+for m in butane butanol ccssco; do
+    $PY $GT/rebuild_multistart.py --molecule $m --workers 10
+    $PY $GT/rebuild_multistart.py --molecule $m --promote
+done
 
-# the residual on the REBUILT grids, with starts independent of the ones that built them
-$PY benchmarks/ground_truth/hysteresis.py --molecule all --workers 10 --base-seed 7000 --n-starts 3
-# and the d=3 4-vs-8-start check (base_seed 1000 = a superset of the grid's own starts)
-$PY benchmarks/ground_truth/hysteresis.py --molecule ccssco --workers 10 --base-seed 1000 --n-starts 8 --fraction 0.025
+# 4. the type-level E_MM sidecars: OpenMM only, no ANI-2x, ~1 min total
+$PY $GT/type_level_emm.py --molecule all --workers 8
+$PY $GT/type_level_emm.py --molecule all --workers 8 --variant singlestart
 
+# 5. metadata only, no compute
+$PY $GT/add_instance_quartets.py --write
+
+# 6. every check and every number, old against new
+$PY $GT/surface_checks.py --figures
+$PY $GT/emm_reproduction.py --molecule all
+$PY $GT/compare_grids.py --figures
+
+# 7. the residual on the REBUILT grids. --base-seed MUST differ from the 1000
+#    the grids were built with, or this is a self-consistency check and not a
+#    measurement.
+$PY $GT/hysteresis.py --molecule all --workers 10 --base-seed 7000 --n-starts 3 \
+    --out reports/data/hysteresis_rebuilt_grids.json
+
+# 8. is n_starts=4 enough at d=3? base_seed 1000 makes these 8 starts a
+#    SUPERSET of the grid's own 4, so the result is what more starts buy.
+$PY $GT/hysteresis.py --molecule ccssco --workers 10 --base-seed 1000 \
+    --n-starts 8 --fraction 0.025 \
+    --out reports/data/hysteresis_ccssco_8starts.json
+
+$PY $GT/hysteresis.py --plot reports/data/hysteresis_ground_truth.json \
+                             reports/data/hysteresis_rebuilt_grids.json
 $PY -m pytest tests/ -q
 ```
 
-Raw results: `reports/data/hysteresis_ground_truth.json`,
-`hysteresis_rebuilt_grids.json`, `hysteresis_ccssco_8starts.json`,
-`ground_truth_surface_checks.json`, `ground_truth_old_vs_new.json`,
-`ground_truth_emm_check.json`, `ground_truth_type_level_emm.json`,
-`ground_truth_topology.json`, `ground_truth_rebuild.json`.
-Figures: `reports/figures/ground_truth_smoothness.png`,
-`ground_truth_single_vs_multistart.png`.
+Raw results, all under `reports/data/`: `hysteresis_ground_truth.json`
+(superseded grids), `hysteresis_rebuilt_grids.json`,
+`hysteresis_ccssco_8starts.json`, `ground_truth_surface_checks.json`,
+`ground_truth_old_vs_new.json`, `ground_truth_emm_check.json`,
+`ground_truth_type_level_emm.json`, `ground_truth_topology.json`,
+`ground_truth_rebuild.json`.
+Figures, under `reports/figures/`: `ground_truth_hysteresis.png`,
+`ground_truth_smoothness.png`, `ground_truth_single_vs_multistart.png`.
 
 ---
 
@@ -293,13 +318,33 @@ atom **type** (DESIGN 6.1). Both are now shipped, so the floors are quotable
 either way. The rebuild improves the floor by 16–31% under **every**
 convention, so the headline does not depend on this choice:
 
-| butanol floor | old | new |
-|---|---|---|
-| index zeroing, `nominal` | 0.3951 | 0.2997 |
-| index zeroing, `shared` | 0.3254 | 0.2253 |
-| **type zeroing (production), `nominal`** | 0.4238 | **0.3567** |
-| type zeroing, index instance list, `shared` | 0.3647 | 0.2734 |
-| **type zeroing + type instance list (fully consistent), `shared`** | 0.2971 | **0.2158** |
+| butanol floor | old | new | improvement |
+|---|---|---|---|
+| index zeroing, `nominal` | 0.3951 | 0.2997 | 24% |
+| index zeroing, `shared` | 0.3254 | 0.2253 | 31% |
+| type zeroing (production), `nominal` | 0.4238 | 0.3567 | 16% |
+| type zeroing, index instance list, `shared` | 0.3647 | 0.2734 | 25% |
+| **type zeroing + type instance list (consistent), `shared`** | 0.2971 | **0.2158** | **27%** |
+
+**The rebuild improves the floor by 16–31% under every one of the five
+conventions**, which is the point: the headline does not depend on the zeroing
+question at all.
+
+**The last row is the reference floor, and the reason is specification, not
+score.** `E_MM` has the GAFF torsion energy of **27** butanol torsions removed,
+because that is what `mm.py`'s default `zeroing="atom_types"` and
+`update_frcmod` do. A `shared` design matrix built from the grid's stored
+**18**-instance index-level list therefore has no column for nine of the
+torsions whose energy was taken out, so the fit is asked to reproduce energy
+for which it has no basis function — **a design matrix carrying 18 of them is
+misspecified regardless of what number comes out.** That it also happens to
+give the lowest floor of the five is a *consequence* of removing the
+misspecification, not the reason for preferring it.
+
+`gtfit.consistent_full_grid_fit(gt, sysinfo)` is that configuration, and it
+refuses an index-level `E_MM` rather than silently producing the mirror-image
+inconsistency. It attaches the geometries, so its own instance keying is
+verified *geometrically* (item 6's check) instead of being taken on trust.
 
 | butane floor | old | new |
 |---|---|---|
@@ -371,6 +416,50 @@ a consistency check, not a derivation.
 So the answer to "were the old numbers wrong or merely shifted" is **both, and
 the wrongness dominates**: the parameters were wrong in an interpretable way
 (phases), and the floors were inflated by the part the basis could not reach.
+
+### Why so many magnitudes shrank
+
+Five separate pre-audit re-measurements came out **smaller** than the
+published figure, and they all have the same cause. It is worth naming,
+because five numbers shrinking without an explanation looks like tuning.
+
+| finding | published | re-measured on a clean reference | owner |
+|---|---|---|---|
+| the stopping rule at `d=2` | "never fires" | **fires at 240 points** — having missed a 0.05 tolerance by **0.0003** | items 1/2 |
+| `corr_statistic` max vs median | a documented distinction (300-point cap vs 256) | **vanishes entirely** — same iteration, same RMSE | items 1/2 |
+| instance keying, whole list permuted | 17.34 kcal/mol, invisible in training | **1.66**, and training rises 0.18 (67%) | limitation 5 |
+| instance keying, non-driven only (item 6) | 24.20 kcal/mol (butanol) | **1.45** | item 6 |
+| joint-vs-separate advantage | — | shrinks once the fixed-slice strawman is removed | Agent I |
+
+**The mechanism is the same in every case.** The superseded reference carried
+~0.47 (butanol) and ~2.14 (ccssco) kcal/mol of *target-dependent* structure
+that the additive torsion basis **cannot represent** — section 3's mirror-
+symmetry violation is that structure, seen directly. An unrepresentable
+residual in the target gives a corrupted or over-flexible fit somewhere to
+hide: it licenses large, nearly-cancelling coefficients that buy training
+residual without describing physics, it leaves room for a wrong model to look
+locally plausible, and it keeps the convergence statistics noisy. So a bad
+reference did **not** merely add noise. It *systematically inflated every
+damage magnitude and every method advantage* measured against it, in a
+consistent direction.
+
+That is the honest headline of this exercise, and it cuts against the project:
+**the pre-audit work made the project's claims smaller, not larger, in almost
+every case.** The bugs are real and the guards are still necessary — a 5x
+worse fit from a silently mis-keyed instance list is still a bug worth a hard
+error — but the *numbers* that made them dramatic were partly an artefact of
+the thing they were measured against.
+
+The corollary matters for anyone re-reading Phase 3: **a magnitude measured
+against a contaminated reference is an upper bound on the real effect, not an
+estimate of it.** Every such magnitude in `reports/` should be re-derived
+against the rebuilt grids before it is quoted.
+
+**Recorded in advance, before measuring:** the same mechanism predicts that
+item 6's ccssco case (published 2.37 → 134.83 kcal/mol, `min_bad = 100.0`)
+will drop by a comparable factor once ccssco is rebuilt, since ccssco's
+unrepresentable residual is 4.5x butanol's. Section 6 reports what it actually
+did.
 
 ### What got worse, or did not survive
 
