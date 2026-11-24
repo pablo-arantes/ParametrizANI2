@@ -14,6 +14,23 @@ TorchANI 2.8.0, mace-torch 0.3.16, xtb 6.7.1, NumPy 2.4.6, SciPy 1.17.1.
 
 **Nothing may be installed into the shared `parametrizani_package` env.**
 
+### Verified equivalent
+
+The full suite gives the **same result in both envs**, which is the point of
+cloning: a number that changes later is a real effect, not a changed
+dependency.
+
+| env | result |
+|---|---|
+| shared `parametrizani_package` | 571 passed, 20 skipped (31 s) |
+| dedicated `parametrizani2` | **571 passed, 20 skipped** (69 s) |
+
+```bash
+/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python -m pytest -q
+```
+
+The 20 skips are the backend-dependent tests skipping cleanly, as required.
+
 ## What this project added to the SHARED env, and how to remove it
 
 These were installed into `parametrizani_package` during development. They are
