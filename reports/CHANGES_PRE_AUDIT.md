@@ -7,10 +7,10 @@ project's claims smaller, not larger, in almost every case.**
 
 Branch `pre-audit-fixes`. Env `parametrizani2` (a clone of
 `parametrizani_package`, verified to reproduce the suite identically - see
-`ENV.md`). Suite: **737 passed, 4 failed, 2 skipped**; the 4 failures are the
-new ground-truth guards correctly reporting that the **d = 3 (ccssco) grid has
-not yet been rebuilt**, and are expected to go green when it promotes. No test
-was weakened, skipped or deleted at any point.
+`ENV.md`). Suite: **741 passed, 2 skipped, 0 failed** after the ccssco rebuild
+promoted (it was 737 passed / 4 failed, the 4 being the new ground-truth guards
+correctly reporting that the d = 3 grid had not yet been rebuilt). No test was
+weakened, skipped or deleted at any point.
 
 ---
 
@@ -101,13 +101,52 @@ coordinator with `gtfit.full_grid_fit` / `consistent_full_grid_fit`:
 | floor, butanol type/nominal | 0.4238 | 0.3567 | grid rebuilt |
 | floor, butanol type/shared | 0.3647 | 0.2722 | grid rebuilt |
 | **floor, butanol consistent/shared** | 0.2971 | **0.2158** | **new reference configuration** |
+| GAFF2 baseline, ccssco | 3.1982 | **2.6769** | grid rebuilt multi-start |
+| floor, ccssco index/nominal | 1.8302 | 1.7546 | grid rebuilt |
+| floor, ccssco index/shared | 1.6217 | 1.5006 | grid rebuilt |
+| floor, ccssco type/nominal | - | 1.7546 | new convention (index == type here) |
+| floor, ccssco type/shared | - | 1.5003 | new convention |
+| **floor, ccssco consistent/shared** | - | **1.5006** | new reference configuration |
+| ccssco usable nodes | 5,828 / 5,832 (4 failures) | **5,832 / 5,832 (0 failures)** | multi-start also recovered the 4 `FixInternals` non-convergences |
 | reference noise floor, butane | 0.005 | **< 1e-07** | multi-start rebuild |
 | reference noise floor, butanol | 0.472 | **8.1e-08** | multi-start rebuild |
 | mirror-symmetry violation, butanol | 0.797 | **0.0075** | multi-start rebuild |
+| mirror-symmetry violation, ccssco | 1.2745 | **0.1248** (max 4.055) | multi-start rebuild - improved 10x but **NOT clean**; see below |
 | `to_frcmod` unexportable constant, butane shared | 6.1416 | **3.6797** | summed per parameter *set* instead of per *instance* |
 
 The rebuild improves the floor by **16-31% under every one of the five zeroing
-conventions**, so the headline does not depend on the zeroing question.
+conventions** at d=2, so the headline does not depend on the zeroing question.
+At d=3 index-level and type-level zeroing are **numerically the same**
+(index-minus-type `E_MM` centred RMS **0.0008**, max 0.034, 7 terms either
+way), so Defect B is a d=2 problem only.
+
+### Two d=3 results that weaken the claims
+
+**1. The fitted surface's advantage over default GAFF2 at d=3 is 25% smaller
+than published.** The GAFF2 baseline fell much further than the floor did:
+
+| | old | new |
+|---|---|---|
+| GAFF2 baseline | 3.1982 | 2.6769 |
+| full-grid floor (`shared`) | 1.6217 | 1.5006 |
+| **improvement the method delivers** | **1.5765** | **1.1763** |
+
+So most of what looked like the method's d=3 advantage was the contaminated
+reference making *default GAFF2* look worse than it is.
+
+**2. The d=3 grid is improved but NOT clean, and `n_starts = 4` is the reason.**
+Mirror-symmetry violation falls from 1.2745 to **0.1248 kcal/mol RMS, but with
+a maximum of 4.055** - so individual nodes are still on the wrong branch. This
+is exactly what `reports/conformer_benchmark.md` predicted: `n_starts = 4` is
+validated at d=2 and **explicitly not at d=3** (0.066 mean, 0.347 p95 gap to
+the best branch, best branch at only 78% of targets). The rebuild's own
+`branch_gap` agrees: median 5e-09 but **max 7.08 kcal/mol**.
+
+**So the d=3 noise floor is ~0.12 kcal/mol, not the < 1e-07 of d=1 and d=2** -
+about 8% of the 1.50 floor it is used to measure. Tolerable, and far better
+than the 2.14 it replaces, but **d=3 differences below ~0.12 kcal/mol are not
+resolved**, and the 4-vs-8-start check that would settle how much remains was
+never run (its agent died). Any d=3 number should carry that caveat.
 
 **The reference floor is now the fully consistent `shared` configuration**
 (type-level zeroing + type-level instance list). The justification is
@@ -150,7 +189,7 @@ agreeing atom for atom.
 |---|---|
 | **1. Held-out stopping rule** | **NOT DONE.** The agent died to an auth failure with **zero commits**. The problem it was to solve is re-characterised though: the rule's d=2 behaviour "is decided at the third decimal place and is therefore not robust" - it fires on a clean reference having missed by 0.0003 on the old one - and whether anything fires at d=3 is still unknown. |
 | **2. Shared-model convergence** | **NOT DONE**, same cause. DESIGN 5.2 still stands as the statement of the gap. |
-| **5. ccssco rebuild** | **IN FLIGHT**, driven by the coordinator after the agent died; ~2 h for 5,832 nodes x 4 starts. Four tests correctly red until it promotes. All d=3 numbers in `reports/` remain **superseded but not yet replaced**. |
+| **5. ccssco rebuild** | **DONE**, driven by the coordinator after the agent died. Resumed from the surviving 2,480-point store, 49 min wall / 66,907 CPU-seconds for the remaining 3,352 nodes at 9 workers; promoted; all three grids now `multi-start/rdkit-sequential`, `n_starts=4`, every node usable. The four guards are green. **The 4-vs-8-start residual check at d=3 was NOT run** (agent died), so the d=3 residual is measured but not bounded. |
 | **7. Unseen molecules** | **NOT DONE.** Held off the queue to keep cores free for the rebuild, then blocked by the auth failure. |
 | **8. `sobol` vs `grid-random`, `cv_tol`** | **NOT DONE** on unseen molecules, so **the defaults are unchanged**, which is the documented fallback: `grid-random` and `cv_tol=1e-4` still ship. Agent I's fold study does recommend keeping `n_folds=5`. |
 | **9. MD populations** | **NOT DONE** (scheduled after Parts 1-3). |

@@ -66,6 +66,38 @@
         "table": 216237,
         "geometries": 195643
       }
+    },
+    "ccssco": {
+      "n_requested": 5832,
+      "n_skipped": 2480,
+      "n_computed": 3352,
+      "n_ok": 3352,
+      "n_failed": 0,
+      "failure_reasons": {},
+      "wall_time": 2914.511515855789,
+      "wall_time_total": 2914.515188932419,
+      "molecule": "ccssco",
+      "n_starts": 4,
+      "n_in_store": 5832,
+      "n_ok_in_store": 5832,
+      "n_failed_in_store": 0,
+      "failure_summary": {},
+      "total_point_cpu_seconds": 66907.07706475258,
+      "branch_gap": {
+        "n": 5831,
+        "mean": 0.03280173330842095,
+        "median": 5.005858838558197e-09,
+        "p95": 0.005976407148409635,
+        "max": 7.081783855217509
+      },
+      "exported": {
+        "table": "/Users/pabloarantes/Downloads/ParametrizANI2/work/ground_truth_ms/export/ccssco_grid.npz",
+        "geometries": "/Users/pabloarantes/Downloads/ParametrizANI2/work/ground_truth_ms/export/ccssco_geoms.npz"
+      },
+      "sizes": {
+        "table": 1223592,
+        "geometries": 1828440
+      }
     }
   }
 }

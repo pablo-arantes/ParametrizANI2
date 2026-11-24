@@ -74,9 +74,46 @@ def test_exported_terms_obey_the_amber_conventions(name):
     assert rec["exported_phase_in_range"]
 
 
-def test_the_ccssco_grid_still_carries_its_four_known_failures():
-    """A guard on the benchmark itself, so a silent regeneration is noticed."""
+def test_the_shipped_ccssco_grid_has_no_failed_nodes():
+    """A guard on the benchmark itself, so a silent regeneration is noticed.
+
+    **Re-measured (pre-audit item 5).** This test previously asserted that
+    the ccssco grid carries **four** ``FixInternals`` non-convergences, and
+    it did its job: the multi-start rebuild recovered all four, so the
+    assertion failed and the change was noticed rather than absorbed.
+
+    The old observation is not discarded - it moved to
+    :func:`test_the_superseded_ccssco_grid_still_carries_its_four_failures`
+    below, which keeps the coverage that a failed point is recorded with a
+    reason and excluded from the mask.  Net coverage is higher than before:
+    the rebuilt grid is pinned at zero failures *and* the failure-handling
+    path is still exercised.
+    """
     gt = _grid("ccssco")
+    assert gt.n_points == 5832
+    assert int(np.sum(~gt.mask())) == 0, (
+        "the shipped ccssco grid should have no failed nodes after the "
+        "multi-start rebuild; a non-zero count means it was regenerated "
+        "single-template or the rebuild regressed"
+    )
+    geom = gt.meta.get("geometry", {})
+    assert geom.get("strategy") == "multi-start/rdkit-sequential"
+    assert int(geom.get("n_starts", 0)) >= 4
+
+
+def test_the_superseded_ccssco_grid_still_carries_its_four_failures():
+    """The failure-handling path, preserved on the single-start grid.
+
+    Keeps exactly what the pre-rebuild version of the test above covered:
+    a point that fails its constrained optimization is stored with
+    ``ok=False`` and a reason naming the cause, and is excluded from the
+    usable mask rather than fitted as NaN.
+    """
+    if not os.path.isfile(os.path.join(GRIDS, "singlestart", "ccssco_grid.npz")):
+        pytest.skip("superseded single-start ccssco grid not in this checkout")
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    gt = load_ground_truth("ccssco", variant="singlestart")
     assert gt.n_points == 5832
     assert int(np.sum(~gt.mask())) == 4
     reasons = {str(r) for r, ok in zip(gt.arrays["reason"], gt.mask()) if not ok}

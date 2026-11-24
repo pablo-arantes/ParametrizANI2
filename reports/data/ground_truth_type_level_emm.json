@@ -688,6 +688,97 @@
       "wall_time": 25.134300231933594,
       "grid_strategy": "multi-start/rdkit-sequential",
       "grid_variant": "default"
+    },
+    "ccssco/default": {
+      "molecule": "ccssco",
+      "zeroing": "atom_types",
+      "note": "type-level-zeroed E_MM, computed as an EXTRA alongside the grid's index-level e_mm; see this script's docstring",
+      "driven_quartet_keys": [
+        "c3-c3-ss-ss",
+        "c3-ss-ss-c3",
+        "oh-c3-ss-ss"
+      ],
+      "zero_target_quartet_keys": [
+        "c3-c3-ss-ss",
+        "h1-c3-ss-ss",
+        "h2-c3-ss-ss",
+        "oh-c3-ss-ss",
+        "c3-ss-ss-c3"
+      ],
+      "n_zeroed_terms": 7,
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "instances": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          9,
+          1,
+          2,
+          3
+        ],
+        [
+          10,
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          11
+        ],
+        [
+          2,
+          3,
+          4,
+          12
+        ]
+      ],
+      "instance_keys": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "instance_level": "atom_index",
+      "instance_level_note": "the instance list is the grid's own atom-INDEX list, measured on the type-level-zeroed geometry; the type-level list that MATCHES this zeroing is in topology/<name>_instances.json and is what a fully consistent shared fit needs",
+      "n_instances": 7,
+      "instance_quartets_note": "instance_quartets[j] is the (i,j,k,l) atom-index quartet of column j of angles_instances_mm. Key by this array, not by position in any list you happen to hold.",
+      "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
+      "tolerance_kJ_per_mol_nm": 0.001,
+      "accept_angle_tol_deg": 10.0,
+      "index_minus_type_e_mm": {
+        "n": 5832,
+        "mean": 5.4075417284891565e-06,
+        "median": 3.4190044750914694e-07,
+        "centred_rms": 0.0008135858558132019,
+        "max_abs": 0.03439518507306438
+      },
+      "n_ok": 5832,
+      "n_points": 5832,
+      "wall_time": 31.458739042282104,
+      "grid_strategy": "multi-start/rdkit-sequential",
+      "grid_variant": "default"
     }
   }
 }
