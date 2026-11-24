@@ -64,11 +64,21 @@ or that silently did the wrong thing.
 | 15 | **the fitted model depends on the row order of the training matrix, not just on the set of points.** `fitting._fold_indices` permutes row *positions* with a fixed `random_state`, so which point lands in which CV fold depends on the order | the identical 144 acetanilide points gave full-grid floors of **0.8368** (draw order) and **0.7806** (C order), selecting 27 and 33 columns. Quantified across all five molecules in item 8, where it turns out to qualify two *published* floors (butane's 0.0092 is 0.0146 +- 0.0058 over 10 row permutations, butanol's 0.2158 is 0.2247 +- 0.0054); not "fixed", because positional k-fold is a legitimate design -- but a published floor is reproducible only together with its row order |
 
 Suite effect of the fixes: **743 passed / 1 skipped -> 759 / 2** at the
-blocking-fix commit, then 770 / 2 with the grid guards. The single flip is
+blocking-fix commit, then 770 / 2 with the grid guards, and **829 / 2** after
+merging item 1's work. The single flip is
 `test_build_computer_factory_refuses_without_the_stages`, which skips *itself*
 when "the chemistry stages are available in this checkout" -- its own words.
 No test was weakened, and the path it covered is now covered live by
 `tests/test_cli_stages.py` (17 new tests).
+
+Two test *literals* changed, both forced by the item 8 default change and
+neither weakening its test: `tests/test_cli.py` asserted the CLI's default
+sampling mode is `"grid-random"` and now asserts `"sobol"` (the equality to
+the dataclass default, which is the point of the test, is untouched), and
+`tests/test_driver_heldout.py::test_the_reserve_is_a_fair_sample_of_the_torus`
+built its sampler without naming a mode -- so it silently tested whatever the
+default was -- and now names `grid-random` explicitly, with a new companion
+test measuring that a *systematic* reserve is **not** fair under `sobol`.
 
 ## What the runs produced
 

@@ -348,4 +348,14 @@ including every adverse point with its standard error),
 Tests: `tests/test_item8_defaults.py` -- the shipped defaults are the ones this
 fragment decides, the published floors reproduce, and the premise of the
 `sobol` change (42 of 42 cells, no resolved adverse point) is asserted from the
-recorded study rather than described.
+recorded study rather than described. Suite after both items and the merge
+with item 1: **829 passed, 2 skipped, 0 failed**.
+
+Two test literals moved with the default, neither weakening its test:
+`tests/test_cli.py`'s default-mode assertion (`"grid-random"` -> `"sobol"`,
+the equality to the dataclass untouched) and
+`tests/test_driver_heldout.py::test_the_reserve_is_a_fair_sample_of_the_torus`,
+which built its sampler without naming a mode and so silently tested whatever
+the default was; it now names `grid-random`, and
+`test_a_systematic_reserve_is_not_fair_under_sobol` was added to measure the
+other half.
