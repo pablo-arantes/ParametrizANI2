@@ -403,6 +403,78 @@ molecules are not in the loader's grid registry, so they were not included;
 acetanilide's `shared` fit was separately observed at cond 6.5e4, consistent
 with the table.*
 
+### 3.8b DECISION: shared mode ships with an automatically selected ridge
+
+**The problem.** `shared` mode had the right physics and an unusable force
+field; `nominal` integrated but its parameters are wrong by 1.33 kcal/mol once
+applied to all instances (§3.4). Neither was shippable.
+
+**First hypothesis, tested and wrong.** The obvious culprit was intra-quartet
+symmetry annihilation: for a methyl's three hydrogens at `phi, phi +- 120`,
+`sum_i cos(n(phi + delta_i))` vanishes for every `n` not divisible by 3, so
+those terms carry no energy and their `PK` is arbitrary. That is real - it is
+why `n = 3, 6` on `hc-c3-c3-hc` have `|S_n|/m ~ 0.73` and tiny `PK` while
+`n = 1` has `|S_n|/m = 0.006` and `|PK| = 957` - but it is **not** the main
+driver. Butane's `c3-c3-c3-c3` has `m = 1` and `|S_n| = 1`, i.e. perfectly
+identifiable, and still comes out at `|PK| = 1103.66`. The correlation of
+`|S_n|` with `|PK|` is only **-0.38**.
+
+**The actual cause is inter-quartet, not intra-quartet.** On one central bond
+the n=1 columns of the different quartets are near-parallel, because every
+torsion about a bond is the same dihedral shifted by the substituent angle. On
+butane the three n=1 terms come out at +1104 (`c3-c3-c3-c3`), 1028
+(`c3-c3-c3-hc`) and 957 (`hc-c3-c3-hc`) and nearly cancel. The data cannot
+apportion the barrier between them; least squares picks one arbitrary member of
+a degenerate family, and the one it picks has gradients 1,043x too large.
+
+**Decision: penalise, do not prune.** Among solutions that fit the energies
+equally well, take the **minimum-norm** one. That is the standard and correct
+response to a system that is rank-deficient in practice, the degenerate
+directions carry no signal so it costs almost no accuracy, and it is the only
+member of the family that could transfer to another molecule. A Tikhonov
+penalty on the cosine/sine coefficients - never on the energy offset - applied
+to the column-scaled matrix.
+
+**A fixed penalty cannot be right**: the smallest sufficient value spans three
+decades. So `ridge_auto = True` walks a decade ladder and stops at the first
+value bringing `cancellation_ratio` under `cancellation_warn` - "the least
+regularization that yields a usable force field".
+
+Measured, against the only integrable alternative:
+
+| molecule | GAFF2 | `nominal` (integrates) | **`shared` + auto ridge** | lambda | ratio | `max|PK|` | `shared` raw |
+|---|---|---|---|---|---|---|---|
+| butane | 0.0693 | 0.0171 | **0.0170** | 1e-7 | 9.39 | 10.96 | 0.0092 @ 991x |
+| 1-butanol | 0.7615 | 0.2997 | **0.2677** | 1e-4 | 4.94 | 4.14 | 0.2158 @ 1043x |
+| ccssco | 2.6769 | 1.7546 | **1.6886** | 1e-3 | 3.23 | 6.20 | 1.5006 @ 18x |
+
+So it **dominates `nominal` on two of three molecules and ties on the third**,
+is integrable on all three, and keeps the instance semantics that make the
+parameters correct for every torsion the frcmod touches. The accuracy price
+against the unusable fit is 0.001 / 0.052 / 0.188 kcal/mol.
+
+**Two deliberate separations.**
+
+1. **Rank and conditioning are properties of the data, never of the penalty.**
+   They are measured on the *unaugmented* system. This was a real bug while
+   implementing: taking `rank` from the augmented solve silently stopped the
+   "rank deficient" and "fewer points than parameters" warnings from firing,
+   hiding an aliased basis behind the regulariser. A test now pins it.
+2. **A floor is a benchmark quantity, not a force field.** The published
+   full-grid floors are measured with the penalty **off** (a floor regularised
+   toward zero is not a floor); production defaults it **on**. The two numbers
+   answer different questions and are reported separately
+   (`gtfit.FLOOR_SETTINGS_OVERRIDES`).
+
+**Honest limits.** Calibrated on three molecules. butane lands at ratio 9.39
+against a threshold of 10 - a thin margin on one of three, and this project has
+already been bitten twice by knife-edge thresholds; a user wanting more room
+should lower `cancellation_warn`, which costs ~0.005 kcal/mol. And this is a
+*detector plus a mitigation*, not a proof: the exported force field has **not**
+been re-tested in MD, because that agent was stopped. Until it is, "integrable"
+means "the cancellation diagnostic is satisfied", not "dynamics was observed to
+be stable".
+
 ### 3.9 The sampling grid step decides which periodicities are identifiable
 
 A Phase 1 finding that was not on anyone's list. Identifiability is set by the

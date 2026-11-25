@@ -166,3 +166,132 @@ def test_the_reference_butanol_shared_fit_is_flagged_not_integrable():
     assert any("NOT INTEGRABLE" in m for m in res.warnings)
     # formally full rank, which is why nothing caught this before
     assert not res.rank_deficient
+
+
+# ---------------------------------------------------- the automatic penalty
+
+
+def test_ridge_must_not_suppress_rank_or_underdetermination_diagnostics():
+    """A ridge makes any matrix full rank. The diagnostics must not notice.
+
+    This is a regression guard for a bug introduced while adding the penalty:
+    ``rank`` and the singular values were read off the *augmented* solve, so
+    turning the ridge on silently stopped the "rank deficient" and "fewer
+    points than parameters" warnings from firing. Rank and conditioning are
+    properties of the **data**; only the coefficients may depend on the
+    penalty.
+    """
+    rng = np.random.default_rng(0)
+    # 4 points, 6 columns, and column 5 is an exact copy of column 1
+    A = rng.normal(size=(4, 6))
+    A[:, 5] = A[:, 1]
+    y = rng.normal(size=4)
+
+    plain = fitting.solve_lls(A, y, quiet=True)
+    ridged = fitting.solve_lls(A, y, ridge=1e-3, quiet=True)
+
+    assert plain.rank == ridged.rank, "the penalty changed the reported rank"
+    assert plain.rank_deficient and ridged.rank_deficient
+    assert any("rank deficient" in m for m in ridged.messages)
+    assert any("fewer points" in m for m in ridged.messages)
+    # and it really did change the answer
+    assert not np.allclose(plain.coeffs, ridged.coeffs)
+
+
+def test_ridge_leaves_the_energy_offset_unpenalised():
+    """Penalising the constant would bias the fit toward zero mean energy."""
+    n = 40
+    phi = np.linspace(-180, 180, n, endpoint=False)
+    A = np.column_stack([np.ones(n), np.cos(np.radians(phi))])
+    y = 50.0 + 2.0 * np.cos(np.radians(phi))      # large offset, small signal
+    labels = [fitting.CONST_KEY, "q0|cos n=1"]
+    out = fitting.solve_lls(A, y, labels=labels, ridge=1.0, quiet=True)
+    # the constant survives intact; only the cosine is shrunk
+    assert out.coeffs[0] == pytest.approx(50.0, abs=1e-6)
+    assert abs(out.coeffs[1]) < 2.0
+
+
+@pytest.mark.needs_openmm
+def test_ridge_auto_makes_the_butanol_shared_export_integrable():
+    """The resolution of the shared-accurate / nominal-integrable dilemma.
+
+    Measured: the unregularized fit is 0.2158 kcal/mol with a 1,043x
+    cancellation ratio and is not integrable; ``ridge_auto`` selects 1e-4 and
+    gives 0.2677 with a ratio of 4.94 -- which also beats the integrable
+    alternative, ``nominal`` at 0.2997, while keeping the ``shared``
+    semantics that make the parameters correct for every instance.
+    """
+    pytest.importorskip("openmm")
+    try:
+        from benchmarks.ground_truth.loader import load_ground_truth
+        from benchmarks.validation import gtfit
+        from benchmarks.validation.systems import cached_only
+    except Exception:  # pragma: no cover
+        pytest.skip("validation harness unavailable")
+
+    sysinfo = cached_only("butanol")
+    if sysinfo is None:
+        pytest.skip("no cached butanol topology")
+    try:
+        gt = load_ground_truth("butanol", zeroing="type", with_geometries=True)
+    except FileNotFoundError:
+        pytest.skip("butanol ground-truth grid not in this checkout")
+
+    s = FitSettings(design_mode="shared", angle_source="mm", ridge_auto=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        res, rmse = gtfit.consistent_full_grid_fit(gt, sysinfo, settings=s)
+
+    assert res.ridge_used > 0.0, "the penalty should have been escalated"
+    assert res.cancellation_ratio <= s.cancellation_warn, res.cancellation_ratio
+    assert res.max_abs_pk < 50.0, res.max_abs_pk
+    assert not any("NOT INTEGRABLE" in m for m in res.warnings)
+    # the accuracy price is real but small, and still far better than GAFF2
+    assert rmse < 0.32, rmse
+    assert rmse < 0.7615, "must still beat default GAFF2"
+    assert any("selected automatically" in m for m in res.warnings)
+
+
+@pytest.mark.needs_openmm
+def test_ridge_auto_picks_the_smallest_sufficient_penalty():
+    """Least regularization that works: over-penalising costs accuracy.
+
+    The required value spans three decades across molecules (1e-7 butane,
+    1e-4 1-butanol, 1e-3 CH3CH2SSCH2OH), which is why a fixed default cannot
+    be right.
+    """
+    pytest.importorskip("openmm")
+    try:
+        from benchmarks.ground_truth.loader import load_ground_truth
+        from benchmarks.validation import gtfit
+        from benchmarks.validation.systems import cached_only
+    except Exception:  # pragma: no cover
+        pytest.skip("validation harness unavailable")
+
+    sysinfo = cached_only("butanol")
+    if sysinfo is None:
+        pytest.skip("no cached butanol topology")
+    try:
+        gt = load_ground_truth("butanol", zeroing="type", with_geometries=True)
+    except FileNotFoundError:
+        pytest.skip("butanol ground-truth grid not in this checkout")
+
+    s = FitSettings(design_mode="shared", angle_source="mm", ridge_auto=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        res, _ = gtfit.consistent_full_grid_fit(gt, sysinfo, settings=s)
+        # one rung down must NOT be enough, or the search overshot
+        ladder = list(s.ridge_ladder)
+        below = [x for x in ladder if x < res.ridge_used]
+        if below:
+            weaker = FitSettings(
+                design_mode="shared", angle_source="mm",
+                ridge_auto=False, ridge=below[-1],
+            )
+            res2, _ = gtfit.consistent_full_grid_fit(
+                gt, sysinfo, settings=weaker, ridge_auto=False,
+                ridge=below[-1],
+            )
+            assert res2.cancellation_ratio > s.cancellation_warn, (
+                "a weaker penalty already sufficed, so the search overshot"
+            )

@@ -118,6 +118,38 @@ def angle_blocks(
     return {k: np.column_stack(v) for k, v in blocks2.items()}
 
 
+#: The published full-grid "floor" is a **benchmark** quantity: the best energy
+#: fit the basis can achieve on every node.  It is deliberately measured
+#: WITHOUT the automatic ridge penalty that the production path applies, for
+#: two reasons.  First, a floor regularized toward zero is no longer a floor.
+#: Second, the distinction is the whole point of the finding: the unregularized
+#: shared fit reaches 0.2158 kcal/mol on 1-butanol and its exported force field
+#: destroys the molecule in 20 fs, so "best achievable energy fit" and "force
+#: field you can run" are different objects and should be reported separately.
+#: Production (``fitting.fit`` / ``FitSettings.ridge_auto``) defaults the
+#: penalty ON; this harness defaults it OFF.
+FLOOR_SETTINGS_OVERRIDES = {"ridge_auto": False, "ridge": 0.0}
+
+
+def _floor_settings(settings, overrides):
+    """Settings for a floor measurement: caller's, with the ridge disabled.
+
+    Explicit ``settings`` are respected untouched; the floor defaults apply
+    only when the caller passed none.
+    """
+    from parametrizani2.types import FitSettings as _FS
+    from dataclasses import replace as _replace
+
+    if settings is not None:
+        return settings, dict(overrides)
+    base = _FS()
+    merged = dict(FLOOR_SETTINGS_OVERRIDES)
+    merged.update({k: v for k, v in overrides.items() if k in base.__dataclass_fields__})
+    return _replace(base, **merged), {
+        k: v for k, v in overrides.items() if k not in base.__dataclass_fields__
+    }
+
+
 def fit_grid(
     gt,
     points: Sequence,
@@ -173,6 +205,7 @@ def full_grid_fit(
     :func:`instances_on_zeroed_type_bonds` for why that is a specification
     question rather than a choice between numbers.
     """
+    settings, overrides = _floor_settings(settings, overrides)
     res = fit_grid(gt, gt.as_points(), settings, design_mode, angle_source,
                    **overrides)
     rmse = gt.rmse_against_reference(
@@ -217,8 +250,18 @@ def consistent_full_grid_fit(
 
     from dataclasses import replace
 
+    # A floor is a benchmark quantity, so the production ridge is off by
+    # default here (FLOOR_SETTINGS_OVERRIDES).  But only when the caller
+    # expressed no preference: explicit ``settings`` are respected, otherwise
+    # there would be no way to measure a regularized fit through this helper.
+    floor_kw = (
+        {k: v for k, v in FLOOR_SETTINGS_OVERRIDES.items() if k not in overrides}
+        if settings is None
+        else {}
+    )
     base = settings or FitSettings()
-    base = replace(base, design_mode="shared", angle_source="mm", **overrides)
+    base = replace(base, design_mode="shared", angle_source="mm",
+                   **floor_kw, **overrides)
     res = fit(build_fit_data(points, specs_from_grid(gt), instances, base), base)
     model = np.asarray(gt.e_mm, dtype=float) + amber_correction(
         res.parameter_sets, blocks

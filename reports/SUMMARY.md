@@ -63,13 +63,28 @@ carries `sum_abs_pk`, `max_abs_pk`, `correction_range` and
 INTEGRABLE"**. The thresholds are calibrated on three molecules; 11 tests pin
 them, including a regression guard against `cond_warn` drifting back up.
 
-**What this means for the claims below.** Every RMSE in this document is an
-**energy-surface** result. They stand as such — and the population comparison
-in §1a is genuine and favourable — but **the project does not currently ship a
-`shared` force field that can be used for dynamics**, and `nominal` (which is
-integrable) is the mode whose parameters §3 showed to be wrong by 1.33 kcal/mol
-when applied to all instances. That tension is unresolved and is the single
-most important open problem.
+**RESOLVED (2026-11-25): `shared` mode now ships with an automatically
+selected ridge penalty.** Among solutions that fit the energies equally well,
+take the minimum-norm one — the degenerate directions carry no signal, so this
+costs almost no accuracy and is the only member of the family that could
+transfer. The penalty escalates up a decade ladder until the cancellation ratio
+is under threshold, because the smallest sufficient value spans three decades
+across molecules. Result, against the only integrable alternative:
+
+| molecule | GAFF2 | `nominal` | **`shared` + auto ridge** | lambda | ratio |
+|---|---|---|---|---|---|
+| butane | 0.0693 | 0.0171 | **0.0170** | 1e-7 | 9.39 |
+| 1-butanol | 0.7615 | 0.2997 | **0.2677** | 1e-4 | 4.94 |
+| ccssco | 2.6769 | 1.7546 | **1.6886** | 1e-3 | 3.23 |
+
+It **dominates `nominal` on two of three molecules and ties on the third**
+while keeping the instance semantics that make the parameters correct for every
+torsion the frcmod touches, so the tension is resolved rather than traded. Full
+rationale, including the hypothesis that was wrong, in DESIGN 3.8b.
+
+**Not yet confirmed in MD**, because that agent was stopped: "integrable" here
+means the cancellation diagnostic is satisfied, not that stable dynamics was
+observed. That re-test is the first thing to run.
 
 ### 1a. The physics question is nonetheless answered, and favourably
 

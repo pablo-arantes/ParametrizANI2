@@ -65,6 +65,7 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 
 from .basis import (
+    CONST_KEY,
     GAFF_PERIODICITIES,
     V1_MULTIPLICITIES,
     V1_PHASE_OFFSETS,
@@ -157,6 +158,7 @@ def solve_lls(
     cond_warn: float = 1e3,
     on_rank_deficient: str = "warn",
     col_zero_tol: float = 1e-12,
+    ridge: float = 0.0,
     quiet: bool = False,
     context: str = "",
 ) -> SolveResult:
@@ -241,9 +243,51 @@ def solve_lls(
     if zero_cols.size:
         As[:, zero_cols] = 0.0
 
-    sol, _res, rank, sv = np.linalg.lstsq(As, yw, rcond=rcond)
-    coeffs = sol / safe
+    # --- optional ridge on the cosine/sine columns (never the constant) ---
+    #
+    # On a shared central bond every torsion is the same dihedral shifted by
+    # the substituent angle, so the quartets' columns at a given periodicity
+    # are near-parallel.  Least squares is then free to reproduce the surface
+    # with large cancelling amplitudes -- on 1-butanol, max|PK| = 1,632.96 for
+    # a 6.8 kcal/mol correction -- which fits the energies and destroys the
+    # gradients.  The degenerate directions carry no signal, so penalising
+    # them costs almost no accuracy and picks the **minimum-norm** member of
+    # a family the data cannot distinguish.  That is the defensible choice
+    # among equally good fits, and it is the only one that transfers.
+    #
+    # Columns are already scaled to unit norm, so one lambda is comparable
+    # across them.  The constant column is the energy offset and must stay
+    # free, or the fit is biased toward zero mean energy.
+    As_solve, yw_solve = As, yw
+    if ridge and ridge > 0.0:
+        pen = np.ones(n_cols)
+        if labels is not None:
+            for j, name in enumerate(labels):
+                if CONST_KEY in str(name) or str(name).strip().lower() == "const":
+                    pen[j] = 0.0
+        pen[zero_cols] = 0.0
+        rows = np.flatnonzero(pen > 0)
+        if rows.size:
+            aug = np.zeros((rows.size, n_cols))
+            aug[np.arange(rows.size), rows] = math.sqrt(float(ridge))
+            As_solve = np.vstack([As, aug])
+            yw_solve = np.concatenate([yw, np.zeros(rows.size)])
+
+    # Rank and conditioning are properties of the DATA, not of the penalty.
+    # They must always be measured on the unaugmented system: a ridge term
+    # makes any matrix full rank, so taking them from the augmented solve
+    # would silently suppress the "rank deficient" and "fewer points than
+    # parameters" diagnostics -- hiding an aliased basis or an
+    # underdetermined fit behind the regularizer.  Measured, before this was
+    # separated: both of those warnings stopped firing.
+    sol_plain, _res, rank, sv = np.linalg.lstsq(As, yw, rcond=rcond)
     rank = int(rank)
+
+    if As_solve is As:
+        coeffs = sol_plain / safe
+    else:
+        sol_ridge, _r2, _rk2, _sv2 = np.linalg.lstsq(As_solve, yw_solve, rcond=rcond)
+        coeffs = sol_ridge / safe
 
     cond = float("inf")
     if sv.size and sv[-1] > 0:
@@ -1544,16 +1588,98 @@ def fit(
     basis = _build_basis(term_sets, settings)
     A = basis.design_matrix(prepared.angles)
     y = prepared.delta
-    sol = solve_lls(
-        A,
-        y,
-        prepared.weights,
-        rcond=settings.rcond,
-        labels=basis.labels,
-        cond_warn=settings.cond_warn,
-        on_rank_deficient=settings.on_rank_deficient,
-        context="final fit",
-    )
+
+    def _solve(lam: float, quiet: bool = False) -> SolveResult:
+        return solve_lls(
+            A,
+            y,
+            prepared.weights,
+            rcond=settings.rcond,
+            labels=basis.labels,
+            cond_warn=settings.cond_warn,
+            ridge=lam,
+            on_rank_deficient=settings.on_rank_deficient,
+            quiet=quiet,
+            context="final fit",
+        )
+
+    def _sets(coeffs: np.ndarray) -> Dict[str, ParameterSet]:
+        """Exported parameter sets for a coefficient vector (probe only)."""
+        out: Dict[str, ParameterSet] = {}
+        for key in term_sets:
+            cos_c: Dict[int, float] = {}
+            sin_c: Dict[int, float] = {}
+            for j in basis.indices_for(key):
+                col = basis.columns[j]
+                if col.kind == "cos":
+                    cos_c[col.periodicity] = float(coeffs[j])
+                elif col.kind == "sin":
+                    sin_c[col.periodicity] = float(coeffs[j])
+            out[key] = ParameterSet(
+                quartet_key=key,
+                atom_types=prepared.atom_types.get(key),
+                terms=amber_terms_from_coefficients(
+                    cos_c, sin_c, pk_tol=settings.export_pk_tol,
+                    idivf=settings.idivf,
+                ),
+                cos_coeffs=cos_c,
+                sin_coeffs=sin_c,
+            )
+        return out
+
+    # NOT quiet: this is the real solve, and its rank / conditioning /
+    # too-few-points diagnostics are about the data and must reach the user
+    # whether or not a penalty is later selected.  Only the escalation trials
+    # below are silenced, to avoid narrating the search.
+    sol = _solve(settings.ridge, quiet=False)
+    ridge_used = float(settings.ridge)
+    ridge_note = ""
+
+    # --- escalate the penalty only as far as integrability requires --------
+    #
+    # The exported amplitudes, not the residual, decide whether a force field
+    # can be used.  So the rule is: keep the least regularization that brings
+    # the cancellation ratio under its threshold.  A fixed lambda cannot work
+    # -- the value needed is 1e-6 / 1e-4 / 1e-3 on butane / 1-butanol /
+    # CH3CH2SSCH2OH -- and over-regularizing costs accuracy for nothing.
+    if settings.ridge_auto and settings.design_mode == "shared":
+        probe = _cancellation_diagnostics(
+            _sets(sol.coeffs), A @ sol.coeffs, settings,
+            quiet=True,
+        )
+        if probe["cancellation_ratio"] > settings.cancellation_warn:
+            start = probe["cancellation_ratio"]
+            for lam in settings.ridge_ladder:
+                if lam <= ridge_used:
+                    continue
+                trial = _solve(lam, quiet=True)
+                tp = _cancellation_diagnostics(
+                    _sets(trial.coeffs),
+                    A @ trial.coeffs, settings, quiet=True,
+                )
+                if tp["cancellation_ratio"] <= settings.cancellation_warn:
+                    sol, ridge_used = trial, float(lam)
+                    ridge_note = (
+                        f"ridge={lam:g} was selected automatically: the "
+                        f"unregularized shared fit had a cancellation ratio of "
+                        f"{start:.0f} (not integrable) and this is the smallest "
+                        f"penalty on the ladder bringing it to "
+                        f"{tp['cancellation_ratio']:.2f}. The degenerate "
+                        "directions of a shared design matrix carry no signal, "
+                        "so this selects the minimum-norm member of a family "
+                        "the data cannot distinguish - the only member that "
+                        "transfers. Set ridge_auto=False to disable"
+                    )
+                    break
+            else:
+                ridge_note = (
+                    f"ridge_auto could not make this fit integrable: the "
+                    f"cancellation ratio is {start:.0f} and no penalty on "
+                    f"ridge_ladder brought it under "
+                    f"{settings.cancellation_warn:g}"
+                )
+        if ridge_note:
+            logger.info("%s", ridge_note)
 
     corr = A @ sol.coeffs
     resid = y - corr
@@ -1600,6 +1726,8 @@ def fit(
         messages.append(msg)
         logger.warning("%s", msg)
         warnings.warn(msg, RuntimeWarning, stacklevel=2)
+    if ridge_note:
+        messages.append(ridge_note)
     cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
     messages.extend(cancel["messages"])
 
@@ -1639,6 +1767,7 @@ def fit(
         max_abs_pk=cancel["max_abs_pk"],
         correction_range=cancel["correction_range"],
         cancellation_ratio=cancel["cancellation_ratio"],
+        ridge_used=ridge_used,
     )
 
 
@@ -1646,6 +1775,8 @@ def _cancellation_diagnostics(
     parameter_sets: Mapping[str, ParameterSet],
     corr: np.ndarray,
     settings: FitSettings,
+    *,
+    quiet: bool = False,
 ) -> Dict[str, Any]:
     """How much of the exported series is cancellation rather than signal.
 
@@ -1698,8 +1829,9 @@ def _cancellation_diagnostics(
             "are near-collinear on a central bond"
         )
         messages.append(msg)
-        logger.warning("%s", msg)
-        warnings.warn(msg, RuntimeWarning, stacklevel=2)
+        if not quiet:
+            logger.warning("%s", msg)
+            warnings.warn(msg, RuntimeWarning, stacklevel=2)
     elif pks and math.isfinite(ratio) and ratio > settings.cancellation_warn:
         msg = (
             f"the exported torsion series shows {ratio:.1f}x cancellation "
@@ -1710,7 +1842,8 @@ def _cancellation_diagnostics(
             "force field for dynamics"
         )
         messages.append(msg)
-        logger.warning("%s", msg)
+        if not quiet:
+            logger.warning("%s", msg)
 
     return {
         "sum_abs_pk": sum_abs,

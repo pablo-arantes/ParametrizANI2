@@ -56,7 +56,7 @@ def _case(name, geoms=True):
     return gt, sysinfo
 
 
-def _shared_fitter(gt, sysinfo, cv_tol=None):
+def _shared_fitter(gt, sysinfo, cv_tol=None, ridge_auto=False):
     """The driver-side shared fitter.
 
     ``cv_tol=None`` keeps ``FitSettings``'s shipped default, which is what
@@ -65,6 +65,13 @@ def _shared_fitter(gt, sysinfo, cv_tol=None):
     against them has to be made there: ``cv_tol`` changes which terms the
     greedy search keeps, and on ccssco the difference between ``1e-4`` and
     ``0.01`` is worth 0.04 kcal/mol of full-grid RMSE.
+
+    ``ridge_auto=False`` by default here **on purpose**.  Production defaults
+    the automatic ridge penalty ON, because an unregularized ``shared`` export
+    is not integrable; the benchmark floors are measured with it OFF, because a
+    floor regularized toward zero is not a floor.  Comparing the driver with
+    ``gtfit`` therefore has to disable it on both sides, or the comparison
+    measures the penalty rather than the agreement of the two code paths.
     """
     from dataclasses import replace
 
@@ -74,7 +81,10 @@ def _shared_fitter(gt, sysinfo, cv_tol=None):
 
     instances = gtfit.instances_on_zeroed_type_bonds(gt, sysinfo)
     specs = gtfit.specs_from_grid(gt)
-    base = replace(FitSettings(), design_mode="shared", angle_source="mm")
+    base = replace(
+        FitSettings(), design_mode="shared", angle_source="mm",
+        ridge_auto=bool(ridge_auto),
+    )
     if cv_tol is not None:
         base = replace(base, cv_tol=float(cv_tol))
     fitter = ProductionFitter(

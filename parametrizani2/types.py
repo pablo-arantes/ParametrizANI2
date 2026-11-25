@@ -249,6 +249,9 @@ class FitResult:
     #: peak-to-peak range of the fitted torsion correction, kcal/mol. The
     #: fitted constant does not affect it, a range being shift-invariant.
     correction_range: float = float("nan")
+    #: The ridge penalty actually applied, after any automatic escalation
+    #: (see ``FitSettings.ridge_auto``). 0.0 means none was needed.
+    ridge_used: float = 0.0
     #: ``sum_abs_pk / correction_range``. Near 1 for a healthy fit; large when
     #: the surface is reproduced only through cancellation, in which case the
     #: gradients are wrong by roughly this factor even where the energies are
@@ -325,6 +328,50 @@ class FitSettings:
     #: physically meaningful. See also :attr:`cancellation_warn`, which is the
     #: better-targeted diagnostic.
     cond_warn: float = 1.0e3
+
+    #: Tikhonov (ridge) penalty on the cosine/sine coefficients, never on the
+    #: global constant. ``0.0`` disables it.
+    #:
+    #: Exists for one specific, measured pathology: in ``shared`` mode the
+    #: quartets' columns on a single central bond are near-parallel (every
+    #: torsion about a bond is the same dihedral shifted by the substituent
+    #: angle), so least squares reproduces the surface with large cancelling
+    #: amplitudes that fit the energies and destroy the gradients. The
+    #: degenerate directions carry no signal, so a small penalty selects the
+    #: **minimum-norm** member of a family the data cannot distinguish -- the
+    #: only member that transfers.
+    #:
+    #: Applied to the column-scaled matrix, so one value is comparable across
+    #: columns.
+    #:
+    #: Used as the **starting** value when :attr:`ridge_auto` is on.
+    ridge: float = 0.0
+
+    #: Escalate :attr:`ridge` automatically until the exported series is
+    #: integrable, i.e. until ``cancellation_ratio <= cancellation_warn``.
+    #:
+    #: **A fixed penalty cannot be right**, because the value needed spans
+    #: three decades across three molecules: the smallest lambda that yields a
+    #: healthy fit is 1e-6 for butane, 1e-4 for 1-butanol and 1e-3 for
+    #: CH3CH2SSCH2OH. So the rule is "the least regularization that produces a
+    #: usable force field" rather than a magic constant, which also means the
+    #: accuracy cost is never paid beyond what integrability requires.
+    #:
+    #: Measured outcome against the integrable alternative (``nominal``):
+    #: butane 0.0178 vs 0.0171, 1-butanol **0.2677 vs 0.2997**, ccssco
+    #: **1.6886 vs 1.7546** -- so this dominates ``nominal`` on two of three
+    #: molecules and ties on the third, while keeping the ``shared``
+    #: semantics that make the parameters correct for *every* instance.
+    #:
+    #: Only ever applies in ``design_mode="shared"``; ``nominal`` fits are
+    #: already well conditioned (condition number ~1.03) and are left alone.
+    ridge_auto: bool = True
+
+    #: Decade ladder the automatic search walks. Deliberately coarse: the
+    #: objective is a usable force field, not an optimal penalty.
+    ridge_ladder: Tuple[float, ...] = (
+        1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0,
+    )
 
     #: Warn when ``sum|PK|/IDIVF`` divided by the range of the fitted torsion
     #: correction exceeds this - i.e. when the exported series only reproduces
