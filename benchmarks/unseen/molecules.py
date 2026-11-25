@@ -35,6 +35,18 @@ node-for-node and the mirror-symmetry guard of
 ``tests/test_ground_truth_quality.py`` -- the cheapest detector of a bad
 relaxed scan, and the one that needs no reference recomputation -- applies to
 both grids.
+
+**acetanilide24** (pre-audit item 9c), ``d = 2``, 24 deg
+    A third entry, and the same molecule as ``acetanilide`` in every field
+    but ``step_deg``.  Item 7 recommended rebuilding at 24 deg -- the
+    coarsest step that aliases none of the ``gaff`` basis -- and did not do
+    it; item 9b then found acetanilide to be the one molecule of four whose
+    exported force field is thermally unfaithful in MD.  This grid is that
+    rebuild.  It is a separate entry rather than a change to the first so
+    that every published 30 deg number stays reproducible and the pair is a
+    controlled experiment: the two runs produced bit-identical GAFF2
+    topologies (same atom order, ``max |dq| = 0``, identical frcmod), so the
+    grid step is the only difference between them.
 """
 
 from __future__ import annotations
