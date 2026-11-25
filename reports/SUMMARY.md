@@ -2,7 +2,7 @@
 
 **Status: pre-audit revision, 2026-11-24.** This supersedes the Phase 3
 version. Several claims in that version were withdrawn or rewritten; the full
-old -> new accounting is `CHANGES_PRE_AUDIT.md`. Suite: **864 passed, 2
+old -> new accounting is `CHANGES_PRE_AUDIT.md`. Suite: **874 passed, 2
 skipped, 0 failed**.
 
 **Direction of travel, stated first: the pre-audit work made this project's
@@ -47,11 +47,21 @@ The mechanism, measured in four steps:
    force. A 1,043x amplification applied to a coordinate the fit never
    constrained.
 
-**Why nothing caught it.** `FitSettings.cond_warn` is `1.0e8`; the failure mode
-sits at `5.29e4`, three orders of magnitude below the threshold. The physically
-meaningful diagnostic is not the condition number but the **cancellation
-ratio** `sum|PK| / range(correction)`, which is 1,043x here and 0.6x for a
-healthy fit. Neither is currently checked or exported.
+**Why nothing caught it — now fixed.** `FitSettings.cond_warn` *was* `1.0e8`
+while the failure mode sits at `5.29e4`: three orders of magnitude too loose to
+fire on the case it existed for. And the physically meaningful diagnostic is
+not the condition number at all but the **cancellation ratio**
+`sum|PK| / range(correction)` — 1,043x here against 0.5-0.7 for a healthy fit —
+which was neither checked nor exported.
+
+Both are now in place (DESIGN 3.8a): `cond_warn = 1.0e3`,
+`cancellation_warn = 10.0`, `cancellation_severe = 100.0`, and `FitResult`
+carries `sum_abs_pk`, `max_abs_pk`, `correction_range` and
+`cancellation_ratio`. Verified to fire on exactly the right cases — all three
+`nominal` fits clean, ccssco `shared` warned at 18.2x, butane and 1-butanol
+`shared` escalated to an explicit **"assume this force field is NOT
+INTEGRABLE"**. The thresholds are calibrated on three molecules; 11 tests pin
+them, including a regression guard against `cond_warn` drifting back up.
 
 **What this means for the claims below.** Every RMSE in this document is an
 **energy-surface** result. They stand as such — and the population comparison

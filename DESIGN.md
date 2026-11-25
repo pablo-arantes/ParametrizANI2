@@ -350,6 +350,59 @@ ms for `d = 1 / 2 / 3`, so the better search is free.
 restores the run-sequence behaviour in one argument and is still what the
 `basis="v1"` regression path uses.
 
+### 3.8a Exported-amplitude health: the cancellation ratio
+
+A least-squares fit to **energies** never constrains the **gradient**. When the
+design matrix is near-collinear, the solver is free to reproduce the surface
+with large, nearly-cancelling amplitudes: the energies stay right at the fitted
+points and the forces do not. This is invisible in every RMSE, in the rank, and
+in a rank-deficiency warning - because such a fit is typically **formally full
+rank**.
+
+`shared` mode is near-collinear for a **geometric** reason: on a central bond
+every torsion is the same dihedral shifted by the substituent angle, a multiple
+of ~120 deg in the tetrahedral limit, and two hydrogens at `phi +- 120` sum to
+`-cos(phi)` - exactly anti-proportional to a one-instance `+cos(phi)` column.
+On 1-butanol's C3-C4 bond the nine torsions hold those offsets to 1.17-3.85 deg
+sd.
+
+Measured, all five fits on the three grid molecules:
+
+| molecule | mode | cond | `sum|PK|` | `max|PK|` | corr. range | **ratio** |
+|---|---|---|---|---|---|---|
+| butane | `nominal` | 1.015 | 1.70 | 1.50 | 3.13 | **0.5** |
+| butane | `shared` | 9.17e5 | 3114.86 | 1103.66 | 3.66 | **991** |
+| 1-butanol | `nominal` | 1.034 | 4.45 | 1.51 | 6.80 | **0.7** |
+| 1-butanol | `shared` | 5.29e4 | 7123.86 | 1632.96 | 7.10 | **1043** |
+| ccssco | `nominal` | 1.059 | 11.24 | 2.58 | 15.04 | **0.7** |
+| ccssco | `shared` | 1.76e2 | 291.74 | 75.46 | 15.99 | **18.2** |
+
+The 1-butanol `shared` fit is the project's reference configuration. It reaches
+0.2158 kcal/mol against ANI-2x, survives export at 0.2381 - and its force field
+destroys the molecule within 20 fs of dynamics at both 300 K and 1 K.
+
+**Two thresholds, both set from that table:**
+
+* **`cond_warn = 1.0e3`** (was `1.0e8`, which was three orders of magnitude
+  too loose to fire on the case it existed for). 1e3 is where a 0.1%
+  perturbation of the data moves coefficients by 100%.
+* **`cancellation_warn = 10.0`** and **`cancellation_severe = 100.0`** on
+  `sum|PK|/IDIVF` divided by the range of the correction those terms produce.
+  This is the better-targeted diagnostic because it speaks to the **exported
+  `PK` values** rather than to the design matrix. 10.0 leaves a 14x margin over
+  the healthiest fits (0.7) while catching the mildest `shared` case (18.2);
+  above 100 the warning states plainly that the force field should be assumed
+  **not integrable**.
+
+`FitResult` now carries `sum_abs_pk`, `max_abs_pk`, `correction_range` and
+`cancellation_ratio`, so callers and tests assert on numbers rather than on
+warning text. **Check `cancellation_ratio` before running dynamics.**
+
+*Limitation: the thresholds are calibrated on three molecules. The two unseen
+molecules are not in the loader's grid registry, so they were not included;
+acetanilide's `shared` fit was separately observed at cond 6.5e4, consistent
+with the table.*
+
 ### 3.9 The sampling grid step decides which periodicities are identifiable
 
 A Phase 1 finding that was not on anyone's list. Identifiability is set by the

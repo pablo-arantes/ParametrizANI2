@@ -241,6 +241,20 @@ class FitResult:
         default_factory=list
     )
 
+    # ---- exported-amplitude health (see FitSettings.cancellation_warn) ----
+    #: ``sum |PK| / IDIVF`` over every exported term, kcal/mol.
+    sum_abs_pk: float = float("nan")
+    #: the largest single ``|PK| / IDIVF``, kcal/mol.
+    max_abs_pk: float = float("nan")
+    #: peak-to-peak range of the fitted torsion correction, kcal/mol. The
+    #: fitted constant does not affect it, a range being shift-invariant.
+    correction_range: float = float("nan")
+    #: ``sum_abs_pk / correction_range``. Near 1 for a healthy fit; large when
+    #: the surface is reproduced only through cancellation, in which case the
+    #: gradients are wrong by roughly this factor even where the energies are
+    #: right. **This is the number to check before running dynamics.**
+    cancellation_ratio: float = float("nan")
+
     def correction(self, angles_by_quartet: Dict[str, np.ndarray]) -> np.ndarray:
         """Total torsion correction (no constant) for given angles.
 
@@ -291,9 +305,51 @@ class FitSettings:
     #: Never None: the NumPy default depends on the matrix shape and the
     #: machine epsilon, which makes rank decisions irreproducible.
     rcond: float = 1e-10
-    #: condition number (of the column-scaled matrix) above which a warning
-    #: is emitted even though the matrix is formally full rank
-    cond_warn: float = 1.0e8
+    #: Condition number (of the column-scaled matrix) above which a warning is
+    #: emitted even though the matrix is formally full rank.
+    #:
+    #: **Was 1.0e8 until 2026-11-25, which was three orders of magnitude too
+    #: loose to catch the failure it exists for.** A ``shared`` fit is
+    #: near-collinear for a geometric reason - on a central bond every torsion
+    #: is the same dihedral shifted by roughly a multiple of 120 deg, and two
+    #: hydrogens at ``phi +- 120`` sum to ``-cos(phi)``, anti-proportional to a
+    #: one-instance ``+cos(phi)`` column. Measured condition numbers:
+    #: ``nominal`` 1.015 / 1.034 / 1.059 and ``shared`` 1.76e2 / 5.29e4 /
+    #: 9.17e5 for butane / 1-butanol / CH3CH2SSCH2OH. The 1-butanol ``shared``
+    #: fit, which the project treats as its reference, sat at 5.29e4 - formally
+    #: full rank, so nothing warned - and its exported force field destroys the
+    #: molecule within 20 fs of dynamics.
+    #:
+    #: 1.0e3 is the level at which a 0.1% perturbation of the data moves the
+    #: coefficients by 100%, i.e. where the exported amplitudes stop being
+    #: physically meaningful. See also :attr:`cancellation_warn`, which is the
+    #: better-targeted diagnostic.
+    cond_warn: float = 1.0e3
+
+    #: Warn when ``sum|PK|/IDIVF`` divided by the range of the fitted torsion
+    #: correction exceeds this - i.e. when the exported series only reproduces
+    #: the surface through large cancelling amplitudes.
+    #:
+    #: This is the **physically meaningful** diagnostic, and the one that
+    #: actually separates a usable force field from an unusable one, because it
+    #: speaks directly to the exported ``PK`` values rather than to the design
+    #: matrix. A fit whose amplitudes are comparable to the energy they produce
+    #: has a ratio near 1; one that relies on cancellation has a large ratio,
+    #: and its *gradients* are wrong by roughly that factor even where its
+    #: *energies* are right - because least squares on energies never
+    #: constrained the gradient.
+    #:
+    #: Measured: ``nominal`` **0.5 / 0.7 / 0.7** against ``shared``
+    #: **850.7 / 1003.2 / 18.2** (butane / 1-butanol / CH3CH2SSCH2OH). 10.0
+    #: leaves a 14x margin over the healthiest fits while catching all three
+    #: ``shared`` cases, including CH3CH2SSCH2OH's comparatively mild 18.2.
+    cancellation_warn: float = 10.0
+
+    #: Above this ratio the exported force field should be assumed **not
+    #: integrable**: the warning says so explicitly rather than describing a
+    #: conditioning concern. 1-butanol's reference ``shared`` fit is 1003.2 and
+    #: blows up in 20 fs at both 300 K and 1 K; butane's is 850.7.
+    cancellation_severe: float = 100.0
     #: "warn" (default) or "raise" when the design matrix is rank deficient
     on_rank_deficient: str = "warn"
 

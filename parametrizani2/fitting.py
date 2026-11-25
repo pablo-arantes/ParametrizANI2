@@ -154,7 +154,7 @@ def solve_lls(
     *,
     rcond: float = 1e-10,
     labels: Optional[Sequence[str]] = None,
-    cond_warn: float = 1e8,
+    cond_warn: float = 1e3,
     on_rank_deficient: str = "warn",
     col_zero_tol: float = 1e-12,
     quiet: bool = False,
@@ -1600,6 +1600,9 @@ def fit(
         messages.append(msg)
         logger.warning("%s", msg)
         warnings.warn(msg, RuntimeWarning, stacklevel=2)
+    cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+    messages.extend(cancel["messages"])
+
     rmse_cv = sel_score if settings.model_selection != "fixed" else None
     if rmse_cv is not None and not math.isfinite(rmse_cv):
         messages.append(
@@ -1632,7 +1635,90 @@ def fit(
         instances_per_set={
             k: int(block.shape[1]) for k, block in prepared.angles.items()
         },
+        sum_abs_pk=cancel["sum_abs_pk"],
+        max_abs_pk=cancel["max_abs_pk"],
+        correction_range=cancel["correction_range"],
+        cancellation_ratio=cancel["cancellation_ratio"],
     )
+
+
+def _cancellation_diagnostics(
+    parameter_sets: Mapping[str, ParameterSet],
+    corr: np.ndarray,
+    settings: FitSettings,
+) -> Dict[str, Any]:
+    """How much of the exported series is cancellation rather than signal.
+
+    A least-squares fit to *energies* never constrains the *gradient*.  When
+    the design matrix is near-collinear the solver is free to reproduce the
+    surface with large, nearly-cancelling amplitudes: the energies stay right
+    at the fitted points and the forces do not.  The symptom is cheap to
+    measure and is not visible in any RMSE, in the rank, or - crucially - in
+    a rank-deficiency warning, because such a fit is usually **formally full
+    rank**.
+
+    The ratio is ``sum|PK|/IDIVF`` over the exported terms divided by the
+    peak-to-peak range of the correction those terms produce.  Near 1 means
+    the amplitudes are commensurate with the energy they generate; 1,000
+    means three orders of magnitude of cancellation, and gradients wrong by
+    about that factor.
+
+    Returns the three raw numbers plus any warning messages, so a caller can
+    assert on the numbers rather than on the text.
+    """
+    pks: List[float] = []
+    for ps in parameter_sets.values():
+        for term in ps.terms:
+            idivf = max(1, int(getattr(term, "idivf", 1) or 1))
+            pks.append(abs(float(term.pk)) / idivf)
+
+    sum_abs = float(np.sum(pks)) if pks else 0.0
+    max_abs = float(np.max(pks)) if pks else 0.0
+
+    finite = np.asarray(corr, dtype=float)
+    finite = finite[np.isfinite(finite)]
+    rng = float(finite.max() - finite.min()) if finite.size else float("nan")
+
+    if not math.isfinite(rng) or rng <= 1e-12:
+        ratio = float("inf") if sum_abs > 1e-12 else 0.0
+    else:
+        ratio = sum_abs / rng
+
+    messages: List[str] = []
+    if pks and math.isfinite(ratio) and ratio > settings.cancellation_severe:
+        msg = (
+            f"the exported torsion series relies on {ratio:.0f}x cancellation "
+            f"(sum|PK|/IDIVF = {sum_abs:.2f} kcal/mol, max|PK| = {max_abs:.2f}, "
+            f"for a correction whose range is only {rng:.2f}). "
+            "ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force "
+            "field is NOT INTEGRABLE and do not run dynamics with it. A fit "
+            "like this reproduced 1-butanol's surface to 0.2158 kcal/mol and "
+            "destroyed the molecule within 20 fs at both 300 K and 1 K. The "
+            "usual cause is design_mode='shared', whose instance-sum columns "
+            "are near-collinear on a central bond"
+        )
+        messages.append(msg)
+        logger.warning("%s", msg)
+        warnings.warn(msg, RuntimeWarning, stacklevel=2)
+    elif pks and math.isfinite(ratio) and ratio > settings.cancellation_warn:
+        msg = (
+            f"the exported torsion series shows {ratio:.1f}x cancellation "
+            f"(sum|PK|/IDIVF = {sum_abs:.2f} kcal/mol for a correction range "
+            f"of {rng:.2f}), above cancellation_warn="
+            f"{settings.cancellation_warn:g}. The energies may be accurate "
+            "while the gradients are not; check forces before using this "
+            "force field for dynamics"
+        )
+        messages.append(msg)
+        logger.warning("%s", msg)
+
+    return {
+        "sum_abs_pk": sum_abs,
+        "max_abs_pk": max_abs,
+        "correction_range": rng,
+        "cancellation_ratio": ratio,
+        "messages": messages,
+    }
 
 
 def fit_surface(

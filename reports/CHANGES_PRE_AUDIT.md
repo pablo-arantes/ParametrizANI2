@@ -7,7 +7,7 @@ project's claims smaller, not larger, in almost every case.**
 
 Branch `pre-audit-fixes`. Env `parametrizani2` (a clone of
 `parametrizani_package`, verified to reproduce the suite identically - see
-`ENV.md`). Suite: **782 passed, 1 skipped, 0 failed** after the ccssco rebuild
+`ENV.md`). Suite: **874 passed, 2 skipped, 0 failed** after the ccssco rebuild
 promoted (it was 737 passed / 4 failed, the 4 being the new ground-truth guards
 correctly reporting that the d = 3 grid had not yet been rebuilt). No test was
 weakened, skipped or deleted at any point.
@@ -171,7 +171,8 @@ consequence.
 | 7 | Periodic de-dup bucket key was not periodic (`+180-1e-7` vs `-180`) | two points where there should be one | fixed |
 | 8 | Exported `PHASE` could render `360.0000`, and `+0`/`-0` depended on numbering | shipped file not reproducible | fixed |
 | 9 | `verify_frcmod_round_trip` reported a false failure on an exact round trip | - | fixed |
-| 10 | `zero_wildcards=False` leaks through `tleap`'s file-order merge | **1.100 kcal/mol** on 26 of 27 `c3-c3` terms | **not fixed**; warned and pinned |
+| 10 | **`cond_warn` was 1.0e8, three orders of magnitude too loose to fire on the ill-conditioning it exists for**, and no diagnostic existed for the symptom that actually matters — the exported amplitudes | the reference 1-butanol `shared` fit sits at cond **5.29e4** with `sum|PK|` **7,123.86** and `max|PK|` **1,632.96** for a 7.10 kcal/mol correction range: **1,043x cancellation**, formally full rank, no warning | **fixed**: `cond_warn = 1.0e3`, new `cancellation_warn = 10.0` / `cancellation_severe = 100.0`, four new `FitResult` fields, 11 tests (DESIGN 3.8a) |
+| 11 | `zero_wildcards=False` leaks through `tleap`'s file-order merge | **1.100 kcal/mol** on 26 of 27 `c3-c3` terms | **not fixed**; warned and pinned |
 
 Invariants that **held** unchanged: reversed dihedral `a-b-c-d` vs `d-c-b-a` end
 to end; `shared` summation over a methyl's three instances, through `tleap`, to
