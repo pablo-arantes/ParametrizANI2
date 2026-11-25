@@ -118,11 +118,27 @@ NOISE_FLOORS: Dict[str, Dict[str, Any]] = {
                   "the fit is reference-limited",
         "do_not_resolve_below_kcal": 0.5,
     },
+    # item 9c: the same molecule at the coarsest ALIAS-FREE step.  The step is
+    # fixed and the alias is gone, but the branch defect is **worse**, not
+    # better: 1.0049 kcal/mol mirror RMS from 5 of 225 nodes against 0.4805
+    # from 2 of 144, worst excess 9.756 against 3.121 kcal/mol.  So the two
+    # grids do not have a common resolution limit and the aliasing and the
+    # branch error stay confounded in any comparison between them.
+    "acetanilide24": {
+        "reference_noise_kcal": 1.0049,
+        "source": "its grid also FAILS the mirror-symmetry guard, and by more "
+                  "than the 30 deg one: 1.0049 RMS (limit 0.178, max 9.756) "
+                  "from 5 of 225 nodes. Dropping those 5 moves the ridge-off "
+                  "shared floor from 0.8484 to 0.5362, so unlike the 30 deg "
+                  "grid this one IS substantially reference-limited",
+        "do_not_resolve_below_kcal": 1.0,
+    },
 }
 
 __all__ = [
     "node_forces",
     "alias_audit",
+    "amplitude_content",
     "run_molecule",
     "main",
     "LEGS",
@@ -245,6 +261,55 @@ def alias_audit(frcmod: str, step_deg: float = 30.0) -> Dict[str, Any]:
             "reported RMSE and everything in the forces MD integrates. "
             "No aliased term in the basis means the step costs nothing here."
         ),
+    }
+
+
+def amplitude_content(
+    frcmod: str, periodicities: Sequence[int] = (6,)
+) -> Dict[str, Any]:
+    """Every exported term at the given periodicities, aliased or not.
+
+    :func:`alias_audit` reports only what the grid *step* aliases, which is
+    the right question for "what can this grid not see".  It is the wrong
+    question for "what did changing the step do to the model": at 24 deg no
+    periodicity of the ``gaff`` basis is aliased, so ``alias_audit`` returns
+    an empty list and the ``n = 6`` amplitudes -- the ones that were 10-16
+    kcal/mol apiece on the 30 deg export -- would go unreported.
+
+    Added for item 9c, and additive: nothing reads it unless it asks.
+    """
+    from parametrizani2.topology import read_frcmod
+
+    want = {int(n) for n in periodicities}
+    rows: List[Dict[str, Any]] = []
+    for key, ps in sorted(read_frcmod(frcmod).items()):
+        for term in ps.terms:
+            n = int(term.periodicity)
+            if n not in want:
+                continue
+            pk = float(term.pk) / max(1, int(term.idivf))
+            phase = float(term.phase)
+            rows.append(
+                {
+                    "quartet_key": key,
+                    "periodicity": n,
+                    "pk_over_idivf": pk,
+                    "phase_deg": phase,
+                    "sin_amplitude": abs(pk * np.sin(np.radians(phase))),
+                    "torque_amplitude_kcal_per_rad": n * pk,
+                }
+            )
+    return {
+        "frcmod": os.path.relpath(frcmod, REPO),
+        "periodicities": sorted(want),
+        "n_terms": len(rows),
+        "terms": rows,
+        "sum_abs_pk": float(sum(r["pk_over_idivf"] for r in rows)),
+        "max_abs_pk": float(max((r["pk_over_idivf"] for r in rows), default=0.0)),
+        "sum_sin_amplitude": float(sum(r["sin_amplitude"] for r in rows)),
+        "note": "PK/IDIVF and PHASE of every exported term at these "
+                "periodicities, whatever the grid step. torque_amplitude is "
+                "n*PK/IDIVF, the largest |dE/dphi| the term can exert.",
     }
 
 
@@ -459,6 +524,13 @@ def run_molecule(
             for leg in legs
             if leg != "gaff2"
         },
+        # the n=6 content whatever the step, so that a 30 deg export and an
+        # alias-free one can be compared term by term (item 9c)
+        "n6_content": {
+            leg: amplitude_content(ffs[leg].frcmod, (6,))
+            for leg in legs
+            if leg != "gaff2"
+        },
     }
 
     with warnings.catch_warnings():
@@ -482,6 +554,8 @@ def run_molecule(
                 f"{sustained_K:g} K, dt = 1 fs, for the legs that survived the "
                 "whole ladder"
             ),
+            "temperature_K": float(sustained_K),
+            "production_ps": float(sustained_ps),
             "legs_run": survivors,
             "legs_skipped": [leg for leg in legs if leg not in survivors],
             "results": {
@@ -544,6 +618,7 @@ def _verdict(res: Dict[str, Any], legs: Sequence[str]) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
     gaff = res["sustained"]["results"].get("gaff2") or {}
     gaff_mean = gaff.get("mean_temperature_K")
+    target = float(res["sustained"].get("temperature_K") or SUSTAINED_K)
     for leg in legs:
         rows = res["ladder"]["legs"][leg]["ladder"]
         sust = res["sustained"]["results"].get(leg)
@@ -570,6 +645,24 @@ def _verdict(res: Dict[str, Any], legs: Sequence[str]) -> Dict[str, Any]:
             "sustained_mean_K": None if sust is None else sust["mean_temperature_K"],
             "sustained_max_K": None if sust is None else sust["max_temperature_K"],
             "sustained_mean_over_gaff2": ratio,
+            # The same reading against the thermostat's own target.  Both are
+            # reported because they can in principle disagree: the GAFF2 leg
+            # is the empirical "what a sane force field does from this start
+            # geometry" and the target is what the integrator was asked for.
+            # On every molecule measured so far they agree (the GAFF2 leg sits
+            # within 6% of its target), so the 15%-of-target criterion and the
+            # 15%-of-GAFF2 one give the same verdict.
+            "sustained_mean_over_target": (
+                None if sust is None
+                else float(sust["mean_temperature_K"]) / target
+            ),
+            "thermostat_faithful_vs_target": (
+                None if sust is None else bool(
+                    abs(float(sust["mean_temperature_K"]) / target - 1.0)
+                    <= THERMOSTAT_BAND
+                )
+            ),
+            "sustained_target_K": target,
             "integrable": bool(
                 all(r["ok"] for r in rows)
                 and res["minimization"]["legs"][leg]["intact"]
@@ -642,12 +735,20 @@ def _print(res: Dict[str, Any]) -> None:
             print(f"    {r['temperature_K']:.0f} K: ok={r['ok']} "
                   f"mean {r['mean_temperature_K']:.4g} max "
                   f"{r['max_temperature_K']:.4g}")
-    print("\n  thermostat fidelity (sustained mean / GAFF2 sustained mean):")
+    for leg, aud in (res.get("n6_content") or {}).items():
+        print(f"  n=6 content in {leg}: {aud['n_terms']} term(s), sum PK "
+              f"{aud['sum_abs_pk']:.3f}, max PK {aud['max_abs_pk']:.3f}, "
+              f"sum PK|sin(PHASE)| {aud['sum_sin_amplitude']:.4f} kcal/mol")
+    print("\n  thermostat fidelity (sustained mean / GAFF2 sustained mean, "
+          "and / target):")
     for leg, v in res["verdict"].items():
         r = v["sustained_mean_over_gaff2"]
+        t = v.get("sustained_mean_over_target")
         print(f"    {leg:14s} integrable={v['integrable']}  "
               f"ratio={'n/a' if r is None else format(r, '.3f')}  "
-              f"faithful={v['thermostat_faithful']}")
+              f"faithful={v['thermostat_faithful']}  "
+              f"vs target={'n/a' if t is None else format(t, '.3f')}  "
+              f"faithful_vs_target={v.get('thermostat_faithful_vs_target')}")
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

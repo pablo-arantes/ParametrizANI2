@@ -276,25 +276,48 @@ def mirror_pairs(name: str, root: str = UNSEEN_DIR, tol: float = 0.05
         keep[worse] = False
         free = alias_free_subset(MOLECULES[name].step_deg)
         for label, periodicities in (("gaff", None), ("alias_free", free)):
-            fs = FitSettings(design_mode="shared", angle_source="mm")
-            if periodicities:
+            # Two variants, because they answer different questions and the
+            # pair is the only honest comparison:
+            #
+            # ``""``        FitSettings() as this function has always built
+            #               them, i.e. with the **production** ridge
+            #               (``ridge_auto=True`` is the package default).
+            # ``_unridged`` ``gtfit.FLOOR_SETTINGS_OVERRIDES``, the settings
+            #               ``floors()`` measures with -- the penalty off,
+            #               because a floor regularised toward zero is not a
+            #               floor.
+            #
+            # Only the second is comparable with
+            # ``floors[label]["shared_consistent"]["rmse"]``, which is what a
+            # "does dropping the defective nodes move the floor?" sensitivity
+            # has to be compared against.  The first is kept because every
+            # recorded ``floor_without_defective_*`` number in
+            # ``reports/data/`` was produced by it.
+            for suffix, extra in (
+                ("", {}),
+                ("_unridged", dict(gtfit.FLOOR_SETTINGS_OVERRIDES)),
+            ):
                 from dataclasses import replace
 
-                fs = replace(fs, periodicities=tuple(periodicities))
-            kept_points = [p for i, p in enumerate(points) if keep[i]]
-            res = fit(build_fit_data(kept_points, gtfit.specs_from_grid(gt),
-                                     instances, fs), fs)
-            model = np.asarray(gt.e_mm, float) + amber_correction(
-                res.parameter_sets, blocks
-            )
-            ref = np.asarray(gt.arrays["e_ref"], float)
-            a, b = ref[keep], model[keep]
-            good = np.isfinite(a) & np.isfinite(b)
-            da = a[good] - np.mean(a[good])
-            db = b[good] - np.mean(b[good])
-            out[f"floor_without_defective_{label}"] = float(
-                np.sqrt(np.mean((da - db) ** 2))
-            )
+                fs = FitSettings(design_mode="shared", angle_source="mm")
+                if periodicities:
+                    fs = replace(fs, periodicities=tuple(periodicities))
+                if extra:
+                    fs = replace(fs, **extra)
+                kept_points = [p for i, p in enumerate(points) if keep[i]]
+                res = fit(build_fit_data(kept_points, gtfit.specs_from_grid(gt),
+                                         instances, fs), fs)
+                model = np.asarray(gt.e_mm, float) + amber_correction(
+                    res.parameter_sets, blocks
+                )
+                ref = np.asarray(gt.arrays["e_ref"], float)
+                a, b = ref[keep], model[keep]
+                good = np.isfinite(a) & np.isfinite(b)
+                da = a[good] - np.mean(a[good])
+                db = b[good] - np.mean(b[good])
+                out[f"floor_without_defective_{label}{suffix}"] = float(
+                    np.sqrt(np.mean((da - db) ** 2))
+                )
     return out
 
 
@@ -500,9 +523,11 @@ def text_report(res: Dict[str, Any]) -> str:
             f"{mp['max_pair_diff']:.3f}"
         )
         for key in ("floor_without_defective_gaff",
-                    "floor_without_defective_alias_free"):
+                    "floor_without_defective_gaff_unridged",
+                    "floor_without_defective_alias_free",
+                    "floor_without_defective_alias_free_unridged"):
             if key in mp:
-                lines.append(f"    {key:<36s} {mp[key]:.4f}")
+                lines.append(f"    {key:<44s} {mp[key]:.4f}")
     ac = res.get("alias_cost") or {}
     if ac:
         lines.append(
