@@ -37,7 +37,14 @@ if REPO not in sys.path:
 
 DATA_DIR = os.path.join(REPO, "reports", "data")
 
-__all__ = ["bonds_of", "minimization_probe", "temperature_ladder", "main"]
+__all__ = [
+    "bonds_of",
+    "minimization_probe",
+    "ladder_settings",
+    "temperature_ladder",
+    "sustained_replica",
+    "main",
+]
 
 
 def bonds_of(sysinfo) -> List[tuple]:
@@ -135,6 +142,26 @@ def minimization_probe(
 LADDER_CAP_K = 6000.0
 
 
+def ladder_settings(temperature_K: float, production_ps: float):
+    """The one place the ladder's MD protocol is defined.
+
+    Factored out of :func:`temperature_ladder` (behaviour unchanged) so that a
+    *sustained* run can be made from bit-identical settings instead of a
+    re-typed copy of them.  The seed is :class:`MDSettings`' default and the
+    replica index is 0 in both, so a sustained run at a target the ladder also
+    visited reproduces the ladder's first ``production_ps`` exactly.
+    """
+    from benchmarks.md_populations import engine
+
+    return engine.MDSettings(
+        temperature_K=float(temperature_K),
+        production_ps=float(production_ps),
+        equilibration_ps=0.5,
+        sample_interval_fs=20.0,
+        abort_temperature_factor=LADDER_CAP_K / float(temperature_K),
+    )
+
+
 def temperature_ladder(
     legs: Sequence[str], ffs, sysinfo, positions,
     temperatures: Sequence[float] = (1.0, 10.0, 30.0, 100.0, 200.0, 300.0),
@@ -159,11 +186,7 @@ def temperature_ladder(
         )
         rows = []
         for T in temperatures:
-            st = engine.MDSettings(
-                temperature_K=float(T), production_ps=production_ps,
-                equilibration_ps=0.5, sample_interval_fs=20.0,
-                abort_temperature_factor=LADDER_CAP_K / float(T),
-            )
+            st = ladder_settings(T, production_ps)
             traj = engine.run_replica(
                 calc, sysinfo.numbers, positions, sysinfo.dihedrals, st,
                 potential=leg, replica=0,
@@ -190,6 +213,69 @@ def temperature_ladder(
             ),
         }
     return out
+
+
+def sustained_replica(
+    leg: str, ffs, sysinfo, positions, *,
+    temperature_K: float = 300.0, production_ps: float = 10.0,
+) -> Dict[str, Any]:
+    """One long Langevin replica, reported like a ladder row plus the angles.
+
+    Same settings as :func:`temperature_ladder` (through
+    :func:`ladder_settings`), same seed, same replica index, so the mean and
+    maximum kinetic temperature are directly comparable with a ladder row --
+    this is how the 1-butanol sustained numbers were produced.  The driven
+    torsion trace comes back as well, because the only extra question a long
+    run answers is whether the torsions moved at all.
+    """
+    from benchmarks.md_populations import engine
+
+    calc, _ = engine.make_potential(
+        leg, prmtop=ffs[leg].prmtop if leg in ffs else None
+    )
+    st = ladder_settings(temperature_K, production_ps)
+    traj = engine.run_replica(
+        calc, sysinfo.numbers, positions, sysinfo.dihedrals, st,
+        potential=leg, replica=0,
+    )
+    from benchmarks.md_populations.analyze import count_transitions
+
+    labels = [str(x) for x in sysinfo.labels]
+    angles = np.asarray(traj.angles, dtype=float)
+    return {
+        "leg": leg,
+        "temperature_K": float(temperature_K),
+        "production_ps": float(production_ps),
+        "settings": st.as_dict(),
+        "ok": bool(traj.ok),
+        "reason": traj.reason,
+        "n_frames": int(angles.shape[0]),
+        "mean_temperature_K": traj.diagnostics["mean_temperature_K"],
+        "max_temperature_K": (
+            float(np.max(traj.temperature)) if traj.temperature.size
+            else float("nan")
+        ),
+        "mean_potential_energy_kcal": (
+            float(np.mean(traj.potential_energy))
+            if traj.potential_energy.size else float("nan")
+        ),
+        "torsions": {
+            labels[k] if k < len(labels) else f"phi{k}": {
+                "min_deg": float(np.min(angles[:, k])),
+                "max_deg": float(np.max(angles[:, k])),
+                "std_deg": float(np.std(angles[:, k])),
+                **count_transitions(angles[:, k]),
+            }
+            for k in range(angles.shape[1] if angles.ndim == 2 else 0)
+        },
+        "transitions_note": (
+            "count_transitions uses the three-fold anti/gauche C-C well "
+            "template of analyze.py, so for a two-fold amide torsion the "
+            "counts are a 'did it leave its basin' indicator rather than a "
+            "well population. Stability, not populations, is what this probe "
+            "is for."
+        ),
+    }
 
 
 def main(argv: Optional[List[str]] = None) -> int:

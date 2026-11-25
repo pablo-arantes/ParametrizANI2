@@ -96,7 +96,11 @@ __all__ = [
     "ExportedForceField",
     "build_force_fields",
     "reference_fit",
+    "ridged_fit",
     "nominal_fit",
+    "md_grid",
+    "md_system",
+    "unseen_names",
     "LEG_DESCRIPTIONS",
 ]
 
@@ -131,18 +135,91 @@ class ExportedForceField:
 # ==========================================================================
 
 
-def _load(name: str):
-    from benchmarks.ground_truth.loader import load_ground_truth
-    from benchmarks.validation.systems import cached_only
+def unseen_names() -> tuple:
+    """The pre-audit item 7 molecules, i.e. the ones **not** in ``loader.available()``.
 
-    gt = load_ground_truth(name, zeroing="type", with_geometries=True)
-    sysinfo = cached_only(name)
-    if sysinfo is None:
-        raise RuntimeError(
-            f"no cached GAFF2 topology for {name!r}; build it with "
-            f"`python benchmarks/ground_truth/ship_topology.py --molecule {name}`"
+    Empty if the item 7 tree is absent, so a partial checkout degrades to the
+    three development molecules instead of raising on import.
+    """
+    try:
+        from benchmarks.unseen.molecules import MOLECULES
+    except Exception:  # noqa: BLE001 - pragma: no cover
+        return ()
+    return tuple(sorted(MOLECULES))
+
+
+def _development_names() -> tuple:
+    """``butane``/``butanol``/``ccssco``: the grids ``loader.available()`` scans."""
+    try:
+        from benchmarks.ground_truth.generate import GRIDS
+    except Exception:  # noqa: BLE001 - pragma: no cover
+        return ()
+    return tuple(sorted(GRIDS))
+
+
+def md_grid(name: str):
+    """The **type-level** ground-truth grid of either family, with geometries.
+
+    The item 7 grids live in ``benchmarks/ground_truth/unseen/`` on purpose
+    (see ``benchmarks/unseen/molecules.py``: the quality guards are
+    parametrized over ``loader.available()``, which scans only the top level,
+    and one of them demands a superseded single-start twin that these grids
+    have no reason to have).  ``load_ground_truth`` therefore needs the
+    explicit ``root=`` for them and must not get one for the shipped three.
+    """
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    if name in unseen_names() and name not in _development_names():
+        from benchmarks.unseen.molecules import UNSEEN_DIR
+
+        return load_ground_truth(
+            name, root=UNSEEN_DIR, zeroing="type", with_geometries=True
         )
-    return gt, sysinfo
+    return load_ground_truth(name, zeroing="type", with_geometries=True)
+
+
+def md_system(name: str):
+    """The GAFF2 :class:`ValidationSystem` the grid's ``E_MM`` was computed on.
+
+    Two sources, because there are two families of molecule and neither
+    loader can serve the other:
+
+    * the three development molecules come from
+      ``benchmarks.validation.systems.cached_only``, which keys off
+      ``generate.GRIDS`` and reads the committed ``topology.json`` fixture;
+    * the item 7 molecules come from
+      ``benchmarks.unseen.export_grid.unseen_system``, which was written for
+      exactly this reason and falls back to the committed
+      ``benchmarks/ground_truth/topology/<name>.{prmtop,mol2,frcmod}`` when
+      the (gitignored) ``fit`` run tree is absent.
+
+    ``cached_only`` is deliberately left alone: it is the function the
+    validation suite parametrizes over ``available_systems()`` with, and
+    teaching it a second, differently-shaped registry would change what those
+    tests cover.  This dispatcher is additive instead.
+    """
+    if name in _development_names():
+        from benchmarks.validation.systems import cached_only
+
+        sysinfo = cached_only(name)
+        if sysinfo is None:
+            raise RuntimeError(
+                f"no cached GAFF2 topology for {name!r}; build it with "
+                f"`python benchmarks/ground_truth/ship_topology.py "
+                f"--molecule {name}`"
+            )
+        return sysinfo
+    if name in unseen_names():
+        from benchmarks.unseen.export_grid import unseen_system
+
+        return unseen_system(name)
+    raise KeyError(
+        f"unknown molecule {name!r}; have {sorted(_development_names() + unseen_names())}"
+    )
+
+
+def _load(name: str):
+    return md_grid(name), md_system(name)
 
 
 def reference_fit(name: str = "butanol"):
@@ -205,6 +282,15 @@ def _fit_summary(res) -> Dict[str, Any]:
         "n_terms": int(sum(len(ps.terms) for ps in res.parameter_sets.values())),
         "sum_abs_pk": float(sum(pks)),
         "max_abs_pk": float(max(pks)) if pks else 0.0,
+        # the exported-amplitude health block (FitResult, item "cancellation
+        # ratio"). ``max_abs_pk`` above is max |PK| over the terms; these are
+        # the fitter's own per-instance |PK|/IDIVF versions, and
+        # ``cancellation_ratio`` is the number to read before dynamics.
+        "sum_abs_pk_per_instance": float(res.sum_abs_pk),
+        "max_abs_pk_per_instance": float(res.max_abs_pk),
+        "correction_range": float(res.correction_range),
+        "cancellation_ratio": float(res.cancellation_ratio),
+        "ridge_used": float(res.ridge_used),
         "warnings": list(res.warnings),
         "parameter_sets": {
             key: [
