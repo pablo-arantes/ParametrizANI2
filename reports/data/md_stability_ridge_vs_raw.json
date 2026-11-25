@@ -1,0 +1,134 @@
+{
+ "minimization": {
+  "what": "L-BFGS from a stored relaxed grid geometry; fmax in eV/A. 'intact' means every bond stayed within 25% of its starting length, i.e. the result is still the same molecule.",
+  "n_bonds": 14,
+  "fmax_eV_per_A": 0.05,
+  "max_steps": 500,
+  "legs": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.2497425586084392,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": false,
+    "error": "",
+    "n_steps": 500,
+    "energy_drop_kcal": 12480.033624228992,
+    "final_max_force_kcal_per_A": 2243.0524401643297,
+    "max_bond_ratio": 1.187589453569714,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 8,
+    "energy_drop_kcal": 0.9508284236850812,
+    "final_max_force_kcal_per_A": 0.6399548737385824,
+    "max_bond_ratio": 1.0014057605579585,
+    "intact": true
+   }
+  }
+ },
+ "ladder": {
+  "what": "the production Langevin protocol (dt = 1 fs, gamma = 1 ps^-1, fixcm=False) at a ladder of targets; failure is the SAME absolute cap at every target, 6000 K, so the criterion does not get stricter as the target falls",
+  "cap_K": 6000.0,
+  "production_ps": 0.5,
+  "legs": {
+   "gaff2": {
+    "ladder": [
+     {
+      "temperature_K": 1.0,
+      "ok": true,
+      "reason": "",
+      "n_frames": 26,
+      "mean_temperature_K": 1.0704003238351745,
+      "max_temperature_K": 1.3676395270054051
+     },
+     {
+      "temperature_K": 100.0,
+      "ok": true,
+      "reason": "",
+      "n_frames": 26,
+      "mean_temperature_K": 107.6617398786295,
+      "max_temperature_K": 141.07316562135907
+     },
+     {
+      "temperature_K": 300.0,
+      "ok": true,
+      "reason": "",
+      "n_frames": 26,
+      "mean_temperature_K": 320.0841471179273,
+      "max_temperature_K": 419.72594835380147
+     }
+    ],
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "ladder": [
+     {
+      "temperature_K": 1.0,
+      "ok": false,
+      "reason": "kinetic temperature 3.93e+12 K exceeds 6000x the target (1 K): this potential cannot be integrated at the agreed timestep",
+      "n_frames": 1,
+      "mean_temperature_K": 3929998759477.567,
+      "max_temperature_K": 3929998759477.567
+     },
+     {
+      "temperature_K": 100.0,
+      "ok": false,
+      "reason": "kinetic temperature 6.36e+09 K exceeds 60x the target (100 K): this potential cannot be integrated at the agreed timestep",
+      "n_frames": 1,
+      "mean_temperature_K": 6356061031.614077,
+      "max_temperature_K": 6356061031.614077
+     },
+     {
+      "temperature_K": 300.0,
+      "ok": false,
+      "reason": "kinetic temperature 3.2e+08 K exceeds 20x the target (300 K): this potential cannot be integrated at the agreed timestep",
+      "n_frames": 1,
+      "mean_temperature_K": 320408716.8593426,
+      "max_temperature_K": 320408716.8593426
+     }
+    ],
+    "highest_ok_K": null,
+    "lowest_failed_K": 1.0
+   },
+   "fitted_ridge": {
+    "ladder": [
+     {
+      "temperature_K": 1.0,
+      "ok": true,
+      "reason": "",
+      "n_frames": 26,
+      "mean_temperature_K": 5.899015130722732,
+      "max_temperature_K": 10.147109948780498
+     },
+     {
+      "temperature_K": 100.0,
+      "ok": true,
+      "reason": "",
+      "n_frames": 26,
+      "mean_temperature_K": 113.1557201803632,
+      "max_temperature_K": 153.81507109961038
+     },
+     {
+      "temperature_K": 300.0,
+      "ok": true,
+      "reason": "",
+      "n_frames": 26,
+      "mean_temperature_K": 309.7271345454011,
+      "max_temperature_K": 429.0365889176208
+     }
+    ],
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  }
+ }
+}

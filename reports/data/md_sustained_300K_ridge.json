@@ -1,0 +1,35 @@
+{
+ "what": "the production Langevin protocol (dt = 1 fs, gamma = 1 ps^-1, fixcm=False) at a ladder of targets; failure is the SAME absolute cap at every target, 6000 K, so the criterion does not get stricter as the target falls",
+ "cap_K": 6000.0,
+ "production_ps": 10.0,
+ "legs": {
+  "gaff2": {
+   "ladder": [
+    {
+     "temperature_K": 300.0,
+     "ok": true,
+     "reason": "",
+     "n_frames": 501,
+     "mean_temperature_K": 313.1319401014275,
+     "max_temperature_K": 521.5473060945892
+    }
+   ],
+   "highest_ok_K": 300.0,
+   "lowest_failed_K": null
+  },
+  "fitted_ridge": {
+   "ladder": [
+    {
+     "temperature_K": 300.0,
+     "ok": true,
+     "reason": "",
+     "n_frames": 501,
+     "mean_temperature_K": 306.41191883393674,
+     "max_temperature_K": 487.29573514565493
+    }
+   ],
+   "highest_ok_K": 300.0,
+   "lowest_failed_K": null
+  }
+ }
+}

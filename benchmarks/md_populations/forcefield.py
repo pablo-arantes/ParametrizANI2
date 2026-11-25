@@ -73,6 +73,13 @@ EXPORTED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exporte
 
 #: ``label -> human-readable description``, used by the report
 LEG_DESCRIPTIONS = {
+    "fitted_ridge": (
+        "the shared fit WITH the production automatic ridge penalty "
+        "(FitSettings.ridge_auto), i.e. the force field the package now "
+        "ships. The unregularised shared export reproduces the surface to "
+        "0.2158 kcal/mol and is not integrable; this one trades 0.05 kcal/mol "
+        "of accuracy for amplitudes that are not 1,000x cancelling"
+    ),
     "gaff2": "default GAFF2 (unmodified parmchk2/tleap topology)",
     "fitted": (
         "fitted, reference configuration: consistent `shared` fit "
@@ -148,6 +155,26 @@ def reference_fit(name: str = "butanol"):
 
     gt, sysinfo = _load(name)
     res, rmse = consistent_full_grid_fit(gt, sysinfo)
+    return gt, sysinfo, res, float(rmse)
+
+
+def ridged_fit(name: str = "butanol"):
+    """The ``shared`` fit WITH the production ridge: ``(gt, sysinfo, res, rmse)``.
+
+    ``reference_fit`` deliberately measures the *floor*, i.e. with the penalty
+    off, because a floor regularised toward zero is not a floor.  This is the
+    force field production actually ships (``FitSettings.ridge_auto``), and the
+    one whose stability item 9 could not confirm because the unregularised
+    export is not integrable.
+    """
+    from benchmarks.validation.gtfit import consistent_full_grid_fit
+    from parametrizani2.types import FitSettings
+
+    gt, sysinfo = _load(name)
+    settings = FitSettings(
+        design_mode="shared", angle_source="mm", ridge_auto=True
+    )
+    res, rmse = consistent_full_grid_fit(gt, sysinfo, settings=settings)
     return gt, sysinfo, res, float(rmse)
 
 
@@ -346,6 +373,12 @@ def build_force_fields(
     if "fitted" in wanted:
         out["fitted"] = _export(
             "fitted", gt, sysinfo, shared_res, shared_rmse, "shared", work,
+            check_grid=check_grid,
+        )
+    if "fitted_ridge" in wanted:
+        _, _, rid_res, rid_rmse = ridged_fit(name)
+        out["fitted_ridge"] = _export(
+            "fitted_ridge", gt, sysinfo, rid_res, rid_rmse, "shared", work,
             check_grid=check_grid,
         )
     if "fitted_nominal" in wanted:

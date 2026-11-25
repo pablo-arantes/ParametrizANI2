@@ -82,9 +82,15 @@ while keeping the instance semantics that make the parameters correct for every
 torsion the frcmod touches, so the tension is resolved rather than traded. Full
 rationale, including the hypothesis that was wrong, in DESIGN 3.8b.
 
-**Not yet confirmed in MD**, because that agent was stopped: "integrable" here
-means the cancellation diagnostic is satisfied, not that stable dynamics was
-observed. That re-test is the first thing to run.
+**CONFIRMED IN MD.** Re-run through the same harness that condemned the
+unregularised fit: the raw `shared` export reaches **3.9e12 K at a 1 K target**
+and strains a bond by 19% under plain minimisation, while the ridge-regularised
+export is stable at 1 / 100 / 300 K and holds a sustained 10 ps Langevin run at
+300 K (501 frames) at **mean 306.4 K, max 487.3 K** — against GAFF2's 313.1 /
+521.5 K. So it is marginally *better behaved* than GAFF2 while reproducing the
+ANI-2x surface 2.8x more accurately. One residual: at a 1 K target it runs at
+mean 5.9 K against GAFF2's 1.07 K, so its gradients are slightly rougher.
+MD confirmation is on **1-butanol only**; nothing has been tested at `d = 3`.
 
 ### 1a. The physics question is nonetheless answered, and favourably
 

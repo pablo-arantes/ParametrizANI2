@@ -466,14 +466,36 @@ against the unusable fit is 0.001 / 0.052 / 0.188 kcal/mol.
    answer different questions and are reported separately
    (`gtfit.FLOOR_SETTINGS_OVERRIDES`).
 
-**Honest limits.** Calibrated on three molecules. butane lands at ratio 9.39
-against a threshold of 10 - a thin margin on one of three, and this project has
-already been bitten twice by knife-edge thresholds; a user wanting more room
-should lower `cancellation_warn`, which costs ~0.005 kcal/mol. And this is a
-*detector plus a mitigation*, not a proof: the exported force field has **not**
-been re-tested in MD, because that agent was stopped. Until it is, "integrable"
-means "the cancellation diagnostic is satisfied", not "dynamics was observed to
-be stable".
+**CONFIRMED IN MD (2026-11-25).** The exported force field was re-tested
+through the same harness that condemned the unregularised one, on 1-butanol in
+the gas phase from a stored relaxed grid geometry:
+
+| leg | fit RMSE | bond strain, L-BFGS | 1 K | 100 K | 300 K |
+|---|---|---|---|---|---|
+| GAFF2 | 0.7615 | 1.000 | ok | ok | ok |
+| `shared`, unregularised | 0.2158 | **1.188** | **3.9e12 K** | **6.4e9 K** | **3.2e8 K** |
+| **`shared` + auto ridge** | **0.2677** | **1.0014** | **ok** | **ok** | **ok** |
+
+Sustained run, Langevin 300 K, `dt = 1` fs, 10 ps, 501 frames:
+
+| leg | mean T | max T |
+|---|---|---|
+| GAFF2 | 313.1 K | 521.5 K |
+| **`shared` + auto ridge** | **306.4 K** | **487.3 K** |
+
+So the regularised force field is not merely integrable, it is **marginally
+better behaved than GAFF2** on this molecule, while reproducing the ANI-2x
+surface 2.8x more accurately (0.2677 vs 0.7615). The unregularised fit reaches
+3.9e12 K at a **1 K** target, i.e. it is not a thermostat or timestep problem.
+
+**Honest limits.** Calibrated and confirmed on **one** molecule for MD
+(1-butanol) and three for the diagnostic. butane lands at ratio 9.39 against a
+threshold of 10 - a thin margin on one of three, and this project has already
+been bitten twice by knife-edge thresholds; a user wanting more room should
+lower `cancellation_warn`, which costs ~0.005 kcal/mol. One residual: at a 1 K
+target the ridge leg runs at mean 5.9 K against GAFF2's 1.07 K, so its
+gradients are slightly rougher than GAFF2's even though it is stable. Nothing
+has been tested in MD at `d = 3` or on the unseen molecules.
 
 ### 3.9 The sampling grid step decides which periodicities are identifiable
 

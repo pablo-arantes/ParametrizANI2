@@ -295,3 +295,51 @@ def test_ridge_auto_picks_the_smallest_sufficient_penalty():
             assert res2.cancellation_ratio > s.cancellation_warn, (
                 "a weaker penalty already sufficed, so the search overshot"
             )
+
+
+@pytest.mark.slow
+@pytest.mark.needs_openmm
+@pytest.mark.needs_ml
+def test_the_ridged_butanol_export_is_actually_integrable():
+    """The claim the diagnostic only implies: dynamics really does run.
+
+    Measured through the same harness that condemned the unregularised fit.
+    The raw ``shared`` export reaches 3.9e12 K at a **1 K** target (so it is
+    not a thermostat or timestep problem) and strains a bond by 19% under
+    plain L-BFGS; the ridge-regularised export is stable at 1 / 100 / 300 K
+    and holds 10 ps of Langevin at 300 K with mean 306.4 K against GAFF2's
+    313.1 K.
+    """
+    pytest.importorskip("openmm")
+    pytest.importorskip("torchani")
+    try:
+        from benchmarks.ground_truth.loader import load_ground_truth
+        from benchmarks.md_populations import stability
+        from benchmarks.md_populations.forcefield import build_force_fields
+        from benchmarks.validation.systems import cached_only
+    except Exception:  # pragma: no cover
+        pytest.skip("MD harness unavailable")
+
+    sysinfo = cached_only("butanol")
+    if sysinfo is None:
+        pytest.skip("no cached butanol topology")
+    try:
+        gt = load_ground_truth("butanol", zeroing="type", with_geometries=True)
+    except FileNotFoundError:
+        pytest.skip("butanol ground-truth grid not in this checkout")
+
+    legs = ["fitted_ridge"]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        ffs = build_force_fields("butanol", legs=legs, check_grid=False)
+        pos = gt.geometries["geom_mm"][gt.mask()][0]
+        ladder = stability.temperature_ladder(
+            legs, ffs, sysinfo, pos, temperatures=(1.0, 300.0),
+            production_ps=0.5,
+        )
+
+    entries = ladder["legs"]["fitted_ridge"]["ladder"]
+    assert all(e["ok"] for e in entries), [e["reason"] for e in entries]
+    hot = [e for e in entries if e["temperature_K"] == 300.0][0]
+    # a stable 300 K run stays within a few hundred K, not 1e8
+    assert hot["max_temperature_K"] < 1000.0, hot["max_temperature_K"]
