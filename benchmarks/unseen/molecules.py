@@ -106,6 +106,33 @@ MOLECULES: Dict[str, UnseenMolecule] = {
              "19 atoms, aromatic ca type in a driven quartet, both central "
              "bonds share the nitrogen.",
     ),
+    # The same molecule, the same torsions, the same atom order -- only the
+    # grid step differs.  **A second entry instead of a mutation of the first**
+    # so that every published 30 deg number stays reproducible and the two
+    # grids can be compared node-blind.
+    #
+    # Why it exists (pre-audit item 9c): the 30 deg grid aliases ``n = 6``
+    # (``6 * 30 = 180``, so ``sin(6 phi) = 0`` at every node), the exported
+    # ``shared`` model carries 10-16 kcal/mol of ``n = 6`` amplitude across
+    # four quartets, and acetanilide is the one molecule of four whose fitted
+    # force field is thermally **unfaithful** in MD -- 354 K sustained mean at
+    # a 300 K target, ridge or no ridge.  24 deg is the coarsest alias-free
+    # step for the ``gaff`` basis ``{1,2,3,4,6}`` (DESIGN 3.9: 5, 10, 12, 15,
+    # 18, 20, 24 are clean; 30, 36, 40, 45, 60 alias), so this grid tests
+    # whether the alias is the cause.  ``15^2 = 225`` nodes against ``12^2 =
+    # 144``.
+    "acetanilide24": UnseenMolecule(
+        name="acetanilide24",
+        smiles="CC(=O)Nc1ccccc1",
+        dihedrals=((0, 1, 3, 4), (1, 3, 4, 5)),
+        labels=("C-C-N-C", "C-N-C-C"),
+        step_deg=24.0,
+        note="acetanilide again at the coarsest ALIAS-FREE step for the gaff "
+             "basis (DESIGN 3.9: 24 deg, 15^2 = 225 nodes). Same SMILES, same "
+             "driven quartets and same atom order as `acetanilide`; only the "
+             "step differs, so the pair isolates what the n=6 alias of a 30 "
+             "deg grid costs.",
+    ),
     "glycol": UnseenMolecule(
         name="glycol",
         smiles="OCCO",

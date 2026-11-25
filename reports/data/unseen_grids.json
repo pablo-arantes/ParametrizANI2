@@ -48,6 +48,30 @@
         "geometries": 390777,
         "sidecar": 268142
       }
+    },
+    "acetanilide24": {
+      "molecule": "acetanilide24",
+      "run_dir": "work/item7/acetanilide24",
+      "exported": {
+        "table": "benchmarks/ground_truth/unseen/acetanilide24_grid.npz",
+        "geometries": "benchmarks/ground_truth/unseen/acetanilide24_geoms.npz"
+      },
+      "sidecar": "benchmarks/ground_truth/unseen/acetanilide24_emm_typelevel.npz",
+      "topology": {
+        "prmtop": "benchmarks/ground_truth/topology/acetanilide24.prmtop",
+        "mol2": "benchmarks/ground_truth/topology/acetanilide24.mol2",
+        "frcmod": "benchmarks/ground_truth/topology/acetanilide24.frcmod",
+        "instances": "benchmarks/ground_truth/topology/acetanilide24_instances.json"
+      },
+      "n_points": 225,
+      "n_ok": 225,
+      "n_instances": 8,
+      "n_inventory_instances": 38,
+      "sizes": {
+        "table": 56945,
+        "geometries": 99275,
+        "sidecar": 23919
+      }
     }
   }
 }

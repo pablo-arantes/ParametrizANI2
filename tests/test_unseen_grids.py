@@ -223,17 +223,39 @@ def test_acetanilide_floor_is_basis_limited_not_reference_limited():
 
 
 @pytest.mark.parametrize("name", _grids())
-def test_the_30_deg_grid_aliases_n6_and_says_so(name):
+def test_each_grid_records_whether_its_own_step_aliases_the_basis(name):
+    """Every grid carries the CLI's own alias verdict, and it is the truth.
+
+    **Re-measured (pre-audit item 9c).**  This test was
+    ``test_the_30_deg_grid_aliases_n6_and_says_so`` and asserted
+    ``rep.clean is False`` for *every* grid in ``unseen/``, which was correct
+    while every grid there was at 30 deg: ``6 * 30 = 180``, so ``sin(6 phi)``
+    is zero at every node and the ``n = 6`` phase is unrecoverable.  Item 9c
+    added ``acetanilide24``, the same molecule at the coarsest **alias-free**
+    step, so the assertion is now keyed on the step rather than assumed.
+    The 30 deg coverage is not weakened -- it is the ``is False`` branch
+    below, which still runs for ``acetanilide`` and ``glycol``, still checks
+    the message names ``n = 6``, and still checks the grid's stored
+    ``alias_report``.  What is new is the other branch: an alias-free grid
+    must say so, in its metadata, for the same reason.
+    """
     from parametrizani2.sampling import alias_report, coarsest_alias_free_step
     from parametrizani2.types import FitSettings
 
     gt = _load(name)
     rep = alias_report(gt.step_deg, FitSettings().periodicities)
-    assert rep.clean is False
-    assert "n=6" in rep.message() or "sin(6" in rep.message()
     assert coarsest_alias_free_step(FitSettings().periodicities) == 24.0
-    # the grid records the CLI's own alias report, so a reader cannot miss it
-    assert gt.meta["alias_report"]["clean"] is False
+    if abs((6.0 * gt.step_deg) % 180.0) < 1e-9:
+        assert rep.clean is False
+        assert "n=6" in rep.message() or "sin(6" in rep.message()
+        # the grid records the CLI's own alias report, so a reader cannot miss it
+        assert gt.meta["alias_report"]["clean"] is False
+    else:
+        # at an alias-free step the basis is fully identifiable, and the grid
+        # must record *that* rather than inherit a stale warning
+        assert rep.clean is True, rep.message()
+        assert gt.step_deg <= coarsest_alias_free_step(FitSettings().periodicities)
+        assert gt.meta["alias_report"]["clean"] is True
 
 
 def test_the_alias_puts_unconstrained_amplitude_in_the_exported_model():

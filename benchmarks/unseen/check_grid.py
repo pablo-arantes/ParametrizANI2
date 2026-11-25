@@ -47,8 +47,44 @@ from parametrizani2.types import FitSettings  # noqa: E402
 
 logger = logging.getLogger("check_grid")
 
-#: the alias-free subset of the ``gaff`` basis at a 30 deg step
+#: the alias-free subset of the ``gaff`` basis at a 30 deg step.  Kept as a
+#: module constant because every 30 deg number in the reports was measured
+#: against it; :func:`alias_free_subset` derives the same thing from the step
+#: so that a grid at another step gets the subset *its* step identifies.
 ALIAS_FREE = (1, 2, 3, 4)
+
+
+def alias_free_subset(step_deg: float, periodicities: Optional[Sequence[int]] = None
+                      ) -> tuple:
+    """The largest subset of the basis a ``step_deg`` grid can identify.
+
+    At 30 deg and the ``gaff`` basis this is ``ALIAS_FREE`` -- ``sin(6 phi)``
+    vanishes at every node, so ``n = 6`` must go.  At any alias-free step (5,
+    10, 12, 15, 18, 20, 24 deg for ``gaff``; DESIGN 3.9) it is the whole
+    basis, and the ``alias_free`` control leg of :func:`floors` becomes an
+    exact duplicate of the ``gaff`` leg -- which is itself the finding.
+    """
+    ns = tuple(int(n) for n in (periodicities or FitSettings().periodicities))
+    rep = alias_report(float(step_deg), ns)
+    bad = set(rep.sin_vanishes) | set(rep.cos_is_constant)
+    for a, b, _kind in rep.collinear_pairs:
+        bad.add(max(int(a), int(b)))
+    return tuple(n for n in sorted(set(ns)) if n not in bad)
+
+
+def aliased_periodicities(step_deg: float, n_max: int = 24) -> tuple:
+    """Every ``n <= n_max`` whose sine vanishes on a ``step_deg`` grid.
+
+    ``n * step`` a multiple of 180 deg collapses
+    ``cos(n phi - PHASE)`` onto ``(-1)^k cos(PHASE)`` at every node, so the
+    ``sin(PHASE)`` half of such a term is fitted to nothing and scored on
+    nothing.  Same arithmetic as
+    ``benchmarks/md_populations/md_extension.py:alias_audit``, which reads the
+    exported frcmod rather than the in-memory fit.
+    """
+    step = float(step_deg)
+    return tuple(n for n in range(1, int(n_max) + 1)
+                 if abs((n * step) % 180.0) < 1e-9)
 
 
 def _dist(values) -> Dict[str, Any]:
@@ -119,7 +155,9 @@ def floors(name: str, root: str = UNSEEN_DIR) -> Dict[str, Any]:
         "gaff2_baseline_rmse": float(index.gaff2_baseline_rmse()),
         "n_usable": int(np.sum(index.mask())),
     }
-    for label, periodicities in (("gaff", None), ("alias_free", ALIAS_FREE)):
+    free = alias_free_subset(MOLECULES[name].step_deg)
+    out["alias_free_subset_of_this_step"] = list(free)
+    for label, periodicities in (("gaff", None), ("alias_free", free)):
         extra = {} if periodicities is None else {"periodicities": periodicities}
         res_n, rmse_n = gtfit.full_grid_fit(index, "nominal", "mm", **extra)
         res_s, rmse_s = gtfit.consistent_full_grid_fit(typed, sysinfo, **extra)
@@ -236,7 +274,8 @@ def mirror_pairs(name: str, root: str = UNSEEN_DIR, tol: float = 0.05
 
         keep = np.asarray(gt.mask()).copy()
         keep[worse] = False
-        for label, periodicities in (("gaff", None), ("alias_free", ALIAS_FREE)):
+        free = alias_free_subset(MOLECULES[name].step_deg)
+        for label, periodicities in (("gaff", None), ("alias_free", free)):
             fs = FitSettings(design_mode="shared", angle_source="mm")
             if periodicities:
                 from dataclasses import replace
@@ -278,36 +317,64 @@ def alias_cost(name: str, root: str = UNSEEN_DIR) -> Dict[str, Any]:
     half of every ``n = 6`` term is therefore **fitted to nothing and scored
     on nothing**: ``PK * |sin(PHASE)|`` is an excursion of the exported force
     field that this grid can neither constrain nor detect.
+
+    **Step-aware (pre-audit item 9c).**  Which periodicities a step aliases is
+    now derived from the step (:func:`aliased_periodicities`) instead of being
+    hard-coded to ``n = 6``, so that the same report can be run on an
+    alias-free grid.  ``total_unconstrained_amplitude`` sums only the terms
+    *this* step aliases, which at 30 deg is exactly the ``n = 6`` set it
+    always was; ``n = 6`` is additionally reported whatever the step, because
+    it is the amplitude the 30-vs-24 deg comparison turns on.
     """
     sysinfo = unseen_system(name)
+    step = float(MOLECULES[name].step_deg)
+    aliased = aliased_periodicities(step)
     gt = load_ground_truth(name, root=root, with_geometries=True, zeroing="type")
     res, rmse = gtfit.consistent_full_grid_fit(gt, sysinfo)
     rows = []
     for key, ps in res.parameter_sets.items():
         for term in ps.terms:
             n = int(getattr(term, "periodicity", getattr(term, "n", 0)))
-            if n != 6:
+            if n != 6 and n not in aliased:
                 continue
             pk = float(term.pk)
             phase = float(term.phase)
             rows.append({
                 "quartet_key": key,
+                "periodicity": n,
+                "aliased_by_this_step": bool(n in aliased),
                 "pk": pk,
                 "phase_deg": phase,
                 "on_node_amplitude": abs(pk * np.cos(np.radians(phase))),
                 "unconstrained_amplitude": abs(pk * np.sin(np.radians(phase))),
             })
+    n6 = [r for r in rows if r["periodicity"] == 6]
+    alias_rows = [r for r in rows if r["aliased_by_this_step"]]
     return {
         "rmse_shared_consistent": float(rmse),
-        "n6_terms_kept": len(rows),
+        "grid_step_deg": step,
+        "aliased_periodicities": list(aliased),
+        "n6_terms_kept": len(n6),
+        "n_aliased_terms_kept": len(alias_rows),
         "terms": rows,
         "total_unconstrained_amplitude": float(
-            sum(r["unconstrained_amplitude"] for r in rows)
+            sum(r["unconstrained_amplitude"] for r in alias_rows)
         ),
-        "note": "unconstrained_amplitude is PK*|sin(PHASE)|: the part of each "
-                "n=6 term that is zero at every node of a 30 deg grid, so it "
-                "is neither fitted nor scored, and is free to be wrong in the "
-                "exported frcmod.",
+        # reported at every step, aliased or not: these are the amplitudes the
+        # 30 deg grid could not constrain the phase of (10-16 kcal/mol each on
+        # acetanilide), so their size at an alias-free step is the comparison
+        "n6_sum_abs_pk": float(sum(r["pk"] for r in n6)),
+        "n6_max_abs_pk": float(max((r["pk"] for r in n6), default=0.0)),
+        "n6_sum_sin_amplitude": float(
+            sum(r["unconstrained_amplitude"] for r in n6)
+        ),
+        "note": "unconstrained_amplitude is PK*|sin(PHASE)|: the part of a "
+                f"term that is zero at every node of a {step:g} deg grid, so "
+                "it is neither fitted nor scored, and is free to be wrong in "
+                "the exported frcmod. It is summed over the periodicities "
+                f"this step aliases, {list(aliased)}; n=6 rows are listed "
+                "whatever the step and carry aliased_by_this_step to say "
+                "which case they are.",
     }
 
 
@@ -353,9 +420,11 @@ def aliasing(name: str) -> Dict[str, Any]:
     mol = MOLECULES[name]
     fs = FitSettings()
     rep = alias_report(mol.step_deg, fs.periodicities)
-    clean = alias_report(mol.step_deg, ALIAS_FREE)
+    free = alias_free_subset(mol.step_deg)
+    clean = alias_report(mol.step_deg, free)
     return {
         "step_deg": mol.step_deg,
+        "aliased_periodicities": list(aliased_periodicities(mol.step_deg)),
         "gaff_basis": {
             "clean": bool(rep.clean),
             "message": rep.message(),
@@ -364,9 +433,12 @@ def aliasing(name: str) -> Dict[str, Any]:
             ),
         },
         "alias_free_subset": {
-            "periodicities": list(ALIAS_FREE),
+            "periodicities": list(free),
             "clean": bool(clean.clean),
-            "coarsest_alias_free_step": float(coarsest_alias_free_step(ALIAS_FREE)),
+            "coarsest_alias_free_step": float(coarsest_alias_free_step(free)),
+            "is_the_whole_gaff_basis": bool(
+                tuple(free) == tuple(sorted(set(int(n) for n in fs.periodicities)))
+            ),
         },
     }
 
@@ -434,15 +506,22 @@ def text_report(res: Dict[str, Any]) -> str:
     ac = res.get("alias_cost") or {}
     if ac:
         lines.append(
-            f"  n=6 terms kept      : {ac['n6_terms_kept']}, total "
-            f"PK*|sin(PHASE)| unconstrained by this grid "
+            f"  n=6 terms kept      : {ac['n6_terms_kept']} "
+            f"(sum PK {ac.get('n6_sum_abs_pk', float('nan')):.3f}, max "
+            f"{ac.get('n6_max_abs_pk', float('nan')):.3f} kcal/mol); "
+            f"{ac.get('n_aliased_terms_kept', ac['n6_terms_kept'])} term(s) at "
+            f"an ALIASED periodicity "
+            f"{ac.get('aliased_periodicities', [6])}, total PK*|sin(PHASE)| "
+            f"unconstrained by this grid "
             f"{ac['total_unconstrained_amplitude']:.4f} kcal/mol"
         )
         for r in ac["terms"]:
             lines.append(
-                f"    {r['quartet_key']:<16s} PK {r['pk']:.4f} PHASE "
+                f"    {r['quartet_key']:<16s} n={r.get('periodicity', 6)} "
+                f"PK {r['pk']:.4f} PHASE "
                 f"{r['phase_deg']:8.3f}  on-node {r['on_node_amplitude']:.4f}"
-                f"  unconstrained {r['unconstrained_amplitude']:.4f}"
+                f"  PK|sin| {r['unconstrained_amplitude']:.4f}"
+                + ("  ALIASED" if r.get("aliased_by_this_step", True) else "")
             )
     for label in ("gaff", "alias_free"):
         b = f[label]
