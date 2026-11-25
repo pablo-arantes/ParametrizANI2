@@ -234,9 +234,15 @@ def test_the_worst_defective_node_is_beyond_the_generators_own_branch_gap():
     assert gen["branch_gap"]["frac_above_0.05"] < 0.02
 
 
-def test_neither_grid_has_a_non_driven_rotamer_to_blame(  # noqa: D103
-):
-    """Same molecule, so the rotamer count cannot explain the difference."""
+def test_neither_grid_has_a_non_driven_rotamer_to_blame():
+    """Same molecule, so the rotamer count cannot explain the difference.
+
+    The non-driven-rotamer coverage guard is *reported* rather than skipped
+    silently on these grids: both molecules have no non-driven rotamer at all
+    (the acetyl methyl is a symmetric terminal rotor and is correctly
+    excluded), which is why DESIGN 4.1's ``recommended_n_starts(n_rotamers)``
+    would prescribe the fewest starts for the molecule that needs most.
+    """
     for name in ("acetanilide", "acetanilide24"):
         rot = _checks(name)["rotamers"]
         assert rot["nondriven_rotamer_quartets"] == []

@@ -837,9 +837,10 @@ def _print(res: Dict[str, Any]) -> None:
     if spread:
         print(f"\n  {spread['what']}:")
         for leg, s in spread["legs"].items():
+            sd = s["std_of_means_K"] or 0.0
             print(
                 f"    {leg:14s} mean of means {s['mean_of_means_K']:.1f} K "
-                f"(sd {0.0 if s['std_of_means_K'] is None else s['std_of_means_K']:.1f}, "
+                f"(sd {sd:.1f}, "
                 f"range {s['min_mean_K']:.1f}-{s['max_mean_K']:.1f}), worst max "
                 f"{s['worst_max_temperature_K']:.1f} K, "
                 f"ratio {s['mean_of_means_over_target']:.3f}, every replica "
