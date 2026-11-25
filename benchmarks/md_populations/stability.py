@@ -218,6 +218,7 @@ def temperature_ladder(
 def sustained_replica(
     leg: str, ffs, sysinfo, positions, *,
     temperature_K: float = 300.0, production_ps: float = 10.0,
+    replica: int = 0,
 ) -> Dict[str, Any]:
     """One long Langevin replica, reported like a ladder row plus the angles.
 
@@ -227,6 +228,12 @@ def sustained_replica(
     this is how the 1-butanol sustained numbers were produced.  The driven
     torsion trace comes back as well, because the only extra question a long
     run answers is whether the torsions moved at all.
+
+    ``replica`` selects the RNG stream (``seed + 1000 * replica``, see
+    ``engine.run_replica``) and defaults to ``0``, which is the replica index
+    every published sustained number was measured at.  It is exposed so that
+    "is this mean temperature a property of the force field or of one
+    trajectory?" can be answered by measurement (item 9c) instead of assumed.
     """
     from benchmarks.md_populations import engine
 
@@ -236,7 +243,7 @@ def sustained_replica(
     st = ladder_settings(temperature_K, production_ps)
     traj = engine.run_replica(
         calc, sysinfo.numbers, positions, sysinfo.dihedrals, st,
-        potential=leg, replica=0,
+        potential=leg, replica=int(replica),
     )
     from benchmarks.md_populations.analyze import count_transitions
 
@@ -246,6 +253,7 @@ def sustained_replica(
         "leg": leg,
         "temperature_K": float(temperature_K),
         "production_ps": float(production_ps),
+        "replica": int(replica),
         "settings": st.as_dict(),
         "ok": bool(traj.ok),
         "reason": traj.reason,

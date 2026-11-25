@@ -139,6 +139,7 @@ __all__ = [
     "node_forces",
     "alias_audit",
     "amplitude_content",
+    "sustained_spread",
     "run_molecule",
     "main",
     "LEGS",
@@ -449,6 +450,94 @@ def dealias_probe(
 
 
 # ==========================================================================
+# is the sustained mean a property of the force field or of one trajectory?
+# ==========================================================================
+
+
+def sustained_spread(
+    legs: Sequence[str], ffs, sysinfo, positions, *,
+    temperature_K: float = SUSTAINED_K,
+    production_ps: float = SUSTAINED_PS,
+    n_replicas: int = 4,
+) -> Dict[str, Any]:
+    """The sustained mean temperature over ``n_replicas`` RNG streams, per leg.
+
+    Every published sustained number in item 9/9b is **one** 10 ps replica at
+    replica index 0.  That is enough to say "this force field cannot be
+    integrated" (3.9e12 K is not a seed effect) but not enough to compare two
+    means that differ by 10%, which is exactly what the 30-versus-24 deg
+    comparison asks of it.  So the same run is repeated over the replica
+    index -- ``seed + 1000 * replica``, a disjoint RNG stream per replica,
+    same start geometry and same settings otherwise -- and the spread is
+    reported next to the mean.
+
+    ``n_replicas = 4`` at 10 ps and 19 atoms is seconds, so this is cheap
+    insurance, not a budget item.
+    """
+    from benchmarks.md_populations import stability
+
+    out: Dict[str, Any] = {
+        "what": (
+            f"{n_replicas} independent {production_ps:g} ps Langevin replicas "
+            f"at {temperature_K:g} K per leg (RNG stream = seed + 1000*r, same "
+            "start geometry), so that a difference between two means can be "
+            "read against the spread of each"
+        ),
+        "temperature_K": float(temperature_K),
+        "production_ps": float(production_ps),
+        "n_replicas": int(n_replicas),
+        "legs": {},
+    }
+    for leg in legs:
+        rows = []
+        for r in range(int(n_replicas)):
+            res = stability.sustained_replica(
+                leg, ffs, sysinfo, positions,
+                temperature_K=float(temperature_K),
+                production_ps=float(production_ps),
+                replica=r,
+            )
+            rows.append(
+                {
+                    "replica": r,
+                    "ok": bool(res["ok"]),
+                    "mean_temperature_K": res["mean_temperature_K"],
+                    "max_temperature_K": res["max_temperature_K"],
+                }
+            )
+        means = np.asarray(
+            [r["mean_temperature_K"] for r in rows if r["ok"]], dtype=float
+        )
+        out["legs"][leg] = {
+            "replicas": rows,
+            "n_ok": int(np.sum([r["ok"] for r in rows])),
+            "mean_of_means_K": float(np.mean(means)) if means.size else None,
+            "std_of_means_K": (
+                float(np.std(means, ddof=1)) if means.size > 1 else None
+            ),
+            "min_mean_K": float(np.min(means)) if means.size else None,
+            "max_mean_K": float(np.max(means)) if means.size else None,
+            "worst_max_temperature_K": float(
+                max(r["max_temperature_K"] for r in rows)
+            ),
+            "mean_of_means_over_target": (
+                float(np.mean(means)) / float(temperature_K)
+                if means.size else None
+            ),
+            "every_replica_faithful_vs_target": bool(
+                means.size == len(rows)
+                and bool(
+                    np.all(
+                        np.abs(means / float(temperature_K) - 1.0)
+                        <= THERMOSTAT_BAND
+                    )
+                )
+            ),
+        }
+    return out
+
+
+# ==========================================================================
 # one molecule, end to end
 # ==========================================================================
 
@@ -462,6 +551,7 @@ def run_molecule(
     sustained_K: float = SUSTAINED_K,
     sustained_ps: float = SUSTAINED_PS,
     check_grid: bool = True,
+    n_replicas: int = 0,
 ) -> Dict[str, Any]:
     from benchmarks.md_populations import forcefield, stability
 
@@ -567,6 +657,14 @@ def run_molecule(
                 for leg in survivors
             },
         }
+        # off by default, so every other molecule's output is unchanged
+        if n_replicas:
+            out["sustained_spread"] = sustained_spread(
+                survivors, ffs, sysinfo, pos,
+                temperature_K=float(sustained_K),
+                production_ps=float(sustained_ps),
+                n_replicas=int(n_replicas),
+            )
     # Only worth the extra tleap call when there is aliased content to remove.
     # The fit is recomputed rather than read back out of the frcmod so the
     # probe starts from the same FitResult the export did.
@@ -735,6 +833,18 @@ def _print(res: Dict[str, Any]) -> None:
             print(f"    {r['temperature_K']:.0f} K: ok={r['ok']} "
                   f"mean {r['mean_temperature_K']:.4g} max "
                   f"{r['max_temperature_K']:.4g}")
+    spread = res.get("sustained_spread") or {}
+    if spread:
+        print(f"\n  {spread['what']}:")
+        for leg, s in spread["legs"].items():
+            print(
+                f"    {leg:14s} mean of means {s['mean_of_means_K']:.1f} K "
+                f"(sd {0.0 if s['std_of_means_K'] is None else s['std_of_means_K']:.1f}, "
+                f"range {s['min_mean_K']:.1f}-{s['max_mean_K']:.1f}), worst max "
+                f"{s['worst_max_temperature_K']:.1f} K, "
+                f"ratio {s['mean_of_means_over_target']:.3f}, every replica "
+                f"faithful={s['every_replica_faithful_vs_target']}"
+            )
     for leg, aud in (res.get("n6_content") or {}).items():
         print(f"  n=6 content in {leg}: {aud['n_terms']} term(s), sum PK "
               f"{aud['sum_abs_pk']:.3f}, max PK {aud['max_abs_pk']:.3f}, "
@@ -761,6 +871,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--sustained-ps", type=float, default=SUSTAINED_PS)
     ap.add_argument("--no-grid-check", dest="check_grid", action="store_false",
                     default=True)
+    ap.add_argument(
+        "--replicas", type=int, default=0,
+        help="also run this many independent sustained replicas per leg and "
+             "report the spread of the means (0 = off, the published protocol)",
+    )
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
@@ -772,6 +887,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sustained_K=args.sustained_K,
         sustained_ps=args.sustained_ps,
         check_grid=args.check_grid,
+        n_replicas=args.replicas,
     )
     out = args.out or os.path.join(
         DATA_DIR, f"item9b_md_{args.molecule}.json"

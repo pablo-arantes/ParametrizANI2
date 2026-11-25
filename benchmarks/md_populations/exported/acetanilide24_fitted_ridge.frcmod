@@ -1,0 +1,37 @@
+Remark: ParametrizANI2 fitted torsions. The fitted GLOBAL CONSTANT is NOT exportable - AMBER sum PK(1+cos(PN*phi-PHASE)) differs from E_fit by a constant, so validate RELATIVE energies only.
+MASS
+
+BOND
+
+ANGLE
+
+DIHE
+c -ns-ca-ca   1   0.0000        0.0000           1.000      PANI2 zeroed
+c3-c -ns-ca   1  41.1119      359.9596          -1.000      PANI2 fit (relative E only)
+c3-c -ns-ca   1  38.7825      180.7341          -2.000      PANI2 fit (relative E only)
+c3-c -ns-ca   1  21.2139      188.4983          -3.000      PANI2 fit (relative E only)
+c3-c -ns-ca   1   0.6543      333.2861          -4.000      PANI2 fit (relative E only)
+c3-c -ns-ca   1   0.6720      178.3676           6.000      PANI2 fit (relative E only)
+c3-c -ns-hn   1  29.8522      358.7598          -1.000      PANI2 fit (relative E only)
+c3-c -ns-hn   1   6.8533      178.1824           3.000      PANI2 fit (relative E only)
+ca-ca-ns-hn   1   1.2668      178.9813          -2.000      PANI2 fit (relative E only)
+ca-ca-ns-hn   1   0.0263       90.5067          -4.000      PANI2 fit (relative E only)
+ca-ca-ns-hn   1   0.0459      314.1900           6.000      PANI2 fit (relative E only)
+ca-ns-c -o    1  16.9727        2.9248          -1.000      PANI2 fit (relative E only)
+ca-ns-c -o    1  12.4043      359.5686          -2.000      PANI2 fit (relative E only)
+ca-ns-c -o    1  22.2492      189.5753          -3.000      PANI2 fit (relative E only)
+ca-ns-c -o    1   5.0972        6.8741           4.000      PANI2 fit (relative E only)
+hn-ns-c -o    1   8.0590        4.6642          -2.000      PANI2 fit (relative E only)
+hn-ns-c -o    1   1.6839      351.2181          -4.000      PANI2 fit (relative E only)
+hn-ns-c -o    1   0.5525      188.5983           6.000      PANI2 fit (relative E only)
+
+IMPROPER
+c3-ns-c -o         10.5          180.0         2.0          Using general improper torsional angle  X- X- c- o, penalty score=  6.0)
+c -ca-ns-hn         1.1          180.0         2.0          Same as X -X -n -hn, penalty score=  6.0 (use general term))
+ca-ca-ca-ns         1.1          180.0         2.0          Using the default value
+ca-ca-ca-ha         1.1          180.0         2.0          Using general improper torsional angle  X- X-ca-ha, penalty score=  6.0)
+
+NONBON
+
+
+
