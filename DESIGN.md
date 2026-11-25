@@ -529,11 +529,82 @@ fitted point. MD then visits the off-node geometries the fit never saw.
 **My own first guess about the mechanism was wrong, and the probe refuted it.**
 Snapping each aliased term's phase onto the identifiable axis (preserving
 `PK cos(PHASE)`, zeroing `PK sin(PHASE)`) makes it **worse**, not better:
-567.6 K mean at a 300 K target against 354.1 un-snapped, and 161.2 K at a 1 K
-target. So the unidentifiable *phase* is not the problem - the *amplitude* is,
-and snapping preserves it. The prescribed fix is the one §3.9 already names:
-**a 24 deg step, which is alias-free for the `gaff` basis**. That was not run,
-because item 7 specified 30 deg.
+567.6 K mean at a 300 K target against 354.1 un-snapped. So the unidentifiable
+*phase* is not the problem - the *amplitude* is, and snapping preserves it.
+
+### 3.8c The 24 deg regeneration: the alias was real, and replication qualifies the failure
+
+acetanilide was regenerated at **24 deg** (alias-free for the `gaff` basis,
+§3.9) as a controlled experiment: a *new* `acetanilide24` entry, same ETKDG
+seed, bit-identical GAFF2 topology (`max|dq| = 0`, byte-identical frcmod), same
+start node, and the GAFF2 MD leg identical to the last digit.
+
+| | 30 deg | **24 deg** |
+|---|---|---|
+| alias content `PK*|sin PHASE|` | 2.4543 kcal/mol over 4 quartets | **0.0000** |
+| `n = 6` amplitudes (summed / max) | 52.11 / 16.53 | **1.83 / 1.04** |
+| mirror-symmetry violation (limit 0.178) | 0.4805, 2/144 nodes | **1.0049, 5/225 - WORSE** |
+| sustained 300 K, ridged leg | 354.1 K | **320.6 K** |
+| sustained 300 K, raw leg | 352.0 K | **418.9 K - worse** |
+
+**The aliasing diagnosis is confirmed in the exported model**: the
+unconstrainable amplitude goes to exactly zero and the `n = 6` terms collapse
+from 16.5 to 1.0 kcal/mol. At 30 deg every `n = 6` phase sat within 5 deg of
+the identifiable axis; at 24 deg the surviving `ca-ca-ns-hn` phase is 319.75
+deg, off-axis precisely because it is now identifiable.
+
+**But replication qualifies the single-trajectory verdict, and this corrects
+§3.8b above.** 48 paired replicas, sustained mean at a 300 K target:
+
+| leg | mean +- sd | outside the 15% band |
+|---|---|---|
+| GAFF2 | 288.0 +- 19.1 | 1/48 |
+| ridged, 30 deg | 322.1 +- 20.3 | **8/48** |
+| **ridged, 24 deg** | **309.9 +- 17.8** | **1/48 - GAFF2's own rate** |
+| raw, 24 deg | 372.7 +- 48.3 | 32/48 |
+
+Paired: `ridge24 - ridge30 = -12.2 K, t = -3.37`. So **24 deg is a real and
+statistically significant improvement, and it brings the out-of-band rate down
+to GAFF2's own.** However, **the 354.1 K single trajectory reported for the
+30 deg ridged leg is 1.6 sd into the upper tail of its own leg, whose mean
+ratio is 1.074 - *inside* the band.** So "the 30 deg ridged export fails" does
+not survive replication; what survives is that it is measurably worse than
+24 deg and goes out of band 8x as often. A +-15% band on a 10 ps mean for a
+19-atom molecule is about as wide as the thermostat's own spread (GAFF2 has a
+replica at 254.4 K), so **single-trajectory verdicts at this length are not
+reliable** and should not have been stated as such.
+
+**Three things 24 deg does not fix.**
+
+1. **The grid got worse**, not better: the mirror violation roughly doubles
+   (0.4805 -> 1.0049, 5 of 225 nodes, worst node 9.756 kcal/mol excess -
+   larger than any branch gap the generator recorded, so all four starts missed
+   the lower branch with no signal). Aliasing and branch error therefore remain
+   **confounded**. Two things keep the inference alive: the *direction* (the
+   reference got worse while the dynamics got better, so the reference cannot
+   be the cause), and the fact that the mechanism is measured in the **exported
+   model** rather than only in a trajectory. Both grids' `e_mm` and `e_gaff2`
+   surfaces are mirror-symmetric to ~1e-3, so the defect is purely in the
+   ANI-2x relaxed scan.
+2. **The `shared` near-degeneracy is untouched by the step.** The huge
+   amplitudes *moved* rather than vanished: `c3-c-ns-ca` now carries
+   `PK = 143.4` (raw) / `41.1` (ridged) at `n = 1`. Raw cancellation is 18.39 at
+   24 deg against 11.7 at 30 deg. **The ridge remains load-bearing.**
+3. **The 24 deg floor is reference-limited**, unlike the 30 deg one: dropping
+   the defective nodes moves it `0.8484 -> 0.5362` (-37%), against
+   `0.7806 -> 0.8235` (+5%) at 30 deg. Paired comparisons on it are sound; no
+   absolute claim below ~1 kcal/mol is.
+
+**One new, unexplained observation**: in the sustained run the 24 deg legs hold
+`C-C-N-C` at about `-150 +- 4` deg rather than the planar `+-180` where GAFF2
+and the 30 deg legs sit. Rigid and stable there, but ~30 deg off planarity for
+an amide. Recorded, not explained.
+
+**Next experiment, not run:** `n_starts = 8` at 24 deg (~500 s) would decouple
+the branch defect from the step and is the obvious way to remove the confound.
+The 5 defective nodes are currently unreachable through the shipped interface
+(append-only store, `--resume` skips held targets, no explicit target list) -
+itself a usability gap.
 
 acetanilide is doubly compromised in any case: its grid independently fails the
 mirror-symmetry guard at 0.4805 kcal/mol RMS, so its reference is the weakest
