@@ -488,8 +488,62 @@ better behaved than GAFF2** on this molecule, while reproducing the ANI-2x
 surface 2.8x more accurately (0.2677 vs 0.7615). The unregularised fit reaches
 3.9e12 K at a **1 K** target, i.e. it is not a thermostat or timestep problem.
 
-**Honest limits.** Calibrated and confirmed on **one** molecule for MD
-(1-butanol) and three for the diagnostic. butane lands at ratio 9.39 against a
+**Extended to four molecules (2026-11-25).** Same harness, same protocol
+(L-BFGS probe, a 1/100/300 K ladder, then sustained 10 ps Langevin at 300 K,
+`dt = 1` fs). "faithful" means the sustained mean stayed within 15% of the
+300 K target:
+
+| molecule | d | leg | RMSE | ratio | lambda | strain | sust. mean / max | integrable | faithful |
+|---|---|---|---|---|---|---|---|---|---|
+| 1-butanol | 2 | GAFF2 | 0.7615 | - | - | 1.0000 | 313.1 / 521.5 | yes | yes |
+| | | raw | 0.2158 | 1043 | 0 | 1.1876 | **blew up** | **no** | - |
+| | | **+ridge** | 0.2677 | 4.9 | 1e-4 | 1.0014 | **306.4 / 487.3** | **yes** | **yes** |
+| ccssco | 3 | GAFF2 | 2.6769 | - | - | 1.0000 | 325.9 / 591.2 | yes | yes |
+| | | raw | 1.5006 | 18.2 | 0 | 1.0050 | **424.9 / 1712.1** | yes | **NO** |
+| | | **+ridge** | 1.6886 | 3.2 | 1e-3 | 1.0007 | **286.9 / 531.6** | **yes** | **yes** |
+| glycol (unseen) | 3 | GAFF2 | 1.1635 | - | - | 1.0000 | 289.6 / 510.9 | yes | yes |
+| | | raw | 0.6545 | 1068 | 0 | 1.1544 | **blew up** | **no** | - |
+| | | **+ridge** | 0.6916 | 2.7 | 1e-6 | 1.0000 | **322.8 / 600.7** | **yes** | **yes** |
+| acetanilide (unseen) | 2 | GAFF2 | 1.9104 | - | - | 1.0000 | 305.1 / 486.6 | yes | yes |
+| | | raw | 0.7806 | 11.7 | 0 | 1.0003 | 352.0 / 820.4 | yes | **NO** |
+| | | **+ridge** | 0.7875 | 9.6 | 1e-5 | 1.0010 | **354.1 / 709.2** | yes | **NO** |
+
+**Three of four confirmed. The two-tier threshold is validated by ccssco**: its
+raw fit sits at ratio 18.2, i.e. in the `warn` band rather than `severe`, and
+its measured behaviour matches exactly - it **integrates** but runs 42% too hot
+(424.9 K at a 300 K target, max 1712 K). So "warn" means "stable but not
+thermally faithful", which is a real and distinct failure mode, and the ridge
+repairs it.
+
+**acetanilide is a genuine failure and the ridge does not fix it.** Both its raw
+and regularised exports integrate and keep the molecule intact, but both run
+~16% too hot (352 / 354 K against GAFF2's 305 K). The penalty barely engages
+(λ=1e-5, ratio 11.7 -> 9.6) because the amplitudes are not the pathology here.
+
+**The cause is the 30 deg grid step aliasing `n = 6`** (§3.9: `6 x 30 = 180`,
+so `sin(6*phi) = 0` at every node). The exported model carries **10-16 kcal/mol
+in `n = 6` terms** on four quartets - amplitudes the grid cannot constrain,
+because the component that would penalise them is identically zero at every
+fitted point. MD then visits the off-node geometries the fit never saw.
+
+**My own first guess about the mechanism was wrong, and the probe refuted it.**
+Snapping each aliased term's phase onto the identifiable axis (preserving
+`PK cos(PHASE)`, zeroing `PK sin(PHASE)`) makes it **worse**, not better:
+567.6 K mean at a 300 K target against 354.1 un-snapped, and 161.2 K at a 1 K
+target. So the unidentifiable *phase* is not the problem - the *amplitude* is,
+and snapping preserves it. The prescribed fix is the one §3.9 already names:
+**a 24 deg step, which is alias-free for the `gaff` basis**. That was not run,
+because item 7 specified 30 deg.
+
+acetanilide is doubly compromised in any case: its grid independently fails the
+mirror-symmetry guard at 0.4805 kcal/mol RMS, so its reference is the weakest
+in the project.
+
+**Honest limits.** The stability tests for this extension were **not
+committed** - that agent was stopped before it committed them - so these
+numbers are in `reports/data/item9b_md_*.json` and reproducible, but not
+pinned by the suite. Calibrated and confirmed on four molecules for MD and
+three for the diagnostic thresholds. butane lands at ratio 9.39 against a
 threshold of 10 - a thin margin on one of three, and this project has already
 been bitten twice by knife-edge thresholds; a user wanting more room should
 lower `cancellation_warn`, which costs ~0.005 kcal/mol. One residual: at a 1 K

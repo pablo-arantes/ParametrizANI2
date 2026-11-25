@@ -90,7 +90,23 @@ export is stable at 1 / 100 / 300 K and holds a sustained 10 ps Langevin run at
 521.5 K. So it is marginally *better behaved* than GAFF2 while reproducing the
 ANI-2x surface 2.8x more accurately. One residual: at a 1 K target it runs at
 mean 5.9 K against GAFF2's 1.07 K, so its gradients are slightly rougher.
-MD confirmation is on **1-butanol only**; nothing has been tested at `d = 3`.
+**Extended to four molecules.** 1-butanol (d=2), CH3CH2SSCH2OH (d=3) and
+ethylene glycol (unseen, d=3) are all confirmed: the raw export blows up or
+runs hot, the regularised one is stable *and* thermostat-faithful. **ccssco
+validates the two-tier threshold**: its raw fit is in the `warn` band (ratio
+18.2) and behaves exactly as that implies - it integrates but runs 42% too hot
+(424.9 K at a 300 K target, max 1712 K).
+
+**acetanilide (unseen, d=2) FAILS, and the ridge does not fix it.** Both its
+raw and regularised exports run ~16% too hot (352 / 354 K vs GAFF2's 305 K).
+The cause is its **30 deg grid step aliasing `n = 6`**, which lets the fit put
+**10-16 kcal/mol into `n = 6` terms the grid cannot constrain**; the penalty
+barely engages because amplitudes-in-general are not the pathology. A probe
+that snapped the aliased phases onto the identifiable axis made it **worse**
+(567 K), refuting the phase explanation: the amplitude is the problem. The fix
+DESIGN 3.9 already prescribes is a **24 deg step**, which has not been run.
+So: **a 30 deg grid is not safe for a force field intended for dynamics**,
+independent of everything else in this report.
 
 ### 1a. The physics question is nonetheless answered, and favourably
 
