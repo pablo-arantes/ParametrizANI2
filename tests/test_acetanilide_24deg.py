@@ -608,3 +608,213 @@ def test_the_published_30_deg_md_numbers_are_reproducible():
     assert old["alias_audit"]["fitted"][
         "total_unconstrained_amplitude_kcal"
     ] == pytest.approx(2.4543, abs=0.01)
+
+
+# --------------------------------------------------------------------------
+# the follow-up: can the branch defect be fixed?  (n_starts = 8)
+# --------------------------------------------------------------------------
+
+MD24S8_JSON = os.path.join(DATA, "item9c_md_acetanilide24s8.json")
+REPAIR_JSON = os.path.join(DATA, "mirror_repair.json")
+
+
+def _repair(name):
+    if not os.path.isfile(REPAIR_JSON):
+        pytest.skip("benchmarks/ground_truth/mirror_repair.py has not been run")
+    with open(REPAIR_JSON) as fh:
+        data = json.load(fh)
+    if name not in data.get("grids", {}):
+        pytest.skip(f"no recorded repair measurement for {name}")
+    return data["grids"][name]
+
+
+def test_more_starts_more_than_halves_the_mirror_violation():
+    """1.0049 -> 0.4006 RMS, 5 -> 2 defective nodes, at `n_starts = 8`.
+
+    Still a FAIL against the 0.178 limit, so this is an improvement and not a
+    clean grid -- but it is now **better than the 30 deg grid** (0.4805) at a
+    step that also carries no alias, which the 4-start 24 deg grid was not.
+    """
+    s8, s4 = _checks("acetanilide24s8"), _checks("acetanilide24")
+    old = _checks("acetanilide")
+    ms8 = s8["surface_checks"]["surfaces"]["e_ref"]["mirror_symmetry"]
+    ms4 = s4["surface_checks"]["surfaces"]["e_ref"]["mirror_symmetry"]
+    ms30 = old["surface_checks"]["surfaces"]["e_ref"]["mirror_symmetry"]
+    assert s8["surface_checks"]["step_deg"] == 24.0
+    assert s8["surface_checks"]["n_usable"] == 225
+    assert s8["surface_checks"]["n_failed"] == 0
+    assert int(s8["surface_checks"]["indexing"]["expected_nodes"]) == 225
+    assert ms8["rms"] == pytest.approx(0.4006, abs=0.01)
+    assert ms8["max_abs"] == pytest.approx(4.126, abs=0.02)
+    assert ms8["rms"] < 0.5 * ms4["rms"]
+    assert ms8["rms"] < ms30["rms"]          # better than the 30 deg grid too
+    assert s8["mirror_pairs"]["n_defective_nodes"] == 2
+    # and it still fails the shipped guard, which is why the repair below matters
+    from tests.test_ground_truth_quality import (
+        MIRROR_RMS_LIMIT_FRACTION,
+        MIRROR_RMS_LIMIT_KCAL,
+    )
+
+    limit = max(
+        MIRROR_RMS_LIMIT_KCAL, MIRROR_RMS_LIMIT_FRACTION * ms8["energy_range"]
+    )
+    assert ms8["rms"] > limit
+    # the 8-start grid provenance is recorded in the grid itself
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    unseen = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
+    if not os.path.isfile(os.path.join(unseen, "acetanilide24s8_grid.npz")):
+        pytest.skip("the 8-start grid is not in this checkout")
+    gt = load_ground_truth("acetanilide24s8", root=unseen)
+    assert int(gt.meta["geometry"]["n_starts"]) == 8
+    assert int(_checks("acetanilide24")["surface_checks"]["n_points"]) == 225
+
+
+def test_the_8_start_floor_is_basis_limited_again():
+    """0.5807, and only 0.5325 without the 2 bad nodes: a 0.05 shift.
+
+    This is the number that restores the grid's usefulness.  The 4-start 24
+    deg grid's floor moved by 0.31 when its defective nodes were dropped, so
+    it supported no absolute claim below ~1 kcal/mol; this one moves by 0.05,
+    like the 30 deg grid's, while being 0.20 kcal/mol lower in absolute terms
+    than the 30 deg floor (0.5807 against 0.7806).
+    """
+    s8 = _checks("acetanilide24s8")
+    floor = s8["floors"]["gaff"]["shared_consistent"]["rmse"]
+    drop = s8["mirror_pairs"]["floor_without_defective_gaff_unridged"]
+    assert floor == pytest.approx(0.5807, abs=0.01)
+    assert drop == pytest.approx(0.5325, abs=0.02)
+    assert abs(floor - drop) < 0.06
+    # the best floor measured on this molecule, and still an alias-free grid
+    assert floor < _checks("acetanilide")["floors"]["gaff"]["shared_consistent"]["rmse"]
+    assert floor < _checks("acetanilide24")["floors"]["gaff"]["shared_consistent"]["rmse"]
+    assert s8["aliasing"]["gaff_basis"]["clean"] is True
+    assert s8["alias_cost"]["total_unconstrained_amplitude"] == 0.0
+
+
+def test_both_legs_are_faithful_on_the_8_start_grid():
+    """**The complete fix.**  Even the unregularised export holds 300 K now.
+
+    On the 30 deg grid neither fitted leg was faithful; at 24 deg with 4
+    starts the ridged one was and the raw one was further out than before.
+    With 8 starts both are, over 48 replicas, and the ridged leg is the
+    *coldest* of the three and statistically indistinguishable from GAFF2.
+    """
+    md = _md(MD24S8_JSON)
+    for leg in ("fitted", "fitted_ridge"):
+        v = md["verdict"][leg]
+        assert v["integrable"] is True
+        assert v["intact"] is True
+        assert v["thermostat_faithful_vs_target"] is True, leg
+    assert md["verdict"]["fitted"]["sustained_mean_K"] == pytest.approx(
+        317.6, abs=2.0
+    )
+    assert md["verdict"]["fitted_ridge"]["sustained_mean_K"] == pytest.approx(
+        285.9, abs=2.0
+    )
+    ridged = _means(MD24S8_JSON, "fitted_ridge")
+    raw = _means(MD24S8_JSON, "fitted")
+    gaff = _means(MD24S8_JSON, "gaff2")
+    assert ridged.size == 48
+    assert float(ridged.mean()) == pytest.approx(292.2, abs=2.0)
+    assert float(raw.mean()) == pytest.approx(310.1, abs=2.5)
+    assert abs(float(ridged.mean()) / TARGET_K - 1.0) <= BAND
+    assert abs(float(raw.mean()) / TARGET_K - 1.0) <= BAND
+    # no replica of the ridged leg leaves the band -- better than GAFF2 itself
+    assert int(np.sum(np.abs(ridged / TARGET_K - 1.0) > BAND)) == 0
+    assert int(np.sum(np.abs(gaff / TARGET_K - 1.0) > BAND)) >= 1
+
+
+def test_the_cancellation_ratio_finally_drops_below_the_warning_threshold():
+    """4.06 on the ridged export, against 9.63 at 30 deg and 9.42 at 24/4.
+
+    ``cancellation_warn`` is 10, and every previous acetanilide export sat
+    just under it after regularisation -- i.e. the warning was being dodged,
+    not cleared.  On the 8-start grid the ridged fit lands at 4.06 with
+    ``max |PK| = 15.0`` against 48.5 and 41.1, and the force at the node the
+    fit was scored at falls from ~16 kcal/mol/A to 3.4, which is GAFF2's
+    regime rather than 100x it.
+    """
+    s8 = _md(MD24S8_JSON)["verdict"]["fitted_ridge"]
+    s4 = _md(MD24_JSON)["verdict"]["fitted_ridge"]
+    s30 = _md(MD30_JSON)["verdict"]["fitted_ridge"]
+    assert s8["cancellation_ratio"] == pytest.approx(4.06, abs=0.15)
+    assert s8["cancellation_ratio"] < 10.0 < s4["cancellation_ratio"] + 1.0
+    assert s4["cancellation_ratio"] == pytest.approx(9.42, abs=0.15)
+    assert s30["cancellation_ratio"] == pytest.approx(9.63, abs=0.15)
+    assert s8["max_abs_pk"] == pytest.approx(15.03, abs=0.3)
+    assert s8["max_abs_pk"] < 0.4 * s30["max_abs_pk"]
+    assert s8["max_abs_force_at_node_kcal_per_A"] == pytest.approx(3.415, abs=0.2)
+    assert s8["max_abs_force_at_node_kcal_per_A"] < 0.3 * (
+        s30["max_abs_force_at_node_kcal_per_A"]
+    )
+
+
+def test_the_branch_defect_is_exactly_repairable_by_reflection():
+    """A reflection transfers the lower branch for free, and is exact.
+
+    For a molecule with no stereocentre, negating one Cartesian component
+    maps a conformer onto a conformer of the same molecule: every dihedral
+    changes sign, ANI-2x's AEVs are reflection-invariant so the energy is
+    unchanged, and the reflected geometry is already a stationary point of the
+    constrained optimization at the mirrored target.  Measured: the reflected
+    dihedrals hit the defective node's target to 3.3e-06 deg and the ANI
+    single point on the reflection equals the stored mirror energy to a
+    **constant** 0.0705 kcal/mol with a spread of ~1e-06 across every node of
+    every grid -- a constant offset is a unit-constant difference and cancels
+    in relative energies, so the agreement is the proof.
+    """
+    for name, n_pairs, removable in (
+        ("acetanilide", 2, 5.7439),
+        ("acetanilide24", 5, 15.5818),
+        ("acetanilide24s8", 2, 5.1400),
+    ):
+        rep = _repair(name)
+        assert rep["n_pairs_discordant"] == n_pairs, name
+        assert rep["total_excess_removed_kcal"] == pytest.approx(
+            removable, abs=0.05
+        ), name
+        assert rep["worst_angle_error_deg"] < 1e-4, name
+        if rep["verified_with_ani"]:
+            off = rep["single_point_offset_kcal"]
+            assert off["spread"] < 1e-4, name
+        # the caveat must travel with the measurement
+        assert "BY CONSTRUCTION" in rep["caveat"]
+
+
+def test_the_clean_grid_has_nothing_to_repair():
+    """glycol passes the guard, so the repair correctly finds no work.
+
+    A repair tool that "fixes" a clean grid would be rewriting good data, so
+    this is the control.
+    """
+    rep = _repair("glycol")
+    assert rep["n_pairs_discordant"] == 0
+    assert rep["total_excess_removed_kcal"] == 0.0
+
+
+def test_the_recipe_needs_both_halves():
+    """Step and starts, not either alone -- the summary of the whole item.
+
+    * 30 deg, 4 starts: aliased, ridged export **unfaithful** (1.074 of
+      target over 48 replicas, 8/48 replicas outside the band);
+    * 24 deg, 4 starts: alias gone, ridged export faithful (1.033) but the
+      **raw** export worse than before (1.242) and the grid's mirror
+      violation doubled;
+    * 24 deg, 8 starts: **both** legs faithful (1.034 and 0.974), mirror
+      violation below the 30 deg grid's, floor basis-limited again.
+    """
+    r30 = _means(MD30_JSON, "fitted_ridge").mean() / TARGET_K
+    r24 = _means(MD24_JSON, "fitted_ridge").mean() / TARGET_K
+    r88 = _means(MD24S8_JSON, "fitted_ridge").mean() / TARGET_K
+    w30 = _means(MD30_JSON, "fitted").mean() / TARGET_K
+    w24 = _means(MD24_JSON, "fitted").mean() / TARGET_K
+    w88 = _means(MD24S8_JSON, "fitted").mean() / TARGET_K
+    # the ridged leg improves monotonically toward the target
+    assert abs(r88 - 1.0) < abs(r24 - 1.0) < abs(r30 - 1.0)
+    # the raw leg gets WORSE at 24/4 and only recovers with more starts
+    assert abs(w24 - 1.0) > abs(w30 - 1.0)
+    assert abs(w88 - 1.0) < abs(w30 - 1.0)
+    # only the last configuration has both legs inside the band
+    assert abs(r88 - 1.0) <= BAND and abs(w88 - 1.0) <= BAND
+    assert abs(w24 - 1.0) > BAND

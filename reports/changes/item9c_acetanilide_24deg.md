@@ -1,7 +1,27 @@
 # Item 9c — acetanilide at an alias-free 24 deg step: does it fix the MD?
 
-**Verdict, stated first: yes for the force field the package ships, no for the
-unregularised one, and the grid itself got worse while that happened.**
+> **Final verdict (sections 1-10 answer the question as asked, at the shipped
+> `n_starts = 4`; sections 11-13 are a follow-up that changes the answer).**
+>
+> At `n_starts = 4`, **24 deg fixes the force field the package ships and
+> nothing else**: the ridged export goes from unfaithful to faithful, the
+> unregularised one gets worse, and the grid's own mirror violation doubles.
+>
+> With **`n_starts = 8` as well** — 545 s against 248 s — it fixes
+> everything that was broken: both legs thermally faithful (1.034 and
+> **0.974** of target over 48 replicas, 0/48 replicas out of band), the
+> cancellation ratio down to **4.06** and under the warning threshold for the
+> first time on this molecule, node forces in GAFF2's régime, the lowest
+> floor ever measured on it (**0.5807**), and a mirror violation (0.4006)
+> below the 30 deg grid's — though still above the guard's limit, which the
+> reflection repair of §12 closes **exactly and at zero cost**.
+>
+> So: **the recipe is an alias-free step *plus* enough starts. Neither half
+> alone is sufficient.**
+
+**Verdict of the experiment as specified, stated first: yes for the force
+field the package ships, no for the unregularised one, and the grid itself got
+worse while that happened.**
 
 * The **alias is gone, completely.** At 24 deg no periodicity of the `gaff`
   basis is aliased, the exported `PK |sin(PHASE)|` content that no node can
@@ -522,4 +542,134 @@ The blind group carries **84.1% of the mirror variance** (row 88 alone is
 * if `n_starts = 8` fixes only rows 55 and 64, the mirror RMS falls 1.0049 →
   **≈0.92 and still fails** the 0.178 limit;
 * only fixing row 88 as well brings it near zero.
+
+### The result: the prediction was wrong on all five nodes, inverted
+
+| row | mirror excess, 4 starts | predicted | **measured at 8 starts** |
+|---|---|---|---|
+| 55 | 1.0136 | fixed | **still 1.0136** — unchanged to 4 decimals |
+| 64 | 4.1264 | fixed | **still 4.1264** — unchanged to 4 decimals |
+| 88 | 9.7559 | still bad | **fixed** |
+| 193 | 0.6003 | still bad | **fixed** |
+| 217 | 0.0856 | still bad | **fixed** |
+
+Mirror RMS 1.0049 → **0.4006** (predicted ≈0.92), defective nodes 5 → **2**.
+
+**The error in the reasoning, stated so it is not repeated: reachability is a
+property of the target, and the mirror partner is a different target.** That a
+fresh embed finds both branches at `−phi` says nothing about whether it can at
+`+phi`. A gap of 0.0 at *both* members means "4 draws were not enough", which
+is what row 88 proves — and rows 55 and 64 refute the converse: there 8 draws
+are not enough either, and their energies are bit-identical to the 4-start
+run, so the four extra draws all landed in the same basin. Those two are a
+basin-of-attraction wall, not a sampling-density shortfall.
+
+### What the grid gained
+
+| | 24 deg, 4 starts | **24 deg, 8 starts** |
+|---|---|---|
+| wall time (9 workers) | 248 s | 545 s |
+| mirror RMS (limit 0.178) | 1.0049 **FAIL** | **0.4006 FAIL**, below the 30 deg grid's 0.4805 |
+| mirror max / defective nodes | 9.756 / 5 | **4.126 / 2** |
+| GAFF2 baseline RMSE | 2.7501 | 2.6294 |
+| `nominal` floor | 1.7688 | 1.5821 |
+| consistent `shared` floor (ridge off) | 0.8484 | **0.5807** — the best on this molecule |
+| …without the defective nodes | 0.5362 (**−0.31**) | 0.5325 (**−0.05**) |
+| aliased content | 0.0000 | 0.0000 |
+
+**The last row is the one that restores the grid's usefulness.** The 4-start
+grid's floor was reference-limited, so it supported no absolute claim below
+~1 kcal/mol. The 8-start grid's floor moves by 0.05 when its two bad nodes are
+dropped — basis-limited, like the 30 deg grid — while being 0.20 kcal/mol
+*lower* than the 30 deg floor in absolute terms. It is still not a clean grid.
+
+### What the force field gained
+
+48 replicas per leg, same protocol throughout:
+
+| leg | cancel | max PK | ridge | maxF@node | sustained mean ± sd | ratio | outside band |
+|---|---|---|---|---|---|---|---|
+| GAFF2 | — | — | — | 0.128 | 289.1 ± 19.3 | 0.964 | 1/48 |
+| raw, 30 deg | 11.7 | 68.1 | 0 | 14.43 | 332.5 ± 16.0 | 1.108 | 11/48 |
+| raw, 24 deg / 4 | 18.4 | 143.4 | 0 | 16.87 | 372.7 ± 48.3 | 1.242 | 32/48 |
+| raw, **24 deg / 8** | 17.5 | 139.8 | 0 | **2.474** | **310.1 ± 17.2** | **1.034** | — |
+| ridge, 30 deg | 9.63 | 48.5 | 1e-5 | 15.15 | 322.1 ± 20.3 | 1.074 | 8/48 |
+| ridge, 24 deg / 4 | 9.42 | 41.1 | 1e-4 | 16.19 | 309.9 ± 17.8 | 1.033 | 1/48 |
+| **ridge, 24 deg / 8** | **4.06** | **15.0** | 1e-3 | **3.415** | **292.2 ± 13.1** | **0.974** | **0/48** |
+
+Three firsts on this molecule:
+
+1. **The cancellation ratio clears the threshold rather than dodging it.**
+   `cancellation_warn` is 10, and every previous acetanilide export sat *just
+   under* it after regularisation (9.63, 9.42). This one is 4.06, with
+   `max |PK| = 15.0` against 48.5 and 41.1.
+2. **The node force is in GAFF2's régime**, 3.4 kcal/mol/Å against 0.13,
+   where both 4-start exports sat at ~16.
+3. **The unregularised export is thermally faithful too** (1.034), for the
+   first time on this molecule — and the ridged leg is now the *coldest* of
+   the three and statistically indistinguishable from GAFF2.
+
+## 12. The branch defect is exactly repairable, by reflection, for free
+
+`benchmarks/ground_truth/mirror_repair.py`. For a molecule with no
+stereocentre, negating one Cartesian component maps a conformer onto a
+conformer of the **same** molecule, and:
+
+* every dihedral changes sign, so a geometry relaxed at `+phi` becomes one at
+  `−phi` with no optimization and no reference call;
+* ANI-2x's atomic environment vectors are built from interatomic distances and
+  angles, both reflection-invariant, so the energy is unchanged;
+* the reflected geometry is already a stationary point of the constrained
+  optimization at the mirrored target.
+
+So the lower branch found at one member of a discordant pair transfers to the
+other **by arithmetic**. Measured with ANI-2x single points on the
+reflections:
+
+| grid | discordant pairs | mirror RMS | excess removable | worst node |
+|---|---|---|---|---|
+| acetanilide, 30 deg | 2 / 70 | 0.4805 | 5.7439 | 3.1209 |
+| acetanilide24, 24 deg / 4 | 5 / 112 | 1.0049 | 15.5818 | 9.7559 |
+| acetanilide24s8, 24 deg / 8 | 2 / 112 | 0.4006 | 5.1400 | 4.1264 |
+| glycol (passes the guard) | **0** / 860 | 0.0001 | 0.0000 | — |
+
+The reflected dihedrals hit the defective node's target to **3.3e-06 deg**,
+and the single point on the reflection equals the stored mirror energy to a
+**constant** +0.0705 kcal/mol with a spread of **1e-06** across every node of
+every grid. A constant offset is this script's unit constant against the
+generator's and cancels in every relative energy, so the agreement *is* the
+proof. glycol, which passes the guard, correctly has nothing to repair — the
+control for a tool that must not "fix" good data.
+
+**This is strictly better than more starts for the residual nodes**: rows 55
+and 64 are exactly the two that 8 starts could not reach (545 s of compute),
+and reflection fixes both at zero cost, because reachability at the *mirror*
+target is precisely what it exploits.
+
+**Two things it deliberately does not do.** `--apply` writes a new file beside
+the grid and never over it, because a repaired grid is mirror-symmetric **by
+construction** and the guard is then no longer an independent check on it — so
+the pre-repair violation stays the only honest statement of reference quality,
+and the caveat plus the warning that `geom_ref` no longer matches `e_ref` at a
+repaired row go into the metadata. And it does not decide whether a repaired
+grid should be used: that is the coordinator's call, and this makes the
+repair, its cost and its caveat measurable so the call can be made on numbers.
+**Nothing was applied.**
+
+## 13. Revised verdict after the follow-up
+
+> **The fix for acetanilide is both halves together: an alias-free step *and*
+> enough starts.** Either alone leaves it broken. 30 deg with 4 starts is
+> unfaithful (1.074 of target, 8/48 replicas out of band). 24 deg with 4
+> starts fixes the shipped export (1.033) but makes the raw export *worse*
+> (1.242) and doubles the grid's mirror violation. 24 deg with 8 starts gives
+> **both** legs faithful (1.034 raw, 0.974 ridged, 0/48 out of band), a
+> cancellation ratio of 4.06 that clears the warning threshold for the first
+> time, node forces in GAFF2's régime, the lowest floor measured on this
+> molecule (0.5807), and a mirror violation below the 30 deg grid's — though
+> still above the guard's limit, which the reflection repair of §12 would
+> close exactly and for free.
+
+Cost of the whole recipe at d=2: **545 s at 9 workers**, against 452 s for the
+original 30 deg / 4-start grid.
 
