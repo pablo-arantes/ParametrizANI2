@@ -103,10 +103,29 @@ The cause is its **30 deg grid step aliasing `n = 6`**, which lets the fit put
 **10-16 kcal/mol into `n = 6` terms the grid cannot constrain**; the penalty
 barely engages because amplitudes-in-general are not the pathology. A probe
 that snapped the aliased phases onto the identifiable axis made it **worse**
-(567 K), refuting the phase explanation: the amplitude is the problem. The fix
-DESIGN 3.9 already prescribes is a **24 deg step**, which has not been run.
-So: **a 30 deg grid is not safe for a force field intended for dynamics**,
-independent of everything else in this report.
+(567 K), refuting the phase explanation: the amplitude is the problem.
+
+**Regenerated at 24 deg (alias-free), and the diagnosis is confirmed in the
+exported model**: the unconstrainable `PK*|sin PHASE|` content goes
+**2.4543 -> 0.0000** kcal/mol and the `n = 6` amplitudes collapse from
+**16.53 -> 1.04**. Over 48 paired replicas the ridged export improves by
+**-12.2 K (t = -3.37)** and its out-of-band rate falls **8/48 -> 1/48**, which
+is GAFF2's own rate.
+
+**Replication also corrects the failure verdict stated above.** The 354.1 K
+single trajectory is 1.6 sd into the upper tail of its own leg, whose mean
+ratio is 1.074 — *inside* the 15% band. So the 30 deg ridged export is
+**measurably worse than 24 deg, not outright unfaithful**, and
+**single-trajectory verdicts on a 10 ps 19-atom mean are not reliable** — the
+band is about as wide as the thermostat's own spread. Corrected rather than
+left standing.
+
+Three things 24 deg does **not** fix: the grid got *worse* (mirror violation
+0.4805 -> 1.0049, so aliasing and branch error stay confounded); the `shared`
+near-degeneracy is untouched, with amplitudes merely *moving* to `n = 1`
+(`PK = 143.4` raw), so **the ridge is still load-bearing**; and the 24 deg
+floor is reference-limited (-37% on dropping 5 of 225 nodes). Full detail in
+DESIGN 3.8c.
 
 ### 1a. The physics question is nonetheless answered, and favourably
 
