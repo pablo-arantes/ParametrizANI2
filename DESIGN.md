@@ -738,6 +738,47 @@ and ANI's AEVs are unchanged) and negates every dihedral - and a third asserts
 `discordant_pairs` always nominates the **higher** member, since nominating the
 lower would replace good data with bad.
 
+### 3.8g Two recommendations that would make this defect class unreachable
+
+Not implemented - both change shipped behaviour and are the owner's call. The
+first is the important one and is recorded here with a correction to how it was
+proposed.
+
+**1. Move the reflection UPSTREAM, into the multi-start generator**, rather than
+adopting a repaired grid. Seed each node's start set with the reflected winning
+geometry of its mirror partner: no new reference calls, ~20 lines, and the
+defect becomes *unreachable* instead of patched. It would have prevented every
+acetanilide failure in this item, and it is strictly better than post-hoc
+repair, which spends the mirror guard outright.
+
+> **Caveat, because the proposal as made overstates this.** It was argued that
+> "the guard still works afterwards as an independent check". It does **not**,
+> fully. §3.8e establishes that a reflected geometry is *already a stationary
+> point* at the mirrored target, so a node seeded that way converges straight
+> back to it and `E(X) = E(-X)` then holds largely **by construction** - which
+> is the same objection as post-hoc repair, merely weaker. Seeding uses the
+> symmetry to manufacture the data the guard then tests for symmetry.
+>
+> The fix is cheap: **hold out an unseeded control subset** (say 10% of nodes,
+> chosen by seed) on which the guard retains full power, and report the guard
+> separately on seeded and unseeded nodes. Then the defect is prevented
+> *and* a genuine independent check survives. Without that, adopting the
+> upstream seeding would quietly remove the only diagnostic that can see this
+> failure class.
+
+**2. Promote the mirror test from a benchmark script to a shipped guard.**
+Agreed without reservation. It is the only diagnostic that sees this class -
+`branch_gap` was measured to be informative at the **good** member of a
+discordant pair and identically **zero** at the bad one, so acting on it flags
+the node that is already correct - it needs no reference recomputation, it is
+free for any achiral molecule, and it currently lives in `benchmarks/` where a
+CLI user never encounters it.
+
+Lower priority, also unimplemented: closing the two CLI reachability gaps
+(`include_warm_start`, `ConformerSettings.base_seed`), a 1-D relaxed scan along
+omega to explain the displaced amide minimum, and `d = 3` at 24 deg with 8
+starts (~2.5 h).
+
 **`--conformer-strategy warm` is not the lever it looks like.** It *replaces*
 multistart, and §4.1 calls warm start a trap. The policy that scores best there
 (warm + (a)x4) needs `make_generator(include_warm_start=True)`, and **the CLI
