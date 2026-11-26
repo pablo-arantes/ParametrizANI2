@@ -452,3 +452,74 @@ no optional dependency.
   experiment.
 * **The displaced amide minimum of the 24 deg export** (§7.5). Recorded, not
   explained.
+
+---
+
+## 11. Follow-up: can the branch defect be fixed? (`n_starts = 8`)
+
+Section 7.1 leaves the grid failing the mirror guard, which is what keeps the
+alias and the branch error confounded. The direct lever is more conformer
+starts, so the same grid was rebuilt at `n_starts = 8`:
+
+```bash
+$PY -m parametrizani2 fit --smiles "CC(=O)Nc1ccccc1" \
+    --dihedrals "0,1,3,4;1,3,4,5" --grid-step 24 --mode grid-random \
+    --seed 20261124 --n-starts 8 --max-points 300 --n-min 100000 \
+    --batch-size 8 --workers 9 --out work/item7/acetanilide24s8
+```
+
+### Why the other lever was not used
+
+`--conformer-strategy warm` is **not** the alternative it looks like. It
+*replaces* multi-start, and `conformers.py`'s own table measures it as a trap:
+near-zero hysteresis while reproducibly on the wrong branch, with a
+target-dependent offset (sd 0.538, max 1.720 on butanol) that the fitted
+global constant therefore cannot absorb. The policy that scores **best** in
+that table — warm start as an *extra* member, "warm + (a)x4", 0.000 kcal/mol
+on `ring_mixed` — needs `make_generator(include_warm_start=True)`, and **the
+CLI cannot ask for it on an acyclic molecule**: `include_warm_start="auto"`
+resolves to `ctx.has_ring_torsion`, which is `False` for acetanilide
+(measured), and no flag overrides it. That is an item-7-class gap: the best
+conformer policy the project has measured is unreachable through the
+documented interface for every molecule without a ring torsion.
+
+### A prediction, recorded before the result
+
+The five defective nodes of the 4-start grid, with the branch gap the
+generator recorded at each **and at its mirror partner**:
+
+| row | target (deg) | mirror excess | own gap | mirror partner's gap |
+|---|---|---|---|---|
+| 55 | −108, 60 | 1.0136 | 0.0 | **1.0136** |
+| 64 | −84, −84 | 4.1264 | 0.0 | **4.1264** |
+| 88 | −60, 132 | **9.7559** | 0.0 | **0.0** |
+| 193 | 108, 132 | 0.6003 | 0.0 | 0.0 |
+| 217 | 156, −12 | 0.0856 | 0.0 | 0.0 |
+
+Two distinct failure modes, and the distinction predicts what more starts can
+do:
+
+* **rows 55 and 64 — recoverable.** The mirror partner's branch gap equals the
+  mirror excess *exactly*, so a fresh embed at that target does reach the
+  lower branch; 4 starts found it on one side of the mirror and not on the
+  other. More starts should fix these.
+* **rows 88, 193, 217 — blind.** Both members of the pair record a gap of
+  0.0, i.e. all eight starts across the pair converged to the same branch.
+  The lower branch is not in ETKDG-plus-restrained-MMFF's reach at those
+  targets at all, so this is a basin-of-attraction problem rather than a
+  sampling-density one and more starts of the same kind need not help.
+
+This also explains why **nothing in the shipped diagnostics can find the
+defect**: `branch_gap` is informative at the *good* member of a discordant
+pair and identically zero at the *bad* one. Acting on `branch_gap` would
+flag the node that is already right. Only the mirror test sees the node that
+is wrong — and it needs no reference recomputation, which is the argument for
+making it a shipped guard rather than a benchmark script.
+
+The blind group carries **84.1% of the mirror variance** (row 88 alone is
+84%). So, quantitatively:
+
+* if `n_starts = 8` fixes only rows 55 and 64, the mirror RMS falls 1.0049 →
+  **≈0.92 and still fails** the 0.178 limit;
+* only fixing row 88 as well brings it near zero.
+
