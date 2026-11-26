@@ -119,6 +119,27 @@
         "mean": 0.07048541979165748,
         "spread": 4.080065991729498e-06,
         "note": "a constant offset of this script's unit constant against the grid's generator; it cancels in every relative energy, and a spread of ~0 is the evidence that the reflected energy really is the mirror energy"
+      },
+      "fit_effect": {
+        "molecule": "acetanilide24",
+        "tol_kcal": 0.05,
+        "before": {
+          "gaff2_baseline_rmse": 2.7501357419029353,
+          "shared_consistent_rmse": 0.8483859763415308,
+          "nominal_rmse": 1.7687958328397537
+        },
+        "after": {
+          "gaff2_baseline_rmse": 2.6165538723245434,
+          "shared_consistent_rmse": 0.5716448009847114,
+          "nominal_rmse": 1.5712659584929807
+        },
+        "n_pairs_repaired": 5,
+        "delta": {
+          "gaff2_baseline_rmse": -0.1335818695783919,
+          "shared_consistent_rmse": -0.2767411753568194,
+          "nominal_rmse": -0.19752987434677305
+        },
+        "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
       }
     },
     "acetanilide": {
@@ -179,6 +200,27 @@
         "mean": 0.07048442578525282,
         "spread": 8.639763109385967e-07,
         "note": "a constant offset of this script's unit constant against the grid's generator; it cancels in every relative energy, and a spread of ~0 is the evidence that the reflected energy really is the mirror energy"
+      },
+      "fit_effect": {
+        "molecule": "acetanilide",
+        "tol_kcal": 0.05,
+        "before": {
+          "gaff2_baseline_rmse": 1.910350855963304,
+          "shared_consistent_rmse": 0.780622753477404,
+          "nominal_rmse": 1.6264251904727676
+        },
+        "after": {
+          "gaff2_baseline_rmse": 1.8524182749441696,
+          "shared_consistent_rmse": 0.8687766932528765,
+          "nominal_rmse": 1.6011090772251455
+        },
+        "n_pairs_repaired": 2,
+        "delta": {
+          "gaff2_baseline_rmse": -0.057932581019134455,
+          "shared_consistent_rmse": 0.08815393977547259,
+          "nominal_rmse": -0.025316113247622063
+        },
+        "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
       }
     },
     "glycol": {
@@ -193,7 +235,28 @@
       "verified_with_ani": false,
       "verify_error": "no discordant pair to verify",
       "repairs": [],
-      "caveat": "a repaired grid is mirror-symmetric BY CONSTRUCTION, so the mirror-symmetry guard is no longer an independent check on it. The pre-repair violation is the only honest statement of this grid's reference quality and must stay quotable."
+      "caveat": "a repaired grid is mirror-symmetric BY CONSTRUCTION, so the mirror-symmetry guard is no longer an independent check on it. The pre-repair violation is the only honest statement of this grid's reference quality and must stay quotable.",
+      "fit_effect": {
+        "molecule": "glycol",
+        "tol_kcal": 0.05,
+        "before": {
+          "gaff2_baseline_rmse": 1.1634912434032045,
+          "shared_consistent_rmse": 0.6544713206854649,
+          "nominal_rmse": 0.6966180468878931
+        },
+        "after": {
+          "gaff2_baseline_rmse": 1.1634912434032045,
+          "shared_consistent_rmse": 0.6544713206854649,
+          "nominal_rmse": 0.6966180468878931
+        },
+        "n_pairs_repaired": 0,
+        "delta": {
+          "gaff2_baseline_rmse": 0.0,
+          "shared_consistent_rmse": 0.0,
+          "nominal_rmse": 0.0
+        },
+        "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
+      }
     },
     "acetanilide24s8": {
       "molecule": "acetanilide24s8",
@@ -253,6 +316,27 @@
         "mean": 0.07048442558152601,
         "spread": 1.2494856491684914e-06,
         "note": "a constant offset of this script's unit constant against the grid's generator; it cancels in every relative energy, and a spread of ~0 is the evidence that the reflected energy really is the mirror energy"
+      },
+      "fit_effect": {
+        "molecule": "acetanilide24s8",
+        "tol_kcal": 0.05,
+        "before": {
+          "gaff2_baseline_rmse": 2.6293539551041527,
+          "shared_consistent_rmse": 0.5807326371724261,
+          "nominal_rmse": 1.5820874649624603
+        },
+        "after": {
+          "gaff2_baseline_rmse": 2.6164363708095637,
+          "shared_consistent_rmse": 0.5592980468145586,
+          "nominal_rmse": 1.5710281188832567
+        },
+        "n_pairs_repaired": 2,
+        "delta": {
+          "gaff2_baseline_rmse": -0.012917584294589002,
+          "shared_consistent_rmse": -0.021434590357867433,
+          "nominal_rmse": -0.011059346079203669
+        },
+        "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
       }
     }
   }

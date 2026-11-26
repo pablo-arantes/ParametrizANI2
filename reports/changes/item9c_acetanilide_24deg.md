@@ -681,3 +681,71 @@ repair, its cost and its caveat measurable so the call can be made on numbers.
 Cost of the whole recipe at d=2: **545 s at 9 workers**, against 452 s for the
 original 30 deg / 4-start grid.
 
+## 14. Closing the gaps: is the alias elsewhere, and is the repair worth adopting?
+
+### Every committed export, audited for aliased content
+
+| molecule | step | worst `PK*abs(sin PHASE)` over its legs | verdict |
+|---|---|---|---|
+| butane | 10 deg | **0.0000** | alias-free step |
+| butanol | 15 deg | **0.0000** | alias-free step |
+| ccssco | 20 deg | **0.0000** | alias-free step |
+| glycol | 30 deg | 0.0012 (torque 0.007) | aliases `n = 6`, amplitude negligible |
+| **acetanilide** | **30 deg** | **2.4543 (torque 14.73)** | **the only real case** |
+| acetanilide24 / 24s8 | 24 deg | **0.0000** | alias-free step |
+
+**The alias was confined to acetanilide**, and now to nothing. 10, 15 and 20
+deg are all in DESIGN 3.9's clean list, so the three development molecules
+never had the problem. glycol's step *does* alias `n = 6`, but its fit barely
+uses that term, so the step costs it nothing measurable. acetanilide at 30 deg
+was the only place an aliasing step met large `n = 6` amplitudes — which is
+exactly why it was the only molecule whose MD failed. Pinned by
+`test_the_alias_is_confined_to_acetanilide`, which recomputes it from the
+committed frcmods.
+
+### What the repair would buy the fit (in memory; nothing was written)
+
+`mirror_repair.py --fit-effect`, all floors with the ridge off:
+
+| grid | pairs | GAFF2 baseline | `shared` floor | `nominal` floor |
+|---|---|---|---|---|
+| acetanilide, 30 deg | 2 | 1.9104 → 1.8524 | 0.7806 → **0.8688** | 1.6264 → 1.6011 |
+| acetanilide24, 24/4 | 5 | 2.7501 → **2.6166** | 0.8484 → **0.5716** | 1.7688 → 1.5713 |
+| acetanilide24s8, 24/8 | 2 | 2.6294 → 2.6164 | 0.5807 → **0.5593** | 1.5821 → 1.5710 |
+| glycol (clean) | 0 | ±0.0000 | ±0.0000 | ±0.0000 |
+
+Two readings, and the second is the uncomfortable one.
+
+1. **The repair is a cheap substitute for doubling the starts.** Repairing the
+   4-start grid puts its `shared` floor at 0.5716 and its GAFF2 baseline at
+   2.6166 — within 0.05 kcal/mol of where the 8-start grid sits (0.5807,
+   2.6294). A reflection recovers what 545 s of extra ANI optimizations
+   bought. For any **achiral** molecule that is the better trade, and it is
+   the recommendation this item ends on.
+2. **Correcting the 30 deg reference makes its floor worse**, 0.7806 →
+   **0.8688**. The two defective nodes sat where an additive basis wanted
+   them, so the published 0.7806 was flattered by its own reference error —
+   same direction as the node-dropping sensitivity (0.8235) and larger,
+   because repairing uses the corrected value instead of discarding the node.
+   It invalidates nothing; it bounds what 0.7806 means. GAFF2's baseline and
+   the `nominal` floor both *improve* under the same correction, so the
+   surface did become more self-consistent — it is the `shared` basis that
+   loses its lucky nodes.
+
+glycol is the control: a clean grid gets exactly zero change in all three
+floors, so the tool cannot be "fixing" good data.
+
+### What is still missing
+
+* **No repaired grid has been adopted or run through MD.** The fit effect is
+  measured; the force field that would come out of a repaired grid is not.
+  That is one `--apply`, one export and one MD run away, and it is held back
+  deliberately because adopting a symmetry-repaired grid spends the mirror
+  guard (§12) and is the coordinator's decision.
+* **d = 3 at 24 deg is untested.** `15^3 = 3,375` nodes at 8 starts is ~2.5 h
+  at 9 workers on glycol, and glycol needs nothing fixed — but the project's
+  d=3 evidence would be stronger for it.
+* **The displaced amide minimum** (§7.5) is recorded and unexplained.
+* **The best conformer policy is still CLI-unreachable** for acyclic
+  molecules (§11), which is an interface gap rather than a measurement gap.
+

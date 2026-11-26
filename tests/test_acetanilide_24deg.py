@@ -837,3 +837,197 @@ def test_the_recipe_needs_both_halves():
     # only the last configuration has both legs inside the band
     assert abs(r88 - 1.0) <= BAND and abs(w88 - 1.0) <= BAND
     assert abs(w24 - 1.0) > BAND
+
+
+# --------------------------------------------------------------------------
+# the reflection itself, as arithmetic, and what it buys
+# --------------------------------------------------------------------------
+
+
+def test_a_reflection_negates_every_dihedral_and_moves_no_atom_apart():
+    """The property the whole repair rests on, checked on a real geometry.
+
+    Negating one Cartesian component is an improper operation: it preserves
+    every interatomic distance (so the molecule is intact and ANI's AEVs are
+    unchanged) and negates every signed dihedral (so a geometry relaxed at
+    ``+phi`` becomes one at ``-phi``).  Both halves are asserted here, on a
+    stored grid geometry, so a future change to ``reflect`` cannot quietly
+    break the premise.
+    """
+    pytest.importorskip("rdkit")
+    from benchmarks.ground_truth.loader import load_ground_truth
+    from benchmarks.ground_truth.mirror_repair import reflect
+    from parametrizani2.topology import measure_dihedrals
+
+    unseen = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
+    if not os.path.isfile(os.path.join(unseen, "acetanilide24_grid.npz")):
+        pytest.skip("the 24 deg grid is not in this checkout")
+    gt = load_ground_truth("acetanilide24", root=unseen, with_geometries=True)
+    pos = np.asarray(gt.geometries["geom_ref"][0], dtype=float)
+    quartets = [tuple(int(i) for i in q) for q in gt.meta["dihedrals"]]
+
+    mirrored = reflect(pos)
+    # every pairwise distance is preserved exactly
+    def dists(p):
+        d = p[:, None, :] - p[None, :, :]
+        return np.sqrt(np.sum(d * d, axis=-1))
+
+    assert np.allclose(dists(pos), dists(mirrored), atol=1e-12)
+    # and every driven dihedral has flipped sign
+    before = measure_dihedrals(pos, quartets)
+    after = measure_dihedrals(mirrored, quartets)
+    for b, a in zip(before, after):
+        assert abs(((a + b + 180.0) % 360.0) - 180.0) < 1e-6, (b, a)
+    # reflecting twice is the identity
+    assert np.allclose(reflect(mirrored), pos, atol=1e-12)
+
+
+def test_the_higher_member_of_a_discordant_pair_is_the_defective_one():
+    """``discordant_pairs`` must always nominate the *higher* node for repair.
+
+    A relaxed scan can only over-estimate the minimum at a node, so the
+    higher member of a mirror pair is the one on the wrong branch.  Getting
+    this backwards would replace good data with bad, so it is asserted rather
+    than trusted.
+    """
+    from benchmarks.ground_truth.loader import load_ground_truth
+    from benchmarks.ground_truth.mirror_repair import discordant_pairs
+
+    unseen = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
+    if not os.path.isfile(os.path.join(unseen, "acetanilide24_grid.npz")):
+        pytest.skip("the 24 deg grid is not in this checkout")
+    gt = load_ground_truth(
+        "acetanilide24", root=unseen, with_geometries=True, zeroing="type"
+    )
+    e = np.asarray(gt.arrays["e_ref"], dtype=float)
+    pairs = discordant_pairs(gt)
+    assert len(pairs) == 5
+    for p in pairs:
+        assert e[p["bad_row"]] > e[p["good_row"]]
+        assert p["excess_kcal"] > 0.05
+        # the two targets really are mirror images
+        for a, b in zip(p["bad_target"], p["good_target"]):
+            assert abs(((a + b + 180.0) % 360.0) - 180.0) < 1e-6
+    # sorted worst-first, so a reader sees the important one
+    assert pairs[0]["excess_kcal"] == pytest.approx(9.7559, abs=0.01)
+
+
+def test_the_repair_is_a_cheap_substitute_for_doubling_the_starts():
+    """Repairing the 4-start grid lands it where the 8-start grid is.
+
+    ``shared`` floor 0.8484 -> **0.5716** and GAFF2 baseline 2.7501 ->
+    2.6166, against the 8-start grid's 0.5807 and 2.6294 -- i.e. a reflection
+    recovers what 545 s of extra ANI optimizations bought.  That is the
+    practical recommendation this item ends on, for any achiral molecule.
+    """
+    fx = _repair("acetanilide24").get("fit_effect")
+    if not fx:
+        pytest.skip("mirror_repair.py was not run with --fit-effect")
+    s8 = _checks("acetanilide24s8")
+    assert fx["n_pairs_repaired"] == 5
+    assert fx["before"]["shared_consistent_rmse"] == pytest.approx(0.8484, abs=0.01)
+    assert fx["after"]["shared_consistent_rmse"] == pytest.approx(0.5716, abs=0.02)
+    assert fx["after"]["gaff2_baseline_rmse"] == pytest.approx(2.6166, abs=0.02)
+    # within 0.05 kcal/mol of the 8-start grid, for free
+    assert abs(
+        fx["after"]["shared_consistent_rmse"]
+        - s8["floors"]["gaff"]["shared_consistent"]["rmse"]
+    ) < 0.05
+    assert abs(
+        fx["after"]["gaff2_baseline_rmse"] - s8["floors"]["gaff2_baseline_rmse"]
+    ) < 0.05
+
+
+def test_correcting_the_30_deg_reference_makes_its_floor_worse():
+    """**The uncomfortable one.**  0.7806 -> 0.8688 when the 2 bad nodes are fixed.
+
+    The published 30 deg floor was *flattered* by its own reference error:
+    the two defective nodes sat where an additive basis wanted them, so
+    correcting them costs 0.09 kcal/mol.  Same direction as the node-dropping
+    sensitivity (0.8235) and larger, since repairing uses the corrected value
+    rather than discarding the node.  It does not invalidate anything -- it
+    bounds what the 0.7806 means.
+    """
+    fx = _repair("acetanilide").get("fit_effect")
+    if not fx:
+        pytest.skip("mirror_repair.py was not run with --fit-effect")
+    assert fx["before"]["shared_consistent_rmse"] == pytest.approx(0.7806, abs=0.01)
+    assert fx["after"]["shared_consistent_rmse"] == pytest.approx(0.8688, abs=0.02)
+    assert fx["delta"]["shared_consistent_rmse"] > 0.05
+    # while GAFF2's own baseline and the nominal fit both improve, so the
+    # surface did get more self-consistent -- it is the shared basis that
+    # loses its lucky nodes
+    assert fx["delta"]["gaff2_baseline_rmse"] < 0.0
+    assert fx["delta"]["nominal_rmse"] < 0.0
+
+
+def test_the_repair_is_exactly_a_no_op_on_a_clean_grid():
+    """glycol: 0 pairs, and all three floors unchanged to the last bit."""
+    fx = _repair("glycol").get("fit_effect")
+    if not fx:
+        pytest.skip("mirror_repair.py was not run with --fit-effect")
+    assert fx["n_pairs_repaired"] == 0
+    for key, delta in fx["delta"].items():
+        assert delta == 0.0, key
+
+
+def test_the_alias_is_confined_to_acetanilide():
+    """Every other committed export is alias-free, and this proves it.
+
+    The three development molecules were built at 10, 15 and 20 deg, all of
+    which are in DESIGN 3.9's clean list for the ``gaff`` basis, so their
+    exports carry **exactly zero** unconstrainable amplitude.  glycol is at
+    30 deg and therefore does alias ``n = 6``, but its fit barely uses that
+    term (0.0012 kcal/mol, node torque 0.007), so the step costs it nothing
+    measurable.  acetanilide at 30 deg is the only molecule where an aliasing
+    step met large ``n = 6`` amplitudes -- which is why it was the only one
+    whose MD failed.
+    """
+    pytest.importorskip("rdkit")
+    from benchmarks.ground_truth.loader import load_ground_truth
+    from benchmarks.md_populations.md_extension import alias_audit
+
+    exported = os.path.join(REPO, "benchmarks", "md_populations", "exported")
+    if not os.path.isdir(exported):
+        pytest.skip("the exported frcmods are not in this checkout")
+    unseen = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
+    steps = {}
+    for name in ("butane", "butanol", "ccssco"):
+        try:
+            steps[name] = float(load_ground_truth(name).step_deg)
+        except Exception:  # noqa: BLE001
+            continue
+    for name in ("acetanilide", "acetanilide24", "acetanilide24s8", "glycol"):
+        path = os.path.join(unseen, f"{name}_grid.npz")
+        if os.path.isfile(path):
+            steps[name] = float(load_ground_truth(name, root=unseen).step_deg)
+    # the development molecules were built at alias-free steps
+    for name, step in steps.items():
+        if name in ("butane", "butanol", "ccssco"):
+            assert abs((6.0 * step) % 180.0) > 1e-9, (name, step)
+
+    worst = {}
+    for fname in sorted(os.listdir(exported)):
+        if not fname.endswith(".frcmod"):
+            continue
+        stem = fname[: -len(".frcmod")]
+        for leg in ("_fitted_ridge", "_fitted_nominal", "_fitted"):
+            if stem.endswith(leg):
+                mol = stem[: -len(leg)]
+                break
+        else:
+            continue
+        if mol not in steps:
+            continue
+        aud = alias_audit(os.path.join(exported, fname), steps[mol])
+        worst[mol] = max(
+            worst.get(mol, 0.0), aud["total_unconstrained_amplitude_kcal"]
+        )
+    assert worst, "no exported frcmod matched a known grid"
+    for mol, amp in worst.items():
+        if mol == "acetanilide":
+            assert amp == pytest.approx(2.4543, abs=0.05)
+        elif mol == "glycol":
+            assert amp < 0.01          # aliasing step, negligible amplitude
+        else:
+            assert amp == 0.0, (mol, amp)   # alias-free step: exactly zero

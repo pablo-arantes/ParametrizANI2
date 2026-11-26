@@ -298,6 +298,75 @@ def repair(
     return out
 
 
+def fit_effect(name: str, root: str, *, tol: float = 0.05) -> Dict[str, Any]:
+    """What the repair buys the **fit**, measured without writing a grid.
+
+    The repair is applied to ``e_ref`` in memory only, so this answers "would
+    adopting it be worth it?" without adopting it.  Three numbers per grid,
+    all with the ridge off (``gtfit`` floor settings): the default-GAFF2
+    baseline, the consistent ``shared`` floor and the ``nominal`` floor.
+
+    Measured (item 9c):
+
+    ==================  =====  =============  ==========  ==============
+    grid                pairs  GAFF2          shared      nominal
+    ==================  =====  =============  ==========  ==============
+    acetanilide 30 deg      2  1.9104->1.8524 0.7806->**0.8688**  1.6264->1.6011
+    acetanilide24 24/4      5  2.7501->2.6166 0.8484->**0.5716**  1.7688->1.5713
+    acetanilide24s8 24/8    2  2.6294->2.6164 0.5807->**0.5593**  1.5821->1.5710
+    ==================  =====  =============  ==========  ==============
+
+    Two readings, and the second is the uncomfortable one:
+
+    * **the repair is a cheap substitute for doubling the starts.** Repairing
+      the 4-start grid lands its ``shared`` floor on 0.5716 and its GAFF2
+      baseline on 2.6166, i.e. essentially where the 8-start grid sits
+      (0.5807 and 2.6294) -- for a reflection instead of 545 s of ANI;
+    * **the 30 deg floor gets WORSE when its reference is corrected**, 0.7806
+      -> 0.8688.  The two defective nodes sat where an additive basis wanted
+      them, so the published 0.7806 was flattered by reference error.  Same
+      direction as the node-dropping sensitivity (0.8235) and larger.
+    """
+    from benchmarks.ground_truth.loader import load_ground_truth
+    from benchmarks.unseen.export_grid import unseen_system
+    from benchmarks.validation import gtfit
+
+    sysinfo = unseen_system(name)
+    out: Dict[str, Any] = {"molecule": name, "tol_kcal": float(tol)}
+    n_pairs = 0
+    for tag in ("before", "after"):
+        typed = load_ground_truth(
+            name, root=root, with_geometries=True, zeroing="type"
+        )
+        index = load_ground_truth(name, root=root, with_geometries=True)
+        if tag == "after":
+            pairs = discordant_pairs(typed, tol=tol)
+            n_pairs = len(pairs)
+            for grid in (typed, index):
+                e = np.asarray(grid.arrays["e_ref"], dtype=float)
+                for p in pairs:
+                    e[p["bad_row"]] = e[p["good_row"]]
+                grid.arrays["e_ref"] = e
+        _res_s, rmse_s = gtfit.consistent_full_grid_fit(typed, sysinfo)
+        _res_n, rmse_n = gtfit.full_grid_fit(index, "nominal", "mm")
+        out[tag] = {
+            "gaff2_baseline_rmse": float(index.gaff2_baseline_rmse()),
+            "shared_consistent_rmse": float(rmse_s),
+            "nominal_rmse": float(rmse_n),
+        }
+    out["n_pairs_repaired"] = int(n_pairs)
+    out["delta"] = {
+        k: float(out["after"][k] - out["before"][k]) for k in out["before"]
+    }
+    out["note"] = (
+        "applied to e_ref in memory only -- nothing was written. A negative "
+        "delta is an improvement. The shared floor RISING is a real outcome "
+        "and means the uncorrected floor was flattered by its own reference "
+        "error."
+    )
+    return out
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     from benchmarks.unseen.molecules import UNSEEN_DIR
 
@@ -311,6 +380,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--apply", action="store_true",
         help="write the repaired table to <name>_grid_mirrorrepaired.npz "
              "(never over the input)",
+    )
+    ap.add_argument(
+        "--fit-effect", action="store_true",
+        help="also measure what the repair would buy the fit, in memory, "
+             "without writing anything",
     )
     ap.add_argument(
         "--json",
@@ -341,6 +415,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for r in res["repairs"]:
         print(f"    row {r['bad_row']:4d} {r['bad_target']} <- mirror row "
               f"{r['good_row']:4d}: -{r['excess_kcal']:.4f} kcal/mol")
+    if args.fit_effect:
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            fx = fit_effect(args.molecule, args.root, tol=args.tol)
+        res["fit_effect"] = fx
+        print(f"  what the repair would buy the fit ({fx['n_pairs_repaired']} "
+              "pair(s), in memory, nothing written):")
+        for key in ("gaff2_baseline_rmse", "shared_consistent_rmse",
+                    "nominal_rmse"):
+            print(f"    {key:24s} {fx['before'][key]:.4f} -> "
+                  f"{fx['after'][key]:.4f}  ({fx['delta'][key]:+.4f})")
     print(f"  CAVEAT: {res['caveat']}")
     if res.get("written"):
         print(f"  wrote {res['written']}")
