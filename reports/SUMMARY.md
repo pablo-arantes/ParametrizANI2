@@ -120,7 +120,17 @@ ratio is 1.074 — *inside* the 15% band. So the 30 deg ridged export is
 band is about as wide as the thermostat's own spread. Corrected rather than
 left standing.
 
-Three things 24 deg does **not** fix: the grid got *worse* (mirror violation
+**RESOLVED by adding starts.** `n_starts = 8` at 24 deg (545 s) closes the
+confound: mirror violation **1.0049 -> 0.4006** (below the 30 deg grid's
+0.4805, defective nodes 5 -> 2), `shared` floor **0.8484 -> 0.5807** and
+basis-limited again, cancellation **9.42 -> 4.06** (clearing the threshold for
+the first time), and over 48 replicas the ridged leg reaches **292.2 +- 13.1 K,
+0/48 outside the band** - better than GAFF2's 1/48 - with the **unregularised**
+export faithful too. **So neither half of the fix works alone: it takes an
+alias-free step *and* enough starts.** The remaining 2 nodes are exactly
+repairable by reflection for free (DESIGN 3.8e), measured but **not applied**.
+
+Three things 24 deg at the shipped 4 starts does **not** fix: the grid got *worse* (mirror violation
 0.4805 -> 1.0049, so aliasing and branch error stay confounded); the `shared`
 near-degeneracy is untouched, with amplitudes merely *moving* to `n = 1`
 (`PK = 143.4` raw), so **the ridge is still load-bearing**; and the 24 deg
