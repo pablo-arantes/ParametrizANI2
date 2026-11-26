@@ -145,6 +145,30 @@ MOLECULES: Dict[str, UnseenMolecule] = {
              "step differs, so the pair isolates what the n=6 alias of a 30 "
              "deg grid costs.",
     ),
+    # Item 9c, second half.  24 deg removed the alias but did NOT fix the
+    # grid: ``acetanilide24`` fails the mirror guard at 1.0049 kcal/mol RMS
+    # from 5 of 225 nodes, worse than the 30 deg grid's 0.4805 from 2 of 144,
+    # so the alias and the branch error stayed confounded.  The worst node is
+    # 9.756 kcal/mol above its mirror while the largest branch gap the
+    # generator recorded anywhere is 4.126 -- i.e. at that node all four
+    # starts landed on the upper branch and the generator had no signal.  The
+    # obvious response is more starts, which is what this entry is: the same
+    # molecule, the same alias-free step, ``n_starts = 8``.  A third entry
+    # again, so that the 4-start grid stays on disk and the pair isolates the
+    # start count.
+    "acetanilide24s8": UnseenMolecule(
+        name="acetanilide24s8",
+        smiles="CC(=O)Nc1ccccc1",
+        dihedrals=((0, 1, 3, 4), (1, 3, 4, 5)),
+        labels=("C-C-N-C", "C-N-C-C"),
+        step_deg=24.0,
+        note="acetanilide at the alias-free 24 deg step with n_starts=8 "
+             "instead of the shipped 4. Same SMILES, same driven quartets, "
+             "same atom order and same step as `acetanilide24`; only the "
+             "number of conformer starts differs, so the pair measures what "
+             "DESIGN 4.1's start count buys on the one molecule whose branch "
+             "selection fails.",
+    ),
     "glycol": UnseenMolecule(
         name="glycol",
         smiles="OCCO",
