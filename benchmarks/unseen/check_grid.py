@@ -279,23 +279,35 @@ def mirror_pairs(name: str, root: str = UNSEEN_DIR, tol: float = 0.05
             # Two variants, because they answer different questions and the
             # pair is the only honest comparison:
             #
-            # ``""``        FitSettings() as this function has always built
-            #               them, i.e. with the **production** ridge
-            #               (``ridge_auto=True`` is the package default).
-            # ``_unridged`` ``gtfit.FLOOR_SETTINGS_OVERRIDES``, the settings
-            #               ``floors()`` measures with -- the penalty off,
-            #               because a floor regularised toward zero is not a
-            #               floor.
+            # DECIDED (coordinator, 2026-11-25): the **un-suffixed** field is
+            # the ridge-OFF one.
             #
-            # Only the second is comparable with
-            # ``floors[label]["shared_consistent"]["rmse"]``, which is what a
-            # "does dropping the defective nodes move the floor?" sensitivity
-            # has to be compared against.  The first is kept because every
-            # recorded ``floor_without_defective_*`` number in
-            # ``reports/data/`` was produced by it.
+            # This field is a *floor* sensitivity -- "does dropping the
+            # defective nodes move the floor?" -- so it is only meaningful
+            # against ``floors[label]["shared_consistent"]["rmse"]``, which
+            # ``floors()`` measures with ``gtfit.FLOOR_SETTINGS_OVERRIDES``
+            # (the penalty off, because a floor regularised toward zero is not
+            # a floor).  Measuring the numerator with the production ridge and
+            # the denominator without it compares two different quantities.
+            #
+            # It also removes a live reproducibility trap.  Every recorded
+            # ``floor_without_defective_*`` number in ``reports/data/`` was
+            # produced before ``ridge_auto`` existed, i.e. with no penalty at
+            # all -- so the stored values are ridge-off while the field had
+            # come to be *recomputed* ridge-on.  Regenerating
+            # ``unseen_grid_checks.json`` would therefore have changed
+            # acetanilide's 0.8235 / 0.9571 to 0.9430 / 1.0832 and broken
+            # ``test_acetanilide_floor_is_basis_limited_not_reference_limited``
+            # **with no change to the underlying data**.
+            #
+            # ``_unridged`` is kept as a back-compatible alias of the
+            # un-suffixed field (identical by construction), and the
+            # production-ridge variant is available as ``_ridged`` for anyone
+            # who wants it -- though it is not comparable with any floor.
             for suffix, extra in (
-                ("", {}),
+                ("", dict(gtfit.FLOOR_SETTINGS_OVERRIDES)),
                 ("_unridged", dict(gtfit.FLOOR_SETTINGS_OVERRIDES)),
+                ("_ridged", {}),
             ):
                 from dataclasses import replace
 

@@ -600,6 +600,21 @@ reliable** and should not have been stated as such.
 and the 30 deg legs sit. Rigid and stable there, but ~30 deg off planarity for
 an amide. Recorded, not explained.
 
+**Floor-field convention, decided.** `check_grid.mirror_pairs`'s
+`floor_without_defective_*` fields are now measured **ridge-off**, matching
+`gtfit.FLOOR_SETTINGS_OVERRIDES` and therefore `floors()`. The field is a
+*floor sensitivity*, so measuring its numerator with the production ridge while
+the denominator has none compares two different quantities. It also closes a
+live reproducibility trap: every recorded value in `reports/data/` predates
+`ridge_auto` and is therefore ridge-off, while the field had come to be
+*recomputed* ridge-on - so regenerating `unseen_grid_checks.json` would have
+moved acetanilide's 0.8235 / 0.9571 to 0.9430 / 1.0832 and broken
+`test_acetanilide_floor_is_basis_limited_not_reference_limited` **with no change
+to the underlying data**. Verified after the change: recomputation returns
+**0.82346 / 0.95712**, i.e. the published values. `_unridged` remains an
+identical back-compatible alias and the production-ridge variant is exposed as
+`_ridged`, which is comparable with no floor.
+
 **Next experiment, not run:** `n_starts = 8` at 24 deg (~500 s) would decouple
 the branch defect from the step and is the obvious way to remove the confound.
 The 5 defective nodes are currently unreachable through the shipped interface
