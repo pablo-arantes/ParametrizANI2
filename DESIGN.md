@@ -615,8 +615,83 @@ to the underlying data**. Verified after the change: recomputation returns
 identical back-compatible alias and the production-ridge variant is exposed as
 `_ridged`, which is comparable with no floor.
 
-**Next experiment, not run:** `n_starts = 8` at 24 deg (~500 s) would decouple
-the branch defect from the step and is the obvious way to remove the confound.
+### 3.8d RESOLVED: the fix is an alias-free step **and** enough starts
+
+`n_starts = 8` at 24 deg was run (545 s at 9 workers, 225/225 nodes, 0 failed).
+It **decouples the confound and closes it**:
+
+| | 24 deg / 4 starts | **24 deg / 8 starts** |
+|---|---|---|
+| mirror violation (limit 0.178) | 1.0049, max 9.756, 5 nodes | **0.4006, max 4.126, 2 nodes** - still fails, but below the 30 deg grid's 0.4805 |
+| `shared` floor (ridge off) | 0.8484 | **0.5807** - best on this molecule |
+| …dropping defective nodes | 0.5362 (**-0.31**, reference-limited) | 0.5325 (**-0.05**, basis-limited again) |
+
+48 paired replicas, sustained 10 ps at 300 K:
+
+| leg | cancel | max `|PK|` | max F at node | mean +- sd | ratio | outside band |
+|---|---|---|---|---|---|---|
+| GAFF2 | - | - | 0.128 | 289.1 +- 19.3 | 0.964 | 1/48 |
+| ridge, 30 deg | 9.63 | 48.5 | 15.15 | 322.1 +- 20.3 | 1.074 | 8/48 |
+| ridge, 24 deg / 4 | 9.42 | 41.1 | 16.19 | 309.9 +- 17.8 | 1.033 | 1/48 |
+| **ridge, 24 deg / 8** | **4.06** | **15.0** | **3.415** | **292.2 +- 13.1** | **0.974** | **0/48** |
+| raw, 24 deg / 8 | 17.5 | 139.8 | 2.474 | 310.1 +- 17.2 | 1.034 | - |
+
+Three firsts on this molecule: the cancellation ratio **clears**
+`cancellation_warn = 10` (4.06) rather than sitting just under it; the node
+force drops 4.7x (16.19 -> 3.415, though still ~27x GAFF2's 0.128, so "GAFF2's
+régime" would overstate it); and **the unregularised export is faithful too**,
+for the first time anywhere in this project.
+
+**Revised verdict: neither half of the fix works alone.** 30 deg / 4: unfaithful.
+24 deg / 4: the shipped export is fixed, the raw export and the grid get worse.
+24 deg / 8: both legs faithful, cancellation under threshold, best floor, mirror
+violation below the 30 deg grid's. Cost 545 s against 452 s for the original.
+
+**A pre-registered prediction was recorded before the run and was wrong on all
+five nodes, exactly inverted** - rows 55/64 were predicted recoverable and came
+back bit-identical, while 88/193/217 were predicted unrecoverable and were all
+recovered. The lesson, recorded: **reachability is a property of the target, and
+the mirror partner is a different target.**
+
+### 3.8e The residual defect is exactly repairable, by reflection, for free
+
+`benchmarks/ground_truth/mirror_repair.py`. For an **achiral** molecule,
+negating one Cartesian component maps a conformer to a conformer of the same
+molecule: every dihedral flips sign, ANI's AEVs are reflection-invariant, and
+the reflected geometry is **already a stationary point at the mirrored target**.
+So the lower branch transfers **by arithmetic** - no optimization, no reference
+call.
+
+Verified with ANI single points: reflected dihedrals hit the target to
+**3.3e-06 deg**, and the energy matches the stored mirror energy to a
+**constant** `+0.0705` kcal/mol with spread **1e-06** across every node of every
+grid. A constant offset is a unit-constant difference that cancels in relative
+energies (§3.3), so the agreement *is* the proof. Removable excess: 5.74
+(30 deg), 15.58 (24/4), 5.14 (24/8) kcal/mol. glycol, which passes the guard,
+correctly has nothing to repair - the control.
+
+**It is strictly better than more sampling for the residual nodes**: rows 55 and
+64 are exactly the two that 545 s of extra starts could not reach.
+
+**Nothing has been applied.** `--apply` writes a *new* file and never
+overwrites, because a repaired grid is mirror-symmetric **by construction** and
+the guard then stops being an independent check; that caveat and a
+"`geom_ref` no longer matches `e_ref` at a repaired row" warning go into the
+metadata. Whether to adopt a repaired grid is an open decision, now on numbers.
+
+**`branch_gap` cannot find this defect**, measured on all five nodes: it is
+informative at the **good** member of a discordant pair and identically **zero**
+at the bad one, so acting on it flags the node that is already right. The mirror
+test is the only guard that sees the wrong one, and it needs no reference
+recomputation - which is the argument for promoting it from benchmark script to
+shipped guard.
+
+**`--conformer-strategy warm` is not the lever it looks like.** It *replaces*
+multistart, and §4.1 calls warm start a trap. The policy that scores best there
+(warm + (a)x4) needs `make_generator(include_warm_start=True)`, and **the CLI
+cannot ask for it on an acyclic molecule**: `include_warm_start="auto"` resolves
+to `ctx.has_ring_torsion`, measured `False` for acetanilide, with no override
+flag. Another item-7-class gap.
 The 5 defective nodes are currently unreachable through the shipped interface
 (append-only store, `--resume` skips held targets, no explicit target list) -
 itself a usability gap.
