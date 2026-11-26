@@ -124,6 +124,22 @@ NOISE_FLOORS: Dict[str, Dict[str, Any]] = {
     # from 2 of 144, worst excess 9.756 against 3.121 kcal/mol.  So the two
     # grids do not have a common resolution limit and the aliasing and the
     # branch error stay confounded in any comparison between them.
+    # item 9c follow-up: the same alias-free grid at n_starts = 8.  5 of the
+    # 225 nodes' branch defects become 2, the mirror RMS falls 1.0049 ->
+    # 0.4006 (still a FAIL, and now better than the 30 deg grid's 0.4805),
+    # and -- the part that matters for interpretation -- the floor is
+    # basis-limited again: dropping the 2 survivors moves it 0.5807 ->
+    # 0.5325, a 0.05 shift against the 4-start grid's 0.31.
+    "acetanilide24s8": {
+        "reference_noise_kcal": 0.4006,
+        "source": "mirror-symmetry violation of the 8-start 24 deg grid "
+                  "(0.4006 RMS, limit 0.178, max 4.126) from 2 of 225 nodes. "
+                  "Unlike the 4-start grid at the same step this one's floor "
+                  "is basis-limited (0.5807 against 0.5325 without the 2 bad "
+                  "nodes), so paired AND absolute claims above ~0.4 kcal/mol "
+                  "are supportable on it",
+        "do_not_resolve_below_kcal": 0.4,
+    },
     "acetanilide24": {
         "reference_noise_kcal": 1.0049,
         "source": "its grid also FAILS the mirror-symmetry guard, and by more "

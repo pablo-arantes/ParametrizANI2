@@ -194,6 +194,66 @@
       "verify_error": "no discordant pair to verify",
       "repairs": [],
       "caveat": "a repaired grid is mirror-symmetric BY CONSTRUCTION, so the mirror-symmetry guard is no longer an independent check on it. The pre-repair violation is the only honest statement of this grid's reference quality and must stay quotable."
+    },
+    "acetanilide24s8": {
+      "molecule": "acetanilide24s8",
+      "root": "benchmarks/ground_truth/unseen",
+      "tol_kcal": 0.05,
+      "n_pairs_discordant": 2,
+      "pre_repair_mirror_rms_kcal": 0.4006057636753502,
+      "total_excess_removed_kcal": 5.140027390792966,
+      "worst_excess_removed_kcal": 4.126390683348291,
+      "worst_angle_error_deg": 3.266627089715257e-06,
+      "verified_with_ani": true,
+      "verify_error": "",
+      "repairs": [
+        {
+          "bad_row": 64,
+          "good_row": 176,
+          "bad_target": [
+            -84.0,
+            -84.0
+          ],
+          "good_target": [
+            84.0,
+            84.0
+          ],
+          "excess_kcal": 4.126390683348291,
+          "reflected_angles_deg": [
+            -84.0000000983554,
+            -83.99999943384486
+          ],
+          "worst_angle_error_deg": 5.661551369939843e-07,
+          "reflected_single_point_kcal": -276183.8074726988,
+          "offset_vs_stored_mirror_kcal": 0.0704850503243506
+        },
+        {
+          "bad_row": 55,
+          "good_row": 185,
+          "bad_target": [
+            -108.0,
+            60.0
+          ],
+          "good_target": [
+            108.0,
+            -60.0
+          ],
+          "excess_kcal": 1.0136367074446753,
+          "reflected_angles_deg": [
+            -108.00000171475524,
+            60.00000326662709
+          ],
+          "worst_angle_error_deg": 3.266627089715257e-06,
+          "reflected_single_point_kcal": -276181.3917194452,
+          "offset_vs_stored_mirror_kcal": 0.07048380083870143
+        }
+      ],
+      "caveat": "a repaired grid is mirror-symmetric BY CONSTRUCTION, so the mirror-symmetry guard is no longer an independent check on it. The pre-repair violation is the only honest statement of this grid's reference quality and must stay quotable.",
+      "single_point_offset_kcal": {
+        "mean": 0.07048442558152601,
+        "spread": 1.2494856491684914e-06,
+        "note": "a constant offset of this script's unit constant against the grid's generator; it cancels in every relative energy, and a spread of ~0 is the evidence that the reflected energy really is the mirror energy"
+      }
     }
   }
 }
