@@ -281,15 +281,19 @@ def test_the_24_deg_floor_is_reference_limited_unlike_the_30_deg_one():
 def test_the_ridge_off_sensitivity_is_the_published_number():
     """Guard on the field this project's reports actually quote.
 
-    The un-suffixed ``floor_without_defective_*`` is measured with a bare
-    ``FitSettings()``, i.e. with ``ridge_auto=True``, the production default;
-    ``floors()['shared_consistent']`` is measured with the penalty **off**.
-    They are not comparable, and the acetanilide numbers published in
-    ``reports/changes/item7_unseen_molecules.md`` (0.8235 / 0.9571) are the
-    ridge-off ones.  Recomputing the un-suffixed field today gives 0.9430 /
-    1.0832, so without this distinction a regeneration of that JSON would
-    silently change a published number -- and would break
-    ``test_acetanilide_floor_is_basis_limited_not_reference_limited``.
+    **Convention decided while item 9c ran** (coordinator, ``d516b83``): the
+    un-suffixed ``floor_without_defective_*`` is the **ridge-off** one,
+    because it is a floor sensitivity and is only meaningful against a floor
+    measured the same way (``gtfit.FLOOR_SETTINGS_OVERRIDES``); ``_unridged``
+    is an identical alias and the production-ridge variant is ``_ridged``.
+
+    The observation that forced the decision is kept here because it is the
+    reason the guard exists: the field had come to be *recomputed* with
+    ``ridge_auto=True`` while every value stored in ``reports/data/`` predates
+    that flag and is therefore ridge-off, so regenerating the JSON would have
+    moved acetanilide's published 0.8235 / 0.9571 to 0.9430 / 1.0832 and
+    broken ``test_acetanilide_floor_is_basis_limited_not_reference_limited``
+    **with no change to the underlying data**.
     """
     mp = _checks("acetanilide")["mirror_pairs"]
     assert mp["floor_without_defective_gaff_unridged"] == pytest.approx(
@@ -298,10 +302,25 @@ def test_the_ridge_off_sensitivity_is_the_published_number():
     assert mp["floor_without_defective_alias_free_unridged"] == pytest.approx(
         0.9571, abs=0.02
     )
-    # the published number IS the ridge-off one
+    # the published number IS the ridge-off one, and under the decided
+    # convention the un-suffixed field is that same measurement
     assert mp["floor_without_defective_gaff"] == pytest.approx(
         mp["floor_without_defective_gaff_unridged"], abs=1e-9
     )
+    # ... which must now hold for every grid, not just the patched entry
+    for name in ("acetanilide24", "acetanilide24s8"):
+        other = _checks(name)["mirror_pairs"]
+        if "floor_without_defective_gaff_unridged" not in other:
+            continue
+        assert other["floor_without_defective_gaff"] == pytest.approx(
+            other["floor_without_defective_gaff_unridged"], abs=1e-9
+        ), name
+        # and the production-ridge variant is kept, separately and labelled
+        if "floor_without_defective_gaff_ridged" in other:
+            assert (
+                other["floor_without_defective_gaff_ridged"]
+                > other["floor_without_defective_gaff"]
+            ), name
 
 
 # --------------------------------------------------------------------------

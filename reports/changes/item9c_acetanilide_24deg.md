@@ -388,8 +388,16 @@ future verdict is read off a single run.
    gitignored `fit` store, is preserved byte for byte), and a test pins both.
    **Had anyone regenerated `unseen_grid_checks.json`,
    `test_acetanilide_floor_is_basis_limited_not_reference_limited` would have
-   failed with no change to the data.** The coordinator may want to decide
-   whether the un-suffixed field should simply become the ridge-off one.
+   failed with no change to the data.**
+
+   **Resolved while this item was running** (coordinator, `d516b83`, merged
+   into this branch): the un-suffixed field *is* the ridge-off one, because it
+   is a floor sensitivity and is only meaningful against a floor measured the
+   same way; `_unridged` stays as an identical alias and the production-ridge
+   variant moved to `_ridged`. The two grids added by this item were
+   regenerated under that convention, so their un-suffixed numbers are 0.5362
+   (24 deg / 4 starts) and 0.5325 (24 deg / 8 starts), with 1.1849 and 1.1862
+   under `_ridged`. DESIGN records the rule.
 
 ## 8. Numbers that changed in published reports
 
