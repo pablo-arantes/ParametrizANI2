@@ -130,6 +130,24 @@ export faithful too. **So neither half of the fix works alone: it takes an
 alias-free step *and* enough starts.** The remaining 2 nodes are exactly
 repairable by reflection for free (DESIGN 3.8e), measured but **not applied**.
 
+**The alias was isolated to one molecule.** Auditing all 16 committed frcmods
+against their own grid steps: butane (10 deg), 1-butanol (15 deg) and ccssco
+(20 deg) are **exactly 0.0000**, glycol aliases `n=6` with negligible amplitude
+(0.0012), and **acetanilide at 30 deg is the only real case** (2.4543, torque
+14.73). So an aliasing step is not sufficient on its own - it has to meet large
+amplitudes - and acetanilide was the only molecule where it did, which is
+exactly why it was the only MD failure.
+
+**The repair is priced, and it substitutes for doubling the starts**: repairing
+the 4-start grid lands within **0.05 kcal/mol** of the 8-start grid on both the
+floor and the GAFF2 baseline, for arithmetic instead of 545 s. But correcting
+the 30 deg reference makes its `shared` floor **worse** (0.7806 -> 0.8688):
+its two defective nodes sat where an additive basis wanted them, so **the
+published 0.7806 was flattered by its own reference error** - the fifth such
+instance in this project. GAFF2 and `nominal` both improve under the same
+correction, so the surface did become more self-consistent; it is the `shared`
+basis that loses its lucky nodes.
+
 Three things 24 deg at the shipped 4 starts does **not** fix: the grid got *worse* (mirror violation
 0.4805 -> 1.0049, so aliasing and branch error stay confounded); the `shared`
 near-degeneracy is untouched, with amplitudes merely *moving* to `n = 1`

@@ -686,6 +686,58 @@ test is the only guard that sees the wrong one, and it needs no reference
 recomputation - which is the argument for promoting it from benchmark script to
 shipped guard.
 
+### 3.8f The alias was isolated to one molecule, and the repair is priced
+
+**Audited every one of the 16 committed frcmods against its own grid's step:**
+
+| molecule | step | worst `PK*|sin PHASE|` | verdict |
+|---|---|---|---|
+| butane | 10 deg | **0.0000** | alias-free step |
+| 1-butanol | 15 deg | **0.0000** | alias-free step |
+| ccssco | 20 deg | **0.0000** | alias-free step |
+| glycol | 30 deg | 0.0012 (torque 0.007) | aliases `n=6`, amplitude negligible |
+| **acetanilide** | **30 deg** | **2.4543 (torque 14.73)** | **the only real case** |
+| acetanilide24 / 24s8 | 24 deg | **0.0000** | alias-free step |
+
+10, 15 and 20 deg are all in §3.9's clean list, so the three development
+molecules were never exposed. **acetanilide at 30 deg was the only place an
+aliasing step met large `n = 6` amplitudes - which is exactly why it was the
+only molecule whose MD failed.** glycol shows an aliasing step is not
+sufficient on its own: it needs large amplitudes to meet it. Pinned by a test
+that recomputes the audit from the committed files.
+
+**The reflection repair, priced in memory (nothing written):**
+
+| grid | pairs | GAFF2 baseline | `shared` floor | `nominal` floor |
+|---|---|---|---|---|
+| acetanilide, 30 deg | 2 | 1.9104 -> 1.8524 | 0.7806 -> **0.8688** | 1.6264 -> 1.6011 |
+| acetanilide24, 24/4 | 5 | 2.7501 -> **2.6166** | 0.8484 -> **0.5716** | 1.7688 -> 1.5713 |
+| acetanilide24s8, 24/8 | 2 | 2.6294 -> 2.6164 | 0.5807 -> **0.5593** | 1.5821 -> 1.5710 |
+| glycol (clean) | 0 | +-0.0000 | +-0.0000 | +-0.0000 |
+
+**The repair is a cheap substitute for doubling the starts**: repairing the
+4-start grid lands within **0.05 kcal/mol** of the 8-start grid on both the
+floor and the GAFF2 baseline. A reflection, costing arithmetic, recovers what
+545 s of extra ANI-2x bought. For any achiral molecule that is the better
+trade.
+
+**And the uncomfortable half: correcting the 30 deg reference makes its
+`shared` floor WORSE, 0.7806 -> 0.8688.** The two defective nodes sat where an
+additive basis wanted them, so **the published 0.7806 was flattered by its own
+reference error** - the same direction as the node-dropping sensitivity
+(0.8235) and larger, because repair corrects rather than discards. GAFF2's
+baseline and the `nominal` floor both *improve* under the same correction, so
+the surface genuinely became more self-consistent; it is the `shared` basis
+that loses its lucky nodes. This is the fifth instance in this project of a
+number being flattered by reference error (cf. §0's table).
+
+glycol is the control: **exactly zero** change on a clean grid, so the tool
+cannot be "fixing" good data. Two unit tests pin the premise the repair rests
+on - a reflection preserves every pairwise distance (so the molecule is intact
+and ANI's AEVs are unchanged) and negates every dihedral - and a third asserts
+`discordant_pairs` always nominates the **higher** member, since nominating the
+lower would replace good data with bad.
+
 **`--conformer-strategy warm` is not the lever it looks like.** It *replaces*
 multistart, and §4.1 calls warm start a trap. The policy that scores best there
 (warm + (a)x4) needs `make_generator(include_warm_start=True)`, and **the CLI
