@@ -525,8 +525,8 @@ def _add_convergence_args(p: argparse.ArgumentParser) -> None:
 def _add_reference_args(p: argparse.ArgumentParser) -> None:
     g = p.add_argument_group("reference side (DESIGN 6) -- needs reference.py")
     g.add_argument("--reference", default="ani2x",
-                   help="reference backend: ani2x (default), ani1x, ani1ccx, "
-                        "ani2xr, ani2dr, aimnet2, mace, xtb -- the v1 set")
+                   help="reference backend, default ani2x; supported: "
+                        + _supported_backends_text())
     g.add_argument("--device", default="cpu", choices=("cpu", "cuda", "mps"),
                    help="torch device for the ML backends")
     g.add_argument("--fmax", type=float, default=0.01, metavar="EV_PER_A",
@@ -973,6 +973,109 @@ def _molecule_source(args: argparse.Namespace) -> Tuple[str, str]:
     raise SystemExit(f"{PROG}: no molecule given")  # pragma: no cover
 
 
+#: Median points at which this project's own runs beat default GAFF2, by
+#: ``d``, from the ``gaff``/``nominal``/sobol cells of
+#: ``reports/data/linearity_*.json`` (the cells ``reports/SUMMARY.md``
+#: section 2 quotes).  Printed beside the thesis guidelines because those
+#: guidelines are 2-3x higher than what was measured here (audit H-5).
+MEASURED_CROSSING_MEDIAN = {1: 12.0, 2: 14.5, 3: 21.0}
+
+#: The tokens ``plot --which`` accepts, i.e. the names ``wanted()`` tests.
+FIGURE_NAMES = (
+    "all", "convergence", "params", "sampled", "slices", "surface3d",
+    "surfaces",
+)
+
+#: Names a reader could reasonably type for a figure, mapped to its token.
+#: ``parameters`` is here because ``docs/quickstart.md`` printed it in the
+#: figure table (audit H-11) while the token is ``params`` and the *output
+#: file* is ``parameters.png`` -- which is exactly how the doc went wrong.
+FIGURE_ALIASES = {
+    "parameters": "params",
+    "parameter": "params",
+    "surface": "surfaces",
+    "3d": "surface3d",
+}
+
+
+def _validated_figure_names(which) -> set:
+    """``--which`` tokens, validated and de-aliased.
+
+    Audit H-11: ``--which`` had no ``choices`` and no unknown-figure error,
+    so ``--which parameters`` (the spelling the docs printed) exited 1 with
+    "nothing to plot ... add --ground-truth" -- advice to add a flag that
+    *was* supplied. An unknown token is now named as such.
+    """
+    want = set()
+    unknown = []
+    for raw in which:
+        name = str(raw).strip().lower()
+        name = FIGURE_ALIASES.get(name, name)
+        if name not in FIGURE_NAMES:
+            unknown.append(str(raw))
+        else:
+            want.add(name)
+    if unknown:
+        raise SystemExit(
+            f"{PROG}: unknown figure name(s) {', '.join(sorted(unknown))} for "
+            f"--which; choose from {', '.join(FIGURE_NAMES)}"
+        )
+    return want
+
+
+#: Fallback for ``--reference``'s help when ``reference`` cannot be imported.
+#: `test_cli_backend_help.py` pins it against ``SUPPORTED_BACKENDS``.
+_BACKENDS_FALLBACK = (
+    "aimnet2, ani1ccx, ani1x, ani2dr, ani2x, ani2xr, ani2xr_snn, ani_mbis, "
+    "b97_3c, gfn2xtb, mace, torchani, wb97m_d3, xtb"
+)
+
+
+def _supported_backends_text() -> str:
+    """The real backend list, for ``--help``.
+
+    Audit H-12: the three places that named backends disagreed -- the help
+    listed 8, ``docs/methods.md`` listed 4 that the help did not have, and
+    the runtime error revealed 14 including two in neither. Generating the
+    help from ``reference.SUPPORTED_BACKENDS`` removes one of the three
+    sources rather than re-synchronising it by hand.
+    """
+    try:
+        from .reference import SUPPORTED_BACKENDS
+
+        return ", ".join(sorted(SUPPORTED_BACKENDS))
+    except Exception:  # pragma: no cover - optional dependency
+        return _BACKENDS_FALLBACK
+
+
+def _early_backend_check(args) -> None:
+    """Reject an unknown ``--reference`` **before** any chemistry runs.
+
+    Audit H-6a / H-12: ``--reference`` is a free string with no argparse
+    ``choices``, so ``--reference totally_bogus_backend`` passed
+    ``--dry-run`` with "stage reference ok" and failed the real run only
+    *after* antechamber, parmchk2 and tleap -- against a documented promise
+    that "a configuration error costs a second rather than an hour"
+    (``docs/quickstart.md``, ``docs/installation.md``).
+
+    ``reference.normalize_backend`` is the authority and already raises with
+    the supported list; this just calls it first. It stays quiet if
+    ``reference`` cannot be imported, because a missing optional dependency
+    is a different error with its own message.
+    """
+    name = getattr(args, "reference", None)
+    if not name:
+        return
+    try:
+        from . import reference as _reference
+    except Exception:  # pragma: no cover - optional dependency
+        return
+    try:
+        _reference.normalize_backend(name)
+    except ValueError as exc:
+        raise SystemExit(f"{PROG}: {exc}") from exc
+
+
 def _early_ring_refusal(args, d: int) -> None:
     """Refuse a ring pair **before** antechamber, parmchk2 and tleap run.
 
@@ -1200,10 +1303,21 @@ def cmd_fit(args: argparse.Namespace) -> int:
 
     nmax = len(fs.periodicities)
     guide = {f"{k}*d*nmax": k * d * nmax for k in (2, 4, 6)}
+    # Audit H-5: this line used to label these "hard minimum / beats GAFF /
+    # reliable", which the project's own results contradict and which the
+    # engine in the same run ignores -- it prints `n_min (first fit)` from
+    # `n_min_factor * n_free_params`, well above the "hard minimum" it just
+    # printed. The thesis guidelines are reported as what they are.
     _print(args, "  guidelines " + ", ".join(
         f"{k} = {v}" for k, v in guide.items())
-        + "   (hard minimum / beats GAFF / reliable)")
+        + "   (thesis rules of thumb, not measured here)")
+    crossed = MEASURED_CROSSING_MEDIAN.get(d)
+    if crossed is not None:
+        _print(args, f"  measured   beat default GAFF2 at a median of "
+                     f"{crossed:g} points at d={d} "
+                     f"(reports/SUMMARY.md section 2)")
 
+    _early_backend_check(args)
     _early_ring_refusal(args, d)
 
     settings_payload = _resolved_settings(
@@ -2155,7 +2269,7 @@ def cmd_plot(args: argparse.Namespace) -> int:
         )
     out = _out_dir(args, "pani2_plots")
     ext = args.plot_format
-    want = set(args.which)
+    want = _validated_figure_names(args.which)
     everything = "all" in want
     made: Dict[str, str] = {}
 

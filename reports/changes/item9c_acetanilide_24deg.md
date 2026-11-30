@@ -1869,3 +1869,110 @@ code's own defaults, which is why the caveat could have been checked at any
 time.
 
 Suite: **1115 passed, 2 skipped, 0 failed**.
+
+## 22. H-5 to H-12: the CLI's own guidance was wrong in eight ways
+
+Eight "should fix" items about the command line and the pages describing it.
+Four needed code, four needed `docs/` pages (which this branch owns; the
+`reports/` pages remain the coordinator's).
+
+| | problem | fix |
+|---|---|---|
+| H-5 | the dry-run banner labelled thesis rules of thumb "hard minimum / beats GAFF / reliable" | banner relabelled, measured medians printed beside it |
+| H-6a | `--reference bogus` passed `--dry-run`, failed only after antechamber + parmchk2 + tleap | `_early_backend_check` runs pre-chemistry |
+| H-6b | `--dry-run` said nothing about a ring pair | already closed by `_early_ring_refusal` (audit G-6) |
+| H-7 | `methods.md` claimed it "cannot drift", and `cond_warn` was `1e8` against `1000.0` | claim withdrawn, row corrected |
+| H-8 | `ridge_auto` changes what ships and was in no `docs/` page | new "Regularisation and amplitude health" section |
+| H-9 | quickstart promised GROMACS/OpenMM topologies the default does not write | tree corrected |
+| H-10 | the `convergence` figure was unreachable from any documented command | producer named |
+| H-11 | the figure table said `parameters`; the token is `params`, and `--which` was unvalidated | validation + alias, doc corrected |
+| H-12 | three places named reference backends, all three disagreeing | `--help` generated from `SUPPORTED_BACKENDS` |
+
+### 22.1 H-6a was the expensive one
+
+`docs/quickstart.md` and `docs/installation.md` promise that "a configuration
+error costs a **second** rather than an hour". `--reference` was a free string
+with no argparse `choices`, so `--reference totally_bogus_backend --dry-run`
+exited **0** with `stage reference ok`, and the real run exited 1 only after
+antechamber, parmchk2 and tleap had all run.
+
+`reference.normalize_backend` already raises with the supported list; nothing
+called it early. `_early_backend_check` now does, beside
+`_early_ring_refusal`. Verified end to end: exit 1, the message names the
+offending string and all 14 supported backends, and neither antechamber nor
+tleap appears in the output.
+
+### 22.2 H-12: one source instead of three synchronised by hand
+
+The three lists named three different sets — `fit --help` had 8,
+`methods.md` named 4 the help lacked, and the runtime error revealed **14**
+including `gfn2xtb` and `torchani`, which appeared in neither.
+
+Rather than re-synchronise three hand-written lists, `--help` is now
+**generated** from `reference.SUPPORTED_BACKENDS`, which removes a source.
+`methods.md` is still prose, so `test_methods_md_lists_every_supported_backend`
+pins it against the same dict — an unchecked list is how these drifted in the
+first place. Same for the import-failure fallback string.
+
+### 22.3 H-5: the banner contradicted the engine two lines below itself
+
+It printed `2*d*nmax = 20 ... (hard minimum ...)` and then, in the same run,
+`n_min (first fit) : 42` — the engine refusing to fit at the number just
+labelled the hard minimum. And "`4*d*nmax` beats GAFF" prints 40 on a
+molecule this project measured at a median of **14.5**.
+
+The guidelines are now labelled "thesis rules of thumb, not measured here"
+and followed by this project's own measurement at that `d`:
+
+```
+  guidelines 2*d*nmax = 10, 4*d*nmax = 20, 6*d*nmax = 30   (thesis rules of thumb, not measured here)
+  measured   beat default GAFF2 at a median of 12 points at d=1 (reports/SUMMARY.md section 2)
+```
+
+The printed medians come from `MEASURED_CROSSING_MEDIAN = {1: 12.0, 2: 14.5,
+3: 21.0}`, pinned by `test_the_printed_medians_are_the_measured_ones` against
+the `gaff`/`nominal`/sobol cells of `reports/data/linearity_*.json` — the same
+cells section 21 identifies — so the banner cannot become a fourth
+independent set of numbers.
+
+### 22.4 H-11: the doc's wrong token produced advice about a flag already supplied
+
+`--which parameters` exited 1 with *"nothing to plot ... add
+`--ground-truth`"* — while `--ground-truth` was supplied. The token is
+`params`; the **file** it writes is `parameters.png`, which is how the page
+went wrong. Now `--which` validates and names the real tokens, `parameters`
+is accepted as an alias, and the page says `params`.
+`test_the_figure_names_are_the_tokens_the_dispatch_tests` derives the token
+set from the `wanted("...")` call sites, so the list cannot drift from the
+dispatch.
+
+### 22.5 H-8: documented, including the part that is not fixed
+
+`ridge_auto` is **on**, changes the shipped parameters, and "ridge" appeared
+nowhere in `docs/`. `docs/methods.md` now has a Regularisation section
+covering `ridge`, `ridge_auto`, `ridge_ladder`, `cancellation_warn`,
+`cancellation_severe`, `instance_keying_tol_deg`, `verify_instance_keying`,
+`term_priority` and `v1_max_terms`, all with their real defaults.
+
+It also states the part I did **not** fix: there is no `--ridge` or
+`--ridge-auto` flag, so the log line's own advice ("set `ridge_auto=False` to
+disable") is reachable only from the Python API. Adding CLI flags that change
+the shipped fit is a decision for the coordinator, so the gap is recorded
+rather than quietly closed, and `test_there_really_is_no_ridge_cli_flag` pins
+the claim so the doc cannot go stale in the other direction.
+
+### 22.6 My own test caught my own mistake
+
+The new methods.md table used `sum|PK|/IDIVF` in a cell, and a pipe inside
+backticks splits a Markdown cell — the table went 4 columns against 6.
+`test_no_markdown_table_on_the_page_is_ragged`, which I added earlier in this
+branch for exactly this bug, failed on it immediately. Fixed by following
+limitations.md's house style, `sum(abs PK)/IDIVF`, which keeps pipes out of
+table cells entirely.
+
+### 22.7 Result
+
+`tests/test_cli_backend_names.py`, 17 tests, 3.7 s (three of them drive the
+real CLI as a subprocess).
+
+Suite: **1132 passed, 2 skipped, 0 failed**.

@@ -98,7 +98,8 @@ run_butanol/
   store/               the append-only results table: resume from it, refit from it
   fitted.frcmod        the fitted torsion terms alone
   updated.frcmod       the full frcmod: fitted terms inserted, siblings zeroed
-  topology/            rebuilt AMBER / GROMACS / OpenMM topologies
+  topology/            rebuilt topologies; `amber/` only by default --
+                       GROMACS and OpenMM need `--formats amber,gromacs,openmm`
   figures/             surfaces.png, parameters.png
   run.json             the fit, the loop history, the exports, the figures
 ```
@@ -216,8 +217,8 @@ parametrizani2 plot --convergence study.json --which convergence --out figs
 | `sampled` | the full reference surface with the sampled points on it, the surface fitted from **only those points**, and the residual -- the figure that shows the method working |
 | `slices` | rows of surfaces x columns of slices through a `d >= 3` surface |
 | `surface3d` | a 3-D relief of the reference surface |
-| `parameters` | per quartet: `PK` by periodicity with `PHASE` labelled, and the same parameters as a curve |
-| `convergence` | RMSE against the full grid versus `N`, mean +- SD over repeats, with the full-grid-fit and default-GAFF2 markers and the `2/4/6*d*nmax` guidelines |
+| `params` | per quartet: `PK` by periodicity with `PHASE` labelled, and the same parameters as a curve. The token is `params`; the file it writes is `parameters.png` |
+| `convergence` | RMSE against the full grid versus `N`, mean +- SD over repeats, with the full-grid-fit and default-GAFF2 markers and the `2/4/6*d*nmax` guidelines. Needs a study JSON, which **no `parametrizani2` subcommand writes**: produce it with `python benchmarks/preliminary_convergence.py --json study.json`, then `plot --convergence study.json --which convergence` |
 
 ## 7. The Python API
 
