@@ -1,0 +1,85 @@
+{
+  "generated_by": "benchmarks/validation/separate_side_spread.py",
+  "molecules": {
+    "butanol": {
+      "molecule": "butanol",
+      "scans_file": "reports/data/relaxed_scans_butanol.json",
+      "n_starts_in_scans": 4,
+      "starts": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "design_modes": {
+        "nominal": {
+          "per_start_rmse": [
+            0.5915245793349551,
+            0.4524893023158975,
+            0.7445550959918453,
+            0.591519932122517
+          ],
+          "min": 0.4524893023158975,
+          "max": 0.7445550959918453,
+          "spread": 0.2920657936759478,
+          "mean": 0.5950222274413037,
+          "sd": 0.11930383220519232
+        },
+        "shared": {
+          "per_start_rmse": [
+            0.7438401388775906,
+            0.5666030359606931,
+            0.8547171733898061,
+            0.722366412182882
+          ],
+          "min": 0.5666030359606931,
+          "max": 0.8547171733898061,
+          "spread": 0.28811413742911307,
+          "mean": 0.721881690102743,
+          "sd": 0.11865796009309922
+        }
+      },
+      "note": "Each value is the single-start separate protocol rebuilt from one ETKDG start of the committed relaxed scans, scored on the same surface the published comparison uses. The spread is the error bar the separate side never carried; every published joint win rate compares 20 joint draws against ONE of these numbers."
+    },
+    "ccssco": {
+      "molecule": "ccssco",
+      "scans_file": "reports/data/relaxed_scans_ccssco.json",
+      "n_starts_in_scans": 4,
+      "starts": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "design_modes": {
+        "nominal": {
+          "per_start_rmse": [
+            3.906169673181031,
+            2.152953060225366,
+            2.16082160479584,
+            2.209904205043801
+          ],
+          "min": 2.152953060225366,
+          "max": 3.906169673181031,
+          "spread": 1.753216612955665,
+          "mean": 2.6074621358115095,
+          "sd": 0.8661716226539325
+        },
+        "shared": {
+          "per_start_rmse": [
+            4.797055073728352,
+            2.2104982581891015,
+            2.222654090353139,
+            2.2329830912185518
+          ],
+          "min": 2.2104982581891015,
+          "max": 4.797055073728352,
+          "spread": 2.58655681553925,
+          "mean": 2.865797628372286,
+          "sd": 1.2875377578585927
+        }
+      },
+      "note": "Each value is the single-start separate protocol rebuilt from one ETKDG start of the committed relaxed scans, scored on the same surface the published comparison uses. The spread is the error bar the separate side never carried; every published joint win rate compares 20 joint draws against ONE of these numbers."
+    }
+  }
+}
