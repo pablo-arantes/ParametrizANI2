@@ -41,12 +41,12 @@ a benzene ring on the first drug-like molecule anyone tried. Eleven published
 differences sit inside their own ground-truth noise. One withdrawn claim is still
 published as confirmed. Four cited evidence files are not in the repository.
 
-**Counts.** Of the 150 claim verdicts in the table below: **66 CONFIRMED**,
-**34 CONFIRMED BUT MISLEADING**, **39 NOT REPRODUCED**, **11 NOT CHECKABLE
+**Counts.** Of the 167 claim verdicts in the table below: **77 CONFIRMED**,
+**40 CONFIRMED BUT MISLEADING**, **43 NOT REPRODUCED**, **7 NOT CHECKABLE
 HERE**. Six claims were refuted *in the project's favour* — it is harder on
 itself than the evidence requires in at least six places.
 
-**The eighteen findings that block publication**, by auditor, each with a minimal
+**The twenty-one findings that block publication**, by auditor, each with a minimal
 reproduction in the corresponding `findings_*.md`:
 
 | # | finding | by |
@@ -69,6 +69,9 @@ reproduction in the corresponding `findings_*.md`:
 | 16 | `ground-truth --list`'s three RMSEs are stale in the docs (code and reports are current) | H |
 | 17 | the headline `fit` command does not converge, and `--max-points` is in no document | H |
 | 18 | every "runs N% too hot" MD verdict is an artefact of the 0.5 ps equilibration | M |
+| 19 | the quantity called "the floor" is the *natural row order* of a lottery, and is not a floor: the same basis reaches 0.6591 on acetanilide against the published 0.7806 | S |
+| 20 | the d=3 "ceiling, not a schedule" is false -- the gap closes monotonically to +0.002 and the probe stopped at 8% of the grid | S |
+| 21 | the published floors are unregularised while the shipped fitter is ridged, so no published "gap to floor" describes the shipped configuration | S |
 
 Auditor B reports **no** blocking finding: the ten bookkeeping invariants hold,
 several more strongly than claimed.
@@ -162,8 +165,12 @@ column names the auditor; full detail in `audit/findings_<X>.md`, claim IDs in
 | "the defaults are unchanged … `grid-random` … still ship" (`CHANGES_PRE_AUDIT.md` §4) | unchanged | **false**: `grid-random` does not ship. `cv_tol = 1e-4` does | **NR** | H |
 | 42 of 42 cell means favour sobol; largest adverse point 1.39 SE | 42/42 | on two unseen molecules, 16 matched cells: sobol better in 8, grid-random in 7, 1 tie — clearly better in the **sparse** regime (5/5 at N ≤ 160) and a coin flip above it. With 3+2 seeds this **does not refute** the 10-seed study, and is reported as such | **NR as stated** | G |
 | at d=3 the advantage (0.05–0.10) is below the noise floor | below 0.12 | correct in direction, understated: **4–8x below** the real ccssco floor of 0.38 — but on **glycol** the same advantage is **300x above** that grid's noise and *is* resolved, so the caveat belongs to the molecule, not to `d` | **MISL** | C |
-| "the advantage grows with d" does not survive | withdrawn | not re-tested; the direction is consistent with G's sparse-regime result | **NC** | — |
-| "6 points saved at d=2" reproduces; "74 at d=3" does not | — | not re-measured independently | **NC** | — |
+| "the advantage grows with `d`" does not survive | withdrawn | **confirmed**: the ordering is acetanilide d=2 **−0.596** > ccssco d=3 −0.076 > glycol d=3 −0.030 > butanol d=2 −0.021 — the largest **and** the smallest are the two d=2 molecules | **CONF** | S |
+| "6 points saved at d=2" reproduces | 6 | ladder too coarse to resolve 6 points; the fine-ladder run was killed | **NC** | S |
+| "74 at d=3" does not reproduce | does not reproduce | partly: 1 of 10 grid-random and 2 of 10 sobol seeds *do* come within 0.1 by N=420, so "never reached" is 8–9 of 10, not 10 of 10 | **MISL** | S |
+| 42 of 42 cell means favour sobol over **391** matched comparisons (348 favouring, 43 adverse) | 42/42; 391; 348 | 42/42 **CONF** from the committed JSON; but the committed raw curves hold **402** matched points and **359** favouring, not 391/348 — and the wrong counts ship in `sampling.py`'s docstring. Own study: **8/8** cells, 53/60 per-N means, 423/600 (70.5%) individual draws | **CONF** / counts **NR** | S |
+| largest adverse point 1.39 SE | 1.39 SE | exact (ccssco/nominal/cv0.05/N=31: +0.3174, SE 0.2279, t = +1.393); at a **paired** SE the worst is t = +1.12 | **CONF** | S |
+| "sobol moves the mean, **not the variance**" | — | **wrong in sobol's favour**: sd(sobol)/sd(grid-random) median **0.729**, sobol the tighter arm in **46 of 60** | **NR** | S |
 | Phase-3 convergence medians (26 vs 34, 60 vs 73, 145.5 vs 211.5, 258 vs 283) | — | provenance confirmed; the 258 column is the survivor median of group 4 | **MISL** | D |
 
 ### 6. The behaviour of the stopping rule at d=1, 2 and 3
@@ -175,18 +182,24 @@ column names the auditor; full detail in `audit/findings_<X>.md`, claim IDs in
 | d=3 held-out gap to its floor | +0.120 (`nominal`) / +0.274 (`shared`) | both **inside** the ccssco ground-truth noise of 0.38 → **not resolved** | **NR** | C |
 | d=2 held-out gap | +0.014 | 2.6x the butanol noise of 0.0055 → resolved, marginally | **CONF** | C |
 | "6 of 8 d=2 runs stop exactly at `N_min`" | 6/8 at 196 | the headline row is **20 runs**; the 6/8 comes from a different 8-run configuration — two experiments merged in one sentence | **MISL** | coord |
-| d=1 cannot fire on a 36-node grid | 0/20 | not independently re-measured | **NC** | — |
-| no leakage, asserted three ways | bit-identical `pk`/`phase` | not independently re-measured | **NC** | — |
+| d=1 cannot fire on a 36-node grid | 0/20 | **0/20**, and derived analytically: cannot fire below **N = 188** at d=1 | **CONF** | S |
+| d=3 specified / d=3 held-out `nominal` / `shared` / d=2 specified / d=2 held-out | 0/8; 8/8 216 +0.120; 8/8 223 +0.274; 14/20 234 +0.009; 20/20 197 +0.014 | **every cell reproduced** with an independently written loop: 0/8; 8/8 216 [213–225] **+0.1197**; 8/8 223 [210–230] **+0.2743**; 14/20 234 [191–326] **+0.0086**; 20/20 197 [196–198] **+0.0144** | **CONF** | S |
+| `N_min` = 196 (d=2), **204** (d=3) | 196 / 204 | 196 ✓; at d=3 the earliest firing N is **205** — 204 is not a visited N, and the project's own `heldout_ccssco.json` records `first_eligible_n = 205` | **MISL** | S |
+| stop-N moves under 3% between `cv_tol` 1e-4 and 0.01 | <3% | **0.0%** — ccssco held-out stop-N is *identical* (216→216, 223→223) | **CONF** | S |
+| …against "the specified rule's certification point moved **46%** (234 → 126)" | 46% | the 46% is DESIGN 5.1 on the **superseded** grid at **d=2**; the <3% is the **rebuilt** grid at **d=3** — different grid, molecule and `d`, so the two halves of the comparison are not matched. S's own attempt was invalid and is explicitly discarded (script defect, disclosed) | **NC** | S |
+| the stopping study's sampler | — | **hard-coded `grid-random`** (`heldout_stopping.py:201`, no CLI override) while the shipped default is `sobol`, undisclosed in §7 item 3. Re-run under `sobol` it does not move (196 [196–200] vs 197 [196–198]) — exposure documented, not damaging | **MISL** | S |
+| no leakage, asserted three ways | bit-identical `pk`/`phase` | **reproduced and strengthened** — poisoning every reserved node upstream of the draw leaves the fit bit-identical (max param change **0.0**) in `shared` *and* `nominal` on real molecules, while the reserve score goes to 1.18e6. **But the test cannot fail** (`fit` is handed only the training rows), and there is a channel the guard cannot see: `ActiveLoop._hint_for` would feed a **reserved** point's geometry to **17–19%** of training points under the documented `--warm-start-hint`. Also: the rule's own hyperparameters were chosen by scoring gap-to-floor on the same three molecules, so the gaps are in-sample w.r.t. that choice | **CONF** / **MISL** | S |
 
 ### 7. The cost of the nominal-vs-shared mismatch
 
 | claim | reported | audited | verdict | by |
 |---|---|---|---|---|
-| cost of stopping on the `nominal` model, d=2 | +0.0407 | 283x the butanol noise → resolved as a number | **CONF** (as resolvable) | C |
+| cost of stopping on the `nominal` model, d=2 | +0.0407, margin "4.7x thinner", worst seed +0.0977 | +0.0407 median, +0.0977 max, ratio 4.74 — **all exact**. But "4.7x thinner **margin**" is a ratio of *excesses*; the margins to the 0.1 budget are 0.0914 and 0.0593, a ratio of **1.54**. It is 283x the butanol ground-truth noise, so resolvable as a number | **CONF** / **MISL** | S, C |
 | "worst seed +0.0977 against a 0.1 budget — **9.7x at d=1**" | — | the 9.7x is the **d=1 margin ratio** (+0.0011 vs +0.0104), not a multiple of the 0.1 budget; two quantities in one clause | **MISL** | coord |
-| `ProductionFitter.evaluate` raises in `shared` mode | raises | not independently re-measured | **NC** | — |
-| surrogate R² 0.9993 / off by 44x at d=2, 226x at d=3 | — | not independently re-measured | **NC** | — |
-| **at d=3 `shared` never comes within 0.1 of its floor** — "new and unexplained", "arguably the most important open question" | best 1.6485 vs 1.5006 | the gap is **0.1479 against a 0.38 noise floor** — inside the reference's own irreducible antisymmetric residual. **Candidate explanation, labelled as a hypothesis and testable**: rebuild ccssco's `E_MM` mirror-consistently and the gap should shrink | **NR** (as an anomaly) | C |
+| `ProductionFitter.evaluate` raises in `shared` mode | raises | `driver.py:830` raises; `supports_grid_evaluation` is False in `shared` | **CONF** | S |
+| surrogate R² median 0.9993 (min 0.8256) | — | exactly butanol's `r2_all` median/min; butane and ccssco medians are 1.0000, so the quoted "median" is the worst of three — conservative | **CONF** | S |
+| surrogate off by "44x at d=2, 226x at d=3" | 44x / 226x | the factor is `2 x max / 0.05`, a definition that appears only in the fragment: 2x1.109/0.05 = 44.4, 2x5.641/0.05 = 225.6. Neither 0.306/0.05 nor 1.11/0.05 gives 44 | **MISL** | S |
+| **at d=3 `shared` never comes within 0.1 of its floor at any budget** — "a ceiling, not a schedule … new and unexplained", "arguably the most important open question" | best 1.6485 vs 1.5006, to N=480 | **it is a schedule.** A learning curve past the probe's stopping point falls monotonically: +0.134 (N=480) → +0.079 (720) → +0.048 (1000) → +0.019 (2000) → **+0.002 (5832)**, crossing 0.1 at **N ≈ 550–600**. The probe stopped at **8% of the grid**. The gap is *also* measured between two differently-regularised estimators (group 11), and at 0.38 ground-truth noise it was never resolvable either way | **NR** | S (+C) |
 | "dominates `nominal` on two of three molecules and ties on the third" | — | the `nominal` column is **index**-level zeroing while `shared` is type-level; like-for-like `nominal` is 0.0267 / 0.3567 / 1.7546 and the ridge wins 3/3 — but butane's "tie" (0.0001) and ccssco's win (0.0660) are **inside the ground-truth noise**, and butane's ridged RMSE is **0.0216 ± 0.0073** over row permutations against `nominal`'s 0.0171 | **MISL** | A, C, M |
 
 ### 8. Sensitivity to `cv_tol`
@@ -194,9 +207,13 @@ column names the auditor; full detail in `audit/findings_<X>.md`, claim IDs in
 | claim | reported | audited | verdict | by |
 |---|---|---|---|---|
 | `cv_tol` stays at 1e-4; 0.01 worse on held-out in 26 of 28 cells | 26/28 | on two unseen molecules scored on their own full 576-node grids: 1e-4 beats 0.01 in **9 of 12** cells (2 ties, 1 loss) and 0.05 in **12 of 12**. The decision is **vindicated out of sample** | **CONF** | G |
-| 0.01 costs +0.054 (glycol) / +0.356 (acetanilide) | — | glycol: 333x that grid's noise → resolved. **acetanilide: +0.356 against a 0.73 noise floor → not resolved** | **CONF** / **NR** | C |
+| 0.01 costs +0.054 (glycol) / +0.356 (acetanilide) | +0.054 / +0.356 | both exact at the stored row order (+0.0543 / +0.3561). **Over 25 row permutations the acetanilide cost collapses to +0.0764, with overlapping distributions** — the published figure is a minimum draw minus an upper-tail draw — and butane's +0.058 becomes +0.0072. glycol (+0.061), butanol (+0.067), ccssco (+0.040) survive. C independently finds +0.356 is also inside acetanilide's 0.73 ground-truth noise. **acetanilide is one of the two molecules the decision was made on** | glycol **CONF** / acetanilide **NR** | S, C |
 | "0.05 costs 0.10–0.22 in shared mode" | confirmed | consistent with G's 12/12 | **CONF** | G |
-| `_fold_indices` keys folds by **row position**, so the floors are the optimistic end | butane 0.0146±0.0058 (quoted 0.0092); butanol 0.2247±0.0054 (0.2158); acetanilide 0.8805±0.1050 (0.7806); glycol 0.6499±0.0059; ccssco 1.4992±0.0007 | **confirmed and understated, on three independent fronts.** It also selects the **ridge λ** (butane λ ∈ {0, 1e-8, 1e-7, 1e-6, 1e-5}, **2/10 permutations get no penalty at all**; acetanilide 4/10 none) and moves a drug-like molecule's full-grid RMSE by **0.404 over 5 orderings — 26x the 0.0152 disclosed for butanol** | **CONF, magnitude understated** | A, G |
+| `_fold_indices` keys folds by **row position**, so the floors are the optimistic end | butane 0.0146±0.0058 (quoted 0.0092); butanol 0.2247±0.0054 (0.2158); acetanilide 0.8805±0.1050 (0.7806); glycol 0.6499±0.0059; ccssco 1.4992±0.0007 | **confirmed on four independent fronts, and understated.** 50 permutations agree with the reports' 10 to within their own sd. **What the quoted number is, which the reports never say: the natural row order** — the 4th percentile for acetanilide, 20-24th for butanol/butane, but the **56th and 84th** for ccssco/glycol, so "the optimistic end" is **false for two of the five**. It also selects the **ridge λ** (2/10 butane and 4/10 acetanilide permutations get no penalty at all) and moves a drug-like molecule by **0.404 over 5 orderings — 26x the disclosed 0.0152**. Mechanism: `corr(n_params, RMSE) ~ −0.9` — the published orders are the ones that bought the most terms | **CONF, understated** | S, A, G |
+| the quantity called "**the floor**" / gtfit: "the best energy fit the basis can achieve on every node" | the floor | **not a floor.** With no model selection the same basis on the same nodes reaches butane **0.0042**, butanol **0.2085**, ccssco **1.4986**, acetanilide **0.6591**, glycol **0.5991** — the published value is **+0.1215 above it on acetanilide** and +0.0553 on glycol. Every "gap to its floor" in the project is a gap to an arbitrarily selected model | **NR** | S |
+| the same defect through a shipped knob | — | `FitSettings.random_state`, documented as a reproducibility seed, moves the floor by **213% of its own value on butane** (0.0046-0.0243) and **51% on acetanilide** (0.7581-1.1523) | new | S |
+| 0.01 discards 35-73% of the selected terms | 35-73% | butane 74%, butanol 68%, ccssco 24%, acetanilide 42%, glycol 61% — the range is **24-74%** | **CONF** | S |
+| `k=5` best or tied-best in all **four** cells; LOO **never** better | 4 cells | the fragment has **six** cells; k=5 is best in **0 of 6** on the project's own protocol and LOO beats it in **5 of 6**; the project's own table already contradicts "never" (butane `shared`: LOO 0.0819 < k=5 0.0852). On the full grid k=5 is best in 2 of 5 molecules. S states plainly that its absolute values sit systematically above the project's, so it does **not** claim their numbers are wrong — only that the claim as written is | **NR** | S |
 
 ### 9. The unseen molecules and the MD population comparison
 
@@ -1068,7 +1085,157 @@ JSON — so there is no confound there. M's verdict on the disclaimer is worth
 quoting: **the fragments are better evidenced than their own "no hand-back
 review" caveat suggests.** What they are not is correctly *interpreted*.
 
-<!--S_SECTION_MARKER-->
+## Finding S — the stopping rule, the sampling default, `cv_tol`, the fold keying
+
+S validated its instrument before using it, reproducing **all five published
+floors and all five GAFF2 baselines exactly** with its own loader and its own
+`FitData` construction — the third independent instrument to do so. So where it
+disagrees, it is not measuring a different object.
+
+**Everything in the stopping-rule table reproduces.** With an independently
+written loop: d=3 specified rule **0/8**; d=3 held-out `nominal` **8/8**, 216
+[213–225], gap **+0.1197**; `shared` **8/8**, 223 [210–230], **+0.2743**; d=2
+specified **14/20**, 234 [191–326], **+0.0086**; d=2 held-out **20/20**, 197
+[196–198], **+0.0144**; d=1 **0/20**. The `cv_tol` insensitivity is better than
+claimed (0.0%, not <3%). This is the most completely reproduced table in the
+project.
+
+Then three blocking findings, all of which attack the *reference quantity* rather
+than the measurements:
+
+**S-P1. "The floor" is a lottery ticket, and it is not a floor.** `_fold_indices`
+assigns CV folds by row position, so a refit of the *identical set* of points in
+a different row order selects a different model. The reports disclose the spread;
+they do not say **what the quoted number is**. S answers it: **the natural row
+order** — the grid's own lexicographic order. Over 50 permutations that puts the
+published value at the **4th percentile** for acetanilide (quoted 0.7806, in a
+distribution running to **1.1523**), the 20–24th for butanol and butane, and the
+**56th and 84th** for ccssco and glycol — so §4's blanket "they are the optimistic
+end of a distribution" is **false for two of the five numbers it covers**. S's
+50-permutation means agree with the reports' 10-permutation means to within their
+own sd, which is independent confirmation of the disclosure itself. The mechanism
+is new: `corr(n_params, RMSE) ≈ −0.9` across permutations — **the published floors
+are the row orders that let the greedy search buy the most terms** before
+`cv_tol` cut it off. And the same defect runs through a *shipped knob*:
+`FitSettings.random_state`, documented as a reproducibility seed, moves the
+butane floor across **213% of its own value** (0.0046–0.0243) and acetanilide's
+across 51%.
+
+Worse, the quantity is **not a floor at all**. With model selection switched off
+— the unconstrained least-squares minimum of the *same* basis on the *same*
+nodes, which has no row-order dependence — the basis reaches **0.0042 / 0.2085 /
+1.4986 / 0.6591 / 0.5991**. The published value sits **+0.1215 above the
+achievable minimum on acetanilide** and +0.0553 on glycol, while
+`benchmarks/validation/gtfit.py` documents it as "the best energy fit the basis
+can achieve on every node". Every "gap to its floor" in the project is therefore
+a gap to an arbitrarily selected model, not to a bound.
+
+**S-P2. The d=3 "ceiling, not a schedule" is false — and this is where two
+auditors reached different explanations, so it is worth being precise.** The
+project calls it "new and unexplained" and "arguably the most important open
+question". Auditor C proposed that a 0.38 kcal/mol irreducible antisymmetric
+residual in the reference *explains* it. S measured the thing directly instead,
+by running the learning curve past the point the original probe stopped at: the
+gap falls **monotonically** +0.134 (N=480) → +0.079 (720) → +0.048 (1000) →
++0.019 (2000) → **+0.002 (all 5,832 nodes)**, crossing 0.1 at **N ≈ 550–600**.
+**The probe behind the claim stopped at 8% of the grid.** So it is a schedule,
+not a ceiling: the `shared` basis (51 columns, cond 6.5e4) simply learns more
+slowly than `nominal`. C's noise result still stands and still matters — at
+0.38 kcal/mol the gap was never *resolvable* either way — but the specific
+"unexplained ceiling" is a measurement artefact of too short a sweep, and S's
+direct measurement settles it. S also notes the claim is not even literally true
+as stated: 1 of 10 grid-random and 2 of 10 sobol seeds get within 0.1 by N ≈ 400.
+
+**S-P3. No published "gap to floor" describes the configuration that ships.**
+This is a code fact, not an inference: `gtfit.FLOOR_SETTINGS_OVERRIDES` sets
+`ridge_auto = False` for every published floor, while the stopping arms construct
+`ProductionFitter(FitSettings(...))`, which keeps the shipped `ridge_auto =
+True`. The ridge costs **+0.0519 at d=2 and +0.1879 at d=3**, so **the shipped
+configuration cannot come within 0.1 of the published d=3 floor at any N,
+including all 5,832 nodes**. Measured like-for-like against a floor at the same
+regularisation, the held-out stop lands **+0.0236** (d=2) and **+0.0503** (d=3) —
+i.e. 69% and 79% of the published gap is ridge cost, not stopping error. A
+consequence worth flagging separately (*should fix*): because `ridge_auto` landed
+on 2026-11-25 and the held-out data was committed on 2026-11-24, **the published
+stopping numbers cannot be reproduced by re-running the committed script with the
+shipped code**. S's ridge-off runs reproduce them exactly, so the historical
+numbers are not themselves contaminated — they simply no longer describe what
+ships.
+
+**On adaptivity, the project's own caveat is confirmed and the arithmetic
+corrected.** S derived `N_min` from the shipped settings rather than from the
+formula: the reserve completes at N = 180, and on a perfectly flat held-out curve
+the monitor fires at **188 / 196 / 205** for d = 1/2/3. The published 204 at d=3
+is **off by one** — 204 is not a visited N — and disagrees with the project's own
+`heldout_ccssco.json`, which records `first_eligible_n = 205`. Against that, d=2
+stops at median 197 = `N_min` + 1 with **10 of 20** runs at exactly `N_min`,
+while d=3 stops at +11 with 1 of 8 — so "adaptivity is demonstrated only at d=3"
+is right, and the honest denominator for the d=2 degeneracy is **10 of 20**, not
+the "6 of 8" the report prints (which belongs to a different 8-seed experiment).
+
+**On leakage, the test reproduces and cannot fail.** Poisoning every reserved
+node's energies *upstream of the draw* leaves the fitted parameters
+**bit-identical** (max change 0.0) in `shared` as well as `nominal`, on real
+molecules — a strengthening of the project's own synthetic, `nominal`-only test.
+But `fit` is handed only the training rows, so the assertion is structurally
+guaranteed, and `assert_no_leak` checks only id-disjointness and a row count.
+S found the channel it cannot see: **`ActiveLoop._hint_for` picks the nearest
+already-computed point's geometry as a warm-start hint with no regard for the
+reserve** — 39 of 209 butanol training points (18.7%) and 35 of 209 on ccssco
+(16.7%) have a *reserved* point as that neighbour. `use_warm_start_hint` defaults
+False so nothing ships leaking, but it is a documented CLI flag and nothing warns
+when it is combined with a held-out reserve. S also points out a meta-level
+circularity the reports do not discount: the rule's own `window`,
+`min_heldout`/`max_heldout` and `tol_kcal` were **selected by scoring gap-to-floor
+on the same three molecules the rule is then reported on**, so the published gaps
+are in-sample with respect to that choice.
+
+**On `cv_tol`, the decision survives and its largest supporting number does
+not.** All three tolerance columns reproduce to four decimals at the stored row
+order. But the headline **acetanilide cost of `cv_tol = 0.01`, +0.356, collapses
+to +0.0764 over 25 row permutations** with almost completely overlapping
+distributions: the published figure is a **minimum draw minus an upper-tail
+draw**. Butane's +0.058 becomes +0.0072. A second symptom is visible in the
+project's own table and was not noticed: for acetanilide, `cv_tol = 0.05` (0.9471)
+reads *better* than `0.01` (1.1367), which is incoherent as an effect of
+loosening a tolerance — and the inversion disappears under the permutation
+average. This matters because **acetanilide is one of the two unseen molecules
+the `cv_tol` decision was explicitly made on**. The decision still stands on
+glycol (+0.061), butanol (+0.067) and ccssco (+0.040), and "0.05 costs 0.10–0.22
+in shared mode" is robust to the lottery. Auditor G, on two different unseen
+molecules, independently vindicated `cv_tol = 1e-4` (9/12 cells against 0.01,
+12/12 against 0.05) — so the recommendation is in better shape than its headline
+evidence.
+
+**On `n_folds`, the claim is wrong as written.** §2 says "four cells tested"
+where the fragment has **six**; "LOO is never better" is contradicted by the
+project's *own* table (butane `shared`: LOO 0.0819 < k=5 0.0852) and by 5 of S's
+6 cells; and on the full grid k=5 is best in only 2 of 5 molecules. S is careful
+here in a way worth recording: its absolute values sit systematically above the
+project's, so it explicitly does **not** claim their numbers are wrong — only the
+claim built on them. And the whole comparison is confounded with S-P1, since
+changing `k` changes the fold partition exactly as changing the row order does:
+on butane the entire k-sweep lies *inside* the k=5 row-order range.
+
+**On `sobol`, the project understates its own result.** 8 of 8 of S's cells and
+53 of 60 per-N means favour sobol (at the level of individual draws it is
+423/600 = 70.5%, the weaker statement a reader should have). "Sobol moves the
+mean, not the variance" is **wrong in sobol's favour**: the sd ratio has median
+**0.729** and sobol is the tighter arm in 46 of 60. Two corrections: the counts
+**391 / 348** in both SUMMARY and the shipping `sampling.py` docstring should be
+**402 / 359** on the committed data; and the entire stopping study was run under
+**hard-coded `grid-random`** (`heldout_stopping.py:201`, no CLI override) while
+`sobol` ships — which S re-ran and found harmless at d=2, but which §7 item 3
+does not disclose, and which matters because `HeldOutSplit.note_for_mode` itself
+warns that a systematic reserve is not a fair sample under `sobol`.
+
+S flagged two of its own runs as **invalid and to be ignored** (a `--cv-tol`
+argument that reached the floors but not the arm fits), named the one-line fix,
+and declined to apply it because the coordinator had asked for no new
+measurements. Four items are marked **NOT MEASURED — ran out of budget** rather
+than estimated: the 46% certification-point movement, the "26 of 28 cells"
+held-out `cv_tol` claim (raw numbers computed but unanalysed), "6 points saved at
+d=2", and the glycol learning curve.
 
 ---
 
@@ -1077,8 +1244,17 @@ review" caveat suggests.** What they are not is correctly *interpreted*.
 Ordered by how badly it would go if a referee found it first. Everything here is
 measured; where an auditor could only bound or hypothesise, it says so.
 
-**1. That the reported floors are floors.** Three independent lines land on the
-same place. The "fully consistent `shared`" configuration pairs an `E_MM`
+**1. That the reported floors are floors.** Four independent lines land on the
+same place, and the last of them is decisive on its own: **the quantity is not a
+floor**. With model selection switched off, the same basis on the same nodes
+reaches **0.6591 on acetanilide against the published 0.7806** and 0.5991 on
+glycol against 0.6545, while the code documents it as "the best energy fit the
+basis can achieve on every node". What is published is one draw of a lottery --
+specifically **the natural row order**, which sits at the 4th percentile for
+acetanilide and the 56th and 84th for ccssco and glycol, so even the disclosed
+caveat ("the optimistic end of a distribution") is wrong for two of five. The
+mechanism is that the row order decides how many terms the greedy search buys
+(`corr(n_params, RMSE) ~ -0.9`). On top of that: The "fully consistent `shared`" configuration pairs an `E_MM`
 computed at a **re-minimised geometry the grids do not ship** with a design
 matrix built on the geometry they do (A-P1): target error sd 0.049 / 0.126 /
 0.0008, which for butane is **5.4x the 0.0092 floor it measures**. The
@@ -1216,6 +1392,23 @@ are rebuilt-grid values while all of §3 is superseded, and §3's surviving verd
 still repeats, as a verified baseline, the "20 skips are backend-dependent tests
 skipping cleanly" sentence that `CHANGES_PRE_AUDIT.md` §1 records as false.
 
+**13. That any published "gap to its floor" describes the shipped
+configuration.** The floors are computed with `ridge_auto = False` and the
+shipped fitter has it `True`, which costs +0.0519 at d=2 and +0.1879 at d=3 --
+so at d=3 the shipped configuration cannot reach the published floor at *any*
+budget, including the whole grid. Like-for-like the held-out stop gaps are
++0.0236 and +0.0503, not +0.0714 and +0.2743. And because `ridge_auto` postdates
+the committed stopping data by one day, **re-running the committed script with
+the shipped code does not reproduce the published table**.
+
+**14. That the d=3 ceiling is a mystery.** It is not a ceiling. The gap falls
+monotonically to **+0.002 at the full grid** and crosses 0.1 at N ~ 550-600; the
+probe behind "a ceiling, not a schedule … arguably the most important open
+question" stopped at **8% of the grid**. (Two auditors reached this differently:
+one proposed the 0.38 reference noise as the explanation, the other measured the
+learning curve and found a schedule. The direct measurement settles the
+mechanism; the noise result still means the gap was never resolvable either way.)
+
 **What I would tell a referee, without hedging.** The fitting engine is correct:
 an independent re-implementation reproduces every coefficient bit-identically on
 five molecules. The `d = 1` v1 regression is exact (0.0) against the frozen
@@ -1234,58 +1427,18 @@ what it has not done is apply that instinct to the instruments it measures with.
 
 ## Summary
 
-1. **The engine is correct.** An independent re-implementation reproduces every
-   coefficient bit-identically on five molecules; the `d = 1` v1 regression is
-   exact (0.0) on four data sets and 25 adversarial probes. Publishable as
-   claimed.
-2. **The floors are not floors.** The "fully consistent" configuration scores
-   against an `E_MM` computed at a geometry the grids do not ship — for butane
-   that error is **5.4x the 0.0092 floor**, and the exported field reaches
-   0.0501.
-3. **The reference noise floor is wrong where it matters.** `< 1e-07` is a
-   determinism check; the real noise on the fitted surface is **0.38 (ccssco)**
-   and **≥ 0.73 (acetanilide, 94% of its floor)**, proved by construction — one
-   committed node is 5.4934 kcal/mol too high.
-4. **Eleven published differences are inside their own ground-truth noise**,
-   including both d=3 stopping gaps, the ccssco ridge win, and the project's
-   self-described "most important open question" — for which the audit supplies
-   a testable candidate explanation.
-5. **The export is not faithful on a molecule with torsions off the driven
-   bonds.** `shared` writes frcmod records for every inventory quartet while
-   `mm` zeroes only driven-central-bond ones: 9 for guaiacol, **7 for the
-   project's own acetanilide**. Result: 0.1801 kcal/mol error and a benzene ring
-   puckered to 57 degrees, with every shipped diagnostic reading healthy.
-6. **The cancellation ratio is not a property of the force field.** An exact
-   reparametrisation moves it 4.83 → 4,835 with the potential bit-identical to
-   7e-11; it has a false negative on the project's own declared failure.
-7. **Every "runs N% too hot" MD verdict is an equilibration artefact** (+38.1 K
-   at 0.5 ps → +4.9 K at 5 ps), and the protocol is biased against the fitted
-   exports. "RESOLVED by adding starts" does not survive as an MD result; the
-   catastrophic failure of the raw export does (12/12 replicas).
-8. **The ridge is not "almost free"**: 2.3–2.9x accuracy cost out of sample,
-   outright failure at 3 of 6 budgets, and a λ chosen by **row order**.
-9. **A 27.2x unit-conversion bug in `reference.energy_scale` survives all 928
-   tests** — the same class the project reports as live in v1 — and 63 tests
-   assert published numbers against themselves.
-10. **The withdrawn "linear in d" claim is still published as confirmed** in
-    `validation.md` §3 and asserted as fact in `docs/`; "258 points to match the
-    full-grid fit" is a survivor median (11 of 20 never got there).
-11. **Joint vs separate reverses on the rebuilt grids**: joint wins butanol by
-    more than published and **loses ccssco**, and at equal reference
-    optimizations it **loses all four cells**. The ridge rescues the separate
-    side.
-12. **Nobody can reproduce the headline on their own molecule**: no documented
-    way to build a grid, no GAFF2 baseline in any run output, and the installed
-    console script cannot run a single `--ground-truth` command.
-13. **Four cited evidence files are absent or superseded**, including the only
-    raw data for "the one finding that explains most of the others" and the
-    butane row of the ridge table.
-14. **Six claims are wrong in the project's favour** — the CLI entry point, the
-    `refit` spellings, the API-level ring refusal, `n_starts = 4` on a drug-like
-    fragment, the MD fragments' evidence quality, and the ten bookkeeping
-    invariants, several of which hold more strongly than claimed.
-15. **What to do first:** re-derive `E_MM` at the geometry the design matrix
-    uses (fixes 2 and probably 4), zero what you export (fixes 5), re-run the MD
-    legs with a 5 ps equilibration (fixes 7), key CV folds on point identity
-    (fixes 8), and delete or re-measure the four stale sections in
-    `validation.md` and `docs/` (fixes 10).
+1. The engine is correct: an independent re-implementation is bit-identical on five molecules, and the `d = 1` v1 regression is exact (0.0) on four data sets and 25 adversarial probes.
+2. "The floor" is not a floor: one draw of a row-order lottery, and with model selection off the same basis reaches **0.6591** against the published **0.7806**.
+3. It is also scored against an `E_MM` computed at a geometry the grids do not ship — **5.4x the butane floor** — and the exported butane field reaches 0.0501, not 0.0092.
+4. The reference noise floor is a determinism check: the real figure is **0.38** (ccssco) and **>= 0.73** (acetanilide, 94% of its floor), proved by construction on one node.
+5. Eleven published differences sit inside their own ground-truth noise, including both d=3 stopping gaps, the ccssco ridge win and the acetanilide `cv_tol` cost.
+6. `shared` exports frcmod records for quartets `mm` never zeroed (9 for guaiacol, **7 for the project's own acetanilide**): 0.1801 error and a benzene ring puckered to **57 deg**.
+7. The cancellation ratio is not a property of the force field — an exact reparametrisation moves it **4.83 -> 4,835** — and it misses the project's own declared failure.
+8. Every "runs N% too hot" MD verdict is a 0.5 ps equilibration artefact (+38.1 K -> +4.9 K at 5 ps); the raw export's catastrophic failure survives, 12/12 replicas.
+9. The ridge costs 2.3-2.9x out of sample, fails outright at 3 of 6 budgets, picks λ by **row order**, and is applied in the shipped fitter but not in the published floors.
+10. The d=3 "ceiling … arguably the most important open question" is a schedule: the gap closes to **+0.002** on the full grid; the probe stopped at 8% of it.
+11. A **27.2x** unit bug in `reference.energy_scale` survives all 928 tests, and 63 tests assert published numbers against themselves (0 of 17 mutants moved one module).
+12. The withdrawn "linear in `d`" claim is still published as confirmed in `validation.md` §3 and in `docs/`; "258 points" is a survivor median (11 of 20 never got there).
+13. Joint-vs-separate reverses on the rebuilt grids: it wins butanol by more than published, **loses ccssco**, and loses **all four cells** at equal reference optimizations.
+14. A referee cannot reproduce the headline on their own molecule: no way to build a grid, no GAFF2 baseline in any run output, and `--ground-truth` fails from every directory.
+15. Fix order: re-derive `E_MM` at the design matrix's geometry; publish the basis minimum and key folds on point identity; zero what you export; re-equilibrate the MD; quote one regularisation; re-measure `validation.md` and `docs/`.
