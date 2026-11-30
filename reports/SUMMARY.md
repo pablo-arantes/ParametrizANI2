@@ -119,6 +119,51 @@ elsewhere in this document. Findings 1, 19 and 21 (floors scored against an
 **0.6591** on acetanilide against the published 0.7806 - and unregularised
 floors against a ridged shipped fitter) remain the largest scientific block.
 
+### CORRECTION: "the floor" is neither a minimum nor a stable number
+
+Audit findings 19 and 21, measured. **Nearly every headline number in this
+report is a floor or a gap to one**, so this qualifies all of them.
+
+**1. It is not a minimum.** The published floors are the *greedy-search* fit,
+not the best the basis can do:
+
+| molecule | published | full basis (the real minimum) | above by |
+|---|---|---|---|
+| butane | 0.0092 | 0.0042 | +0.0050 |
+| 1-butanol | 0.2158 | 0.2085 | +0.0074 |
+| ccssco | 1.5006 | 1.4986 | +0.0021 |
+| **acetanilide** | 0.7806 | **0.6591** | **+0.1215** |
+| **glycol** | 0.6545 | **0.5991** | **+0.0553** |
+
+Note the shape: 0.002-0.007 on the three development molecules but **0.055 and
+0.122 on the two the project had never seen** - so the quantity is least
+trustworthy exactly where it was used to support a new claim.
+
+**2. It is a lottery.** `_fold_indices` partitions by row *position*, so the
+fold split and the selected model move with the stored row order. This project
+*disclosed* the effect but quoted its magnitude from 1-butanol, where the
+spread is **0.0152**, and generalised. On acetanilide a 10-permutation probe
+already spans **0.4241**. **The generalisation was the error, not the butanol
+measurement** - and it is the same mistake as the glycol noise floor, a number
+carried across molecules by analogy.
+
+**3. It is unregularised, while the shipped fitter is ridged** (finding 21), so
+**no published "gap to floor" describes the shipped configuration**: part of
+every such gap is a penalty the floor never paid.
+
+`gtfit.py`'s own definition has been corrected - it read "the best energy fit
+the basis can achieve on every node" and now says what the number is: *the
+unregularized greedy-search fit at this grid's stored row order*. A floor
+measured three different ways is in `benchmarks/validation/floor_lottery.py`.
+
+**Finding 1 does not reach the item 7/9c grids.** The three development grids'
+type-level `E_MM` sidecars record `started_from: geom_mm` - a re-minimisation
+whose geometry is not stored - while the design matrix uses `geom_mm`. The
+acetanilide and glycol sidecars are **identity copies**, because the shipped
+`mm.py` already zeroes at type level, so their `e_mm` and `geom_mm` come from
+one minimisation and those floors are geometry-consistent by construction.
+That is why the auditor measured finding 1 on three molecules and not five.
+
 ### Two further blocking findings, now closed
 
 **Finding 10 - a 27.2x eV/Hartree swap survived all 928 tests.** `energy_scale`
