@@ -127,7 +127,10 @@ Every run prints these three numbers against the points actually used, and
 
 Measured on the 1-butanol 2-D ground truth (576 nodes, five seeds,
 `grid-random`, batch 2; full-grid-fit floor 0.3938 kcal/mol, default-GAFF2
-baseline 0.7538 kcal/mol):
+baseline 0.7538 kcal/mol **on the grid of the time** -- the grids were rebuilt
+multi-start on 2026-11-24 and the current baseline is **0.7615**, so the
+numbers in this section are on the superseded grid and the *conclusions*, not
+the digits, are what carries over):
 
 | question | answer |
 |---|---|

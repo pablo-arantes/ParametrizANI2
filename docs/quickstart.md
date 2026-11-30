@@ -24,6 +24,36 @@ parametrizani2 fit \
 Atom indices are **0-based**. `d` is the number of torsions you list, so this
 is a `d = 2` run. `--dihedrals` also accepts `8-9-10-15 9-10-15-16`.
 
+!!! warning "What this command actually does, measured"
+    **It takes about 19 minutes and it stops on the point cap, not on
+    convergence.** Verbatim from the end of the run (every default, `d = 2`,
+    4 workers):
+
+    ```
+    stop reason : hard cap on points reached (max_points=300)
+    converged   : False
+    wall time   : 1135.6 s      points usable (ok) : 300
+    ```
+
+    Exit status is 0 and the fit it prints is usable -- `converged: False`
+    means the **stopping rule** never certified the fit, not that anything
+    failed. The rule needs the held-out error and the parameter drift to
+    settle together, and on this molecule at the default `sobol` sampler they
+    do not within 300 points.
+
+    Two levers, and **`--max-points` is the one that stopped you**:
+
+    * `--max-points N` raises (or lowers) the cap. It is the only thing
+      standing between this run and more sampling.
+    * `--conv-tol`, `--conv-window`, `--conv-cv-tol` and `--no-require-cv`
+      loosen what "converged" means. Read
+      [the convergence test](sampling.md#the-convergence-test) before touching them: the shipped
+      values are the ones the convergence study measured.
+
+    The `N = 234` median in [sampling](sampling.md#the-convergence-test) was measured
+    under `--mode grid-random`; the shipped default is `sobol`, and that
+    median does not transfer to it.
+
 ### Look before you leap
 
 ```bash
@@ -50,6 +80,14 @@ second rather than an hour.
     `pip install -e .` puts a `parametrizani2` executable on `PATH`. In a bare
     checkout that was never installed, every command on this page also works
     as `python -m parametrizani2 ...` from the repository root.
+
+    The `--ground-truth` commands of sections 5 and 6 need the repository's
+    `benchmarks/` directory, which is **not** part of the installed package.
+    They now locate it themselves — from the installed package's own location
+    for an editable install, otherwise by walking up from the working
+    directory — so both spellings behave the same. If the grids still cannot
+    be found, the error lists every directory it looked in, and
+    `PYTHONPATH=/path/to/ParametrizANI2` fixes it.
 
 ## 3. What a run produces
 
@@ -107,10 +145,18 @@ parametrizani2 ground-truth --list
 
 ```
 ground-truth grids:
-  butane     d=1  step=10 deg  36 nodes    GAFF2 RMSE 0.0705 kcal/mol
-  butanol    d=2  step=15 deg  576 nodes   GAFF2 RMSE 0.7538 kcal/mol
-  ccssco     d=3  step=20 deg  5832 nodes  GAFF2 RMSE 3.1982 kcal/mol
+  butane     d=1  step=10 deg  36 nodes  GAFF2 RMSE 0.0693 kcal/mol
+  butanol    d=2  step=15 deg  576 nodes  GAFF2 RMSE 0.7615 kcal/mol
+  ccssco     d=3  step=20 deg  5832 nodes  GAFF2 RMSE 2.6769 kcal/mol
 ```
+
+!!! note "These three numbers changed on 2026-11-24"
+    The grids were rebuilt multi-start to fix a single-template defect, so the
+    GAFF2 baselines moved (they were 0.0705 / 0.7538 / 3.1982 against the old
+    grids, and 0.005 / 0.472 / 2.144 against the ones before those). Every
+    RMSE published against a superseded grid is superseded with it. If your
+    output disagrees with the block above, run `ground-truth --info <name>`
+    and trust the command, not this page.
 
 ```bash
 parametrizani2 refit --ground-truth butanol --out refit_gt
@@ -123,16 +169,38 @@ instances on the two driven central bonds:
 ```
   final fit (shared design mode)
     points            576
-    free parameters   37
-    rank / cond       37 / 3.34e+04
-    training RMSE     0.3254 kcal/mol (relative energies)
-    CV RMSE           0.3483 kcal/mol
-    fitted constant   -146583.3330 kcal/mol -- NOT exportable (DESIGN 3.3)
+    free parameters   47
+    rank / cond       47 / 4.5e+04
+    training RMSE     0.2660 kcal/mol (relative energies)
+    CV RMSE           0.2485 kcal/mol
+    fitted constant   -146583.7268 kcal/mol -- NOT exportable (DESIGN 3.3)
 ```
 
-against a default-GAFF2 RMSE of 0.7538 kcal/mol. In `nominal` mode -- the
-driven torsions only -- the same data gives 0.3951 kcal/mol with 15 free
-parameters; see [why `shared` is the default](methods.md#the-design-matrix).
+against a default-GAFF2 RMSE of 0.7615 kcal/mol. In `nominal` mode -- the
+driven torsions only -- see [why `shared` is the
+default](methods.md#the-design-matrix).
+
+**This command also prints three warnings, and all three are expected here.**
+A reader who cannot tell them from a broken run has no way to use the output,
+so they are listed:
+
+1. *"shared-mode instance keying is only PARTIALLY verified: no point carried
+   a usable `geom_mm` …"* — the alarming one, and benign **for this command**:
+   a grid loaded without geometries cannot have its instance columns checked
+   against the structures, so the fitter says so rather than implying a check
+   it did not make. The warning quotes what an undetected permutation would
+   cost (full-grid RMSE 0.376 → 24.20 on 1-butanol), which is why it is loud.
+   Pass geometries (`PointStore(..., load_geometries=True)`, or
+   `load_ground_truth(..., with_geometries=True)`) to get the full geometric
+   check; the benchmark harness always does.
+2. *"ill-conditioned design matrix: condition number 4.496e+04 … exceeds
+   `cond_warn=1.0e+03`"* — inherent to `shared` mode, whose instance-sum
+   columns are near-collinear on a central bond. Expected, and the reason for
+   warning 3.
+3. *"`ridge=0.0001` was selected automatically …"* — `FitSettings.ridge_auto`
+   finding the unregularised fit's cancellation ratio at 721 (not integrable)
+   and taking the smallest penalty that brings it to 4.29. This is the
+   production path; set `ridge_auto=False` to see the floor instead.
 
 ## 6. Figures
 

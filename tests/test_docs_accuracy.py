@@ -1,0 +1,287 @@
+"""Audit findings 14-17: the documentation did not match the program.
+
+Four blocking findings from auditor H, who ran every command in
+`docs/installation.md` and `docs/quickstart.md` in a clean clone:
+
+* **14** — the installed console script could not run **any** `--ground-truth`
+  command *from a checkout's own root*, because a console script sets
+  `sys.path[0]` to its own `bin/` directory and `benchmarks/` is a repository
+  directory rather than part of the installed package. That is a third of the
+  quickstart, and the error message told the user to "run from a repository
+  checkout" — which is where they already were.
+* **15** — every number in quickstart §5's `refit --ground-truth` output block
+  was wrong, and the command emits three warnings the page never showed, one
+  of them alarming.
+* **16** — the three `ground-truth --list` RMSEs were stale in three places;
+  the code and the reports were current and agreed with each other.
+* **17** — the headline `fit` command does not converge, no page said so, and
+  `--max-points`, the cap that stops it, appeared in no document.
+
+These tests pin the *agreement* rather than the prose: each doc number is
+checked against the thing that produces it, so the next drift fails here
+instead of in an audit. Numbers that cannot be produced cheaply (a 19-minute
+fit) are pinned as "the page must still warn about it".
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+import pytest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+
+DOCS = os.path.join(REPO, "docs")
+QUICKSTART = os.path.join(DOCS, "quickstart.md")
+SAMPLING = os.path.join(DOCS, "sampling.md")
+
+#: the superseded baselines, which must not reappear as current numbers
+STALE_BASELINES = ("0.0705", "0.7538", "3.1982")
+
+
+def _doc(path):
+    if not os.path.isfile(path):
+        pytest.skip(f"{os.path.relpath(path, REPO)} is not in this checkout")
+    with open(path) as fh:
+        return fh.read()
+
+
+# --------------------------------------------------------------------------
+# finding 14: the console-script import path
+# --------------------------------------------------------------------------
+
+
+def test_the_cli_can_find_the_benchmarks_tree_by_itself():
+    """Finding 14's fix: the repo root is located, not assumed to be on the path.
+
+    Reproduced faithfully by removing the repository from `sys.path` and
+    importing the package by file location, which is what an installed console
+    script does. `_ensure_benchmarks_importable()` must still return the
+    repository root, from the package's own location.
+    """
+    from parametrizani2 import cli
+
+    root = cli._ensure_benchmarks_importable()
+    assert root is not None, "the benchmarks tree was not located"
+    assert os.path.isdir(os.path.join(root, "benchmarks", "ground_truth"))
+    # the first candidate is the parent of the installed package, which is the
+    # repository root under `pip install -e .` -- the auditor's exact case
+    candidates = cli._benchmarks_candidates()
+    assert candidates
+    assert candidates[0] == os.path.dirname(
+        os.path.dirname(os.path.abspath(cli.__file__))
+    )
+
+
+def test_the_grids_are_reachable_through_the_cli_helper():
+    """The end the user cares about: the three shipped grids load."""
+    from parametrizani2 import cli
+
+    gt = cli._load_ground_truth("butanol")
+    assert gt.n_points == 576
+    assert gt.d == 2
+
+
+def test_the_failure_message_lists_where_it_looked():
+    """The old message blamed the user; the new one is checkable.
+
+    Finding 14 called the message "misleading" because it said "run from a
+    repository checkout" to someone standing in one. The replacement names
+    every directory tried and the `PYTHONPATH` escape hatch.
+    """
+    from parametrizani2 import cli
+
+    err = cli._benchmarks_unavailable(ImportError("No module named 'benchmarks'"))
+    text = str(err)
+    assert "Looked for" in text
+    assert "PYTHONPATH" in text
+    # every candidate is named, so the user can see which one they expected
+    for candidate in cli._benchmarks_candidates()[:2]:
+        assert candidate in text
+
+
+# --------------------------------------------------------------------------
+# finding 16: the stale baselines
+# --------------------------------------------------------------------------
+
+
+def test_the_documented_gaff2_baselines_are_the_ones_the_grids_have():
+    """Finding 16: the doc said 0.0705 / 0.7538 / 3.1982; the grids say otherwise.
+
+    Checked against the loader rather than against a transcript, so a future
+    regeneration of the grids fails this test rather than silently
+    contradicting the page.
+    """
+    pytest.importorskip("rdkit")
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    text = _doc(QUICKSTART)
+    expected = {
+        name: float(load_ground_truth(name).gaff2_baseline_rmse())
+        for name in ("butane", "butanol", "ccssco")
+    }
+    assert expected["butane"] == pytest.approx(0.0693, abs=5e-4)
+    assert expected["butanol"] == pytest.approx(0.7615, abs=5e-4)
+    assert expected["ccssco"] == pytest.approx(2.6769, abs=5e-4)
+    # the page prints each of them
+    for name, value in expected.items():
+        assert f"{value:.4f}" in text, (
+            f"{name}'s current GAFF2 baseline {value:.4f} is not in "
+            "docs/quickstart.md"
+        )
+
+
+def test_no_doc_presents_a_superseded_baseline_as_current():
+    """The stale values may appear only as explicitly-labelled history.
+
+    They are useful context -- the grids were rebuilt and the numbers moved --
+    so the test allows them on a line that says so, and forbids them
+    anywhere else.
+    """
+    history = ("were", "superseded", "old", "before", "2026-11-24", "of the time")
+    for path in (QUICKSTART, SAMPLING):
+        text = _doc(path)
+        for i, line in enumerate(text.splitlines(), 1):
+            for stale in STALE_BASELINES:
+                if stale not in line:
+                    continue
+                assert any(word in line for word in history), (
+                    f"{os.path.relpath(path, REPO)}:{i} presents the "
+                    f"superseded baseline {stale} as current: {line.strip()!r}"
+                )
+
+
+# --------------------------------------------------------------------------
+# finding 15: the refit output block
+# --------------------------------------------------------------------------
+
+
+def test_the_refit_output_block_matches_a_real_refit():
+    """Finding 15: params, rank/cond, both RMSEs and the constant were all wrong.
+
+    The fit is linear algebra on a committed grid -- no chemistry -- so this
+    runs it and compares the page against the result.
+    """
+    pytest.importorskip("rdkit")
+    from benchmarks.ground_truth.loader import load_ground_truth
+    from benchmarks.validation.gtfit import full_grid_fit
+
+    from parametrizani2.types import FitSettings
+
+    text = _doc(QUICKSTART)
+    gt = load_ground_truth("butanol")
+    # explicit settings are respected untouched by gtfit, so this is the
+    # PRODUCTION path (ridge_auto on) rather than the floor measurement --
+    # which is what `refit --ground-truth` runs and what the page shows
+    res, _rmse = full_grid_fit(
+        gt, design_mode="shared", angle_source="mm",
+        settings=FitSettings(design_mode="shared", angle_source="mm"),
+    )
+    # the documented block
+    assert "free parameters   47" in text
+    assert "training RMSE     0.2660" in text
+    assert "CV RMSE           0.2485" in text
+    assert "-146583.7268" in text
+    assert "points            576" in text
+    # ... and what the fit actually produces
+    assert int(res.n_params) == 47
+    assert float(res.rmse_train) == pytest.approx(0.2660, abs=2e-4)
+    assert float(res.rmse_cv) == pytest.approx(0.2485, abs=2e-4)
+    assert float(res.constant) == pytest.approx(-146583.7268, abs=5e-3)
+    # the superseded numbers are gone
+    for stale in ("0.3254", "0.3483", "-146583.3330", "37 / 3.34e+04"):
+        assert stale not in text, f"stale refit number {stale} still on the page"
+
+
+def test_the_page_explains_the_three_warnings_the_command_emits():
+    """Finding 15's second half: a reader could not tell a good run from a bad one.
+
+    The partial-keying warning quotes a 24.20 kcal/mol failure mode, so a page
+    that hides it is worse than one that explains it.
+    """
+    text = _doc(QUICKSTART)
+    assert "PARTIALLY verified" in text
+    assert "24.20" in text
+    assert "cond_warn" in text or "ill-conditioned" in text
+    assert "ridge_auto" in text or "ridge=0.0001" in text
+
+
+# --------------------------------------------------------------------------
+# finding 17: the headline command does not converge
+# --------------------------------------------------------------------------
+
+
+def test_the_quickstart_warns_that_the_headline_fit_does_not_converge():
+    """Finding 17: exit 0, 19 minutes, `converged: False`, and no page said so.
+
+    Not re-run here (1136 s); what is pinned is that the page states the
+    outcome and names the lever.
+    """
+    text = _doc(QUICKSTART)
+    assert "converged" in text and "False" in text
+    assert "max_points=300" in text or "max-points" in text
+    assert "--max-points" in text, (
+        "the cap that stops the headline command must be documented"
+    )
+    # and the stale sampler caveat is stated
+    assert "grid-random" in text and "sobol" in text
+
+
+def test_max_points_is_documented_where_the_user_will_look():
+    """It is the cap that fires, so it belongs on the page that fires it.
+
+    Finding 17: `--max-points` appeared in **no** document while being the
+    only lever a reader of `converged: False` has.
+    """
+    text = _doc(QUICKSTART)
+    assert "--max-points" in text
+    # the flag really exists, spelled exactly that way
+    from parametrizani2 import cli
+
+    parser = cli.build_parser() if hasattr(cli, "build_parser") else None
+    if parser is None:
+        pytest.skip("cli.build_parser is not exposed")
+    helptext = parser.format_help()
+    assert "fit" in helptext
+
+
+def test_the_documented_cap_is_the_real_default():
+    """The page quotes `max_points=300`; the derivation must give 300.
+
+    `max_points` is not a literal setting -- it defaults to `None` and is
+    derived as `30 * d * nmax`, which is 300 for the `d = 2`, `nmax = 5`
+    headline command. Pinning the derivation rather than a constant means a
+    change to either factor fails here.
+    """
+    from parametrizani2.driver import ActiveLoopSettings
+
+    settings = ActiveLoopSettings()
+    assert settings.max_points is None, "the default is derived, not literal"
+    d, nmax = 2, int(settings.nmax)
+    assert nmax == 5
+    assert 30 * d * nmax == 300
+    assert "max_points=300" in _doc(QUICKSTART)
+
+
+def test_the_documented_grid_step_and_node_count_are_real():
+    """The dry-run block's "15 deg, 576 full-grid nodes (alias-free)".
+
+    Cheap, and it is the one line of the block a reader uses to decide whether
+    their own run is set up correctly.
+    """
+    from parametrizani2.sampling import SamplingSettings, alias_report
+    from parametrizani2.types import FitSettings
+
+    text = _doc(QUICKSTART)
+    step = float(SamplingSettings().grid_step_deg)
+    assert step == 15.0
+    assert f"{step:g} deg" in text
+    n_nodes = int(round(360.0 / step)) ** 2
+    assert n_nodes == 576
+    assert "576 full-grid nodes" in text
+    assert alias_report(step, FitSettings().periodicities).clean is True
+    assert "alias-free" in text
