@@ -1016,3 +1016,153 @@ between mirror-image targets) and says nothing about error that is itself
 mirror-symmetric. So `do_not_resolve_below_kcal` is floored at 0.05 however
 clean the mirror test comes back — glycol's 0.0002 must not become a
 resolution claim. A test enforces that for every entry.
+
+### 15.9 Audit finding 11, fix (A): the CLI now fits the set `mm.py` zeroes
+
+Decided by the coordinator as **(A)** — fit the consistent type-level instance
+list — rather than (B), narrowing the export. The reason given is the one
+worth recording: (B) would have created `E_fit != E_exported`, a **fourth**
+instance of the error this audit already found three times (`nominal`
+converging while `shared` ships; `cv_rmse` scored without the ridge the fit
+uses; index-level zeroing against a type-level design matrix). (A) instead
+*reduces* the number of distinct configurations in the project, which is the
+root cause behind several findings rather than a single bug.
+
+**What the measurement established before the change was made:** the defect
+has exactly one source. Undriven quartets — a frcmod record replacing a GAFF
+torsion `mm.py` never removed — by candidate instance list:
+
+| instance list | butanol | ccssco | acetanilide |
+|---|---|---|---|
+| grid-stored (`refit` from a grid) | none | none | none |
+| consistent type-level (**the published floors**) | none | none | none |
+| whole inventory (fresh `fit` runs) | 2 | 4 | **7, incl. 5 ring** |
+
+So **no published floor moves** — they already used the consistent set — and
+the defect fired only on a fresh `fit` run, because the driver stores the
+whole inventory as the point's instance list (item 7 finding 10).
+
+**The subtlety that caught the first attempt, and is worth more than the fix.**
+`SamplePoint.angles_instances` is keyed by **position in the instance list**
+(DESIGN 5.2), relative to the list the MM engine was built with. Truncating
+the list alone makes the fit assign the wrong measured angle to each parameter
+set — and `build_fit_data` **refused** the length mismatch rather than
+guessing, which is how it was caught within a minute. `cli._points_rekeyed_to`
+re-keys the columns and returns `None` rather than a partially-remapped point
+when it cannot; the caller then keeps the stored list and the finding-11 guard
+reports any unfaithful export. That refusal is the project's own machinery
+working as designed, and it is the reason this fix is trustworthy.
+
+#### Every CLI-produced number that moved
+
+On the acetanilide 24 deg / 8-start store, which is a fresh `fit` run's own
+store and therefore the case the defect affected:
+
+| quantity | before | after |
+|---|---|---|
+| parameter sets fitted | 13 | **6** |
+| undriven quartets (the guard) | **7**, 5 of them ring | **0** |
+| ring quartets written as explicit zeros | `ca-ca-ca-ca`, `ca-ca-ca-ha`, `ha-ca-ca-ha`, `ha-ca-ca-ns`, `hc-c3-c-o` | **none** |
+| training RMSE | 0.7281 | **1.1969** |
+| CV RMSE | 0.8945 | 1.4720 |
+
+**The RMSE gets worse, and that is the correct direction.** The old fit had
+seven extra parameter sets whose GAFF energy was still in `E_MM`, so it was
+fitting energy it had no business fitting and exporting a flat benzene ring to
+do it. A worse score from a correctly specified model is the item 5 argument
+exactly: specification, not score. The new 1.1969 also sits close to the
+0.5807/1.2155 raw/ridged floors measured for this grid in §11, which is the
+consistency one would want.
+
+**Unchanged, verified:** `refit --ground-truth` gives butanol 0.2660 / 0.2832
+and ccssco 1.6886 / 1.6990 exactly as before, so the quickstart block
+corrected earlier in this session stands. A grid's own stored list is already
+the consistent set, and where the inventory carries no topology the reduction
+cannot run and the stored list is kept — with a note saying so.
+
+**No published floor moves.** This is the distinction a reader has to be able
+to see: the *floors* held because they already used this set; what changed is
+*CLI output on fresh runs*, which was the thing that was wrong.
+
+### 15.10 Where this project was harder on itself than the evidence required
+
+The audit counted six claims it refuted **in the project's favour**. This
+remediation found three more, and they belong next to the failures rather than
+under them — a write-up that lists only what was too generous is itself not
+calibrated.
+
+1. **glycol's reference noise floor was 600x too conservative** (§15.8). It
+   was given ccssco's 0.1248 by analogy; measured on glycol itself, all three
+   surfaces are clean to 0.0002, which makes it the cleanest grid in the
+   project rather than one of the two noisy `d = 3` ones.
+2. **The published floors are *favourable* draws, not pessimistic ones**, on
+   three of five molecules — butane, butanol and acetanilide sit at the
+   12th-14th percentile of their own row-order distributions (lower is
+   better), and only ccssco and glycol at the 76th-78th. The stored order was
+   not chosen, so this is not cherry-picking; but the common assumption that
+   an arbitrary convention must cost you is wrong here.
+3. **Audit finding 1 does not reach the item 7/9c grids at all.** The
+   geometry-inconsistent scoring target is a property of the three
+   development sidecars, which record `started_from: geom_mm`; the item 7
+   sidecars are identity copies, so their `e_mm` and `geom_mm` come from one
+   minimisation. The floors on those grids are geometry-consistent by
+   construction, which is why the auditor measured finding 1 on three
+   molecules and not five.
+
+Set against the three corrections this remediation made **against** the
+project — the MD retraction of §15.1, ccssco's noise floor being 4.4x too
+small (§15.8), and the four factual errors of §15.2 — the honest summary is
+that the write-up's error was not a direction. It was precision.
+
+### 15.11 Audit finding 20: the d=3 "ceiling" is a schedule, and the probe's limit
+
+**The published claim.** *"At d=3 the `shared` fit never comes within 0.1 of
+its own floor at any budget tested — best 1.6485 against 1.5006, up to
+N = 480 … a ceiling, not a schedule. This is new and unexplained."*
+
+**Measured** (`benchmarks/validation/d3_learning_curve.py`, 3 seeds per
+budget, every subset fit scored on the **whole** 5,832-node grid because a
+subset fit judged on its own subset flatters itself; ridge off, so the target
+is the published floor itself):
+
+| N | RMSE best | gap to floor | within 0.1 |
+|---|---|---|---|
+| 240 | 1.6846 | +0.1839 | no |
+| 360 | 1.6467 | +0.1460 | no |
+| **480** | 1.5868 | **+0.0861** | **yes** |
+| 600 | 1.5665 | +0.0659 | yes |
+| 720 | 1.5528 | +0.0521 | yes |
+| 1000 | 1.5398 | +0.0392 | yes |
+| 2000 | 1.5184 | +0.0177 | yes |
+| 4000 | 1.5024 | +0.0017 | yes |
+| **5832** | 1.5006 | **+0.0000** | yes |
+
+**Verdict, one line: it is a schedule, not a ceiling — the gap closes
+monotonically to exactly 0.0000 at the full grid, and the published probe
+stopped at N = 480, which is 8% of this grid.**
+
+Two halves, because only one of them is sampler-independent:
+
+* **The monotone closure to zero is a property of the fit.** At the full grid
+  the subset fit *is* the floor, which it must be — the two are the same
+  quantity. Nothing about the sampler can change that, and it is what refutes
+  "a ceiling".
+* **The budget at which 0.1 is first crossed depends on the draw.** Under
+  uniform random subsets it is **N = 480, the probe's own stopping point**;
+  the published probe used the active loop's trajectory and reported 1.6485
+  there where uniform draws give 1.5868. So "never at any budget tested" is
+  not literally true either, but that part is a statement about subset
+  selection, not about the method.
+
+The auditor's independent curve has the same shape (+0.134 → +0.002 across
+480 → 5832 against my +0.0861 → +0.0000), slightly higher throughout,
+consistent with a different draw.
+
+**Why this matters beyond the one claim:** a probe's stopping point was
+reported as a property of the method. That is the same error as reading a
+0.5 ps equilibration transient as a force-field defect (§15.1), and it is the
+third time in this remediation that an instrument's limit was mistaken for a
+result — the other being the row-order lottery (§15.9's cross-reference to the
+floors). The fix in all three cases is the same: state where you stopped. This
+measurement does, in its own output: `largest_budget_measured` is the whole
+grid, so there is no budget left for the curve to hide behind.
