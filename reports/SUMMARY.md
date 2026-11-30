@@ -80,6 +80,42 @@ first-class measurement, and every ladder/sustained/spread result now records
 its own `equilibration_ps`. 9 new tests, including one asserting that **GAFF2 is
 also unequilibrated at 0.5 ps** - the reason pairing did not save us.
 
+### Two further blocking findings, now closed
+
+**Finding 10 - a 27.2x eV/Hartree swap survived all 928 tests.** `energy_scale`
+in `reference.py` was *correct*; **nothing pinned it**, which is the same
+test-coverage hole flagged in v1's AIMNet2 path (§7 item 12) now found in this
+project's own code. Closed with 6 tests: the constants against the CODATA chain
+(so a *coordinated* edit still fails), dispatch by number for every spelling,
+and - the ones that catch a swap at the **call sites** - end-to-end energies
+through `ReferenceOptimizer.energy`/`.run` with an injected constant-energy
+calculator, needing no ML potential. Verified by re-applying the auditor's
+mutation: 928 tests passed before, **5 of 6 fail now**. `reference.py` itself
+unchanged.
+
+**Finding 11 - `shared` exports torsions `mm.py` never zeroed, destroying a
+benzene ring.** A frcmod `DIHE` record *replaces* the `gaff2.dat` value, so
+every bond the export touches loses its GAFF torsions - but `mm.py` zeroes only
+the **driven** bonds. Fitting `shared` over the whole inventory puts quartets in
+the first set and not the second. Reproduced independently on acetanilide: 13
+inventory quartets, 6 `zero_targets`, **7 exported-but-never-zeroed** including
+`ca-ca-ca-ca`, and the documented `fit` command writes explicit `0.0000` records
+for four ring torsion types - **a flat benzene ring**.
+
+**Guarded, not fixed.** `update_frcmod` now records `undriven_bonds` /
+`undriven_quartets`, warns by default with the consequence spelled out, and
+refuses under `on_unzeroed="raise"` (no `"ignore"`). Validated both ways:
+**silent** on the benchmark harness's consistent export - which is why the MD
+legs of §-1 were immune - and **fires** on the CLI configuration with exactly 7
+quartets and bonds `c-c3`, `ca-ca`.
+
+**The real fix is a decision, not a patch**: make the CLI fit the *consistent
+type-level* instance list. That repairs export faithfulness
+(**0.1801 -> ~1e-3**) and the ring destruction at source, but it **re-measures
+published `shared` numbers** for butanol (2 mismatched quartets), ccssco (4) and
+acetanilide (7). Deliberately not taken unilaterally; it is the single
+highest-value item left.
+
 **This is the sixth instance in this report of a number being flattered by a
 weak instrument, and the largest.** The audit's one-line summary is fair and I
 adopt it: *the science is largely sound and the write-up is not yet
