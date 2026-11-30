@@ -228,8 +228,34 @@ highest-value item left.
 **This is the sixth instance in this report of a number being flattered by a
 weak instrument, and the largest.** The audit's one-line summary is fair and I
 adopt it: *the science is largely sound and the write-up is not yet
-publishable.* **21 findings block publication**; 20 are outside item 9c and
-unaddressed.
+publishable.* **21 findings block publication; 15 are now addressed and 6 are
+not.**
+
+**Genuinely untouched - five blocking findings**, all in the convergence and
+joint-vs-separate studies (§2 and §3 of this document), and every one of them
+would re-measure a published number:
+
+* **5** - "258 points to match the full-grid fit" is a **survivor median**:
+  **11 of 20 runs never reached it.**
+* **6** - every `shared` number in §3 predates the shipped (ridged) fitter, and
+  the ridge rescues the **separate** side.
+* **7** - the primary cost axis was computed at `n_starts = 1`; on the rebuilt
+  grids it **reverses all four cells**.
+* **8** - two headline joint-vs-separate cells **reverse sign** on the rebuilt
+  grids at equal points.
+* **9** - the rebuilt ccssco fit target is set by an arbitrary `E_ref`
+  tie-break at **~40% of sampled nodes**.
+
+**Partial:** **12** (`ridge_auto` can fail outright or cost 2.3-2.9x) is
+documented but the behaviour is unchanged; **1** does not reach the item 7/9c
+grids but the three *development* grids' floors are still scored against a
+geometry they do not ship.
+
+**So §2 and §3 of this document - the point counts and the whole
+joint-vs-separate comparison, which carry the project's central scientific
+claim - have not been re-measured against the rebuilt grids.** Read them as
+provisional. That is the largest remaining gap, and it is larger than anything
+closed above.
 
 ---
 
