@@ -1,0 +1,869 @@
+{
+ "gaff|5|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|5|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|10|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|10|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|12|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|12|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|15|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|15|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|18|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|18|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|20|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|20|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|24|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|24|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|30|d1": {
+  "ncols": 11,
+  "rank": 10,
+  "full": false,
+  "predicted_loss_per_set": 1,
+  "observed_loss": 1,
+  "sin_vanishes": [
+   6
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|30|d2": {
+  "ncols": 21,
+  "rank": 19,
+  "full": false,
+  "predicted_loss_per_set": 1,
+  "observed_loss": 2,
+  "sin_vanishes": [
+   6
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "gaff|36|d1": {
+  "ncols": 11,
+  "rank": 9,
+  "full": false,
+  "predicted_loss_per_set": 2,
+  "observed_loss": 2,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    4,
+    6,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|36|d2": {
+  "ncols": 21,
+  "rank": 17,
+  "full": false,
+  "predicted_loss_per_set": 2,
+  "observed_loss": 4,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    4,
+    6,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|40|d1": {
+  "ncols": 11,
+  "rank": 9,
+  "full": false,
+  "predicted_loss_per_set": 2,
+  "observed_loss": 2,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    3,
+    6,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|40|d2": {
+  "ncols": 21,
+  "rank": 17,
+  "full": false,
+  "predicted_loss_per_set": 2,
+  "observed_loss": 4,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    3,
+    6,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|45|d1": {
+  "ncols": 11,
+  "rank": 8,
+  "full": false,
+  "predicted_loss_per_set": 3,
+  "observed_loss": 3,
+  "sin_vanishes": [
+   4
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    2,
+    6,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|45|d2": {
+  "ncols": 21,
+  "rank": 15,
+  "full": false,
+  "predicted_loss_per_set": 3,
+  "observed_loss": 6,
+  "sin_vanishes": [
+   4
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    2,
+    6,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|60|d1": {
+  "ncols": 11,
+  "rank": 6,
+  "full": false,
+  "predicted_loss_per_set": 5,
+  "observed_loss": 5,
+  "sin_vanishes": [
+   3,
+   6
+  ],
+  "cos_is_constant": [
+   6
+  ],
+  "collinear_pairs": [
+   [
+    2,
+    4,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|60|d2": {
+  "ncols": 21,
+  "rank": 11,
+  "full": false,
+  "predicted_loss_per_set": 5,
+  "observed_loss": 10,
+  "sin_vanishes": [
+   3,
+   6
+  ],
+  "cos_is_constant": [
+   6
+  ],
+  "collinear_pairs": [
+   [
+    2,
+    4,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|72|d1": {
+  "ncols": 11,
+  "rank": 5,
+  "full": false,
+  "predicted_loss_per_set": 8,
+  "observed_loss": 6,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    1,
+    4,
+    "sum"
+   ],
+   [
+    1,
+    6,
+    "diff"
+   ],
+   [
+    2,
+    3,
+    "sum"
+   ],
+   [
+    4,
+    6,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|72|d2": {
+  "ncols": 21,
+  "rank": 9,
+  "full": false,
+  "predicted_loss_per_set": 8,
+  "observed_loss": 12,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    1,
+    4,
+    "sum"
+   ],
+   [
+    1,
+    6,
+    "diff"
+   ],
+   [
+    2,
+    3,
+    "sum"
+   ],
+   [
+    4,
+    6,
+    "sum"
+   ]
+  ]
+ },
+ "gaff|90|d1": {
+  "ncols": 11,
+  "rank": 4,
+  "full": false,
+  "predicted_loss_per_set": 8,
+  "observed_loss": 7,
+  "sin_vanishes": [
+   2,
+   4,
+   6
+  ],
+  "cos_is_constant": [
+   4
+  ],
+  "collinear_pairs": [
+   [
+    1,
+    3,
+    "sum"
+   ],
+   [
+    2,
+    6,
+    "diff"
+   ]
+  ]
+ },
+ "gaff|90|d2": {
+  "ncols": 21,
+  "rank": 7,
+  "full": false,
+  "predicted_loss_per_set": 8,
+  "observed_loss": 14,
+  "sin_vanishes": [
+   2,
+   4,
+   6
+  ],
+  "cos_is_constant": [
+   4
+  ],
+  "collinear_pairs": [
+   [
+    1,
+    3,
+    "sum"
+   ],
+   [
+    2,
+    6,
+    "diff"
+   ]
+  ]
+ },
+ "hopkins|5|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|5|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|10|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|10|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|12|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|12|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|15|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|15|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|18|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|18|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|20|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|20|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|24|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|24|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|30|d1": {
+  "ncols": 11,
+  "rank": 11,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|30|d2": {
+  "ncols": 21,
+  "rank": 21,
+  "full": true,
+  "predicted_loss_per_set": 0,
+  "observed_loss": 0,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|36|d1": {
+  "ncols": 11,
+  "rank": 10,
+  "full": false,
+  "predicted_loss_per_set": 1,
+  "observed_loss": 1,
+  "sin_vanishes": [
+   5
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|36|d2": {
+  "ncols": 21,
+  "rank": 19,
+  "full": false,
+  "predicted_loss_per_set": 1,
+  "observed_loss": 2,
+  "sin_vanishes": [
+   5
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": []
+ },
+ "hopkins|40|d1": {
+  "ncols": 11,
+  "rank": 9,
+  "full": false,
+  "predicted_loss_per_set": 2,
+  "observed_loss": 2,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    4,
+    5,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|40|d2": {
+  "ncols": 21,
+  "rank": 17,
+  "full": false,
+  "predicted_loss_per_set": 2,
+  "observed_loss": 4,
+  "sin_vanishes": [],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    4,
+    5,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|45|d1": {
+  "ncols": 11,
+  "rank": 8,
+  "full": false,
+  "predicted_loss_per_set": 3,
+  "observed_loss": 3,
+  "sin_vanishes": [
+   4
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    3,
+    5,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|45|d2": {
+  "ncols": 21,
+  "rank": 15,
+  "full": false,
+  "predicted_loss_per_set": 3,
+  "observed_loss": 6,
+  "sin_vanishes": [
+   4
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    3,
+    5,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|60|d1": {
+  "ncols": 11,
+  "rank": 6,
+  "full": false,
+  "predicted_loss_per_set": 5,
+  "observed_loss": 5,
+  "sin_vanishes": [
+   3
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    1,
+    5,
+    "sum"
+   ],
+   [
+    2,
+    4,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|60|d2": {
+  "ncols": 21,
+  "rank": 11,
+  "full": false,
+  "predicted_loss_per_set": 5,
+  "observed_loss": 10,
+  "sin_vanishes": [
+   3
+  ],
+  "cos_is_constant": [],
+  "collinear_pairs": [
+   [
+    1,
+    5,
+    "sum"
+   ],
+   [
+    2,
+    4,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|72|d1": {
+  "ncols": 11,
+  "rank": 5,
+  "full": false,
+  "predicted_loss_per_set": 6,
+  "observed_loss": 6,
+  "sin_vanishes": [
+   5
+  ],
+  "cos_is_constant": [
+   5
+  ],
+  "collinear_pairs": [
+   [
+    1,
+    4,
+    "sum"
+   ],
+   [
+    2,
+    3,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|72|d2": {
+  "ncols": 21,
+  "rank": 9,
+  "full": false,
+  "predicted_loss_per_set": 6,
+  "observed_loss": 12,
+  "sin_vanishes": [
+   5
+  ],
+  "cos_is_constant": [
+   5
+  ],
+  "collinear_pairs": [
+   [
+    1,
+    4,
+    "sum"
+   ],
+   [
+    2,
+    3,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|90|d1": {
+  "ncols": 11,
+  "rank": 4,
+  "full": false,
+  "predicted_loss_per_set": 9,
+  "observed_loss": 7,
+  "sin_vanishes": [
+   2,
+   4
+  ],
+  "cos_is_constant": [
+   4
+  ],
+  "collinear_pairs": [
+   [
+    1,
+    3,
+    "sum"
+   ],
+   [
+    1,
+    5,
+    "diff"
+   ],
+   [
+    3,
+    5,
+    "sum"
+   ]
+  ]
+ },
+ "hopkins|90|d2": {
+  "ncols": 21,
+  "rank": 7,
+  "full": false,
+  "predicted_loss_per_set": 9,
+  "observed_loss": 14,
+  "sin_vanishes": [
+   2,
+   4
+  ],
+  "cos_is_constant": [
+   4
+  ],
+  "collinear_pairs": [
+   [
+    1,
+    3,
+    "sum"
+   ],
+   [
+    1,
+    5,
+    "diff"
+   ],
+   [
+    3,
+    5,
+    "sum"
+   ]
+  ]
+ },
+ "coarsest_gaff": 24.0,
+ "clean_list_gaff": [
+  1.0,
+  2.0,
+  3.0,
+  4.0,
+  5.0,
+  6.0,
+  8.0,
+  9.0,
+  10.0,
+  12.0,
+  15.0,
+  18.0,
+  20.0,
+  24.0
+ ],
+ "coarsest_hopkins": 30.0,
+ "clean_list_hopkins": [
+  1.0,
+  2.0,
+  3.0,
+  4.0,
+  5.0,
+  6.0,
+  8.0,
+  9.0,
+  10.0,
+  12.0,
+  15.0,
+  18.0,
+  20.0,
+  24.0,
+  30.0
+ ]
+}

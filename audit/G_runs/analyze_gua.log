@@ -1,0 +1,360 @@
+final fit: rank deficient: rank 57 < 59 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1', 'ha-ca-ca-oh|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 57 < 59 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1', 'ha-ca-ca-oh|cos n=1']
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.080e+07 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.080e+07 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 158482x cancellation (sum|PK|/IDIVF = 1408798.93 kcal/mol, max|PK| = 1126540.71, for a correction whose range is only 8.89). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 158482x cancellation (sum|PK|/IDIVF = 1408798.93 kcal/mol, max|PK| = 1126540.71, for a correction whose range is only 8.89). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 5.211e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 5.211e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 2265124x cancellation (sum|PK|/IDIVF = 21019230.56 kcal/mol, max|PK| = 18910795.99, for a correction whose range is only 9.28). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 2265124x cancellation (sum|PK|/IDIVF = 21019230.56 kcal/mol, max|PK| = 18910795.99, for a correction whose range is only 9.28). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: rank deficient: rank 32 < 33 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 32 < 33 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+  return solve_lls(
+the exported torsion series relies on 23943x cancellation (sum|PK|/IDIVF = 225445.23 kcal/mol, max|PK| = 145853.86, for a correction whose range is only 9.42). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 23943x cancellation (sum|PK|/IDIVF = 225445.23 kcal/mol, max|PK| = 145853.86, for a correction whose range is only 9.42). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 4.977e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 4.977e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 4035338x cancellation (sum|PK|/IDIVF = 43986288.16 kcal/mol, max|PK| = 31878689.71, for a correction whose range is only 10.90). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 4035338x cancellation (sum|PK|/IDIVF = 43986288.16 kcal/mol, max|PK| = 31878689.71, for a correction whose range is only 10.90). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 4.982e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 4.982e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.824e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.824e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 945x cancellation (sum|PK|/IDIVF = 5259.12 kcal/mol, max|PK| = 4998.42, for a correction whose range is only 5.56). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 945x cancellation (sum|PK|/IDIVF = 5259.12 kcal/mol, max|PK| = 4998.42, for a correction whose range is only 5.56). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 4.323e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 4.323e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 5.782e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 5.782e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 7.271e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 7.271e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 3.541e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 3.541e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: rank deficient: rank 43 < 45 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1', 'ha-ca-ca-ha|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 43 < 45 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1', 'ha-ca-ca-ha|cos n=1']
+  return solve_lls(
+the exported torsion series relies on 53291768x cancellation (sum|PK|/IDIVF = 547345537.50 kcal/mol, max|PK| = 302593166.84, for a correction whose range is only 10.27). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 53291768x cancellation (sum|PK|/IDIVF = 547345537.50 kcal/mol, max|PK| = 302593166.84, for a correction whose range is only 10.27). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: rank deficient: rank 50 < 51 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 50 < 51 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 3.555e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 3.555e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 2890x cancellation (sum|PK|/IDIVF = 21840.72 kcal/mol, max|PK| = 21688.20, for a correction whose range is only 7.56). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 2890x cancellation (sum|PK|/IDIVF = 21840.72 kcal/mol, max|PK| = 21688.20, for a correction whose range is only 7.56). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 1.834e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.834e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 5.442e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 5.442e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.147e+06 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.147e+06 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 7.471e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 7.471e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 3428x cancellation (sum|PK|/IDIVF = 33967.70 kcal/mol, max|PK| = 25716.89, for a correction whose range is only 9.91). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 3428x cancellation (sum|PK|/IDIVF = 33967.70 kcal/mol, max|PK| = 25716.89, for a correction whose range is only 9.91). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 3.838e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 3.838e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 5524367x cancellation (sum|PK|/IDIVF = 52317037.58 kcal/mol, max|PK| = 40954762.41, for a correction whose range is only 9.47). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 5524367x cancellation (sum|PK|/IDIVF = 52317037.58 kcal/mol, max|PK| = 40954762.41, for a correction whose range is only 9.47). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: rank deficient: rank 54 < 55 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 54 < 55 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+  return solve_lls(
+the exported torsion series relies on 20396489x cancellation (sum|PK|/IDIVF = 216738277.63 kcal/mol, max|PK| = 97964334.92, for a correction whose range is only 10.63). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 20396489x cancellation (sum|PK|/IDIVF = 216738277.63 kcal/mol, max|PK| = 97964334.92, for a correction whose range is only 10.63). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 4.972e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 4.972e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 4.438e+06 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 4.438e+06 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 2410x cancellation (sum|PK|/IDIVF = 23463.19 kcal/mol, max|PK| = 10160.61, for a correction whose range is only 9.74). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 2410x cancellation (sum|PK|/IDIVF = 23463.19 kcal/mol, max|PK| = 10160.61, for a correction whose range is only 9.74). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 2.445e+07 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.445e+07 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 134274x cancellation (sum|PK|/IDIVF = 1361421.01 kcal/mol, max|PK| = 1088833.09, for a correction whose range is only 10.14). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 134274x cancellation (sum|PK|/IDIVF = 1361421.01 kcal/mol, max|PK| = 1088833.09, for a correction whose range is only 10.14). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: rank deficient: rank 34 < 35 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 34 < 35 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+  return solve_lls(
+the exported torsion series relies on 1403063x cancellation (sum|PK|/IDIVF = 14005884.94 kcal/mol, max|PK| = 8737803.03, for a correction whose range is only 9.98). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 1403063x cancellation (sum|PK|/IDIVF = 14005884.94 kcal/mol, max|PK| = 8737803.03, for a correction whose range is only 9.98). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: rank deficient: rank 42 < 43 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 42 < 43 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1']
+  return solve_lls(
+the exported torsion series relies on 291064185x cancellation (sum|PK|/IDIVF = 3026114751.75 kcal/mol, max|PK| = 1413648587.76, for a correction whose range is only 10.40). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 291064185x cancellation (sum|PK|/IDIVF = 3026114751.75 kcal/mol, max|PK| = 1413648587.76, for a correction whose range is only 10.40). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 5.402e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 5.402e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 5616406x cancellation (sum|PK|/IDIVF = 59446932.32 kcal/mol, max|PK| = 42379350.38, for a correction whose range is only 10.58). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 5616406x cancellation (sum|PK|/IDIVF = 59446932.32 kcal/mol, max|PK| = 42379350.38, for a correction whose range is only 10.58). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 4.594e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 4.594e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 4.540e+04 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 4.540e+04 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 6.935e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 6.935e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 5.351e+04 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 5.351e+04 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 602x cancellation (sum|PK|/IDIVF = 5676.43 kcal/mol, max|PK| = 2291.72, for a correction whose range is only 9.43). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 602x cancellation (sum|PK|/IDIVF = 5676.43 kcal/mol, max|PK| = 2291.72, for a correction whose range is only 9.43). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 9.946e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 9.946e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.940e+06 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.940e+06 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 3736x cancellation (sum|PK|/IDIVF = 36557.19 kcal/mol, max|PK| = 15584.05, for a correction whose range is only 9.79). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 3736x cancellation (sum|PK|/IDIVF = 36557.19 kcal/mol, max|PK| = 15584.05, for a correction whose range is only 9.79). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: rank deficient: rank 44 < 45 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 44 < 45 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1']
+  return solve_lls(
+the exported torsion series relies on 312167525x cancellation (sum|PK|/IDIVF = 3120768456.32 kcal/mol, max|PK| = 1458251289.74, for a correction whose range is only 10.00). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 312167525x cancellation (sum|PK|/IDIVF = 3120768456.32 kcal/mol, max|PK| = 1458251289.74, for a correction whose range is only 10.00). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 9.868e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 9.868e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.544e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.544e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.285e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.285e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: rank deficient: rank 32 < 33 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 32 < 33 columns; linearly dependent column(s): ['ha-ca-ca-ha|cos n=1']
+  return solve_lls(
+the exported torsion series relies on 23943x cancellation (sum|PK|/IDIVF = 225445.23 kcal/mol, max|PK| = 145853.86, for a correction whose range is only 9.42). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 23943x cancellation (sum|PK|/IDIVF = 225445.23 kcal/mol, max|PK| = 145853.86, for a correction whose range is only 9.42). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 6.468e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 6.468e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.510e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.510e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.937e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.937e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.906e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.906e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 3.541e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 3.541e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 7.577e+06 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 7.577e+06 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.492e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.492e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 5.442e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 5.442e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 5.842e+06 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 5.842e+06 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 5.715e+06 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 5.715e+06 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 3.838e+09 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 3.838e+09 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+the exported torsion series relies on 5524367x cancellation (sum|PK|/IDIVF = 52317037.58 kcal/mol, max|PK| = 40954762.41, for a correction whose range is only 9.47). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1731: RuntimeWarning: the exported torsion series relies on 5524367x cancellation (sum|PK|/IDIVF = 52317037.58 kcal/mol, max|PK| = 40954762.41, for a correction whose range is only 9.47). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond
+  cancel = _cancellation_diagnostics(parameter_sets, corr, settings)
+final fit: ill-conditioned design matrix: condition number 1.009e+07 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.009e+07 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.686e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.686e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+{
+  "label": "guaiacol_full576",
+  "run_dir": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full",
+  "smiles": "COc1ccccc1O",
+  "dihedrals": [
+    [
+      0,
+      1,
+      2,
+      7
+    ],
+    [
+      2,
+      7,
+      8,
+      16
+    ]
+  ],
+  "quartet_keys": [
+    "c3-os-ca-ca",
+    "ca-ca-oh-ho"
+  ],
+  "n_instances": 31,
+  "n_stored": 576,
+  "n_ok": 576,
+  "grid_step_deg": 15.0,
+  "geom_mm_present": true,
+  "gaff2_default": {
+    "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_default/prep/amber/SYS.prmtop",
+    "rmse_vs_ref_relative": 1.6293467969942041,
+    "mean_e_default_minus_e_mm": 5.1738119738172355,
+    "span_e_ref_relative": 11.187899369571824,
+    "span_e_def_relative": 13.426785682714879,
+    "zeroed_mm_rmse_vs_ref_relative": 2.4746913919075837
+  },
+  "branch_gap": {
+    "n_points_with_gap": 576,
+    "n_points": 576,
+    "max": 0.0034018291626125574,
+    "median": 6.28642737865448e-09,
+    "n_above_0.5": 0,
+    "n_above_1.0": 0,
+    "worst_points": [
+      {
+        "branch_gap": 0.0034018291626125574,
+        "target": [
+          135.0,
+          -30.0
+        ]
+      },
+      {
+        "branch_gap": 0.0018184671644121408,
+        "target": [
+          -75.0,
+          -135.0
+        ]
+      },
+      {
+        "branch_gap": 0.0010076751350425184,
+        "target": [
+          -180.0,
+          -45.0
+        ]
+      },
+      {
+        "branch_gap": 0.0009724663686938584,
+        "target": [
+          165.0,
+          -60.0
+        ]
+      },
+      {
+        "branch_gap": 5.0002941861748695e-05,
+        "target": [
+          -60.0,
+          15.0
+        ]
+      },
+      {
+        "branch_gap": 3.879750147461891e-05,
+        "target": [
+          60.0,
+          -15.0
+        ]
+      },
+      {
+        "branch_gap": 2.5436864234507084e-05,
+        "target": [
+          15.0,
+          0.0
+        ]
+      },
+      {
+        "branch_gap": 2.193369437009096e-05,
+        "target": [
+          60.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "ref_angle_error_deg": {
+    "max": 6.619927717110841e-09,
+    "median": 1.2110916713936604e-09,
+    "n": 576
+  },
+  "mirror": {
+    "n_pairs": 286,
+    "rms_kcal": 0.00024267248144849322,
+    "max_abs_kcal": 0.0034017807920463383,
+    "worst": [
+      {
+        "i": 237,
+        "j": 444,
+        "target_i": [
+          -135.0,
+          30.0
+        ],
+        "target_j": [
+          135.0,
+          -30.0
+        ],
+        "d_kcal": 0.0034017807920463383,
+        "branch_gap_i": 4.761386662721634e-08,
+        "branch_gap_j": 0.0034018291626125574
+      },
+      {
+        "i": 121,
+        "j": 441,
+        "target_i": [
+          -75.0,
+          -135.0
+        ],
+        "target_j": [
+          75.0,
+          135.0
+        ],
+        "d_kcal": -0.0018182976054959,
+        "branch_gap_i": 0.0018184671644121408,
+        "branch_gap_j": 2.0116567611694336e-07
+      },
+      {
+        "i": 365,
+        "j": 489,
+        "target_i": [
+          -180.0,
+  
+full grid shared : 1.2586616756221594 train 1.2586616756205604
+full grid nominal: 0.6628018233911205 train 0.6628018233885427
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/G_analysis_guaiacol.json

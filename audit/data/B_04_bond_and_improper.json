@@ -1,0 +1,535 @@
+{
+ "nmf_atom_types": [
+  "c3",
+  "ns",
+  "c",
+  "o",
+  "h1",
+  "h1",
+  "h1",
+  "hn",
+  "h5"
+ ],
+ "nmf": {
+  "driven": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "driven_types": [
+   "c3",
+   "ns",
+   "c",
+   "o"
+  ],
+  "central_bond_key": "c-ns",
+  "quartets_on_that_type_bond": [
+   "c3-ns-c-h5",
+   "c3-ns-c-o",
+   "h5-c-ns-hn",
+   "hn-ns-c-o"
+  ],
+  "n_quartets_on_bond": 4,
+  "instances_per_quartet": {
+   "c-ns-c3-h1": 3,
+   "c3-ns-c-h5": 1,
+   "c3-ns-c-o": 1,
+   "h1-c3-ns-hn": 3,
+   "h5-c-ns-hn": 1,
+   "hn-ns-c-o": 1
+  },
+  "zero_targets": [
+   "c3-ns-c-h5",
+   "c3-ns-c-o",
+   "h5-c-ns-hn",
+   "hn-ns-c-o"
+  ],
+  "census": {
+   "n_dihe_lines": 5,
+   "lines_per_key": {
+    "c3-ns-c-o": 1,
+    "c3-ns-c-h5": 1,
+    "h5-c-ns-hn": 1,
+    "hn-ns-c-o": 1,
+    "h1-c3-ns-hn": 1
+   },
+   "zero_lines_per_key": {
+    "c3-ns-c-h5": 1,
+    "h5-c-ns-hn": 1,
+    "hn-ns-c-o": 1,
+    "h1-c3-ns-hn": 1
+   },
+   "nonzero_lines_per_key": {
+    "c3-ns-c-o": 1
+   },
+   "zeroed_quartets": [
+    "c3-ns-c-h5",
+    "h5-c-ns-hn",
+    "hn-ns-c-o"
+   ],
+   "fitted_quartets": [
+    "c3-ns-c-o"
+   ],
+   "keys_both_fitted_and_zeroed": [],
+   "zeroed_keys_with_not_exactly_one_zero_line": {},
+   "zeroed_keys_that_also_carry_a_nonzero_line": {}
+  },
+  "prmtop": {
+   "nonzero_proper_keys": [
+    "c3-ns-c-o"
+   ],
+   "nonzero_on_target_bond": [
+    "c3-ns-c-o"
+   ],
+   "n_improper_terms": 2,
+   "improper_keys": [
+    "c-c3-ns-hn",
+    "h5-ns-c-o"
+   ]
+  },
+  "round_trip": {
+   "ok": true,
+   "residual_nonzero": [],
+   "messages": []
+  }
+ },
+ "butanol_two_sets": {
+  "central_bonds": [
+   "c3-c3"
+  ],
+  "census": {
+   "n_dihe_lines": 7,
+   "lines_per_key": {
+    "c3-c3-c3-c3": 1,
+    "c3-c3-c3-oh": 1,
+    "c3-c3-c3-h1": 1,
+    "c3-c3-c3-hc": 1,
+    "h1-c3-c3-hc": 1,
+    "hc-c3-c3-hc": 1,
+    "hc-c3-c3-oh": 1
+   },
+   "zero_lines_per_key": {
+    "c3-c3-c3-h1": 1,
+    "c3-c3-c3-hc": 1,
+    "h1-c3-c3-hc": 1,
+    "hc-c3-c3-hc": 1,
+    "hc-c3-c3-oh": 1
+   },
+   "nonzero_lines_per_key": {
+    "c3-c3-c3-c3": 1,
+    "c3-c3-c3-oh": 1
+   },
+   "zeroed_quartets": [
+    "c3-c3-c3-h1",
+    "c3-c3-c3-hc",
+    "h1-c3-c3-hc",
+    "hc-c3-c3-hc",
+    "hc-c3-c3-oh"
+   ],
+   "fitted_quartets": [
+    "c3-c3-c3-c3",
+    "c3-c3-c3-oh"
+   ],
+   "keys_both_fitted_and_zeroed": [],
+   "zeroed_keys_with_not_exactly_one_zero_line": {},
+   "zeroed_keys_that_also_carry_a_nonzero_line": {}
+  },
+  "prmtop_nonzero_keys": [
+   "c3-c3-c3-c3",
+   "c3-c3-c3-oh",
+   "c3-c3-oh-ho",
+   "h1-c3-oh-ho"
+  ],
+  "prmtop_n_terms_per_key": {
+   "c3-c3-c3-c3": 1,
+   "c3-c3-c3-oh": 1,
+   "c3-c3-c3-hc": 7,
+   "c3-c3-c3-h1": 2,
+   "c3-c3-oh-ho": 1,
+   "hc-c3-c3-oh": 2,
+   "hc-c3-c3-hc": 10,
+   "h1-c3-c3-hc": 4,
+   "h1-c3-oh-ho": 2
+  },
+  "round_trip_ok": true
+ },
+ "acetanilide_atom_types": [
+  "c3",
+  "c",
+  "o",
+  "ns",
+  "ca",
+  "ca",
+  "ca",
+  "ca",
+  "ca",
+  "ca",
+  "hc",
+  "hc",
+  "hc",
+  "hn",
+  "ha",
+  "ha",
+  "ha",
+  "ha",
+  "ha"
+ ],
+ "acetanilide": {
+  "driven": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "zeroed_quartets": [
+   "ca-ca-ca-ha",
+   "ca-ca-ca-ns",
+   "ha-ca-ca-ha",
+   "ha-ca-ca-ns"
+  ],
+  "collision_keys_in_zero_set": [
+   "ca-ca-ca-ha",
+   "ca-ca-ca-ns"
+  ],
+  "census": {
+   "n_dihe_lines": 10,
+   "lines_per_key": {
+    "ca-ca-ca-ca": 1,
+    "ca-ca-ca-ha": 1,
+    "ca-ca-ca-ns": 1,
+    "ha-ca-ca-ha": 1,
+    "ha-ca-ca-ns": 1,
+    "c3-c-ns-hn": 1,
+    "ca-ns-c-o": 1,
+    "hn-ns-c-o": 2,
+    "ca-ca-ns-hn": 1
+   },
+   "zero_lines_per_key": {
+    "ca-ca-ca-ha": 1,
+    "ca-ca-ca-ns": 1,
+    "ha-ca-ca-ha": 1,
+    "ha-ca-ca-ns": 1
+   },
+   "nonzero_lines_per_key": {
+    "ca-ca-ca-ca": 1,
+    "c3-c-ns-hn": 1,
+    "ca-ns-c-o": 1,
+    "hn-ns-c-o": 2,
+    "ca-ca-ns-hn": 1
+   },
+   "zeroed_quartets": [
+    "ca-ca-ca-ha",
+    "ca-ca-ca-ns",
+    "ha-ca-ca-ha",
+    "ha-ca-ca-ns"
+   ],
+   "fitted_quartets": [
+    "ca-ca-ca-ca"
+   ],
+   "keys_both_fitted_and_zeroed": [],
+   "zeroed_keys_with_not_exactly_one_zero_line": {},
+   "zeroed_keys_that_also_carry_a_nonzero_line": {}
+  },
+  "improper_section_unchanged": true,
+  "improper_lines_written": [
+   "c3-ns-c -o         10.5          180.0         2.0          Using general improper torsional angle  X- X- c- o, penalty score=  6.0)",
+   "c -ca-ns-hn         1.1          180.0         2.0          Same as X -X -n -hn, penalty score=  6.0 (use general term))",
+   "ca-ca-ca-ns         1.1          180.0         2.0          Using the default value",
+   "ca-ca-ca-ha         1.1          180.0         2.0          Using general improper torsional angle  X- X-ca-ha, penalty score=  6.0)"
+  ],
+  "impropers_before": [
+   [
+    "c-ca-ns-hn",
+    [
+     1,
+     4,
+     3,
+     13
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "c3-ns-c-o",
+    [
+     0,
+     3,
+     1,
+     2
+    ],
+    2,
+    10.5,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     4,
+     6,
+     5,
+     14
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     4,
+     8,
+     9,
+     18
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     5,
+     7,
+     6,
+     15
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     6,
+     8,
+     7,
+     16
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     7,
+     9,
+     8,
+     17
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ns",
+    [
+     5,
+     9,
+     4,
+     3
+    ],
+    2,
+    1.1,
+    180.0
+   ]
+  ],
+  "impropers_after": [
+   [
+    "c-ca-ns-hn",
+    [
+     1,
+     4,
+     3,
+     13
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "c3-ns-c-o",
+    [
+     0,
+     3,
+     1,
+     2
+    ],
+    2,
+    10.5,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     4,
+     6,
+     5,
+     14
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     4,
+     8,
+     9,
+     18
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     5,
+     7,
+     6,
+     15
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     6,
+     8,
+     7,
+     16
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ha",
+    [
+     7,
+     9,
+     8,
+     17
+    ],
+    2,
+    1.1,
+    180.0
+   ],
+   [
+    "ca-ca-ca-ns",
+    [
+     5,
+     9,
+     4,
+     3
+    ],
+    2,
+    1.1,
+    180.0
+   ]
+  ],
+  "impropers_identical": true,
+  "propers_nonzero_after": [
+   "c-ns-ca-ca",
+   "c3-c-ns-ca",
+   "c3-c-ns-hn",
+   "ca-ca-ca-ca",
+   "ca-ca-ns-hn",
+   "ca-ns-c-o",
+   "hc-c3-c-o",
+   "hn-ns-c-o"
+  ],
+  "collision_keys_proper_terms_after": {
+   "ca-ca-ca-ha": [
+    [
+     1,
+     0.0,
+     0.0
+    ]
+   ],
+   "ca-ca-ca-ns": [
+    [
+     1,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "collision_keys_improper_terms_after": {
+   "ca-ca-ca-ha": [
+    [
+     2,
+     1.1,
+     180.0
+    ]
+   ],
+   "ca-ca-ca-ns": [
+    [
+     2,
+     1.1,
+     180.0
+    ]
+   ]
+  },
+  "reader": {
+   "ca-ca-ca-ha": {
+    "include_impropers=False": [
+     [
+      1,
+      0.0,
+      0.0
+     ]
+    ],
+    "include_impropers=True": [
+     [
+      1,
+      0.0,
+      0.0
+     ],
+     [
+      2,
+      1.1,
+      180.00007714362235
+     ]
+    ]
+   },
+   "ca-ca-ca-ns": {
+    "include_impropers=False": [
+     [
+      1,
+      0.0,
+      0.0
+     ]
+    ],
+    "include_impropers=True": [
+     [
+      1,
+      0.0,
+      0.0
+     ],
+     [
+      2,
+      1.1,
+      180.00007714362235
+     ]
+    ]
+   }
+  },
+  "torsion_energy_at_angles_ca-ca-ca-ns": {
+   "range_include_impropers_False": 0.0,
+   "range_include_impropers_True": 2.199999999998006,
+   "max_abs_difference": 2.199999999999003
+  },
+  "round_trip": {
+   "ok": true,
+   "residual_nonzero": [],
+   "messages": []
+  }
+ }
+}

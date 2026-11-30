@@ -1,0 +1,68 @@
+{
+ "butanol": {
+  "raw": {
+   "n_nodes": 60,
+   "max_atom_force_from_torsion_correction_kcal_per_mol_A": 118.87477563786604,
+   "mean_max_per_node": 67.64449463469094,
+   "max_total_force_on_fitted_prmtop": 119.43002994342677,
+   "max_total_force_on_flat_prmtop": 4.714554362812318,
+   "seeded60_max_atom_force_kcal_per_mol_A": 233.8728720726185,
+   "seeded60_mean_of_per_node_max": 84.52993070309289,
+   "seed": 20261130
+  },
+  "ridge": {
+   "n_nodes": 60,
+   "max_atom_force_from_torsion_correction_kcal_per_mol_A": 50.38737010391488,
+   "mean_max_per_node": 23.9032544034679,
+   "max_total_force_on_fitted_prmtop": 54.89762433779522,
+   "max_total_force_on_flat_prmtop": 4.714554362812318,
+   "seeded60_max_atom_force_kcal_per_mol_A": 49.95080549127127,
+   "seeded60_mean_of_per_node_max": 24.969369842869888,
+   "seed": 20261130
+  }
+ },
+ "butane": {
+  "raw": {
+   "n_nodes": 36,
+   "max_atom_force_from_torsion_correction_kcal_per_mol_A": 114.6600916717023,
+   "mean_max_per_node": 71.15772953175127,
+   "max_total_force_on_fitted_prmtop": 114.76305669582989,
+   "max_total_force_on_flat_prmtop": 2.7100743043654427,
+   "seeded60_max_atom_force_kcal_per_mol_A": 114.6600916717023,
+   "seeded60_mean_of_per_node_max": 71.15772953175127,
+   "seed": 20261130
+  },
+  "ridge": {
+   "n_nodes": 36,
+   "max_atom_force_from_torsion_correction_kcal_per_mol_A": 40.56531787867774,
+   "mean_max_per_node": 33.93540829711756,
+   "max_total_force_on_fitted_prmtop": 40.66694501510265,
+   "max_total_force_on_flat_prmtop": 2.7100743043654427,
+   "seeded60_max_atom_force_kcal_per_mol_A": 40.56531787867774,
+   "seeded60_mean_of_per_node_max": 33.93540829711756,
+   "seed": 20261130
+  }
+ },
+ "ccssco": {
+  "raw": {
+   "n_nodes": 60,
+   "max_atom_force_from_torsion_correction_kcal_per_mol_A": 194.44194722982581,
+   "mean_max_per_node": 128.62126646929272,
+   "max_total_force_on_fitted_prmtop": 194.88853842693428,
+   "max_total_force_on_flat_prmtop": 1.7692998627306964,
+   "seeded60_max_atom_force_kcal_per_mol_A": 204.32074220890786,
+   "seeded60_mean_of_per_node_max": 143.89608939136062,
+   "seed": 20261130
+  },
+  "ridge": {
+   "n_nodes": 60,
+   "max_atom_force_from_torsion_correction_kcal_per_mol_A": 34.09297268472053,
+   "mean_max_per_node": 18.27032130894231,
+   "max_total_force_on_fitted_prmtop": 34.63680378380956,
+   "max_total_force_on_flat_prmtop": 1.7692998627306964,
+   "seeded60_max_atom_force_kcal_per_mol_A": 34.478804177131494,
+   "seeded60_mean_of_per_node_max": 23.97780268432588,
+   "seed": 20261130
+  }
+ }
+}

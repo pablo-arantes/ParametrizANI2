@@ -1,0 +1,41 @@
+Remark: ParametrizANI2 fitted torsions. The fitted GLOBAL CONSTANT is NOT exportable - AMBER sum PK(1+cos(PN*phi-PHASE)) differs from E_fit by a constant, so validate RELATIVE energies only.
+MASS
+
+BOND
+
+ANGLE
+
+DIHE
+c3-c3-c3-c3   1   0.4679      356.5095          -1.000      PANI2 fit (relative E only)
+c3-c3-c3-c3   1   1.6033      179.6170          -3.000      PANI2 fit (relative E only)
+c3-c3-c3-c3   1   2.2370      180.0074           4.000      PANI2 fit (relative E only)
+c3-c3-c3-h1   1   1.8092      181.7366          -1.000      PANI2 fit (relative E only)
+c3-c3-c3-h1   1   1.0752      358.8179          -2.000      PANI2 fit (relative E only)
+c3-c3-c3-h1   1   1.4049      179.6863          -3.000      PANI2 fit (relative E only)
+c3-c3-c3-h1   1   1.4101      359.2285           4.000      PANI2 fit (relative E only)
+c3-c3-c3-hc   1   0.0310      179.6310          -1.000      PANI2 fit (relative E only)
+c3-c3-c3-hc   1   0.6467      359.5556          -3.000      PANI2 fit (relative E only)
+c3-c3-c3-hc   1   0.8333      179.8480           4.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1   4.0997        0.0091          -1.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1   0.2726        3.5162          -2.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1   2.9159        0.5146          -3.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1   0.7069      359.0068          -4.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1   0.1370      359.9981           6.000      PANI2 fit (relative E only)
+h1-c3-c3-hc   1   4.1383      180.0058          -1.000      PANI2 fit (relative E only)
+h1-c3-c3-hc   1   0.8258      181.7313          -2.000      PANI2 fit (relative E only)
+h1-c3-c3-hc   1   0.5879      180.6219          -3.000      PANI2 fit (relative E only)
+h1-c3-c3-hc   1   0.4036      179.3082           4.000      PANI2 fit (relative E only)
+hc-c3-c3-hc   1   0.4975      176.9755          -1.000      PANI2 fit (relative E only)
+hc-c3-c3-hc   1   0.0700        2.0573          -3.000      PANI2 fit (relative E only)
+hc-c3-c3-hc   1   0.1276        1.8056           4.000      PANI2 fit (relative E only)
+hc-c3-c3-oh   1   2.0384        1.4741          -1.000      PANI2 fit (relative E only)
+hc-c3-c3-oh   1   1.2968      179.0783          -2.000      PANI2 fit (relative E only)
+hc-c3-c3-oh   1   1.8970      359.7224          -3.000      PANI2 fit (relative E only)
+hc-c3-c3-oh   1   1.3294      179.4084           4.000      PANI2 fit (relative E only)
+
+IMPROPER
+
+NONBON
+
+
+

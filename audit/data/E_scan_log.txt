@@ -1,0 +1,12 @@
+check ccssco/default: E_MM {'n': 10, 'rms_centred': 1.2732262150558047, 'max_abs_centred': 3.8139028852764283, 'mean_offset': -0.3978402759079157}, E_ref {'n': 10, 'rms_centred': 0.13641718756457824, 'max_abs_centred': 0.4092284598154947, 'mean_offset': -0.04674935253569856}
+ccssco/default check: 40/40 ok in 36s; origin [60.0, 80.0, 60.0]; rotamers [(3, 4, 5, 13)]
+wrote audit/data/E_check_ccssco_default.json
+butanol/default multistart: 192/192 ok in 102s; origin [-180.0, 60.0]; rotamers [(2, 3, 4, 14)]
+wrote audit/data/E_scans_butanol_default_ms4.json
+butanol/default v1chain: 48/48 ok in 31s; origin [-180.0, 60.0]; rotamers [(2, 3, 4, 14)]
+wrote audit/data/E_scans_butanol_default_v1chain.json
+ccssco/default multistart: 216/216 ok in 312s; origin [60.0, 80.0, 60.0]; rotamers [(3, 4, 5, 13)]
+wrote audit/data/E_scans_ccssco_default_ms4.json
+ccssco/default v1chain: 54/54 ok in 87s; origin [60.0, 80.0, 60.0]; rotamers [(3, 4, 5, 13)]
+wrote audit/data/E_scans_ccssco_default_v1chain.json
+ALL_SCANS_DONE

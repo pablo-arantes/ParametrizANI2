@@ -1,0 +1,22 @@
+INFO parametrizani2.topology: torsion inventory: 12 proper torsions, 6 distinct atom-type quartets, IDIVF=1
+WARNING parametrizani2.fitting: to_frcmod: fitted constant c0 = -159518.406644 kcal/mol is NOT exportable; E_fit - E_frcmod = -159522.508971 kcal/mol (compare relative energies only)
+INFO parametrizani2.topology: update_frcmod wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/updated.frcmod: 2 fitted quartet(s), 4 zeroed (4 added), 0 wildcard(s), central bonds ['c3-c3', 'c3-oh']
+INFO parametrizani2.topology: tleap built /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.prmtop
+parametrizani2 0.1.0.dev0  --  refit from store audit/G_runs/fe_full/store
+  576 stored point(s), 576 usable
+  no chemistry is repeated: this is linear algebra only
+  stored instance list: 12 torsions
+  torsion inventory from /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/ligand.mol2: 12 instances
+
+  final fit (nominal design mode)
+    points            576
+    free parameters   13
+    rank / cond       13 / 1.01
+    training RMSE     0.3872 kcal/mol (relative energies)
+    CV RMSE           0.3986 kcal/mol
+    terms kept        c3-c3-oh-ho: [1, 2, 3], f-c3-c3-oh: [1, 2, 3]
+    fitted constant   -159518.4066 kcal/mol -- NOT exportable (DESIGN 3.3)
+  frcmod (fitted terms only) /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/fitted.frcmod
+  frcmod (full, zeroes applied) /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/updated.frcmod
+  amber    /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/ligand.mol2, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.inpcrd, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.lib, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.pdb, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.prmtop, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/tleap_stage1.in, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/tleap_stage2.in, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/updated.frcmod
+  report /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/run.json

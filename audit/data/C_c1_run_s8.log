@@ -1,0 +1,34 @@
+  butanol: 2/29  8s (eta 103s)
+  butanol: 4/29  11s (eta 71s)
+  butanol: 6/29  15s (eta 59s)
+  butanol: 8/29  19s (eta 50s)
+  butanol: 10/29  23s (eta 43s)
+  butanol: 12/29  26s (eta 37s)
+  butanol: 14/29  30s (eta 32s)
+  butanol: 16/29  34s (eta 27s)
+  butanol: 18/29  37s (eta 23s)
+  butanol: 20/29  41s (eta 18s)
+  butanol: 22/29  45s (eta 14s)
+  butanol: 24/29  49s (eta 10s)
+  butanol: 26/29  52s (eta 6s)
+  butanol: 28/29  55s (eta 2s)
+butanol: 29 nodes (5.0%), 58s
+  spread       {"n": 29, "mean": 0.80084657, "median": 0.79861192, "p95": 1.45317924, "max": 1.64448604, "min": 0.06171239, "sd": 0.4000238, "rms": 0.89210783, "centred_rms": 0.39306634, "frac_above_0.05": 1.0, "frac_above_0.5": 0.79310345, "claimed_floor": 1e-07, "frac_above_claimed_floor": 1.0, "n_above_claimed_floor": 29}
+  stored_bias  {"n": 29, "mean": -0.0, "median": 0.0, "p95": 1e-08, "max": 2e-08, "min": -6e-08, "sd": 1e-08, "rms": 1e-08, "centred_rms": 1e-08, "frac_above_0.05": 0.0, "frac_above_0.5": 0.0, "claimed_floor": 1e-07, "frac_above_claimed_floor": 0.0, "n_above_claimed_floor": 0}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/C_c1_butanol_s8.json
+  ccssco: 5/58  22s (eta 233s)
+  ccssco: 10/58  39s (eta 189s)
+  ccssco: 15/58  60s (eta 173s)
+  ccssco: 20/58  84s (eta 159s)
+  ccssco: 25/58  109s (eta 143s)
+  ccssco: 30/58  128s (eta 120s)
+  ccssco: 35/58  146s (eta 96s)
+  ccssco: 40/58  161s (eta 72s)
+  ccssco: 45/58  181s (eta 52s)
+  ccssco: 50/58  200s (eta 32s)
+  ccssco: 55/58  218s (eta 12s)
+ccssco: 58 nodes (1.0%), 226s
+  spread       {"n": 58, "mean": 3.28828927, "median": 3.96983442, "p95": 5.35750058, "max": 7.06676854, "min": 1e-08, "sd": 1.91790304, "rms": 3.79839157, "centred_rms": 1.90129751, "frac_above_0.05": 0.79310345, "frac_above_0.5": 0.77586207, "claimed_floor": 0.1248, "frac_above_claimed_floor": 0.79310345, "n_above_claimed_floor": 46}
+  stored_bias  {"n": 58, "mean": 6.693e-05, "median": 0.0, "p95": 0.00041547, "max": 0.00176514, "min": -0.00121415, "sd": 0.00036249, "rms": 0.00036553, "centred_rms": 0.00035935, "frac_above_0.05": 0.0, "frac_above_0.5": 0.0, "claimed_floor": 0.1248, "frac_above_claimed_floor": 0.0, "n_above_claimed_floor": 0}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/C_c1_ccssco_s8.json
+S8_DONE

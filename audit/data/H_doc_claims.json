@@ -1,0 +1,173 @@
+{
+  "auditor": "H",
+  "scope": "documentation only (docs/**, README.md, mkdocs.yml, docs/api/**)",
+  "date": "2026-11-30",
+  "environment": {
+    "conda_env": "/Users/pabloarantes/miniforge3/envs/pani2-audit-h (clone of pani2-audit)",
+    "checkout": "/tmp/pani2_h/checkout (git clone -b audit, clean)",
+    "second_never_installed_checkout": "/tmp/pani2_h/bare_clone (deleted after use)",
+    "python": "3.12.13",
+    "AMBERHOME": "/Users/pabloarantes/miniforge3/envs/pani2-audit-h",
+    "threads": "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENMM_CPU_THREADS=1",
+    "shared_env_untouched": true,
+    "shared_env_check": "no parametrizani2 in /Users/pabloarantes/miniforge3/envs/pani2-audit/{bin,site-packages}"
+  },
+
+  "ground_truth_rmse": {
+    "claim_source": "docs/quickstart.md:110-112 (shown as literal command output)",
+    "doc_prints": {"butane": 0.0705, "butanol": 0.7538, "ccssco": 3.1982},
+    "command_actually_prints": {"butane": 0.0693, "butanol": 0.7615, "ccssco": 2.6769},
+    "reports_SUMMARY_4": {"butane": 0.0693, "butanol": 0.7615, "ccssco": 2.6769},
+    "verdict": "docs stale; code and reports agree with each other",
+    "command": "python -m parametrizani2 ground-truth --list",
+    "corroborated_by": "ground-truth --info butane|butanol|ccssco, all three"
+  },
+
+  "quickstart_section5_refit_block": {
+    "claim_source": "docs/quickstart.md:123-135 (shown as literal command output)",
+    "command": "python -m parametrizani2 refit --ground-truth butanol --out refit_gt",
+    "doc": {"points": 576, "free_parameters": 37, "rank": 37, "cond": 3.34e4,
+            "rmse_train": 0.3254, "rmse_cv": 0.3483, "fitted_constant": -146583.3330,
+            "gaff2_baseline": 0.7538, "instances": 18},
+    "actual": {"points": 576, "free_parameters": 47, "rank": 47, "cond": 4.496e4,
+               "rmse_train": 0.2660, "rmse_cv": 0.2485, "fitted_constant": -146583.7268,
+               "gaff2_baseline": 0.7615, "instances": 18},
+    "verdict": "every number except points and instances is wrong",
+    "undocumented_warnings_emitted": [
+      "shared-mode instance keying is only PARTIALLY verified (quotes 0.376 -> 24.20 kcal/mol)",
+      "ill-conditioned design matrix: cond 4.496e+04 exceeds cond_warn=1.0e+03",
+      "ridge=0.0001 was selected automatically (ridge_auto)"
+    ]
+  },
+
+  "quickstart_section5_nominal_claim": {
+    "claim_source": "docs/quickstart.md:133-135",
+    "doc": {"rmse_train": 0.3951, "free_parameters": 15},
+    "actual": {"rmse_train": 0.2997, "rmse_cv": 0.3066, "free_parameters": 15, "rank": 15, "cond": 1.03},
+    "verdict": "parameter count correct, RMSE stale",
+    "command": "python -m parametrizani2 refit --ground-truth butanol --design-mode nominal --out ... --no-plots"
+  },
+
+  "cond_warn_drift": {
+    "claim_source": "docs/methods.md:163",
+    "doc": "1e8",
+    "actual": 1000.0,
+    "evidence": "parametrizani2 info --defaults -> FitSettings.cond_warn = 1000.0; runtime warning text 'exceeds cond_warn=1.0e+03'",
+    "meta_claim_refuted": "docs/methods.md:3-6 asserts the page's defaults 'are read from the dataclasses that own them ... so info --defaults and --help cannot drift from the code'"
+  },
+
+  "sampling_default_contradiction": {
+    "code_truth": {"SamplingSettings.mode": "sobol", "source": "parametrizani2/sampling.py:365", "FitSettings.cv_tol": 1.0e-4, "source2": "parametrizani2/types.py:410"},
+    "confirmed_by": "parametrizani2 info --defaults (mode sobol, cv_tol 0.0001)",
+    "docs_sampling_md": "says sobol is the default - CORRECT",
+    "cli_help": "says 'sobol (DEFAULT since pre-audit item 8)' - CORRECT",
+    "reports_SUMMARY_7_item10": "says default is sobol - CORRECT",
+    "reports_CHANGES_PRE_AUDIT_md_line197": "says 'the defaults are unchanged ... grid-random and cv_tol=1e-4 still ship' - HALF WRONG: grid-random does NOT ship, sobol does; cv_tol=1e-4 does ship",
+    "verdict": "code+docs+SUMMARY agree on sobol; CHANGES_PRE_AUDIT.md:197 is the only wrong statement"
+  },
+
+  "console_script_vs_python_m": {
+    "console_script_exists_after_pip_install_e": true,
+    "console_script_path": "/Users/pabloarantes/miniforge3/envs/pani2-audit-h/bin/parametrizani2",
+    "SUMMARY_7a_claim_no_entry_point": "stale - entry point works",
+    "BUT": "the console script CANNOT run any --ground-truth command, even from the repository root",
+    "error": "parametrizani2: benchmarks/ground_truth/ is not importable from here (No module named 'benchmarks'); run from a repository checkout.",
+    "cause": "console script sets sys.path[0] to the bin dir, so cwd is not importable; benchmarks/ is a repo dir, not part of the installed package",
+    "affected_commands": ["ground-truth --list", "ground-truth --info NAME", "refit --ground-truth NAME", "plot --ground-truth NAME"],
+    "workarounds_both_undocumented_for_this_purpose": ["python -m parametrizani2 ...", "PYTHONPATH=. parametrizani2 ..."],
+    "tip_box_claim_quickstart_49_52": "VERIFIED TRUE: every quickstart command works as `python -m parametrizani2 ...` in a bare, never-installed checkout; python -m is strictly MORE capable than the installed console script"
+  },
+
+  "dry_run_banner": {
+    "claim_source": "docs/quickstart.md:33-40",
+    "grid_line_doc": "grid       15 deg, 576 full-grid nodes (alias-free)",
+    "grid_line_actual": "grid       15 deg, 576 full-grid nodes (alias-free)",
+    "guidelines_doc": "2*d*nmax = 20, 4*d*nmax = 40, 6*d*nmax = 60   (hard minimum / beats GAFF / reliable)",
+    "guidelines_actual": "identical",
+    "d3_banner_actual": "2*d*nmax = 30, 4*d*nmax = 60, 6*d*nmax = 90 ; grid 13824 nodes",
+    "doc_output_block_incomplete": "the doc block omits the 'output' line and the entire 'dry run: nothing was computed' section (stages, store path, frcmod path) that the command actually prints",
+    "doc_output_block_inconsistent": "the dry-run command shown (quickstart:30) has no --out, yet the output block shows 'settings run_butanol/settings.json'; the real default is ./pani2_fit/settings.json",
+    "guidance_vs_project_results": {
+      "2*d*nmax=20_labelled_hard_minimum": "contradicted by reports/SUMMARY.md section 2: at N=2*d*nmax the forced full basis is rank-deficient in 100% of runs; the full gaff basis is selectable only at N>=14/27/39 (nominal) and 39/89/64 (shared). shared is the shipped default, so at d=2 the shipped configuration needs N>=89, not 20.",
+      "code_contradicts_its_own_banner": "the same run reports 'n_min (first fit) : 42' (n_min_factor 2.0 x 21 free params), so the engine itself will not fit at the 20 it prints as the hard minimum",
+      "4*d*nmax=40_labelled_beats_GAFF": "superseded, not refuted: reports/SUMMARY.md:214 measures points-to-beat-GAFF2 at median 14.5 (IQR 13-18, min 10) for butanol d=2, i.e. 2.8x below the printed guideline; the earlier 'exactly linear in d, 20 at d=2 and 30 at d=3' claim is explicitly withdrawn as censored by n_min"
+    }
+  },
+
+  "headline_fit_run": {
+    "command": "parametrizani2 fit --smiles \"CCCCO\" --dihedrals \"0,1,2,3;1,2,3,4\" --out run_butanol",
+    "exit": 0,
+    "wall_time_s": 1135.6,
+    "points": 300,
+    "stop_reason": "hard cap on points reached (max_points=300)",
+    "converged": false,
+    "guidelines_reached": ["2*d*nmax", "4*d*nmax", "6*d*nmax"],
+    "final_shared_fit": {"free_parameters": 55, "rank": 55, "cond": 5.808e4, "rmse_train": 0.2700, "rmse_cv": 0.2321},
+    "finding": "the quickstart's headline command, run with every documented default, does NOT converge; no doc on any page warns of this, and --max-points (the cap that stopped it) is never named in any doc",
+    "sampling_md_median_234_to_certify": "measured with grid-random (sampling.md:129); the shipped default is now sobol, under which this run did not certify within the 300-point cap at all",
+    "resume": {"command": "parametrizani2 fit ... --out run_butanol --resume", "exit": 0, "elapsed_s": 12,
+               "points_before": 300, "points_after": 300, "rmse_train_identical": 0.3791,
+               "verdict": "VERIFIED: no reference calculation repeated, as documented"},
+    "topology_formats_actually_written": ["amber"],
+    "quickstart_section3_tree_claim": "'topology/ rebuilt AMBER / GROMACS / OpenMM topologies' is wrong by default: default --formats is ['amber'] only; gromacs and openmm require --formats amber,gromacs,openmm which quickstart never shows",
+    "run_json_documented_keys_all_present": ["rmse_train_kcal_relative", "rmse_cv_kcal_relative", "fitted_constant_not_exportable", "rank", "condition_number", "warnings", "terms", "exports", "figures"]
+  },
+
+  "dry_run_does_not_catch_configuration_errors": {
+    "doc_claim": "docs/quickstart.md:42-47 'It also reports whether the three chemistry stages resolved, so a configuration error costs a second rather than an hour'; docs/installation.md:103-106 similar",
+    "case_1_bogus_reference_backend": {
+      "dry_run": "exit 0, prints 'stage reference ok make_reference_engine' for --reference totally_bogus_backend",
+      "real_run": "exit 1, but only AFTER antechamber + parmchk2 + tleap have run: ValueError: unsupported reference backend",
+      "verdict": "REFUTES the documented purpose of --dry-run for this class of error"
+    },
+    "case_2_ring_refusal": {
+      "dry_run": "exit 0, no mention of the ring at all (C1CCCCC1, --dihedrals 0,1,2,3;1,2,3,4)",
+      "real_run": "exit 1, RingPolicyError, again only after antechamber/parmchk2/tleap",
+      "verdict": "the refusal IS enforced (so reports/SUMMARY.md 7a 'the CLI's ring refusal is dead code' is stale/wrong, and docs/limitations.md:8-11 is right), but --dry-run does not surface it"
+    }
+  },
+
+  "reference_backend_name_three_way_mismatch": {
+    "methods_md_table_195_202": ["ani2x","ani1x","ani1ccx","ani2xr","ani2dr","ani2xr_snn","ani_mbis","wb97m_d3","b97_3c","mace","xtb"],
+    "cli_help_prose": ["ani2x","ani1x","ani1ccx","ani2xr","ani2dr","aimnet2","mace","xtb"],
+    "actually_supported_from_runtime_error": ["aimnet2","ani1ccx","ani1x","ani2dr","ani2x","ani2xr","ani2xr_snn","ani_mbis","b97_3c","gfn2xtb","mace","torchani","wb97m_d3","xtb"],
+    "note": "--reference is a free string with no argparse choices, so nothing is validated until after molecule prep",
+    "names_in_neither_doc_nor_help": ["gfn2xtb","torchani"],
+    "names_in_methods_md_but_not_help": ["ani2xr_snn","ani_mbis","wb97m_d3","b97_3c"],
+    "names_in_help_but_not_methods_md_table": ["aimnet2"]
+  },
+
+  "verified_correct": {
+    "console_script_after_pip_install_e": "parametrizani2 info exit 0, output matches docs/installation.md:80-101 modulo two extra lines the doc omits (platform, pandas)",
+    "info_defaults": "exit 0",
+    "info_defaults_json": "exit 0, valid JSON",
+    "pip_install_e_dot": "exit 0",
+    "pip_install_e_test_extra": "exit 0 (deps already present in the cloned env)",
+    "pip_install_e_plots_extra": "exit 0 (deps already present)",
+    "pytest_q": "exit 0, 908 passed, 20 skipped, 50 warnings, 184 s",
+    "pytest_q_m_not_slow": "exit 0, 888 passed, 20 skipped, 20 deselected, 139 s - confirms installation.md:115 'Tests skip cleanly when a backend is missing'",
+    "sampling_md_alias_snippet_97_103": "alias_report(30.0,(1,2,3,4,6)).clean == False; message names n=6 and the 24 deg floor - exactly as documented",
+    "coarsest_alias_free_step": {"gaff": 24.0, "hopkins": 30.0, "doc": "24 / 30 - both correct"},
+    "sampling_md_convergence_defaults_table_210_218": "all 8 rows match info --defaults exactly (tol_kcal 0.05, window 5, grid_step_deg 5.0, cv_tol_kcal 0.01, require_cv True, corr_statistic max, reset_window_on_term_switch True, hard cap 30*d*nmax)",
+    "methods_md_other_defaults": "basis gaff, periodicities (1,2,3,4,6), phase_mode asymmetric, design_mode shared, angle_source mm, weight_mode uniform, kT 0.593, energy_cap None, term_search greedy, cv_tol 1e-4, n_folds 5, rcond 1e-10, on_rank_deficient warn, export_pk_tol 1e-10, dedup_mode first, dedup_tol_deg 1e-6, idivf 1, n_starts 4, strategy multistart, warm_step_deg 15, reference ani2x/fmax 0.01/steps 500/device cpu, mm force_constant 1000/tolerance 0.001/mode relax/position_constraints off/zero_scope central_bond, force_field gaff2, charge_method bcc - ALL correct",
+    "index_md_node_count_table": "36/24, 1296/576, 46656/13824 - arithmetic correct",
+    "all_documented_api_names_resolve": "24 of 24 names and every documented keyword argument exists (topology.prepare_molecule, resolve_dihedral_specs, build_torsion_inventory, update_frcmod(inventory=,mol2_file=,dihedrals=), generate_all(formats=), DihedralSpec(indices=)/.quartet_key, FitSettings, ActiveLoop, ActiveLoopSettings(n_workers=), make_fitter(quartet_keys=,settings=), Sampler, SamplingSettings, PointStore.open_or_create(meta=,natoms=), build_fit_data, fit(specs=), parameter_series, save_figure, to_frcmod, surface_panels, alias_report, coarsest_alias_free_step, TorsionInventory.zero_targets, FrcmodUpdate.zeroed_quartets, wrap_deg)",
+    "mkdocs_nav": "all 19 nav targets exist; no docs/*.md page is missing from nav",
+    "mkdocstrings_refs": "all 9 ::: module references import cleanly",
+    "alternate_dihedral_syntax": "--dihedrals \"0-1-2-3 1-2-3-4\" parses identically to the comma/semicolon form, as quickstart:25 says",
+    "four_documented_refit_spellings": "all work: refit --ground-truth butanol; refit --store ... --phase-mode symmetric (35 params, train 0.2529); refit --store ... --cv-tol 0.05 (7 params, train 0.4521); refit --store ... --term-search none (91 params, train 0.2344). plot --ground-truth butanol also works. reports/SUMMARY.md 7a 'three documented CLI spellings had no counterpart' is stale",
+    "plot_figures": "plot --ground-truth butanol writes params/sampled/surface3d/surfaces; plot --ground-truth ccssco --slice-dim 2 --n-slices 5 additionally writes slices",
+    "no_documented_option_is_missing_from_the_cli": "0 of 24 option spellings found in docs/ + README are absent from --help",
+    "existing_store_refusal_is_self_documenting": "names both --resume and --overwrite in the error"
+  },
+
+  "could_not_check": {
+    "fresh_dependency_solve": "docs/installation.md Step 1 (conda install -c conda-forge ambertools openmm openmmforcefields rdkit parmed ase) CANNOT be tested here: the machine had 6.3 GB free at start and under 300 MB by the end, and a fresh AmberTools + PyTorch + OpenMM solve would not fit. The env used is a clone of the project's documented env, so what was tested is the INSTALL STEP (pip install -e .), not a from-scratch solve.",
+    "mkdocs_build_and_serve": "docs/installation.md:137-138 and the [docs] extra could NOT be run: mkdocs, mkdocs-material and mkdocstrings are not installed in the env and I was instructed not to install them. nav and mkdocstrings references were therefore checked statically instead.",
+    "optional_backends": "pip install mace-torch, conda install xtb-python, git clone AIMNet2 (installation.md:41-48) not run - network + no disk headroom.",
+    "github_clone": "git clone https://github.com/pablo-arantes/ParametrizANI2.git (installation.md:26) not run; the local audit branch was cloned instead.",
+    "colab_notebook": "docs/quickstart.md:208-213 and installation.md:123-127 - cannot be run in this environment.",
+    "v1_5e-11_regression": "docs/limitations.md:144 and whats-new.md:30 - would require the project's own v1 comparison code, excluded by the audit rules.",
+    "unexportable_constant_3.5573": "docs/index.md:70 and methods.md:49 quote 3.5573 kcal/mol. It is corroborated by reports/topology_export.md:388 as sum PK/IDIVF over fitted terms and instances, but it is NOT reproducible from any documented command's output: the CLI's own gap line reads E_fit - E_frcmod = -146647.95 (ground-truth refit) and -146675.49 (300-point fit). Flagged as unverifiable-as-documented rather than wrong."
+  }
+}

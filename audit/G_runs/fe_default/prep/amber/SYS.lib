@@ -1,0 +1,87 @@
+!!index array str
+ "LIG"
+!entry.LIG.unit.atoms table  str name  str type  int typex  int resx  int flags  int seq  int elmnt  dbl chg
+ "O1" "oh" 0 1 131072 1 8 -0.592800
+ "C1" "c3" 0 1 131072 2 6 0.097400
+ "C2" "c3" 0 1 131072 3 6 0.113900
+ "F1" "f" 0 1 131072 4 9 -0.249300
+ "H1" "ho" 0 1 131072 5 1 0.409000
+ "H2" "h1" 0 1 131072 6 1 0.057200
+ "H3" "h1" 0 1 131072 7 1 0.057200
+ "H4" "h1" 0 1 131072 8 1 0.054200
+ "H5" "h1" 0 1 131072 9 1 0.054200
+!entry.LIG.unit.atomspertinfo table  str pname  str ptype  int ptypex  int pelmnt  dbl pchg
+ "O1" "oh" 0 -1 0.0
+ "C1" "c3" 0 -1 0.0
+ "C2" "c3" 0 -1 0.0
+ "F1" "f" 0 -1 0.0
+ "H1" "ho" 0 -1 0.0
+ "H2" "h1" 0 -1 0.0
+ "H3" "h1" 0 -1 0.0
+ "H4" "h1" 0 -1 0.0
+ "H5" "h1" 0 -1 0.0
+!entry.LIG.unit.boundbox array dbl
+ -1.000000
+ 0.0
+ 0.0
+ 0.0
+ 0.0
+!entry.LIG.unit.childsequence single int
+ 2
+!entry.LIG.unit.connect array int
+ 0
+ 0
+!entry.LIG.unit.connectivity table  int atom1x  int atom2x  int flags
+ 1 2 1
+ 1 5 1
+ 2 3 1
+ 2 6 1
+ 2 7 1
+ 3 4 1
+ 3 8 1
+ 3 9 1
+!entry.LIG.unit.hierarchy table  str abovetype  int abovex  str belowtype  int belowx
+ "U" 0 "R" 1
+ "R" 1 "A" 1
+ "R" 1 "A" 2
+ "R" 1 "A" 3
+ "R" 1 "A" 4
+ "R" 1 "A" 5
+ "R" 1 "A" 6
+ "R" 1 "A" 7
+ "R" 1 "A" 8
+ "R" 1 "A" 9
+!entry.LIG.unit.name single str
+ "MOL"
+!entry.LIG.unit.positions table  dbl x  dbl y  dbl z
+ -1.291000 0.919000 0.150000
+ -0.625000 -0.341000 0.092000
+ 0.880000 -0.144000 0.120000
+ 1.248000 0.497000 -1.026000
+ -0.918000 1.461000 -0.571000
+ -0.954000 -0.935000 0.949000
+ -0.934000 -0.842000 -0.830000
+ 1.188000 0.485000 0.960000
+ 1.407000 -1.100000 0.157000
+!entry.LIG.unit.residueconnect table  int c1x  int c2x  int c3x  int c4x  int c5x  int c6x
+ 0 0 0 0 0 0
+!entry.LIG.unit.residues table  str name  int seq  int childseq  int startatomx  str restype  int imagingx
+ "MOL" 1 10 1 "?" 0
+!entry.LIG.unit.residuesPdbSequenceNumber array int
+ 0
+!entry.LIG.unit.solventcap array dbl
+ -1.000000
+ 0.0
+ 0.0
+ 0.0
+ 0.0
+!entry.LIG.unit.velocities table  dbl x  dbl y  dbl z
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0

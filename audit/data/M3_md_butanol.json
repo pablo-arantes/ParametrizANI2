@@ -1,0 +1,309 @@
+{
+ "settings": {
+  "timestep_fs": 1.0,
+  "friction_per_ps": 1.0,
+  "equilibration_ps": 0.5,
+  "production_ps": 10.0,
+  "sample_interval_fs": 20.0,
+  "n_replicas": 12,
+  "seed_base": 20251124,
+  "platform": "CPU",
+  "removeCMMotion": false,
+  "constraints": null,
+  "vacuum": true,
+  "integrator": "openmm.LangevinMiddleIntegrator (BAOAB)"
+ },
+ "start": {
+  "node_row": 0,
+  "source": "benchmarks/ground_truth/butanol_geoms.npz:geom_mm[0]"
+ },
+ "calibration_node_forces": {
+  "gaff2": {
+   "max_abs_force_kcal_per_A": 0.24974255860844702,
+   "rms_force_kcal_per_A": 0.14793983749488715,
+   "energy_kcal": 0.1745107108927087,
+   "reported_max": 0.2497425586084392
+  },
+  "fitted": {
+   "max_abs_force_kcal_per_A": 96.85908355413486,
+   "rms_force_kcal_per_A": 36.23695164492932,
+   "energy_kcal": 16788.5019104986,
+   "reported_max": 96.85908355413184
+  },
+  "fitted_ridge": {
+   "max_abs_force_kcal_per_A": 12.06017240653227,
+   "rms_force_kcal_per_A": 7.349149071115557,
+   "energy_kcal": 73.94699179122372,
+   "reported_max": 12.060172406531894
+  },
+  "fitted_nominal": {
+   "max_abs_force_kcal_per_A": 0.18889348605981218,
+   "rms_force_kcal_per_A": 0.07010452539694362,
+   "energy_kcal": 2.302567050525236,
+   "reported_max": null
+  }
+ },
+ "ladder": {
+  "gaff2": {
+   "1.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 0.6106083062354195,
+    "max_temperature_K": 0.7575358272991706,
+    "sd_within_K": 0.08736423044715365,
+    "ndof": 45
+   },
+   "100.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 64.86375753533451,
+    "max_temperature_K": 84.65999559200202,
+    "sd_within_K": 9.034795460481872,
+    "ndof": 45
+   },
+   "300.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 182.38348712308672,
+    "max_temperature_K": 255.96763815843025,
+    "sd_within_K": 26.771713972776666,
+    "ndof": 45
+   }
+  },
+  "fitted": {
+   "1.0": {
+    "ok": false,
+    "reason": "kinetic T 5.48e+07 K exceeds the 6000 K cap",
+    "n_frames": 2,
+    "max_temperature_K": 54781470.93764459,
+    "mean_temperature_K": 52723803.46442726
+   },
+   "100.0": {
+    "ok": false,
+    "reason": "kinetic T 2.5e+08 K exceeds the 6000 K cap",
+    "n_frames": 2,
+    "max_temperature_K": 336655084.9525098,
+    "mean_temperature_K": 293313255.5764905
+   },
+   "300.0": {
+    "ok": false,
+    "reason": "kinetic T 1.49e+21 K exceeds the 6000 K cap",
+    "n_frames": 2,
+    "max_temperature_K": 1.489838648444508e+21,
+    "mean_temperature_K": 9.519840719505032e+20
+   }
+  },
+  "fitted_ridge": {
+   "1.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 5.926003072261141,
+    "max_temperature_K": 11.003892958839133,
+    "sd_within_K": 1.8379152894614295,
+    "ndof": 45
+   },
+   "100.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 69.52438129762373,
+    "max_temperature_K": 94.8228156360234,
+    "sd_within_K": 10.4184667062066,
+    "ndof": 45
+   },
+   "300.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 217.21006362568565,
+    "max_temperature_K": 302.3286238898656,
+    "sd_within_K": 32.318361897161274,
+    "ndof": 45
+   }
+  },
+  "fitted_nominal": {
+   "1.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 0.6353791135273953,
+    "max_temperature_K": 0.88751597563856,
+    "sd_within_K": 0.11100396839125254,
+    "ndof": 45
+   },
+   "100.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 67.98436433584585,
+    "max_temperature_K": 89.1741381339984,
+    "sd_within_K": 10.898799526560374,
+    "ndof": 45
+   },
+   "300.0": {
+    "ok": true,
+    "n_frames": 26,
+    "mean_temperature_K": 216.96236453591166,
+    "max_temperature_K": 292.4706222363427,
+    "sd_within_K": 39.06965530694154,
+    "ndof": 45
+   }
+  }
+ },
+ "sustained": {
+  "300K": {
+   "gaff2": {
+    "n_ok": 12,
+    "mean_of_means_K": 288.9207303884682,
+    "sd_of_means_K": 25.236764902627105,
+    "min_mean_K": 265.4213437697922,
+    "max_mean_K": 359.83328028015137,
+    "worst_max_K": 555.6524912304153,
+    "out_of_band": 1,
+    "mean_over_target": 0.963069101294894,
+    "per_replica_means_K": [
+     300.85457572650273,
+     272.43801919788405,
+     289.0893617603612,
+     359.83328028015137,
+     280.119375505962,
+     288.227332426108,
+     277.8004093416141,
+     268.27142848831767,
+     265.4213437697922,
+     286.02045665076304,
+     275.8145441645082,
+     303.15863734965353
+    ]
+   },
+   "fitted": {
+    "n_ok": 0,
+    "all_failed": true,
+    "example_reason": "kinetic T 1.49e+21 K exceeds the 6000 K cap"
+   },
+   "fitted_ridge": {
+    "n_ok": 12,
+    "mean_of_means_K": 286.4192579376525,
+    "sd_of_means_K": 20.484628210241556,
+    "min_mean_K": 256.127858325522,
+    "max_mean_K": 316.43802911676556,
+    "worst_max_K": 601.1707006846907,
+    "out_of_band": 0,
+    "mean_over_target": 0.954730859792175,
+    "per_replica_means_K": [
+     262.5513370265841,
+     292.65557237464446,
+     280.22016597252394,
+     312.42224449289586,
+     272.4349239859103,
+     316.43802911676556,
+     256.127858325522,
+     271.5460122173193,
+     291.4250740565302,
+     289.5168960821669,
+     275.2941544274057,
+     316.39882717356164
+    ]
+   },
+   "fitted_nominal": {
+    "n_ok": 12,
+    "mean_of_means_K": 289.0534769620226,
+    "sd_of_means_K": 30.093558797739714,
+    "min_mean_K": 245.73366465944167,
+    "max_mean_K": 349.7610939770255,
+    "worst_max_K": 620.5533022709445,
+    "out_of_band": 3,
+    "mean_over_target": 0.9635115898734087,
+    "per_replica_means_K": [
+     279.35355887345355,
+     290.85207191264385,
+     306.27060134703595,
+     349.7610939770255,
+     285.7897193425757,
+     279.7615518389706,
+     322.42405665043947,
+     250.90430833504357,
+     285.43072285510965,
+     260.58244398019025,
+     245.73366465944167,
+     311.7779297723414
+    ]
+   }
+  },
+  "1K": {
+   "gaff2": {
+    "n_ok": 12,
+    "mean_of_means_K": 0.9568846441469744,
+    "sd_of_means_K": 0.06423903578547668,
+    "min_mean_K": 0.8444558918336438,
+    "max_mean_K": 1.0540774187168935,
+    "worst_max_K": 2.0974331991068005,
+    "out_of_band": 1,
+    "mean_over_target": 0.9568846441469744,
+    "per_replica_means_K": [
+     0.9150198322119455,
+     1.0540774187168935,
+     0.9493771403374274,
+     0.8444558918336438,
+     1.0346999196495825,
+     0.9720732367852117,
+     0.9337914076889076,
+     1.0045569130947736,
+     1.0148794821205067,
+     0.9112613097358278,
+     0.973332387988261,
+     0.87509078960071
+    ]
+   },
+   "fitted": {
+    "n_ok": 0,
+    "all_failed": true,
+    "example_reason": "kinetic T 5.48e+07 K exceeds the 6000 K cap"
+   },
+   "fitted_ridge": {
+    "n_ok": 12,
+    "mean_of_means_K": 1.6669692405392194,
+    "sd_of_means_K": 0.057344780584173506,
+    "min_mean_K": 1.5763260768863578,
+    "max_mean_K": 1.7610831714467963,
+    "worst_max_K": 12.142045550677121,
+    "out_of_band": 12,
+    "mean_over_target": 1.6669692405392194,
+    "per_replica_means_K": [
+     1.7039215303138984,
+     1.7136906783248935,
+     1.6614787125790458,
+     1.5763260768863578,
+     1.6600614472789332,
+     1.661018735665942,
+     1.5865431789708828,
+     1.7088255988257486,
+     1.5894298243854628,
+     1.6971628764097209,
+     1.6840890553829528,
+     1.7610831714467963
+    ]
+   },
+   "fitted_nominal": {
+    "n_ok": 12,
+    "mean_of_means_K": 0.9755554662067447,
+    "sd_of_means_K": 0.06406017904206256,
+    "min_mean_K": 0.8803257994463201,
+    "max_mean_K": 1.0582629049832573,
+    "worst_max_K": 1.9463155538082453,
+    "out_of_band": 0,
+    "mean_over_target": 0.9755554662067447,
+    "per_replica_means_K": [
+     0.9831837471392423,
+     1.0042571095282535,
+     1.0183809678179032,
+     0.8803257994463201,
+     1.0582629049832573,
+     1.0433388376122654,
+     0.8834370323971539,
+     0.947343703871985,
+     1.034486878468834,
+     0.9172689102612047,
+     1.0213900871135109,
+     0.9149896158410062
+    ]
+   }
+  }
+ }
+}

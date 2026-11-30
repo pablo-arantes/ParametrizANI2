@@ -1,0 +1,41 @@
+{
+ "benchmarks/md_populations/exported/acetanilide_fitted.frcmod": {
+  "frcmod": "benchmarks/md_populations/exported/acetanilide_fitted.frcmod",
+  "step": 30.0,
+  "n_aliased_terms": 5,
+  "n_instances": 8,
+  "n_instances_matched": 8,
+  "sine_part_rms_kcal": 0.07452403088224967,
+  "sine_part_range_kcal": 0.33830794352722693,
+  "sine_part_max_abs_kcal": 0.16932483946102075,
+  "cos_part_range_kcal": 8.311911333793581,
+  "sum_abs_pk_sin_amp": 2.4542780796878594,
+  "max_achieved_offset_deg": 0.0
+ },
+ "benchmarks/md_populations/exported/acetanilide_fitted_ridge.frcmod": {
+  "frcmod": "benchmarks/md_populations/exported/acetanilide_fitted_ridge.frcmod",
+  "step": 30.0,
+  "n_aliased_terms": 5,
+  "n_instances": 8,
+  "n_instances_matched": 8,
+  "sine_part_rms_kcal": 0.07296784477118792,
+  "sine_part_range_kcal": 0.3299266707718695,
+  "sine_part_max_abs_kcal": 0.1651299320652132,
+  "cos_part_range_kcal": 8.038748903280116,
+  "sum_abs_pk_sin_amp": 2.3967144545010357,
+  "max_achieved_offset_deg": 0.0
+ },
+ "benchmarks/md_populations/exported/glycol_fitted.frcmod": {
+  "frcmod": "benchmarks/md_populations/exported/glycol_fitted.frcmod",
+  "step": 30.0,
+  "n_aliased_terms": 1,
+  "n_instances": 15,
+  "n_instances_matched": 15,
+  "sine_part_rms_kcal": 7.844933646084849e-05,
+  "sine_part_range_kcal": 0.0008960095400099887,
+  "sine_part_max_abs_kcal": 0.00044801147992488147,
+  "cos_part_range_kcal": 0.12431264604536847,
+  "sum_abs_pk_sin_amp": 0.0011652760233890217,
+  "max_achieved_offset_deg": 0.0
+ }
+}

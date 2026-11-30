@@ -1,0 +1,271 @@
+{
+ "wildcard_leak": {
+  "zero_wildcards=True": {
+   "dihe_block": [
+    "c3-c3-c3-c3   1   0.7310       12.5000          -1.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-c3   1   0.2061        0.0000           3.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed"
+   ],
+   "zeroed_wildcards": [
+    "X-c3-c3-X"
+   ],
+   "n_warnings": 0,
+   "warning_mentions_1.100": false,
+   "prmtop": {
+    "n_terms_on_c3c3": 28,
+    "n_nonzero": 2,
+    "nonzero_phi_k": [
+     0.2061,
+     0.731
+    ],
+    "nonzero_keys": [
+     "c3-c3-c3-c3"
+    ],
+    "n_nonzero_by_key": {
+     "c3-c3-c3-c3": 2
+    }
+   }
+  },
+  "zero_wildcards=False": {
+   "dihe_block": [
+    "c3-c3-c3-c3   1   0.7310       12.5000          -1.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-c3   1   0.2061        0.0000           3.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed"
+   ],
+   "zeroed_wildcards": [],
+   "n_warnings": 1,
+   "warning_mentions_1.100": true,
+   "prmtop": {
+    "n_terms_on_c3c3": 54,
+    "n_nonzero": 28,
+    "nonzero_phi_k": [
+     0.2061,
+     0.731,
+     1.1
+    ],
+    "nonzero_keys": [
+     "c3-c3-c3-c3",
+     "c3-c3-c3-hc",
+     "hc-c3-c3-hc"
+    ],
+    "n_nonzero_by_key": {
+     "c3-c3-c3-c3": 2,
+     "c3-c3-c3-hc": 10,
+     "hc-c3-c3-hc": 16
+    }
+   }
+  }
+ },
+ "wildcard_file_order": {
+  "wildcard_line_index_before": [
+   12
+  ],
+  "wildcard_moved_to_top_of_DIHE": true,
+  "prmtop": {
+   "n_terms_on_c3c3": 28,
+   "n_nonzero": 2,
+   "nonzero_phi_k": [
+    0.2061,
+    0.731
+   ],
+   "nonzero_keys": [
+    "c3-c3-c3-c3"
+   ],
+   "n_nonzero_by_key": {
+    "c3-c3-c3-c3": 2
+   }
+  }
+ },
+ "wildcard_second_frcmod": {
+  "default_then_wildcard": {
+   "n_terms_on_c3c3": 28,
+   "n_nonzero": 2,
+   "nonzero_phi_k": [
+    0.2061,
+    0.731
+   ],
+   "nonzero_keys": [
+    "c3-c3-c3-c3"
+   ],
+   "n_nonzero_by_key": {
+    "c3-c3-c3-c3": 2
+   }
+  },
+  "wildcard_then_default": {
+   "n_terms_on_c3c3": 28,
+   "n_nonzero": 2,
+   "nonzero_phi_k": [
+    0.2061,
+    0.731
+   ],
+   "nonzero_keys": [
+    "c3-c3-c3-c3"
+   ],
+   "n_nonzero_by_key": {
+    "c3-c3-c3-c3": 2
+   }
+  },
+  "default_alone_my_tleap": {
+   "n_terms_on_c3c3": 28,
+   "n_nonzero": 2,
+   "nonzero_phi_k": [
+    0.2061,
+    0.731
+   ],
+   "nonzero_keys": [
+    "c3-c3-c3-c3"
+   ],
+   "n_nonzero_by_key": {
+    "c3-c3-c3-c3": 2
+   }
+  }
+ },
+ "wildcard_and_specific_both_fitted": {
+  "dihe_block": [
+   "X -c3-c3-X    1   1.5000        0.0000           3.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-c3   1   0.7310       12.5000          -1.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-c3   1   0.2061        0.0000           3.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+   "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed"
+  ],
+  "fitted_quartets": [
+   "X-c3-c3-X",
+   "c3-c3-c3-c3"
+  ],
+  "zeroed_quartets": [
+   "c3-c3-c3-hc",
+   "hc-c3-c3-hc"
+  ],
+  "warnings": [],
+  "prmtop": {
+   "n_terms_on_c3c3": 28,
+   "n_nonzero": 2,
+   "nonzero_phi_k": [
+    0.2061,
+    0.731
+   ],
+   "nonzero_keys": [
+    "c3-c3-c3-c3"
+   ],
+   "n_nonzero_by_key": {
+    "c3-c3-c3-c3": 2
+   }
+  },
+  "prmtop_terms_by_key": {
+   "c3-c3-c3-c3": [
+    [
+     1,
+     0.731,
+     12.5
+    ],
+    [
+     3,
+     0.2061,
+     0.0
+    ]
+   ],
+   "c3-c3-c3-hc": [
+    [
+     1,
+     0.0,
+     0.0
+    ]
+   ],
+   "hc-c3-c3-hc": [
+    [
+     1,
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ "reversed_baseline_line": {
+  "removed_lines": [
+   "hc-c3-c3-c3   1    5.000         0.000           3.000"
+  ],
+  "zeroed_quartets": [
+   "c3-c3-c3-hc",
+   "hc-c3-c3-hc"
+  ],
+  "prmtop": {
+   "n_terms_on_c3c3": 28,
+   "n_nonzero": 2,
+   "nonzero_phi_k": [
+    0.2061,
+    0.731
+   ],
+   "nonzero_keys": [
+    "c3-c3-c3-c3"
+   ],
+   "n_nonzero_by_key": {
+    "c3-c3-c3-c3": 2
+   }
+  }
+ },
+ "reversed_fitted_set": {
+  "forward": {
+   "dihe_lines": [
+    "c3-c3-c3-oh   1   1.2475       43.7500          -1.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-oh   1   0.6188      135.0000           2.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-c3   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "c3-c3-c3-h1   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "h1-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "hc-c3-c3-oh   1   0.0000        0.0000           1.000      PANI2 zeroed"
+   ],
+   "fitted_quartets": [
+    "c3-c3-c3-oh"
+   ],
+   "prmtop_terms": [
+    [
+     1,
+     1.2475,
+     43.75001875018599,
+     1
+    ],
+    [
+     2,
+     0.6188,
+     135.00005785771677,
+     1
+    ]
+   ],
+   "energy_range": 3.1340839255733925
+  },
+  "reversed": {
+   "dihe_lines": [
+    "oh-c3-c3-c3   1   1.2475       43.7500          -1.000      PANI2 fit (relative E only)",
+    "oh-c3-c3-c3   1   0.6188      135.0000           2.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-c3   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "c3-c3-c3-h1   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "h1-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+    "hc-c3-c3-oh   1   0.0000        0.0000           1.000      PANI2 zeroed"
+   ],
+   "fitted_quartets": [
+    "c3-c3-c3-oh"
+   ],
+   "prmtop_terms": [
+    [
+     1,
+     1.2475,
+     43.75001875018599,
+     1
+    ],
+    [
+     2,
+     0.6188,
+     135.00005785771677,
+     1
+    ]
+   ],
+   "energy_range": 3.1340839255733925
+  },
+  "max_abs_dE_forward_vs_reversed": 0.0
+ }
+}

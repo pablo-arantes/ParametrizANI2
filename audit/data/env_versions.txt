@@ -1,0 +1,5 @@
+python 3.12.13
+numpy 2.4.6 scipy 1.17.1 rdkit 2025.09.5
+parmed 4.3.1 ase 3.28.0 torch 2.8.0
+torchani 2.8.0 openmm 8.5.1
+platform macOS-14.5-arm64-arm-64bit arm64

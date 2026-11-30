@@ -1,0 +1,301 @@
+{
+  "alias_report": {
+    "clean": true,
+    "message": "grid step 15 deg supports every periodicity in (1, 2, 3, 4, 6)"
+  },
+  "argv": [
+    "/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/__main__.py",
+    "fit",
+    "--smiles",
+    "OCCF",
+    "--dihedrals",
+    "0,1,2,3;4,0,1,2",
+    "--out",
+    "audit/G_runs/fe_default",
+    "--workers",
+    "3"
+  ],
+  "command": "fit",
+  "convergence_settings": {
+    "basis_periodicities": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "corr_statistic": "max",
+    "cv_tol_kcal": 0.01,
+    "cv_window": null,
+    "grid_max_nodes": 500000,
+    "grid_step_deg": 5.0,
+    "on_alias": "warn",
+    "require_cv": true,
+    "reset_window_on_term_switch": true,
+    "seed": 0,
+    "tol_kcal": 0.05,
+    "window": 5
+  },
+  "cwd": "/Users/pabloarantes/Downloads/ParametrizANI2",
+  "d": 2,
+  "dihedrals": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      0,
+      1,
+      2
+    ]
+  ],
+  "environment": {
+    "ambertools": {
+      "antechamber": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/antechamber",
+      "parmchk2": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/parmchk2",
+      "tleap": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/tleap"
+    },
+    "executable": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+    "packages": {
+      "ase": "3.28.0",
+      "matplotlib": "3.10.9",
+      "numpy": "2.4.6",
+      "openmm": "8.5.1",
+      "pandas": "2.3.3",
+      "parmed": "4.3.1",
+      "rdkit": "2025.09.5",
+      "scipy": "1.17.1",
+      "torch": "2.8.0",
+      "torchani": "2.8.0"
+    },
+    "parametrizani2": "0.1.0.dev0",
+    "platform": "macOS-14.5-arm64-arm-64bit",
+    "python": "3.12.13",
+    "stages": {
+      "conformers": {
+        "factory": "make_geometry_source",
+        "importable": true,
+        "reason": ""
+      },
+      "mm": {
+        "factory": "make_mm_engine",
+        "importable": true,
+        "reason": ""
+      },
+      "reference": {
+        "factory": "make_reference_engine",
+        "importable": true,
+        "reason": ""
+      }
+    }
+  },
+  "fit_settings": {
+    "angle_source": "mm",
+    "basis": "gaff",
+    "cancellation_severe": 100.0,
+    "cancellation_warn": 10.0,
+    "cond_warn": 1000.0,
+    "cv_tol": 0.0001,
+    "dedup_mode": "first",
+    "dedup_tol_deg": 1e-06,
+    "design_mode": "shared",
+    "energy_cap": null,
+    "export_pk_tol": 1e-10,
+    "global_constant": true,
+    "holdout_frac": 0.2,
+    "idivf": 1,
+    "instance_keying_tol_deg": 1.0,
+    "kT": 0.593,
+    "model_selection": "kfold",
+    "n_folds": 5,
+    "on_rank_deficient": "warn",
+    "periodicities": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "phase_mode": "asymmetric",
+    "random_state": 0,
+    "rcond": 1e-10,
+    "ridge": 0.0,
+    "ridge_auto": true,
+    "ridge_ladder": [
+      1e-08,
+      1e-07,
+      1e-06,
+      1e-05,
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1.0
+    ],
+    "term_priority": null,
+    "term_search": "greedy",
+    "v1_max_terms": 6,
+    "verify_instance_keying": "raise",
+    "weight_mode": "uniform"
+  },
+  "flags": {
+    "angle_source": "mm",
+    "basis": "gaff",
+    "batch_size": 4,
+    "charge_method": "bcc",
+    "charges_file": null,
+    "command": "fit",
+    "cond_warn": 1000.0,
+    "conformer_strategy": "multistart",
+    "conv_cv_tol": 0.01,
+    "conv_grid_step": 5.0,
+    "conv_tol": 0.05,
+    "conv_window": 5,
+    "corr_statistic": "max",
+    "cv_tol": 0.0001,
+    "dedup_mode": "first",
+    "dedup_tol_deg": 1e-06,
+    "design_mode": "shared",
+    "device": "cpu",
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        0,
+        1,
+        2
+      ]
+    ],
+    "dpi": 300,
+    "dry_run": false,
+    "energy_cap": null,
+    "export": true,
+    "export_pk_tol": 1e-10,
+    "export_prefix": "SYS",
+    "fit_seed": 0,
+    "fmax": 0.01,
+    "force_field": "gaff2",
+    "formats": [
+      "amber"
+    ],
+    "global_constant": true,
+    "grid_step": 15.0,
+    "holdout_frac": 0.2,
+    "idivf": 1,
+    "kT": 0.593,
+    "labels": null,
+    "log_level": "INFO",
+    "max_attempts": null,
+    "max_consecutive_failures": 20,
+    "max_points": null,
+    "mm_force_constant": 1000.0,
+    "mm_mode": "relax",
+    "mm_tolerance": 0.001,
+    "mode": "sobol",
+    "model_selection": "kfold",
+    "mol2": null,
+    "mp_context": "spawn",
+    "n_folds": 5,
+    "n_min": null,
+    "n_min_factor": 2.0,
+    "n_starts": 4,
+    "net_charge": null,
+    "nmax": 5,
+    "on_alias": "warn",
+    "on_rank_deficient": "warn",
+    "opt_steps": 500,
+    "out": "audit/G_runs/fe_default",
+    "overwrite": false,
+    "pdb": null,
+    "periodicities": null,
+    "phase_mode": "asymmetric",
+    "plot_format": "png",
+    "plots": true,
+    "position_constraints": false,
+    "quiet": false,
+    "rcond": 1e-10,
+    "reference": "ani2x",
+    "refit_every": 1,
+    "require_cv": true,
+    "reset_window_on_term_switch": true,
+    "residue_name": "MOL",
+    "resume": false,
+    "sdf": null,
+    "seed": 0,
+    "smiles": "OCCF",
+    "term_search": "greedy",
+    "use_warm_start_hint": false,
+    "warm_step": 15.0,
+    "weight_mode": "uniform",
+    "workers": 3,
+    "zero_scope": "central_bond"
+  },
+  "guidelines": {
+    "2*d*nmax": 20,
+    "4*d*nmax": 40,
+    "6*d*nmax": 60
+  },
+  "loop_settings": {
+    "batch_size": 4,
+    "heldout": null,
+    "log_every": 1,
+    "max_attempts": null,
+    "max_consecutive_failures": 20,
+    "max_points": null,
+    "mp_context": "spawn",
+    "n_min": null,
+    "n_min_factor": 2.0,
+    "n_workers": 3,
+    "nmax": 5,
+    "point_budget": null,
+    "point_budget_factor": null,
+    "rebuild_convergence_on_resume": true,
+    "refit_every": 1,
+    "resume_refit_max": 400,
+    "use_warm_start_hint": false
+  },
+  "sampling_settings": {
+    "basis_periodicities": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "batch_size": 4,
+    "dedup_tol_deg": 1e-06,
+    "grid_step_deg": 15.0,
+    "mode": "sobol",
+    "on_alias": "warn",
+    "perm_max_nodes": 5000000,
+    "seed": 0,
+    "sobol_chunk": 64,
+    "sobol_scramble": true
+  },
+  "stages": {
+    "conformers": {
+      "factory": "make_geometry_source",
+      "importable": true,
+      "reason": ""
+    },
+    "mm": {
+      "factory": "make_mm_engine",
+      "importable": true,
+      "reason": ""
+    },
+    "reference": {
+      "factory": "make_reference_engine",
+      "importable": true,
+      "reason": ""
+    }
+  },
+  "started": "2026-11-30T11:00:54"
+}

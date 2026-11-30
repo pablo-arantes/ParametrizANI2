@@ -1,0 +1,12 @@
+=== S3: cv_tol ===
+butane       cv=0.0001  floor(natural)=0.0092 (19 params)  perms 0.0150+-0.0056 [0.0052,0.0223]
+butane       cv=0.01    floor(natural)=0.0673 (5 params)  perms 0.0222+-0.0008 [0.0186,0.0223]
+butane       cv=0.05    floor(natural)=0.0732 (5 params)  perms 0.1123+-0.0147 [0.0732,0.1176]
+butane       n_folds: k=2:0.0246  k=3:0.0170  k=5:0.0092  k=10:0.0144  k=loo:0.0186
+butanol      cv=0.0001  floor(natural)=0.2158 (53 params)  perms 0.2241+-0.0055 [0.2145,0.2337]
+butanol      cv=0.01    floor(natural)=0.2912 (17 params)  perms 0.2912+-0.0000 [0.2912,0.2912]
+butanol      cv=0.05    floor(natural)=0.3923 (9 params)  perms 0.4398+-0.0097 [0.3931,0.4417]
+butanol      n_folds: k=2:0.2349  k=3:0.2275  k=5:0.2158  k=10:0.2280  k=loo:0.2267
+ccssco       cv=0.0001  floor(natural)=1.5006 (41 params)  perms 1.5001+-0.0018 [1.4989,1.5074]
+ccssco       cv=0.01    floor(natural)=1.5395 (31 params)  perms 1.5405+-0.0034 [1.5395,1.5519]
+ccssco       cv=0.05    floor(natural)=1.6830 (17 params)  perms 1.6830+-0.0000 [1.6830,1.6830]

@@ -1,0 +1,25 @@
+Remark: ParametrizANI2 fitted torsions. The fitted GLOBAL CONSTANT is NOT exportable - AMBER sum PK(1+cos(PN*phi-PHASE)) differs from E_fit by a constant, so validate RELATIVE energies only.
+MASS
+
+BOND
+
+ANGLE
+
+DIHE
+c3-c3-oh-ho   1   0.3586      359.9990          -1.000      PANI2 fit (relative E only)
+c3-c3-oh-ho   1   0.4106        0.0007          -2.000      PANI2 fit (relative E only)
+c3-c3-oh-ho   1   0.7045      359.9999           3.000      PANI2 fit (relative E only)
+f -c3-c3-oh   1   0.6372      179.9997          -1.000      PANI2 fit (relative E only)
+f -c3-c3-oh   1   0.2909        0.0011          -2.000      PANI2 fit (relative E only)
+f -c3-c3-oh   1   1.7005      359.9999           3.000      PANI2 fit (relative E only)
+f -c3-c3-h1   1   0.0000        0.0000           1.000      PANI2 zeroed
+h1-c3-c3-h1   1   0.0000        0.0000           1.000      PANI2 zeroed
+h1-c3-c3-oh   1   0.0000        0.0000           1.000      PANI2 zeroed
+h1-c3-oh-ho   1   0.0000        0.0000           1.000      PANI2 zeroed
+
+IMPROPER
+
+NONBON
+
+
+

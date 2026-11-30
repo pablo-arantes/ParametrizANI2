@@ -1,0 +1,5 @@
+butanol  nominal  floor=0.2997 | abs0.1 rung=30.0 (never 0%) | rel10% rung=54.0 (never 0%) | abs0.1248 rung=24.0 (never 0%) [5s]
+butanol  shared   floor=0.2253 | abs0.1 rung=81.0 (never 0%) | rel10% rung=300.0 (never 12%) | abs0.1248 rung=54.0 (never 0%) [47s]
+ccssco   nominal  floor=1.7546 | abs0.1 rung=210.0 (never 0%) | rel10% rung=120.0 (never 0%) | abs0.1248 rung=165.0 (never 0%) [57s]
+ccssco   shared   floor=1.5006 | abs0.1 rung=360.0 (never 88%) | rel10% rung=258.0 (never 12%) | abs0.1248 rung=330.0 (never 50%) [85s]
+wrote audit/data/D4c_match_probe.json 85 s

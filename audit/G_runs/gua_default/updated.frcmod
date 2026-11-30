@@ -1,0 +1,36 @@
+Remark: ParametrizANI2 fitted torsions. The fitted GLOBAL CONSTANT is NOT exportable - AMBER sum PK(1+cos(PN*phi-PHASE)) differs from E_fit by a constant, so validate RELATIVE energies only.
+MASS
+
+BOND
+
+ANGLE
+
+DIHE
+c3-os-ca-ca   1  14.8583      357.8035          -1.000      PANI2 fit (relative E only)
+c3-os-ca-ca   1   0.9585      177.7910           2.000      PANI2 fit (relative E only)
+ca-ca-ca-ca   1  18.1375      269.9920           6.000      PANI2 fit (relative E only)
+ca-ca-ca-ha   1   0.8757       89.9971           1.000      PANI2 fit (relative E only)
+ca-ca-ca-oh   1   0.6401       89.7597          -1.000      PANI2 fit (relative E only)
+ca-ca-ca-oh   1   0.3186      268.0659          -2.000      PANI2 fit (relative E only)
+ca-ca-ca-oh   1   0.1409      225.8534           6.000      PANI2 fit (relative E only)
+ca-ca-ca-os   1   0.0000        0.0000           1.000      PANI2 zeroed
+ca-ca-oh-ho   1   0.7832      179.8166          -2.000      PANI2 fit (relative E only)
+ca-ca-oh-ho   1   2.6765      353.6790          -3.000      PANI2 fit (relative E only)
+ca-ca-oh-ho   1   0.0499      125.6510           4.000      PANI2 fit (relative E only)
+ca-os-c3-h1   1   0.0143      133.5860          -3.000      PANI2 fit (relative E only)
+ca-os-c3-h1   1   6.1572      129.1158          -4.000      PANI2 fit (relative E only)
+ca-os-c3-h1   1   0.0610      323.6527           6.000      PANI2 fit (relative E only)
+ha-ca-ca-ha   1   0.9512      269.9970           1.000      PANI2 fit (relative E only)
+ha-ca-ca-oh   1   1.6378      269.8827           1.000      PANI2 fit (relative E only)
+ha-ca-ca-os   1   0.1864      211.8482           6.000      PANI2 fit (relative E only)
+oh-ca-ca-os   1   0.0000        0.0000           1.000      PANI2 zeroed
+
+IMPROPER
+ca-ca-ca-os         1.1          180.0         2.0          Using the default value
+ca-ca-ca-ha         1.1          180.0         2.0          Using general improper torsional angle  X- X-ca-ha, penalty score=  6.0)
+ca-ca-ca-oh         1.1          180.0         2.0          Using the default value
+
+NONBON
+
+
+

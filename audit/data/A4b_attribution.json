@@ -1,0 +1,188 @@
+{
+ "butanol_raw": {
+  "molecule": "butanol",
+  "variant": "raw",
+  "train_n": null,
+  "lambda": 0.0,
+  "n_exported_terms": 26,
+  "sum_abs_pk": 7123.855437356905,
+  "max_abs_pk": 1632.9585992746433,
+  "cancellation_ratio": 1042.7284684003791,
+  "analytic_fit_minus_amber": {
+   "mean": -163374.0900381463,
+   "sd": 6.900448711267281e-11,
+   "max_abs_dev_from_mean": 2.3283064365386963e-10
+  },
+  "rounding_only_amber_minus_rounded": {
+   "mean": 0.0010487978512590719,
+   "sd": 0.000705936490578207,
+   "max_abs_dev_from_mean": 0.0012680175453662439
+  },
+  "prmtop_minus_rounded_text": {
+   "mean": -1.1932526275712814e-07,
+   "sd": 2.3605460855162e-05,
+   "max_abs_dev_from_mean": 5.359994930939946e-05
+  },
+  "prmtop_minus_analytic_series": {
+   "mean": -0.0010489171765218292,
+   "sd": 0.0007008091226560431,
+   "max_abs_dev_from_mean": 0.0012652625008197698
+  },
+  "frcmod_pk_decimals_as_written": [
+   3,
+   4
+  ],
+  "rmse_vs_ani2x_analytic_fullgrid": 0.21583950939491478,
+  "rmse_vs_ani2x_rebuilt_prmtop_fullgrid": 0.2380906722856188,
+  "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butanol_raw_attr/butanol_raw_attr_fit.frcmod"
+ },
+ "butanol_ridge": {
+  "molecule": "butanol",
+  "variant": "ridge",
+  "train_n": null,
+  "lambda": 0.0001,
+  "n_exported_terms": 26,
+  "sum_abs_pk": 32.86272818097957,
+  "max_abs_pk": 4.138270223514888,
+  "cancellation_ratio": 4.9438461162111755,
+  "analytic_fit_minus_amber": {
+   "mean": -146659.56747861727,
+   "sd": 6.201185982376336e-11,
+   "max_abs_dev_from_mean": 2.0372681319713593e-10
+  },
+  "rounding_only_amber_minus_rounded": {
+   "mean": -0.0006255698997374745,
+   "sd": 0.0002751260781355355,
+   "max_abs_dev_from_mean": 0.0007029041857275794
+  },
+  "prmtop_minus_rounded_text": {
+   "mean": -4.4125194979353445e-08,
+   "sd": 5.783511758241741e-06,
+   "max_abs_dev_from_mean": 1.3337985301934788e-05
+  },
+  "prmtop_minus_analytic_series": {
+   "mean": 0.0006255257745424952,
+   "sd": 0.0002752933690576249,
+   "max_abs_dev_from_mean": 0.0007098659626665831
+  },
+  "frcmod_pk_decimals_as_written": [
+   2,
+   3,
+   4
+  ],
+  "rmse_vs_ani2x_analytic_fullgrid": 0.2677413454061557,
+  "rmse_vs_ani2x_rebuilt_prmtop_fullgrid": 0.2728155113204709,
+  "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butanol_ridge_attr/butanol_ridge_attr_fit.frcmod"
+ },
+ "butanol_raw_n120": {
+  "molecule": "butanol",
+  "variant": "raw",
+  "train_n": 120,
+  "lambda": 0.0,
+  "n_exported_terms": 12,
+  "sum_abs_pk": 56.09115469801651,
+  "max_abs_pk": 12.023294890687012,
+  "cancellation_ratio": 9.056537067691393,
+  "analytic_fit_minus_amber": {
+   "mean": -146717.771451029,
+   "sd": 4.7153594630129085e-11,
+   "max_abs_dev_from_mean": 1.4551915228366852e-10
+  },
+  "rounding_only_amber_minus_rounded": {
+   "mean": -0.0005629985912043938,
+   "sd": 0.00019796254186958294,
+   "max_abs_dev_from_mean": 0.000552460777283375
+  },
+  "prmtop_minus_rounded_text": {
+   "mean": -1.3430784970600328e-06,
+   "sd": 2.042542017686696e-05,
+   "max_abs_dev_from_mean": 5.4429895458982555e-05
+  },
+  "prmtop_minus_analytic_series": {
+   "mean": 0.0005616555127073338,
+   "sd": 0.00020140490456161178,
+   "max_abs_dev_from_mean": 0.0005819299518588691
+  },
+  "frcmod_pk_decimals_as_written": [
+   3,
+   4
+  ],
+  "rmse_vs_ani2x_analytic_fullgrid": null,
+  "rmse_vs_ani2x_rebuilt_prmtop_fullgrid": 0.33766940464282325,
+  "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butanol_raw_n120_attr/butanol_raw_n120_attr_fit.frcmod"
+ },
+ "butane_raw": {
+  "molecule": "butane",
+  "variant": "raw",
+  "train_n": null,
+  "lambda": 0.0,
+  "n_exported_terms": 9,
+  "sum_abs_pk": 3114.8610607085616,
+  "max_abs_pk": 1103.6638461069765,
+  "cancellation_ratio": 990.9813820712166,
+  "analytic_fit_minus_amber": {
+   "mean": -126335.0824214917,
+   "sd": 1.7489225504027317e-11,
+   "max_abs_dev_from_mean": 2.9103830456733704e-11
+  },
+  "rounding_only_amber_minus_rounded": {
+   "mean": -0.0009186218348986586,
+   "sd": 0.000905094871169074,
+   "max_abs_dev_from_mean": 0.001316363132900733
+  },
+  "prmtop_minus_rounded_text": {
+   "mean": 3.9834261163681123e-07,
+   "sd": 1.1465944751354101e-05,
+   "max_abs_dev_from_mean": 2.1827561492197372e-05
+  },
+  "prmtop_minus_analytic_series": {
+   "mean": 0.0009190201775102954,
+   "sd": 0.0008999525660010741,
+   "max_abs_dev_from_mean": 0.001319856696378944
+  },
+  "frcmod_pk_decimals_as_written": [
+   3,
+   4
+  ],
+  "rmse_vs_ani2x_analytic_fullgrid": 0.009152645295246608,
+  "rmse_vs_ani2x_rebuilt_prmtop_fullgrid": 0.05005405230997087,
+  "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butane_raw_attr/butane_raw_attr_fit.frcmod"
+ },
+ "ccssco_raw": {
+  "molecule": "ccssco",
+  "variant": "raw",
+  "train_n": null,
+  "lambda": 0.0,
+  "n_exported_terms": 20,
+  "sum_abs_pk": 291.73587707407546,
+  "max_abs_pk": 75.46332362408998,
+  "cancellation_ratio": 18.24287962813472,
+  "analytic_fit_minus_amber": {
+   "mean": -622053.1801926002,
+   "sd": 2.2382865844166492e-10,
+   "max_abs_dev_from_mean": 8.149072527885437e-10
+  },
+  "rounding_only_amber_minus_rounded": {
+   "mean": -0.0002403349073964284,
+   "sd": 0.00010470726053488095,
+   "max_abs_dev_from_mean": 0.0003166616910383175
+  },
+  "prmtop_minus_rounded_text": {
+   "mean": -1.0362182276996503e-08,
+   "sd": 1.937077580420299e-05,
+   "max_abs_dev_from_mean": 3.980883147741889e-05
+  },
+  "prmtop_minus_analytic_series": {
+   "mean": 0.0002403245452141514,
+   "sd": 0.00010583774318617151,
+   "max_abs_dev_from_mean": 0.0003101577370015898
+  },
+  "frcmod_pk_decimals_as_written": [
+   3,
+   4
+  ],
+  "rmse_vs_ani2x_analytic_fullgrid": 1.5006400613819029,
+  "rmse_vs_ani2x_rebuilt_prmtop_fullgrid": 1.5006451951829447,
+  "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/ccssco_raw_attr/ccssco_raw_attr_fit.frcmod"
+ }
+}

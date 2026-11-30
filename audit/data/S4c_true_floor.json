@@ -1,0 +1,77 @@
+{
+  "butane": {
+    "greedy_rs0 (published)": {
+      "rmse": 0.00915264529460745,
+      "n_params": 19,
+      "cond": 916926.608195523
+    },
+    "full_basis": {
+      "rmse": 0.0041950298910432135,
+      "n_params": 31,
+      "cond": 4339051.979942906
+    },
+    "quoted": 0.0092,
+    "d": 1,
+    "greedy_minus_full": 0.004957615403564237
+  },
+  "butanol": {
+    "greedy_rs0 (published)": {
+      "rmse": 0.2158395093951357,
+      "n_params": 53,
+      "cond": 52906.37163842872
+    },
+    "full_basis": {
+      "rmse": 0.20848411962364335,
+      "n_params": 71,
+      "cond": 60100.83852265595
+    },
+    "quoted": 0.2158,
+    "d": 2,
+    "greedy_minus_full": 0.007355389771492332
+  },
+  "ccssco": {
+    "greedy_rs0 (published)": {
+      "rmse": 1.500640061381903,
+      "n_params": 41,
+      "cond": 175.9482813279488
+    },
+    "full_basis": {
+      "rmse": 1.4985531817592486,
+      "n_params": 51,
+      "cond": 192.34749095705513
+    },
+    "quoted": 1.5006,
+    "d": 3,
+    "greedy_minus_full": 0.002086879622654525
+  },
+  "acetanilide": {
+    "greedy_rs0 (published)": {
+      "rmse": 0.780622753477404,
+      "n_params": 33,
+      "cond": 455.6648057992408
+    },
+    "full_basis": {
+      "rmse": 0.6590750123917541,
+      "n_params": 61,
+      "cond": 19439.589309225645
+    },
+    "quoted": 0.7806,
+    "d": 2,
+    "greedy_minus_full": 0.12154774108564981
+  },
+  "glycol": {
+    "greedy_rs0 (published)": {
+      "rmse": 0.6544713206854649,
+      "n_params": 23,
+      "cond": 64781.65321354119
+    },
+    "full_basis": {
+      "rmse": 0.5991252758152918,
+      "n_params": 51,
+      "cond": 117911.85751129228
+    },
+    "quoted": 0.6545,
+    "d": 3,
+    "greedy_minus_full": 0.05534604487017303
+  }
+}

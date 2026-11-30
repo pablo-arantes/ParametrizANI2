@@ -1,0 +1,35 @@
+### 1. guaiacol, shipped defaults  Mon Nov 30 10:36:10 -03 2026
+exit=0  Mon Nov 30 10:48:47 -03 2026
+### 2. guaiacol, drain the 15 deg grid (576 nodes) by resume  Mon Nov 30 10:48:47 -03 2026
+exit=0  Mon Nov 30 11:00:52 -03 2026
+### 3. 2-fluoroethanol, shipped defaults  Mon Nov 30 11:00:52 -03 2026
+exit=1  Mon Nov 30 11:02:46 -03 2026
+cp: audit/G_runs/fe_full: No space left on device
+cp: audit/G_runs/fe_default: unable to copy extended attributes to audit/G_runs/fe_full: No space left on device
+cp: audit/G_runs/fe_full/prep: No such file or directory
+cp: audit/G_runs/fe_default/prep: unable to copy extended attributes to audit/G_runs/fe_full/prep: No such file or directory
+cp: audit/G_runs/fe_full/prep/sqm.out: No such file or directory
+cp: audit/G_runs/fe_full/prep/input_from_smiles.sdf: No such file or directory
+cp: audit/G_runs/fe_full/prep/amber: No such file or directory
+cp: audit/G_runs/fe_default/prep/amber: unable to copy extended attributes to audit/G_runs/fe_full/prep/amber: No such file or directory
+cp: audit/G_runs/fe_full/prep/amber/leap.log: No such file or directory
+cp: audit/G_runs/fe_full/prep/amber/SYS.prmtop: No such file or directory
+cp: audit/G_runs/fe_full/prep/amber/tleap_stage2.in: No such file or directory
+cp: audit/G_runs/fe_full/prep/amber/SYS.pdb: No such file or directory
+cp: audit/G_runs/fe_full/prep/amber/tleap_stage1.in: No such file or directory
+cp: audit/G_runs/fe_full/prep/amber/SYS.inpcrd: No such file or directory
+cp: audit/G_runs/fe_full/prep/amber/SYS.lib: No such file or directory
+cp: audit/G_runs/fe_full/prep/sqm.in: No such file or directory
+cp: audit/G_runs/fe_full/prep/ligand.mol2: No such file or directory
+cp: audit/G_runs/fe_full/prep/ligand.frcmod: No such file or directory
+cp: audit/G_runs/fe_full/prep/sqm.pdb: No such file or directory
+cp: audit/G_runs/fe_full/settings.json: No such file or directory
+cp: audit/G_runs/fe_full/store: No such file or directory
+cp: audit/G_runs/fe_default/store: unable to copy extended attributes to audit/G_runs/fe_full/store: No such file or directory
+cp: audit/G_runs/fe_full/store/points.jsonl: No such file or directory
+cp: audit/G_runs/fe_full/store/geoms.bin: No such file or directory
+cp: audit/G_runs/fe_full/store/meta.json: No such file or directory
+### 4. 2-fluoroethanol, drain the 15 deg grid  Mon Nov 30 11:02:46 -03 2026
+audit/G_run_pipeline.sh:32: no space left on device: audit/G_runs/fe_full.log
+exit=1  Mon Nov 30 11:02:46 -03 2026
+### done Mon Nov 30 11:02:46 -03 2026

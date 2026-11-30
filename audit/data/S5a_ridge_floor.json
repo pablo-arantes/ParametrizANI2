@@ -1,0 +1,82 @@
+{
+  "butane": {
+    "d": 1,
+    "floor_ridge_OFF (published)": {
+      "rmse": 0.00915264529460745,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 990.9813820712166,
+      "n_params": 19
+    },
+    "full_grid_ridge_ON (shipped)": {
+      "rmse": 0.016989521207409358,
+      "ridge_used": 1e-07,
+      "cancellation_ratio": 9.394982999911623,
+      "n_params": 19
+    },
+    "ridge_cost": 0.007836875912801907
+  },
+  "butanol": {
+    "d": 2,
+    "floor_ridge_OFF (published)": {
+      "rmse": 0.2158395093951357,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 1042.7284684003791,
+      "n_params": 53
+    },
+    "full_grid_ridge_ON (shipped)": {
+      "rmse": 0.2677413454061554,
+      "ridge_used": 0.0001,
+      "cancellation_ratio": 4.9438461162111755,
+      "n_params": 53
+    },
+    "ridge_cost": 0.05190183601101972
+  },
+  "ccssco": {
+    "d": 3,
+    "floor_ridge_OFF (published)": {
+      "rmse": 1.500640061381903,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 18.24287962813472,
+      "n_params": 41
+    },
+    "full_grid_ridge_ON (shipped)": {
+      "rmse": 1.6885740163001008,
+      "ridge_used": 0.001,
+      "cancellation_ratio": 3.2288032616679776,
+      "n_params": 41
+    },
+    "ridge_cost": 0.18793395491819775
+  },
+  "acetanilide": {
+    "d": 2,
+    "floor_ridge_OFF (published)": {
+      "rmse": 0.780622753477404,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 11.684911429947405,
+      "n_params": 33
+    },
+    "full_grid_ridge_ON (shipped)": {
+      "rmse": 0.7875109364852642,
+      "ridge_used": 1e-05,
+      "cancellation_ratio": 9.62577269915916,
+      "n_params": 33
+    },
+    "ridge_cost": 0.006888183007860205
+  },
+  "glycol": {
+    "d": 3,
+    "floor_ridge_OFF (published)": {
+      "rmse": 0.6544713206854649,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 1067.9851558270448,
+      "n_params": 23
+    },
+    "full_grid_ridge_ON (shipped)": {
+      "rmse": 0.6915585809658341,
+      "ridge_used": 1e-06,
+      "cancellation_ratio": 2.6508790029845137,
+      "n_params": 23
+    },
+    "ridge_cost": 0.03708726028036924
+  }
+}

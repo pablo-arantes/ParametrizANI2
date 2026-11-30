@@ -1,0 +1,5 @@
+source leaprc.gaff2
+LIG = loadmol2 /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_default/prep/ligand.mol2
+loadamberparams /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_default/prep/ligand.frcmod
+saveoff LIG /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_default/prep/amber/SYS.lib
+quit

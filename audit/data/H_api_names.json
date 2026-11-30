@@ -1,0 +1,122 @@
+{
+ "topology.prepare_molecule": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(source: 'str', work_dir: 'str', *, force_field: 'str' = 'gaff2', charge_method: 'str' = 'bcc', net_charge: 'Optional[int]' = None, charges_file: 'Optional[str]' = None, residue_name: 'str' = 'MOL', all_parameters: 'bool' = False, build_topology: 'bool' = True, prefix: 'str' = 'SYS', random_seed: 'int' = 61453) -> 'MoleculePrep'"
+ },
+ "topology.resolve_dihedral_specs": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(topology: 'Mol2Topology', specs: 'Sequence[DihedralSpec]') -> 'List[DihedralSpec]'"
+ },
+ "topology.build_torsion_inventory": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(topology: 'Mol2Topology | str', dihedrals: 'Sequence[DihedralSpec]' = (), *, idivf: 'int' = 1) -> 'TorsionInventory'"
+ },
+ "topology.update_frcmod": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(baseline_frcmod: 'str', parameter_sets: 'Mapping[str, ParameterSet]', output_file: 'str', *, inventory: 'Optional[TorsionInventory]' = None, mol2_file: 'Optional[str]' = None, dihedrals: 'Sequence[DihedralSpec]' = (), zero_scope: 'str' = 'central_bond', zero_wildcards: 'bool' = True, pk_decimals: 'int' = 4, phase_decimals: 'int' = 4, title: 'Optional[str]' = 'Remark: ParametrizANI2 fitted torsions. The fitted GLOBAL CONSTANT is NOT exportable - AMBER sum PK(1+cos(PN*phi-PHASE)) differs from E_fit by a constant, so validate RELATIVE energies only.') -> 'FrcmodUpdate'"
+ },
+ "topology.generate_all": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(mol2_file: 'str', frcmod_file: 'str', out_dir: 'str', *, formats: 'Sequence[str]' = ('amber', 'gromacs', 'openmm'), prefix: 'str' = 'SYS', force_field: 'str' = 'gaff2', **amber_kwargs: 'Any') -> 'Dict[str, Dict[str, str]]'"
+ },
+ "types.DihedralSpec": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(indices: 'Tuple[int, int, int, int]', atom_types: 'Optional[Tuple[str, str, str, str]]' = None, in_ring: 'bool' = False, name: 'str' = '') -> None"
+ },
+ "types.FitSettings": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(basis: 'str' = 'gaff', periodicities: 'Tuple[int, ...]' = (1, 2, 3, 4, 6), phase_mode: 'str' = 'asymmetric', design_mode: 'str' = 'shared', angle_source: 'str' = 'mm', weight_mode: 'str' = 'uniform', kT: 'float' = 0.593, energy_cap: 'Optional[float]' = None, global_constant: 'bool' = True, model_selection: 'str' = 'kfold', n_folds: 'int' = 5, random_state: 'int' = 0, dedup_tol_deg: 'float' = 1e-06, rcond: 'float' = 1e-10, cond_warn: 'float' = 1000.0, ridge: 'float' = 0.0, ridge_auto: 'bool' = True, ridge_ladder: 'Tuple[float, ...]' = (1e-08, 1e-07, 1e-06, 1e-05, 0.0001, 0.001, 0.01, 0.1, 1.0), cancellation_warn: 'float' = 10.0, cancellation_severe: 'float' = 100.0, on_rank_deficient: 'str' = 'warn', term_search: 'str' = 'greedy', cv_tol: 'float' = 0.0001, term_priority: 'Optional[Tuple[int, ...]]' = None, holdout_frac: 'float' = 0.2, dedup_mode: 'str' = 'first', verify_instance_keying: 'str' = 'raise', instance_keying_tol_deg: 'float' = 1.0, export_pk_tol: 'float' = 1e-10, idivf: 'int' = 1, v1_max_terms: 'int' = 6) -> None"
+ },
+ "driver.ActiveLoop": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(d: 'int', fitter: 'Optional[Fitter]' = None, computer: 'Optional[PointComputer]' = None, computer_factory: 'Optional[Callable[[], PointComputer]]' = None, sampler: 'Optional[Sampler]' = None, store: 'Optional[PointStore]' = None, settings: 'Optional[ActiveLoopSettings]' = None, convergence: 'Optional[ConvergenceSettings]' = None) -> 'None'"
+ },
+ "driver.ActiveLoopSettings": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(batch_size: 'int' = 4, n_workers: 'int' = 1, mp_context: 'str' = 'spawn', n_min_factor: 'float' = 2.0, n_min: 'Optional[int]' = None, max_points: 'Optional[int]' = None, max_attempts: 'Optional[int]' = None, max_consecutive_failures: 'int' = 20, refit_every: 'int' = 1, use_warm_start_hint: 'bool' = False, nmax: 'int' = 5, log_every: 'int' = 1, rebuild_convergence_on_resume: 'bool' = True, resume_refit_max: 'int' = 400, heldout: 'Optional[HeldOutSettings]' = None, point_budget_factor: 'Optional[float]' = None, point_budget: 'Optional[int]' = None) -> None"
+ },
+ "driver.make_fitter": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(d: 'int', quartet_keys: 'Optional[Sequence[str]]' = None, settings: 'Optional[FitSettings]' = None, prefer: 'str' = 'auto', instances: 'Optional[Sequence[Any]]' = None, specs: 'Optional[Sequence[Any]]' = None) -> 'Fitter'"
+ },
+ "sampling.Sampler": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(d: 'int', settings: 'Optional[SamplingSettings]' = None) -> 'None'"
+ },
+ "sampling.SamplingSettings": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(mode: 'str' = 'sobol', grid_step_deg: 'float' = 15.0, seed: 'int' = 0, batch_size: 'int' = 4, dedup_tol_deg: 'float' = 1e-06, sobol_scramble: 'bool' = True, sobol_chunk: 'int' = 64, perm_max_nodes: 'int' = 5000000, basis_periodicities: 'Tuple[int, ...]' = (1, 2, 3, 4, 6), on_alias: 'str' = 'warn') -> None"
+ },
+ "store.PointStore.open_or_create": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(root: 'str', meta: 'Optional[Dict[str, Any]]' = None, natoms: 'Optional[int]' = None, check_compatible: 'bool' = True) -> \"'PointStore'\""
+ },
+ "fitting.build_fit_data": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(points: 'Sequence[SamplePoint]', specs: 'Sequence[DihedralSpec]', instances: 'Optional[Sequence[TorsionInstance]]' = None, settings: 'Optional[FitSettings]' = None) -> 'FitData'"
+ },
+ "fitting.fit": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(data: 'FitData', settings: 'Optional[FitSettings]' = None, *, specs: 'Optional[Sequence[DihedralSpec]]' = None) -> 'FitResult'"
+ },
+ "plots.parameter_series": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(parameter_sets: 'Mapping[str, Any]', *, reference_sets: 'Optional[Mapping[str, Any]]' = None, reference_label: 'str' = 'default GAFF2', title: 'str' = '', pk_tol: 'float' = 1e-10, figsize: 'Optional[Tuple[float, float]]' = None, save: 'Optional[str]' = None)"
+ },
+ "plots.save_figure": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(fig, path: 'str', *, dpi: 'int' = 300, **kwargs) -> 'str'"
+ },
+ "fitting.to_frcmod": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(result: 'FitResult', *, title: 'Optional[str]' = None, idivf: 'Optional[int]' = None, instance_counts: 'Optional[Mapping[str, int]]' = None) -> 'str'"
+ },
+ "plots.surface_panels": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(angles: 'Sequence[Sequence[float]]', surfaces: 'Mapping[str, Sequence[float]]', *, residual_of: 'Optional[Tuple[str, str]]' = ('fit', 'reference'), labels: 'Optional[Sequence[str]]' = None, dims: 'Tuple[int, int]' = (0, 1), mask: 'Optional[Sequence[bool]]' = None, title: 'str' = '', interpolation: 'str' = 'nearest', shared_scale: 'bool' = True, sampled: 'Optional[Sequence[Sequence[float]]]' = None, figsize: 'Optional[Tuple[float, float]]' = None, save: 'Optional[str]' = None)"
+ },
+ "sampling.alias_report": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(step_deg: 'float', periodicities: 'Sequence[int]') -> 'AliasReport'"
+ },
+ "sampling.coarsest_alias_free_step": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(periodicities: 'Sequence[int]') -> 'float'"
+ },
+ "topology.TorsionInventory": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(instances: 'List[TorsionInstance]' = <factory>, by_quartet: 'Dict[str, List[int]]' = <factory>, quartet_atom_types: 'Dict[str, Tuple[str, str, str, str]]' = <factory>, driven: 'List[DihedralSpec]' = <factory>, driven_central_bond_quartets: 'Dict[Tuple[int, int], List[str]]' = <factory>, type_bond_quartets: 'Dict[str, List[str]]' = <factory>, idivf: 'int' = 1, topology: 'Optional[Mol2Topology]' = None) -> None"
+ },
+ "topology.FrcmodUpdate": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(path: 'str', baseline: 'str', fitted_quartets: 'List[str]' = <factory>, zeroed_quartets: 'List[str]' = <factory>, added_zero_quartets: 'List[str]' = <factory>, zeroed_wildcards: 'List[str]' = <factory>, central_bonds: 'List[str]' = <factory>, removed_lines: 'List[str]' = <factory>, inserted_lines: 'List[str]' = <factory>, warnings: 'List[str]' = <factory>) -> None"
+ },
+ "types.wrap_deg": {
+  "exists": true,
+  "missing_kw": [],
+  "sig": "(x)"
+ }
+}

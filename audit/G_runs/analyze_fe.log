@@ -1,0 +1,238 @@
+final fit: ill-conditioned design matrix: condition number 1.879e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.879e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.613e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.613e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.874e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.874e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.148e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.148e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.926e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.926e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.211e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.211e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.202e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.202e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.028e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.028e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.110e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.110e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.953e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.953e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.763e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.763e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.061e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.061e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.932e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.932e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.353e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.353e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.018e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.018e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.118e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.118e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.518e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.518e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.757e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.757e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.987e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.987e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.205e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.205e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.879e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.879e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.833e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.833e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.978e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.978e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.870e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.870e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.018e+05 (column-scaled) exceeds cond_warn=1.0e+03
+final fit: ill-conditioned design matrix: condition number 1.613e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.613e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.014e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.014e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.148e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.148e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 2.028e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 2.028e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+final fit: ill-conditioned design matrix: condition number 1.932e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.932e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+{
+  "label": "fluoroethanol_full576",
+  "run_dir": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_full",
+  "smiles": "OCCF",
+  "dihedrals": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      0,
+      1,
+      2
+    ]
+  ],
+  "quartet_keys": [
+    "f-c3-c3-oh",
+    "c3-c3-oh-ho"
+  ],
+  "n_instances": 12,
+  "n_stored": 576,
+  "n_ok": 576,
+  "grid_step_deg": 15.0,
+  "geom_mm_present": true,
+  "gaff2_default": {
+    "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/amber/SYS.prmtop",
+    "rmse_vs_ref_relative": 0.9314863284842826,
+    "mean_e_default_minus_e_mm": 1.9548765656118503,
+    "span_e_ref_relative": 9.760058301617391,
+    "span_e_def_relative": 7.512682253788618,
+    "zeroed_mm_rmse_vs_ref_relative": 1.4968748088687402
+  },
+  "branch_gap": {
+    "n_points_with_gap": 576,
+    "n_points": 576,
+    "max": 0.00023714322014711797,
+    "median": 3.2014213502407074e-10,
+    "n_above_0.5": 0,
+    "n_above_1.0": 0,
+    "worst_points": [
+      {
+        "branch_gap": 0.00023714322014711797,
+        "target": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "branch_gap": 9.385767043568194e-05,
+        "target": [
+          -60.0,
+          75.0
+        ]
+      },
+      {
+        "branch_gap": 3.68745531886816e-08,
+        "target": [
+          -180.0,
+          -75.0
+        ]
+      },
+      {
+        "branch_gap": 3.1868694350123405e-08,
+        "target": [
+          165.0,
+          -60.0
+        ]
+      },
+      {
+        "branch_gap": 2.380693331360817e-08,
+        "target": [
+          -180.0,
+          -180.0
+        ]
+      },
+      {
+        "branch_gap": 1.8801074475049973e-08,
+        "target": [
+          15.0,
+          -15.0
+        ]
+      },
+      {
+        "branch_gap": 1.0564690455794334e-08,
+        "target": [
+          165.0,
+          -30.0
+        ]
+      },
+      {
+        "branch_gap": 9.255018085241318e-09,
+        "target": [
+          -75.0,
+          -120.0
+        ]
+      }
+    ]
+  },
+  "ref_angle_error_deg": {
+    "max": 1.1658812582027167e-08,
+    "median": 6.668585683655692e-10,
+    "n": 576
+  },
+  "mirror": {
+    "n_pairs": 286,
+    "rms_kcal": 5.450390753656619e-05,
+    "max_abs_kcal": 0.0008322870125994086,
+    "worst": [
+      {
+        "i": 180,
+        "j": 533,
+        "target_i": [
+          165.0,
+          -60.0
+        ],
+        "target_j": [
+          -165.0,
+          60.0
+        ],
+        "d_kcal": -0.0008322870125994086,
+        "branch_gap_i": 3.1868694350123405e-08,
+        "branch_gap_j": 6.693881005048752e-10
+      },
+      {
+        "i": 156,
+        "j": 519,
+        "target_i": [
+          -15.0,
+          15.0
+        ],
+        "target_j": [
+          15.0,
+          -15.0
+        ],
+        "d_kcal": 0.0003819455741904676,
+        "branch_gap_i": 4.3655745685100555e-10,
+        "branch_gap_j": 1.8801074475049973e-08
+      },
+      {
+        "i": 268,
+        "j": 351,
+        "target_i": [
+          -60.0,
+ 
+full grid shared : 0.3029067876439158 train 0.30290678764454504
+full grid nominal: 0.38723637226262797 train 0.3872363722633314
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/G_analysis_fluoroethanol.json

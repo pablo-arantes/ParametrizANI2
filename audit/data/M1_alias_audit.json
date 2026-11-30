@@ -1,0 +1,1111 @@
+{
+ "frcmods_tracked": [
+  "benchmarks/ground_truth/topology/acetanilide.frcmod",
+  "benchmarks/ground_truth/topology/acetanilide24.frcmod",
+  "benchmarks/ground_truth/topology/acetanilide24s8.frcmod",
+  "benchmarks/ground_truth/topology/butane.frcmod",
+  "benchmarks/ground_truth/topology/butanol.frcmod",
+  "benchmarks/ground_truth/topology/ccssco.frcmod",
+  "benchmarks/ground_truth/topology/glycol.frcmod",
+  "benchmarks/ground_truth/work/butane/butane.frcmod",
+  "benchmarks/ground_truth/work/butanol/butanol.frcmod",
+  "benchmarks/ground_truth/work/ccssco/ccssco.frcmod",
+  "benchmarks/md_populations/exported/acetanilide24_fitted.frcmod",
+  "benchmarks/md_populations/exported/acetanilide24_fitted_ridge.frcmod",
+  "benchmarks/md_populations/exported/acetanilide24s8_fitted.frcmod",
+  "benchmarks/md_populations/exported/acetanilide24s8_fitted_ridge.frcmod",
+  "benchmarks/md_populations/exported/acetanilide_fitted.frcmod",
+  "benchmarks/md_populations/exported/acetanilide_fitted_ridge.frcmod",
+  "benchmarks/md_populations/exported/butane_fitted.frcmod",
+  "benchmarks/md_populations/exported/butane_fitted_nominal.frcmod",
+  "benchmarks/md_populations/exported/butanol_fitted.frcmod",
+  "benchmarks/md_populations/exported/butanol_fitted_nominal.frcmod",
+  "benchmarks/md_populations/exported/butanol_fitted_ridge.frcmod",
+  "benchmarks/md_populations/exported/ccssco_fitted.frcmod",
+  "benchmarks/md_populations/exported/ccssco_fitted_nominal.frcmod",
+  "benchmarks/md_populations/exported/ccssco_fitted_ridge.frcmod",
+  "benchmarks/md_populations/exported/glycol_fitted.frcmod",
+  "benchmarks/md_populations/exported/glycol_fitted_ridge.frcmod",
+  "benchmarks/v1_baseline/ligand_new.frcmod"
+ ],
+ "n_frcmods_tracked": 27,
+ "frcmods_on_disk_untracked": [
+  "work/ground_truth/ccssco/ccssco.frcmod"
+ ],
+ "exported_dir_count": 16,
+ "grid_steps_from_meta_json": {
+  "butane": {
+   "step_deg": 10.0,
+   "d": 1,
+   "n_grid_points": 36,
+   "npz": "benchmarks/ground_truth/butane_grid.npz",
+   "smiles": "CCCC",
+   "max_achieved_offset_deg": 0.4676350244545233,
+   "rms_achieved_offset_deg": 0.24542157383568544,
+   "n_ok": 36
+  },
+  "ccssco": {
+   "step_deg": 20.0,
+   "d": 3,
+   "n_grid_points": 5832,
+   "npz": "benchmarks/ground_truth/ccssco_grid.npz",
+   "smiles": "CCSSCO",
+   "max_achieved_offset_deg": 8.518886450261334,
+   "rms_achieved_offset_deg": 1.1190565884630415,
+   "n_ok": 5832
+  },
+  "butanol": {
+   "step_deg": 15.0,
+   "d": 2,
+   "n_grid_points": 576,
+   "npz": "benchmarks/ground_truth/butanol_grid.npz",
+   "smiles": "CCCCO",
+   "max_achieved_offset_deg": 1.8766617653413107,
+   "rms_achieved_offset_deg": 0.5534531226015179,
+   "n_ok": 576
+  },
+  "glycol": {
+   "step_deg": 30.0,
+   "d": 3,
+   "n_grid_points": 1728,
+   "npz": "benchmarks/ground_truth/unseen/glycol_grid.npz",
+   "smiles": "OCCO",
+   "max_achieved_offset_deg": 2.8858363125359574,
+   "rms_achieved_offset_deg": 0.5118864557083447,
+   "n_ok": 1728
+  },
+  "acetanilide": {
+   "step_deg": 30.0,
+   "d": 2,
+   "n_grid_points": 144,
+   "npz": "benchmarks/ground_truth/unseen/acetanilide_grid.npz",
+   "smiles": "CC(=O)Nc1ccccc1",
+   "max_achieved_offset_deg": 2.182096257778568,
+   "rms_achieved_offset_deg": 0.7021055796434472,
+   "n_ok": 144
+  },
+  "acetanilide24s8": {
+   "step_deg": 24.0,
+   "d": 2,
+   "n_grid_points": 225,
+   "npz": "benchmarks/ground_truth/unseen/acetanilide24s8_grid.npz",
+   "smiles": "CC(=O)Nc1ccccc1",
+   "max_achieved_offset_deg": 2.1900539544018898,
+   "rms_achieved_offset_deg": 0.7047254401627195,
+   "n_ok": 225
+  },
+  "acetanilide24": {
+   "step_deg": 24.0,
+   "d": 2,
+   "n_grid_points": 225,
+   "npz": "benchmarks/ground_truth/unseen/acetanilide24_grid.npz",
+   "smiles": "CC(=O)Nc1ccccc1",
+   "max_achieved_offset_deg": 2.1927199144602127,
+   "rms_achieved_offset_deg": 0.7052202896023123,
+   "n_ok": 225
+  }
+ },
+ "alias_rule": {
+  "10": [
+   18
+  ],
+  "15": [
+   12,
+   24
+  ],
+  "20": [
+   9,
+   18
+  ],
+  "24": [
+   15
+  ],
+  "30": [
+   6,
+   12,
+   18,
+   24
+  ],
+  "12": [
+   15
+  ],
+  "18": [
+   10,
+   20
+  ],
+  "36": [
+   5,
+   10,
+   15,
+   20
+  ],
+  "45": [
+   4,
+   8,
+   12,
+   16,
+   20,
+   24
+  ],
+  "5": []
+ },
+ "per_frcmod": {
+  "benchmarks/ground_truth/topology/acetanilide.frcmod": {
+   "molecule": "acetanilide",
+   "n_dihe_terms": 5,
+   "step_deg": 30.0,
+   "aliased_n": [
+    6,
+    12,
+    18,
+    24
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 9.95,
+   "max_abs_pk_all": 2.5,
+   "periodicities_present": [
+    1,
+    2
+   ]
+  },
+  "benchmarks/ground_truth/topology/acetanilide24.frcmod": {
+   "molecule": "acetanilide24",
+   "n_dihe_terms": 5,
+   "step_deg": 24.0,
+   "aliased_n": [
+    15
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 9.95,
+   "max_abs_pk_all": 2.5,
+   "periodicities_present": [
+    1,
+    2
+   ]
+  },
+  "benchmarks/ground_truth/topology/acetanilide24s8.frcmod": {
+   "molecule": "acetanilide24s8",
+   "n_dihe_terms": 5,
+   "step_deg": 24.0,
+   "aliased_n": [
+    15
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 9.95,
+   "max_abs_pk_all": 2.5,
+   "periodicities_present": [
+    1,
+    2
+   ]
+  },
+  "benchmarks/ground_truth/topology/butane.frcmod": {
+   "molecule": "butane",
+   "n_dihe_terms": 0,
+   "step_deg": 10.0,
+   "aliased_n": [
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 0,
+   "max_abs_pk_all": 0.0,
+   "periodicities_present": []
+  },
+  "benchmarks/ground_truth/topology/butanol.frcmod": {
+   "molecule": "butanol",
+   "n_dihe_terms": 0,
+   "step_deg": 15.0,
+   "aliased_n": [
+    12,
+    24
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 0,
+   "max_abs_pk_all": 0.0,
+   "periodicities_present": []
+  },
+  "benchmarks/ground_truth/topology/ccssco.frcmod": {
+   "molecule": "ccssco",
+   "n_dihe_terms": 0,
+   "step_deg": 20.0,
+   "aliased_n": [
+    9,
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 0,
+   "max_abs_pk_all": 0.0,
+   "periodicities_present": []
+  },
+  "benchmarks/ground_truth/topology/glycol.frcmod": {
+   "molecule": "glycol",
+   "n_dihe_terms": 0,
+   "step_deg": 30.0,
+   "aliased_n": [
+    6,
+    12,
+    18,
+    24
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 0,
+   "max_abs_pk_all": 0.0,
+   "periodicities_present": []
+  },
+  "benchmarks/ground_truth/work/butane/butane.frcmod": {
+   "molecule": "butane",
+   "n_dihe_terms": 0,
+   "step_deg": 10.0,
+   "aliased_n": [
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 0,
+   "max_abs_pk_all": 0.0,
+   "periodicities_present": []
+  },
+  "benchmarks/ground_truth/work/butanol/butanol.frcmod": {
+   "molecule": "butanol",
+   "n_dihe_terms": 0,
+   "step_deg": 15.0,
+   "aliased_n": [
+    12,
+    24
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 0,
+   "max_abs_pk_all": 0.0,
+   "periodicities_present": []
+  },
+  "benchmarks/ground_truth/work/ccssco/ccssco.frcmod": {
+   "molecule": "ccssco",
+   "n_dihe_terms": 0,
+   "step_deg": 20.0,
+   "aliased_n": [
+    9,
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 0,
+   "n6_sum_abs_pk": 0,
+   "n6_max_abs_pk": 0.0,
+   "n6_terms": [],
+   "sum_abs_pk_all": 0,
+   "max_abs_pk_all": 0.0,
+   "periodicities_present": []
+  },
+  "benchmarks/md_populations/exported/acetanilide24_fitted.frcmod": {
+   "molecule": "acetanilide24",
+   "n_dihe_terms": 18,
+   "step_deg": 24.0,
+   "aliased_n": [
+    15
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 3,
+   "n6_sum_abs_pk": 1.83,
+   "n6_max_abs_pk": 1.0376,
+   "n6_terms": [
+    {
+     "quartet": "c3-c -ns-ca",
+     "pk": 1.0376,
+     "phase": 178.2012
+    },
+    {
+     "quartet": "ca-ca-ns-hn",
+     "pk": 0.0535,
+     "phase": 319.7483
+    },
+    {
+     "quartet": "hn-ns-c -o",
+     "pk": 0.7389,
+     "phase": 185.0146
+    }
+   ],
+   "sum_abs_pk_all": 422.6012,
+   "max_abs_pk_all": 143.4249,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/acetanilide24_fitted_ridge.frcmod": {
+   "molecule": "acetanilide24",
+   "n_dihe_terms": 18,
+   "step_deg": 24.0,
+   "aliased_n": [
+    15
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 3,
+   "n6_sum_abs_pk": 1.2704,
+   "n6_max_abs_pk": 0.672,
+   "n6_terms": [
+    {
+     "quartet": "c3-c -ns-ca",
+     "pk": 0.672,
+     "phase": 178.3676
+    },
+    {
+     "quartet": "ca-ca-ns-hn",
+     "pk": 0.0459,
+     "phase": 314.19
+    },
+    {
+     "quartet": "hn-ns-c -o",
+     "pk": 0.5525,
+     "phase": 188.5983
+    }
+   ],
+   "sum_abs_pk_all": 207.4979,
+   "max_abs_pk_all": 41.1119,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/acetanilide24s8_fitted.frcmod": {
+   "molecule": "acetanilide24s8",
+   "n_dihe_terms": 19,
+   "step_deg": 24.0,
+   "aliased_n": [
+    15
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 5,
+   "n6_sum_abs_pk": 13.650500000000001,
+   "n6_max_abs_pk": 4.5833,
+   "n6_terms": [
+    {
+     "quartet": "c -ns-ca-ca",
+     "pk": 0.0438,
+     "phase": 187.1523
+    },
+    {
+     "quartet": "c3-c -ns-ca",
+     "pk": 2.5975,
+     "phase": 3.7159
+    },
+    {
+     "quartet": "c3-c -ns-hn",
+     "pk": 2.9098,
+     "phase": 0.2178
+    },
+    {
+     "quartet": "ca-ns-c -o",
+     "pk": 4.5833,
+     "phase": 182.1016
+    },
+    {
+     "quartet": "hn-ns-c -o",
+     "pk": 3.5161,
+     "phase": 179.3363
+    }
+   ],
+   "sum_abs_pk_all": 398.1948,
+   "max_abs_pk_all": 139.8121,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/acetanilide24s8_fitted_ridge.frcmod": {
+   "molecule": "acetanilide24s8",
+   "n_dihe_terms": 19,
+   "step_deg": 24.0,
+   "aliased_n": [
+    15
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 5,
+   "n6_sum_abs_pk": 14.3771,
+   "n6_max_abs_pk": 4.1297,
+   "n6_terms": [
+    {
+     "quartet": "c -ns-ca-ca",
+     "pk": 0.0283,
+     "phase": 201.4571
+    },
+    {
+     "quartet": "c3-c -ns-ca",
+     "pk": 2.8006,
+     "phase": 3.6801
+    },
+    {
+     "quartet": "c3-c -ns-hn",
+     "pk": 3.5559,
+     "phase": 1.6793
+    },
+    {
+     "quartet": "ca-ns-c -o",
+     "pk": 4.1297,
+     "phase": 182.9356
+    },
+    {
+     "quartet": "hn-ns-c -o",
+     "pk": 3.8626,
+     "phase": 180.8804
+    }
+   ],
+   "sum_abs_pk_all": 87.6036,
+   "max_abs_pk_all": 15.0257,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/acetanilide_fitted.frcmod": {
+   "molecule": "acetanilide",
+   "n_dihe_terms": 16,
+   "step_deg": 30.0,
+   "aliased_n": [
+    6,
+    12,
+    18,
+    24
+   ],
+   "aliased_n_present": [
+    6
+   ],
+   "unconstrained_sine_sum_kcal": 2.4542780796878594,
+   "node_torque_kcal_per_rad": 14.725668478127158,
+   "aliased_terms": [
+    {
+     "quartet": "c3-c -ns-ca",
+     "n": 6,
+     "pk": 16.5308,
+     "phase": 182.4882,
+     "idivf": 1.0,
+     "sine_amp": 0.717662094441685,
+     "torque": 4.3059725666501105
+    },
+    {
+     "quartet": "c3-c -ns-hn",
+     "n": 6,
+     "pk": 10.4664,
+     "phase": 356.4561,
+     "idivf": 1.0,
+     "sine_amp": 0.6469626390269795,
+     "torque": 3.8817758341618767
+    },
+    {
+     "quartet": "ca-ca-ns-hn",
+     "n": 6,
+     "pk": 0.1558,
+     "phase": 179.2974,
+     "idivf": 1.0,
+     "sine_amp": 0.0019104781802682825,
+     "torque": 0.011462869081609695
+    },
+    {
+     "quartet": "ca-ns-c -o",
+     "n": 6,
+     "pk": 16.0474,
+     "phase": 1.6346,
+     "idivf": 1.0,
+     "sine_amp": 0.45775661151641434,
+     "torque": 2.7465396690984862
+    },
+    {
+     "quartet": "hn-ns-c -o",
+     "n": 6,
+     "pk": 8.912,
+     "phase": 175.9464,
+     "idivf": 1.0,
+     "sine_amp": 0.6299862565225124,
+     "torque": 3.7799175391350746
+    }
+   ],
+   "n6_n_terms": 5,
+   "n6_sum_abs_pk": 52.1124,
+   "n6_max_abs_pk": 16.5308,
+   "n6_terms": [
+    {
+     "quartet": "c3-c -ns-ca",
+     "pk": 16.5308,
+     "phase": 182.4882
+    },
+    {
+     "quartet": "c3-c -ns-hn",
+     "pk": 10.4664,
+     "phase": 356.4561
+    },
+    {
+     "quartet": "ca-ca-ns-hn",
+     "pk": 0.1558,
+     "phase": 179.2974
+    },
+    {
+     "quartet": "ca-ns-c -o",
+     "pk": 16.0474,
+     "phase": 1.6346
+    },
+    {
+     "quartet": "hn-ns-c -o",
+     "pk": 8.912,
+     "phase": 175.9464
+    }
+   ],
+   "sum_abs_pk_all": 257.2497,
+   "max_abs_pk_all": 68.1373,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/acetanilide_fitted_ridge.frcmod": {
+   "molecule": "acetanilide",
+   "n_dihe_terms": 16,
+   "step_deg": 30.0,
+   "aliased_n": [
+    6,
+    12,
+    18,
+    24
+   ],
+   "aliased_n_present": [
+    6
+   ],
+   "unconstrained_sine_sum_kcal": 2.3967144545010357,
+   "node_torque_kcal_per_rad": 14.380286727006215,
+   "aliased_terms": [
+    {
+     "quartet": "c3-c -ns-ca",
+     "n": 6,
+     "pk": 15.4745,
+     "phase": 182.5804,
+     "idivf": 1.0,
+     "sine_amp": 0.6966813811029238,
+     "torque": 4.180088286617543
+    },
+    {
+     "quartet": "c3-c -ns-hn",
+     "n": 6,
+     "pk": 10.8968,
+     "phase": 356.6699,
+     "idivf": 1.0,
+     "sine_amp": 0.6329786794074622,
+     "torque": 3.797872076444773
+    },
+    {
+     "quartet": "ca-ca-ns-hn",
+     "n": 6,
+     "pk": 0.1575,
+     "phase": 178.9923,
+     "idivf": 1.0,
+     "sine_amp": 0.0027699172457322325,
+     "torque": 0.016619503474393393
+    },
+    {
+     "quartet": "ca-ns-c -o",
+     "n": 6,
+     "pk": 14.8522,
+     "phase": 1.7264,
+     "idivf": 1.0,
+     "sine_amp": 0.4474493338192338,
+     "torque": 2.684696002915403
+    },
+    {
+     "quartet": "hn-ns-c -o",
+     "n": 6,
+     "pk": 9.48,
+     "phase": 176.2693,
+     "idivf": 1.0,
+     "sine_amp": 0.6168351429256836,
+     "torque": 3.7010108575541016
+    }
+   ],
+   "n6_n_terms": 5,
+   "n6_sum_abs_pk": 50.861000000000004,
+   "n6_max_abs_pk": 15.4745,
+   "n6_terms": [
+    {
+     "quartet": "c3-c -ns-ca",
+     "pk": 15.4745,
+     "phase": 182.5804
+    },
+    {
+     "quartet": "c3-c -ns-hn",
+     "pk": 10.8968,
+     "phase": 356.6699
+    },
+    {
+     "quartet": "ca-ca-ns-hn",
+     "pk": 0.1575,
+     "phase": 178.9923
+    },
+    {
+     "quartet": "ca-ns-c -o",
+     "pk": 14.8522,
+     "phase": 1.7264
+    },
+    {
+     "quartet": "hn-ns-c -o",
+     "pk": 9.48,
+     "phase": 176.2693
+    }
+   ],
+   "sum_abs_pk_all": 211.87109999999998,
+   "max_abs_pk_all": 48.4614,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/butane_fitted.frcmod": {
+   "molecule": "butane",
+   "n_dihe_terms": 9,
+   "step_deg": 10.0,
+   "aliased_n": [
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.0076,
+   "n6_max_abs_pk": 0.0076,
+   "n6_terms": [
+    {
+     "quartet": "hc-c3-c3-hc",
+     "pk": 0.0076,
+     "phase": 7.886
+    }
+   ],
+   "sum_abs_pk_all": 3114.861,
+   "max_abs_pk_all": 1103.6638,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/butane_fitted_nominal.frcmod": {
+   "molecule": "butane",
+   "n_dihe_terms": 7,
+   "step_deg": 10.0,
+   "aliased_n": [
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.0697,
+   "n6_max_abs_pk": 0.0697,
+   "n6_terms": [
+    {
+     "quartet": "c3-c3-c3-c3",
+     "pk": 0.0697,
+     "phase": 359.8478
+    }
+   ],
+   "sum_abs_pk_all": 1.7421000000000002,
+   "max_abs_pk_all": 1.4486,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/butanol_fitted.frcmod": {
+   "molecule": "butanol",
+   "n_dihe_terms": 26,
+   "step_deg": 15.0,
+   "aliased_n": [
+    12,
+    24
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.1904,
+   "n6_max_abs_pk": 0.1904,
+   "n6_terms": [
+    {
+     "quartet": "c3-c3-c3-oh",
+     "pk": 0.1904,
+     "phase": 359.8457
+    }
+   ],
+   "sum_abs_pk_all": 7123.8554,
+   "max_abs_pk_all": 1632.9586,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/butanol_fitted_nominal.frcmod": {
+   "molecule": "butanol",
+   "n_dihe_terms": 13,
+   "step_deg": 15.0,
+   "aliased_n": [
+    12,
+    24
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.0757,
+   "n6_max_abs_pk": 0.0757,
+   "n6_terms": [
+    {
+     "quartet": "c3-c3-c3-oh",
+     "pk": 0.0757,
+     "phase": 0.036
+    }
+   ],
+   "sum_abs_pk_all": 4.2648,
+   "max_abs_pk_all": 1.5437,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/butanol_fitted_ridge.frcmod": {
+   "molecule": "butanol",
+   "n_dihe_terms": 26,
+   "step_deg": 15.0,
+   "aliased_n": [
+    12,
+    24
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.137,
+   "n6_max_abs_pk": 0.137,
+   "n6_terms": [
+    {
+     "quartet": "c3-c3-c3-oh",
+     "pk": 0.137,
+     "phase": 359.9981
+    }
+   ],
+   "sum_abs_pk_all": 32.863,
+   "max_abs_pk_all": 4.1383,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/ccssco_fitted.frcmod": {
+   "molecule": "ccssco",
+   "n_dihe_terms": 20,
+   "step_deg": 20.0,
+   "aliased_n": [
+    9,
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.1684,
+   "n6_max_abs_pk": 0.1684,
+   "n6_terms": [
+    {
+     "quartet": "oh-c3-ss-ss",
+     "pk": 0.1684,
+     "phase": 354.997
+    }
+   ],
+   "sum_abs_pk_all": 291.736,
+   "max_abs_pk_all": 75.4633,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/ccssco_fitted_nominal.frcmod": {
+   "molecule": "ccssco",
+   "n_dihe_terms": 13,
+   "step_deg": 20.0,
+   "aliased_n": [
+    9,
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.084,
+   "n6_max_abs_pk": 0.084,
+   "n6_terms": [
+    {
+     "quartet": "oh-c3-ss-ss",
+     "pk": 0.084,
+     "phase": 349.67
+    }
+   ],
+   "sum_abs_pk_all": 11.2377,
+   "max_abs_pk_all": 2.5842,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/ccssco_fitted_ridge.frcmod": {
+   "molecule": "ccssco",
+   "n_dihe_terms": 20,
+   "step_deg": 20.0,
+   "aliased_n": [
+    9,
+    18
+   ],
+   "aliased_n_present": [],
+   "unconstrained_sine_sum_kcal": 0.0,
+   "node_torque_kcal_per_rad": 0.0,
+   "aliased_terms": [],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.0994,
+   "n6_max_abs_pk": 0.0994,
+   "n6_terms": [
+    {
+     "quartet": "oh-c3-ss-ss",
+     "pk": 0.0994,
+     "phase": 351.2203
+    }
+   ],
+   "sum_abs_pk_all": 49.2316,
+   "max_abs_pk_all": 6.1952,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/glycol_fitted.frcmod": {
+   "molecule": "glycol",
+   "n_dihe_terms": 11,
+   "step_deg": 30.0,
+   "aliased_n": [
+    6,
+    12,
+    18,
+    24
+   ],
+   "aliased_n_present": [
+    6
+   ],
+   "unconstrained_sine_sum_kcal": 0.0011652760233890217,
+   "node_torque_kcal_per_rad": 0.00699165614033413,
+   "aliased_terms": [
+    {
+     "quartet": "c3-c3-oh-ho",
+     "n": 6,
+     "pk": 0.0311,
+     "phase": 2.1473,
+     "idivf": 1.0,
+     "sine_amp": 0.0011652760233890217,
+     "torque": 0.00699165614033413
+    }
+   ],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.0311,
+   "n6_max_abs_pk": 0.0311,
+   "n6_terms": [
+    {
+     "quartet": "c3-c3-oh-ho",
+     "pk": 0.0311,
+     "phase": 2.1473
+    }
+   ],
+   "sum_abs_pk_all": 9409.3617,
+   "max_abs_pk_all": 3285.3897,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/md_populations/exported/glycol_fitted_ridge.frcmod": {
+   "molecule": "glycol",
+   "n_dihe_terms": 11,
+   "step_deg": 30.0,
+   "aliased_n": [
+    6,
+    12,
+    18,
+    24
+   ],
+   "aliased_n_present": [
+    6
+   ],
+   "unconstrained_sine_sum_kcal": 0.0004369877142891824,
+   "node_torque_kcal_per_rad": 0.0026219262857350946,
+   "aliased_terms": [
+    {
+     "quartet": "c3-c3-oh-ho",
+     "n": 6,
+     "pk": 0.0314,
+     "phase": 0.7974,
+     "idivf": 1.0,
+     "sine_amp": 0.0004369877142891824,
+     "torque": 0.0026219262857350946
+    }
+   ],
+   "n6_n_terms": 1,
+   "n6_sum_abs_pk": 0.0314,
+   "n6_max_abs_pk": 0.0314,
+   "n6_terms": [
+    {
+     "quartet": "c3-c3-oh-ho",
+     "pk": 0.0314,
+     "phase": 0.7974
+    }
+   ],
+   "sum_abs_pk_all": 23.3443,
+   "max_abs_pk_all": 12.6331,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "benchmarks/v1_baseline/ligand_new.frcmod": {
+   "molecule": "ligand_new",
+   "n_dihe_terms": 6,
+   "step_deg": null,
+   "note": "no grid NPZ for this molecule (GAFF2 baseline / v1 baseline frcmod)",
+   "sum_abs_pk_all": 3.3226,
+   "max_abs_pk_all": 3.1681,
+   "periodicities_present": [
+    1,
+    2,
+    3,
+    6
+   ]
+  }
+ }
+}

@@ -1,0 +1,8 @@
+source leaprc.gaff2
+loadamberparams /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butane_ridge/butane_ridge_flat.frcmod
+loadoff /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butane_ridge/butane_ridge_flat.lib
+SYS = loadmol2 /Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/topology/butane.mol2
+check SYS
+charge SYS
+saveamberparm SYS /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butane_ridge/butane_ridge_flat.prmtop /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butane_ridge/butane_ridge_flat.inpcrd
+quit

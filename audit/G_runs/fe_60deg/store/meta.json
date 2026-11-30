@@ -1,0 +1,247 @@
+{
+  "molecule": {
+    "kind": "smiles",
+    "source": "OCCF",
+    "smiles": "OCCF"
+  },
+  "d": 2,
+  "dihedrals": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      0,
+      1,
+      2
+    ]
+  ],
+  "dihedral_labels": [
+    "oh-c3-c3-f",
+    "ho-oh-c3-c3"
+  ],
+  "quartet_keys": [
+    "f-c3-c3-oh",
+    "c3-c3-oh-ho"
+  ],
+  "atom_types": {
+    "f-c3-c3-oh": [
+      "oh",
+      "c3",
+      "c3",
+      "f"
+    ],
+    "c3-c3-oh-ho": [
+      "ho",
+      "oh",
+      "c3",
+      "c3"
+    ]
+  },
+  "instances": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      7
+    ],
+    [
+      0,
+      1,
+      2,
+      8
+    ],
+    [
+      2,
+      1,
+      0,
+      4
+    ],
+    [
+      3,
+      2,
+      1,
+      5
+    ],
+    [
+      3,
+      2,
+      1,
+      6
+    ],
+    [
+      4,
+      0,
+      1,
+      5
+    ],
+    [
+      4,
+      0,
+      1,
+      6
+    ],
+    [
+      5,
+      1,
+      2,
+      7
+    ],
+    [
+      5,
+      1,
+      2,
+      8
+    ],
+    [
+      6,
+      1,
+      2,
+      7
+    ],
+    [
+      6,
+      1,
+      2,
+      8
+    ]
+  ],
+  "instance_quartets": [
+    "f-c3-c3-oh",
+    "h1-c3-c3-oh",
+    "h1-c3-c3-oh",
+    "c3-c3-oh-ho",
+    "f-c3-c3-h1",
+    "f-c3-c3-h1",
+    "h1-c3-oh-ho",
+    "h1-c3-oh-ho",
+    "h1-c3-c3-h1",
+    "h1-c3-c3-h1",
+    "h1-c3-c3-h1",
+    "h1-c3-c3-h1"
+  ],
+  "mol2": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/prep/ligand.mol2",
+  "baseline_frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/prep/ligand.frcmod",
+  "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/prep/amber/SYS.prmtop",
+  "settings": {
+    "fit": {
+      "basis": "gaff",
+      "periodicities": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "phase_mode": "asymmetric",
+      "design_mode": "shared",
+      "angle_source": "mm",
+      "weight_mode": "uniform",
+      "kT": 0.593,
+      "energy_cap": null,
+      "global_constant": true,
+      "model_selection": "kfold",
+      "n_folds": 5,
+      "random_state": 0,
+      "dedup_tol_deg": 1e-06,
+      "rcond": 1e-10,
+      "cond_warn": 1000.0,
+      "ridge": 0.0,
+      "ridge_auto": true,
+      "ridge_ladder": [
+        1e-08,
+        1e-07,
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0
+      ],
+      "cancellation_warn": 10.0,
+      "cancellation_severe": 100.0,
+      "on_rank_deficient": "warn",
+      "term_search": "greedy",
+      "cv_tol": 0.0001,
+      "term_priority": null,
+      "holdout_frac": 0.2,
+      "dedup_mode": "first",
+      "verify_instance_keying": "raise",
+      "instance_keying_tol_deg": 1.0,
+      "export_pk_tol": 1e-10,
+      "idivf": 1,
+      "v1_max_terms": 6
+    },
+    "sampling": {
+      "mode": "sobol",
+      "grid_step_deg": 60.0,
+      "seed": 0,
+      "batch_size": 4,
+      "dedup_tol_deg": 1e-06,
+      "sobol_scramble": true,
+      "sobol_chunk": 64,
+      "perm_max_nodes": 5000000,
+      "basis_periodicities": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "on_alias": "warn"
+    },
+    "loop": {
+      "batch_size": 4,
+      "n_workers": 1,
+      "mp_context": "spawn",
+      "n_min_factor": 2.0,
+      "n_min": null,
+      "max_points": null,
+      "max_attempts": null,
+      "max_consecutive_failures": 20,
+      "refit_every": 1,
+      "use_warm_start_hint": false,
+      "nmax": 5,
+      "log_every": 1,
+      "rebuild_convergence_on_resume": true,
+      "resume_refit_max": 400,
+      "heldout": null,
+      "point_budget_factor": null,
+      "point_budget": null
+    },
+    "convergence": {
+      "tol_kcal": 0.05,
+      "window": 5,
+      "grid_step_deg": 5.0,
+      "basis_periodicities": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "grid_max_nodes": 500000,
+      "cv_tol_kcal": 0.01,
+      "cv_window": null,
+      "require_cv": true,
+      "on_alias": "warn",
+      "seed": 0,
+      "corr_statistic": "max",
+      "reset_window_on_term_switch": true
+    }
+  },
+  "format_version": 1,
+  "natoms": 9,
+  "created": "2026-11-30T10:55:39",
+  "parametrizani2_version": "0.1.0.dev0"
+}

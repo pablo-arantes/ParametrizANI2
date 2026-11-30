@@ -1,0 +1,41 @@
+{
+  "run": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full",
+  "n_points": 576,
+  "smiles": "COc1ccccc1O",
+  "fits": {
+    "shared": {
+      "rmse_train_reported_by_fit": 1.2586616756205604,
+      "rmse_cv": 0.5626082013299676,
+      "n_params": 59,
+      "cond": 67398673317.50691,
+      "rmse_fit_vs_ref": 1.2586616756221594,
+      "warnings": [
+        "rank deficient: rank 57 < 59 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1', 'ha-ca-ca-oh|cos n=1']",
+        "ridge=0.1 was selected automatically: the unregularized shared fit had a cancellation ratio of 24979355 (not integrable) and this is the smallest penalty on the ladder bringing it to 8.71. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+      ],
+      "sum_abs_pk": 66.5107479675741,
+      "cancellation_ratio": 8.706378044220642,
+      "n_quartets_exported": 11,
+      "rmse_export_vs_fit": 0.1800573837037716,
+      "rmse_export_vs_ref": 1.3219181110254967
+    },
+    "nominal": {
+      "rmse_train_reported_by_fit": 0.6628018233885427,
+      "rmse_cv": 0.6932128309889206,
+      "n_params": 17,
+      "cond": 1.0345264186495007,
+      "rmse_fit_vs_ref": 0.6628018233911205,
+      "warnings": [],
+      "sum_abs_pk": 7.115275404218814,
+      "cancellation_ratio": 0.6697379248057028,
+      "n_quartets_exported": 2
+    }
+  },
+  "baselines": {
+    "rmse_default_gaff2_vs_ref": 1.6293467969942041,
+    "rmse_zeroed_mm_vs_ref": 2.4746913919075837,
+    "span_e_ref": 11.187899369571824,
+    "default_prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_default/prep/amber/SYS.prmtop",
+    "export_prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/topology/amber/SYS.prmtop"
+  }
+}

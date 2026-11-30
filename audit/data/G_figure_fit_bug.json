@@ -1,0 +1,11 @@
+{
+ "figure_path_rms": 10.556398318570762,
+ "fitted_energies_rms": 1.335311364868587,
+ "amber_all_instances_rms": 1.3353113648674626,
+ "rmse_train": 1.3353113648699346,
+ "keys_used_by_figure": [
+  "c3-os-ca-ca",
+  "ca-ca-oh-ho"
+ ],
+ "n_parameter_sets": 11
+}

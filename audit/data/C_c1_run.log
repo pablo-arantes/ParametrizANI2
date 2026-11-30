@@ -1,0 +1,88 @@
+  butane: 3/36  5s (eta 56s)
+  butane: 6/36  8s (eta 41s)
+  butane: 9/36  10s (eta 30s)
+  butane: 12/36  12s (eta 25s)
+  butane: 15/36  15s (eta 21s)
+  butane: 18/36  17s (eta 17s)
+  butane: 21/36  21s (eta 15s)
+  butane: 24/36  23s (eta 11s)
+  butane: 27/36  25s (eta 8s)
+  butane: 30/36  27s (eta 5s)
+  butane: 33/36  30s (eta 3s)
+  butane: 36/36  33s (eta 0s)
+butane: 36 nodes (100.0%), 33s
+  spread       {"n": 36, "mean": 3.473e-05, "median": 7e-08, "p95": 0.00015654, "max": 0.00062257, "min": 0.0, "sd": 0.00014459, "rms": 0.00014674, "centred_rms": 0.00014257, "frac_above_0.05": 0.0, "frac_above_0.5": 0.0, "claimed_floor": 1e-07, "frac_above_claimed_floor": 0.36111111, "n_above_claimed_floor": 13}
+  stored_bias  {"n": 36, "mean": -1.5e-07, "median": -2e-08, "p95": 9e-08, "max": 1.6e-07, "min": -3.08e-06, "sd": 5.4e-07, "rms": 5.5e-07, "centred_rms": 5.3e-07, "frac_above_0.05": 0.0, "frac_above_0.5": 0.0, "claimed_floor": 1e-07, "frac_above_claimed_floor": 0.25, "n_above_claimed_floor": 9}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/C_c1_butane.json
+  butanol: 5/58  14s (eta 150s)
+  butanol: 10/58  22s (eta 108s)
+  butanol: 15/58  35s (eta 101s)
+  butanol: 20/58  45s (eta 85s)
+  butanol: 25/58  53s (eta 70s)
+  butanol: 30/58  60s (eta 56s)
+  butanol: 35/58  70s (eta 46s)
+  butanol: 40/58  80s (eta 36s)
+  butanol: 45/58  89s (eta 26s)
+  butanol: 50/58  96s (eta 15s)
+  butanol: 55/58  104s (eta 6s)
+butanol: 58 nodes (10.1%), 109s
+  spread       {"n": 58, "mean": 0.90037318, "median": 0.86420867, "p95": 1.82430356, "max": 2.06857073, "min": 0.0, "sd": 0.49053538, "rms": 1.02330256, "centred_rms": 0.48628824, "frac_above_0.05": 0.96551724, "frac_above_0.5": 0.81034483, "claimed_floor": 1e-07, "frac_above_claimed_floor": 0.96551724, "n_above_claimed_floor": 56}
+  stored_bias  {"n": 58, "mean": -0.03060216, "median": -0.0, "p95": 2e-08, "max": 4e-08, "min": -1.77342215, "sd": 0.23285836, "rms": 0.23286182, "centred_rms": 0.23084223, "frac_above_0.05": 0.01724138, "frac_above_0.5": 0.01724138, "claimed_floor": 1e-07, "frac_above_claimed_floor": 0.05172414, "n_above_claimed_floor": 3}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/C_c1_butanol.json
+  acetanilide: 14/144  41s (eta 379s)
+  acetanilide: 28/144  102s (eta 422s)
+  acetanilide: 42/144  160s (eta 388s)
+  acetanilide: 56/144  217s (eta 341s)
+  acetanilide: 70/144  258s (eta 272s)
+  acetanilide: 84/144  288s (eta 206s)
+  acetanilide: 98/144  331s (eta 156s)
+  acetanilide: 112/144  377s (eta 108s)
+  acetanilide: 126/144  436s (eta 62s)
+  acetanilide: 140/144  482s (eta 14s)
+acetanilide: 144 nodes (100.0%), 495s
+  spread       {"n": 144, "mean": 0.23128656, "median": 9e-08, "p95": 0.00437429, "max": 10.32450906, "min": 0.0, "sd": 1.35434867, "rms": 1.36931219, "centred_rms": 1.34963787, "frac_above_0.05": 0.03472222, "frac_above_0.5": 0.03472222, "claimed_floor": 0.4805, "frac_above_claimed_floor": 0.03472222, "n_above_claimed_floor": 5}
+  stored_bias  {"n": 144, "mean": -0.02168575, "median": 0.0, "p95": 9e-07, "max": 2.6230319, "min": -3.12085266, "sd": 0.4048016, "rms": 0.40397606, "centred_rms": 0.40339359, "frac_above_0.05": 0.02083333, "frac_above_0.5": 0.02083333, "claimed_floor": 0.4805, "frac_above_claimed_floor": 0.02083333, "n_above_claimed_floor": 3}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/C_c1_acetanilide.json
+  acetanilide24: 22/225  51s (eta 469s)
+  acetanilide24: 44/225  123s (eta 504s)
+  acetanilide24: 66/225  209s (eta 504s)
+  acetanilide24: 88/225  268s (eta 418s)
+  acetanilide24: 110/225  313s (eta 327s)
+  acetanilide24: 132/225  362s (eta 255s)
+  acetanilide24: 154/225  409s (eta 189s)
+  acetanilide24: 176/225  455s (eta 127s)
+  acetanilide24: 198/225  511s (eta 70s)
+  acetanilide24: 220/225  559s (eta 13s)
+acetanilide24: 225 nodes (100.0%), 565s
+  spread       {"n": 225, "mean": 0.25047764, "median": 6e-08, "p95": 0.22664849, "max": 11.39772013, "min": 0.0, "sd": 1.4182152, "rms": 1.43705746, "centred_rms": 1.4150601, "frac_above_0.05": 0.07111111, "frac_above_0.5": 0.04444444, "claimed_floor": 1.0049, "frac_above_claimed_floor": 0.04, "n_above_claimed_floor": 9}
+  stored_bias  {"n": 225, "mean": -0.01834389, "median": -0.0, "p95": 3.627e-05, "max": 9.75588005, "min": -9.75587989, "sd": 0.96846749, "rms": 0.96648704, "centred_rms": 0.96631295, "frac_above_0.05": 0.04, "frac_above_0.5": 0.03111111, "claimed_floor": 1.0049, "frac_above_claimed_floor": 0.02222222, "n_above_claimed_floor": 5}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/C_c1_acetanilide24.json
+  glycol: 17/173  12s (eta 110s)
+  glycol: 34/173  20s (eta 81s)
+  glycol: 51/173  28s (eta 67s)
+  glycol: 68/173  36s (eta 56s)
+  glycol: 85/173  44s (eta 45s)
+  glycol: 102/173  51s (eta 36s)
+  glycol: 119/173  59s (eta 27s)
+  glycol: 136/173  67s (eta 18s)
+  glycol: 153/173  76s (eta 10s)
+  glycol: 170/173  85s (eta 1s)
+glycol: 173 nodes (10.0%), 86s
+  spread       {"n": 173, "mean": 3.926e-05, "median": 0.0, "p95": 0.00031039, "max": 0.00095071, "min": 0.0, "sd": 0.00013386, "rms": 0.00013913, "centred_rms": 0.00013348, "frac_above_0.05": 0.0, "frac_above_0.5": 0.0, "claimed_floor": 0.0001, "frac_above_claimed_floor": 0.09248555, "n_above_claimed_floor": 16}
+  stored_bias  {"n": 173, "mean": -5.99e-06, "median": -0.0, "p95": 0.0, "max": 0.00034736, "min": -0.00078038, "sd": 8.955e-05, "rms": 8.949e-05, "centred_rms": 8.929e-05, "frac_above_0.05": 0.0, "frac_above_0.5": 0.0, "claimed_floor": 0.0001, "frac_above_claimed_floor": 0.04624277, "n_above_claimed_floor": 8}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/C_c1_glycol.json
+  ccssco: 29/292  52s (eta 471s)
+  ccssco: 58/292  103s (eta 414s)
+  ccssco: 87/292  159s (eta 375s)
+  ccssco: 116/292  213s (eta 324s)
+  ccssco: 145/292  274s (eta 277s)
+  ccssco: 174/292  327s (eta 222s)
+  ccssco: 203/292  377s (eta 165s)
+  ccssco: 232/292  424s (eta 110s)
+  ccssco: 261/292  472s (eta 56s)
+  ccssco: 290/292  515s (eta 4s)
+ccssco: 292 nodes (5.0%), 518s
+  spread       {"n": 292, "mean": 2.89901109, "median": 3.8788531, "p95": 5.48185748, "max": 6.95379422, "min": 0.0, "sd": 2.12509847, "rms": 3.59233112, "centred_rms": 2.12145648, "frac_above_0.05": 0.69520548, "frac_above_0.5": 0.68835616, "claimed_floor": 0.1248, "frac_above_claimed_floor": 0.69520548, "n_above_claimed_floor": 203}
+  stored_bias  {"n": 292, "mean": 0.00675497, "median": -0.0, "p95": 0.00033655, "max": 0.6759106, "min": -0.00467733, "sd": 0.05627311, "rms": 0.05658134, "centred_rms": 0.05617667, "frac_above_0.05": 0.01712329, "frac_above_0.5": 0.00684932, "claimed_floor": 0.1248, "frac_above_claimed_floor": 0.01712329, "n_above_claimed_floor": 5}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/C_c1_ccssco.json
+ALL_DONE

@@ -1,0 +1,668 @@
+{
+  "energy_convention": "All energies are RELATIVE. The fitted global constant is not exportable: AMBER's sum PK(1+cos(PN phi - PHASE)) differs from E_fit by a constant by construction (DESIGN 3.3).",
+  "exports": {
+    "fitted_frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/fitted.frcmod",
+    "fitted_quartets": [
+      "c3-c3-oh-ho",
+      "f-c3-c3-h1",
+      "f-c3-c3-oh",
+      "h1-c3-c3-h1",
+      "h1-c3-c3-oh",
+      "h1-c3-oh-ho"
+    ],
+    "topologies": {
+      "amber": {
+        "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/updated.frcmod",
+        "inpcrd": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/topology/amber/SYS.inpcrd",
+        "lib": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/topology/amber/SYS.lib",
+        "mol2": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/prep/ligand.mol2",
+        "pdb": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/topology/amber/SYS.pdb",
+        "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/topology/amber/SYS.prmtop",
+        "tleap_stage1": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/topology/amber/tleap_stage1.in",
+        "tleap_stage2": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/topology/amber/tleap_stage2.in"
+      }
+    },
+    "updated_frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_60deg/updated.frcmod",
+    "zeroed_quartets": []
+  },
+  "figures": {},
+  "fit": {
+    "condition_number": 3877.981344723175,
+    "design_mode": "shared",
+    "fitted_constant_not_exportable": -159523.19248319854,
+    "n_dropped": {},
+    "n_params": 19,
+    "n_points": 36,
+    "parameters": {
+      "c3-c3-oh-ho": {
+        "atom_types": [
+          "c3",
+          "c3",
+          "oh",
+          "ho"
+        ],
+        "sum_pk_over_idivf_not_exportable": 0.7442126031408473,
+        "terms": [
+          {
+            "idivf": 1,
+            "periodicity": 3,
+            "phase": 359.4299332940724,
+            "pk": 0.7442126031408473
+          }
+        ]
+      },
+      "f-c3-c3-h1": {
+        "atom_types": [],
+        "sum_pk_over_idivf_not_exportable": 3.4001692961574923,
+        "terms": [
+          {
+            "idivf": 1,
+            "periodicity": 3,
+            "phase": 359.6897691702499,
+            "pk": 0.8357871405237838
+          },
+          {
+            "idivf": 1,
+            "periodicity": 6,
+            "phase": 10.521944394637432,
+            "pk": 2.5643821556337087
+          }
+        ]
+      },
+      "f-c3-c3-oh": {
+        "atom_types": [
+          "f",
+          "c3",
+          "c3",
+          "oh"
+        ],
+        "sum_pk_over_idivf_not_exportable": 10.43669130504463,
+        "terms": [
+          {
+            "idivf": 1,
+            "periodicity": 1,
+            "phase": 179.91371976161557,
+            "pk": 9.491184297658972
+          },
+          {
+            "idivf": 1,
+            "periodicity": 6,
+            "phase": 257.0546608926174,
+            "pk": 0.9455070073856566
+          }
+        ]
+      },
+      "h1-c3-c3-h1": {
+        "atom_types": [],
+        "sum_pk_over_idivf_not_exportable": 8.459002281449202,
+        "terms": [
+          {
+            "idivf": 1,
+            "periodicity": 1,
+            "phase": 359.8837819701143,
+            "pk": 8.459002281449202
+          }
+        ]
+      },
+      "h1-c3-c3-oh": {
+        "atom_types": [],
+        "sum_pk_over_idivf_not_exportable": 0.15346342781975633,
+        "terms": [
+          {
+            "idivf": 1,
+            "periodicity": 2,
+            "phase": 175.71756260621348,
+            "pk": 0.15346342781975633
+          }
+        ]
+      },
+      "h1-c3-oh-ho": {
+        "atom_types": [],
+        "sum_pk_over_idivf_not_exportable": 0.8643775693517759,
+        "terms": [
+          {
+            "idivf": 1,
+            "periodicity": 1,
+            "phase": 173.25884324555383,
+            "pk": 0.37692225529737505
+          },
+          {
+            "idivf": 1,
+            "periodicity": 2,
+            "phase": 180.21167105135737,
+            "pk": 0.4874553140544009
+          }
+        ]
+      }
+    },
+    "rank": 19,
+    "rank_deficient": false,
+    "rmse_cv_kcal_relative": 0.3272606073122971,
+    "rmse_train_kcal_relative": 0.32288805663924464,
+    "term_sets": {
+      "c3-c3-oh-ho": [
+        3
+      ],
+      "f-c3-c3-h1": [
+        3,
+        6
+      ],
+      "f-c3-c3-oh": [
+        1,
+        6
+      ],
+      "h1-c3-c3-h1": [
+        1
+      ],
+      "h1-c3-c3-oh": [
+        2
+      ],
+      "h1-c3-oh-ho": [
+        1,
+        2
+      ]
+    },
+    "warnings": [
+      "ill-conditioned design matrix: condition number 3.878e+03 (column-scaled) exceeds cond_warn=1.0e+03",
+      "ridge=0.0001 was selected automatically: the unregularized shared fit had a cancellation ratio of 44 (not integrable) and this is the smallest penalty on the ladder bringing it to 3.72. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+    ]
+  },
+  "loop": {
+    "converged": false,
+    "failure_reasons": {},
+    "guidelines": {
+      "cv_floor": {
+        "cv_fold_ceiling_at_budget": null,
+        "cv_selectability_floor": 27,
+        "n_free_params": 21,
+        "n_train_at_budget": null,
+        "point_budget": null,
+        "respects_floor": null
+      },
+      "d": 2,
+      "design_mode": "nominal",
+      "four_d_nmax": 40,
+      "full_grid_points": 36,
+      "full_grid_step_deg": 60.0,
+      "grid_metric_evaluated": true,
+      "heldout": null,
+      "max_points": 300,
+      "n_free_params": 21,
+      "n_min": 42,
+      "n_ok": 36,
+      "nmax": 5,
+      "point_budget": null,
+      "point_budget_factor": null,
+      "reached": [
+        "2*d*nmax"
+      ],
+      "six_d_nmax": 60,
+      "two_d_nmax": 20
+    },
+    "history": [
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 1,
+        "n_attempted": 4,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 4,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 7.44136905670166
+      },
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 2,
+        "n_attempted": 8,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 8,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 8.233789920806885
+      },
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 3,
+        "n_attempted": 12,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 12,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 8.229535102844238
+      },
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 4,
+        "n_attempted": 16,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 16,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 8.657567024230957
+      },
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 5,
+        "n_attempted": 20,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 20,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 6.5883941650390625
+      },
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 6,
+        "n_attempted": 24,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 24,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 7.189530849456787
+      },
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 7,
+        "n_attempted": 28,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 28,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 7.698967218399048
+      },
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 8,
+        "n_attempted": 32,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 32,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 6.513046026229858
+      },
+      {
+        "condition_number": null,
+        "fitted": false,
+        "iteration": 9,
+        "n_attempted": 36,
+        "n_failed": 0,
+        "n_new": 4,
+        "n_new_failed": 0,
+        "n_ok": 36,
+        "rank": null,
+        "rank_deficient": null,
+        "rmse_cv": null,
+        "rmse_train": null,
+        "wall_time": 8.69746708869934
+      }
+    ],
+    "n_attempted": 36,
+    "n_failed": 0,
+    "n_ok": 36,
+    "sampler_state": {
+      "d": 2,
+      "grid_step_deg": 60.0,
+      "mode": "sobol",
+      "n_drawn": 36,
+      "n_nodes": 36,
+      "n_nodes_per_dim": 6,
+      "n_used": 36,
+      "offgrid_used": 0,
+      "remaining": 0,
+      "seed": 0,
+      "sobol_consumed": 110,
+      "sobol_duplicates": 74
+    },
+    "stop_reason": "sampler exhausted: sobol sampler exhausted: all 36 nodes of the 60.0 deg grid in d=2 are used",
+    "wall_time_s": 70.08598279953003
+  },
+  "point_counts": {
+    "certified": false,
+    "n_usable": 36,
+    "note": "DESIGN 5.1: the number of points needed to REACH a good surface and the number needed to CERTIFY convergence are different numbers and are reported separately, never conflated."
+  },
+  "settings": {
+    "alias_report": {
+      "clean": false,
+      "message": "grid step 60 deg ALIASES the basis (1, 2, 3, 4, 6): sin(3*phi) is 0 at every node (phase of n=3 is lost); sin(6*phi) is 0 at every node (phase of n=6 is lost); cos(6*phi) is constant (collinear with the constant term); n=2 and n=4 span the same column (2+4 aliases at this step). That costs 5 column(s) per parameter set and no number of extra points can recover them. Use a finer step (the coarsest alias-free step for this basis is 24.0 deg)."
+    },
+    "argv": [
+      "/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/__main__.py",
+      "fit",
+      "--smiles",
+      "OCCF",
+      "--dihedrals",
+      "0,1,2,3;4,0,1,2",
+      "--grid-step",
+      "60",
+      "--workers",
+      "1",
+      "--out",
+      "audit/G_runs/fe_60deg",
+      "--no-plots"
+    ],
+    "command": "fit",
+    "convergence_settings": {
+      "basis_periodicities": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "corr_statistic": "max",
+      "cv_tol_kcal": 0.01,
+      "cv_window": null,
+      "grid_max_nodes": 500000,
+      "grid_step_deg": 5.0,
+      "on_alias": "warn",
+      "require_cv": true,
+      "reset_window_on_term_switch": true,
+      "seed": 0,
+      "tol_kcal": 0.05,
+      "window": 5
+    },
+    "cwd": "/Users/pabloarantes/Downloads/ParametrizANI2",
+    "d": 2,
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        0,
+        1,
+        2
+      ]
+    ],
+    "environment": {
+      "ambertools": {
+        "antechamber": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/antechamber",
+        "parmchk2": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/parmchk2",
+        "tleap": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/tleap"
+      },
+      "executable": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+      "packages": {
+        "ase": "3.28.0",
+        "matplotlib": "3.10.9",
+        "numpy": "2.4.6",
+        "openmm": "8.5.1",
+        "pandas": "2.3.3",
+        "parmed": "4.3.1",
+        "rdkit": "2025.09.5",
+        "scipy": "1.17.1",
+        "torch": "2.8.0",
+        "torchani": "2.8.0"
+      },
+      "parametrizani2": "0.1.0.dev0",
+      "platform": "macOS-14.5-arm64-arm-64bit",
+      "python": "3.12.13",
+      "stages": {
+        "conformers": {
+          "factory": "make_geometry_source",
+          "importable": true,
+          "reason": ""
+        },
+        "mm": {
+          "factory": "make_mm_engine",
+          "importable": true,
+          "reason": ""
+        },
+        "reference": {
+          "factory": "make_reference_engine",
+          "importable": true,
+          "reason": ""
+        }
+      }
+    },
+    "fit_settings": {
+      "angle_source": "mm",
+      "basis": "gaff",
+      "cancellation_severe": 100.0,
+      "cancellation_warn": 10.0,
+      "cond_warn": 1000.0,
+      "cv_tol": 0.0001,
+      "dedup_mode": "first",
+      "dedup_tol_deg": 1e-06,
+      "design_mode": "shared",
+      "energy_cap": null,
+      "export_pk_tol": 1e-10,
+      "global_constant": true,
+      "holdout_frac": 0.2,
+      "idivf": 1,
+      "instance_keying_tol_deg": 1.0,
+      "kT": 0.593,
+      "model_selection": "kfold",
+      "n_folds": 5,
+      "on_rank_deficient": "warn",
+      "periodicities": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "phase_mode": "asymmetric",
+      "random_state": 0,
+      "rcond": 1e-10,
+      "ridge": 0.0,
+      "ridge_auto": true,
+      "ridge_ladder": [
+        1e-08,
+        1e-07,
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0
+      ],
+      "term_priority": null,
+      "term_search": "greedy",
+      "v1_max_terms": 6,
+      "verify_instance_keying": "raise",
+      "weight_mode": "uniform"
+    },
+    "flags": {
+      "angle_source": "mm",
+      "basis": "gaff",
+      "batch_size": 4,
+      "charge_method": "bcc",
+      "charges_file": null,
+      "command": "fit",
+      "cond_warn": 1000.0,
+      "conformer_strategy": "multistart",
+      "conv_cv_tol": 0.01,
+      "conv_grid_step": 5.0,
+      "conv_tol": 0.05,
+      "conv_window": 5,
+      "corr_statistic": "max",
+      "cv_tol": 0.0001,
+      "dedup_mode": "first",
+      "dedup_tol_deg": 1e-06,
+      "design_mode": "shared",
+      "device": "cpu",
+      "dihedrals": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          0,
+          1,
+          2
+        ]
+      ],
+      "dpi": 300,
+      "dry_run": false,
+      "energy_cap": null,
+      "export": true,
+      "export_pk_tol": 1e-10,
+      "export_prefix": "SYS",
+      "fit_seed": 0,
+      "fmax": 0.01,
+      "force_field": "gaff2",
+      "formats": [
+        "amber"
+      ],
+      "global_constant": true,
+      "grid_step": 60.0,
+      "holdout_frac": 0.2,
+      "idivf": 1,
+      "kT": 0.593,
+      "labels": null,
+      "log_level": "INFO",
+      "max_attempts": null,
+      "max_consecutive_failures": 20,
+      "max_points": null,
+      "mm_force_constant": 1000.0,
+      "mm_mode": "relax",
+      "mm_tolerance": 0.001,
+      "mode": "sobol",
+      "model_selection": "kfold",
+      "mol2": null,
+      "mp_context": "spawn",
+      "n_folds": 5,
+      "n_min": null,
+      "n_min_factor": 2.0,
+      "n_starts": 4,
+      "net_charge": null,
+      "nmax": 5,
+      "on_alias": "warn",
+      "on_rank_deficient": "warn",
+      "opt_steps": 500,
+      "out": "audit/G_runs/fe_60deg",
+      "overwrite": false,
+      "pdb": null,
+      "periodicities": null,
+      "phase_mode": "asymmetric",
+      "plot_format": "png",
+      "plots": false,
+      "position_constraints": false,
+      "quiet": false,
+      "rcond": 1e-10,
+      "reference": "ani2x",
+      "refit_every": 1,
+      "require_cv": true,
+      "reset_window_on_term_switch": true,
+      "residue_name": "MOL",
+      "resume": false,
+      "sdf": null,
+      "seed": 0,
+      "smiles": "OCCF",
+      "term_search": "greedy",
+      "use_warm_start_hint": false,
+      "warm_step": 15.0,
+      "weight_mode": "uniform",
+      "workers": 1,
+      "zero_scope": "central_bond"
+    },
+    "guidelines": {
+      "2*d*nmax": 20,
+      "4*d*nmax": 40,
+      "6*d*nmax": 60
+    },
+    "loop_settings": {
+      "batch_size": 4,
+      "heldout": null,
+      "log_every": 1,
+      "max_attempts": null,
+      "max_consecutive_failures": 20,
+      "max_points": null,
+      "mp_context": "spawn",
+      "n_min": null,
+      "n_min_factor": 2.0,
+      "n_workers": 1,
+      "nmax": 5,
+      "point_budget": null,
+      "point_budget_factor": null,
+      "rebuild_convergence_on_resume": true,
+      "refit_every": 1,
+      "resume_refit_max": 400,
+      "use_warm_start_hint": false
+    },
+    "sampling_settings": {
+      "basis_periodicities": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "batch_size": 4,
+      "dedup_tol_deg": 1e-06,
+      "grid_step_deg": 60.0,
+      "mode": "sobol",
+      "on_alias": "warn",
+      "perm_max_nodes": 5000000,
+      "seed": 0,
+      "sobol_chunk": 64,
+      "sobol_scramble": true
+    },
+    "stages": {
+      "conformers": {
+        "factory": "make_geometry_source",
+        "importable": true,
+        "reason": ""
+      },
+      "mm": {
+        "factory": "make_mm_engine",
+        "importable": true,
+        "reason": ""
+      },
+      "reference": {
+        "factory": "make_reference_engine",
+        "importable": true,
+        "reason": ""
+      }
+    },
+    "started": "2026-11-30T10:55:38"
+  }
+}

@@ -1,0 +1,181 @@
+{
+ "A_shipped_molecules": {
+  "butane": {
+   "n_atoms": 14,
+   "all_element_readers_agree": true,
+   "disagreeing_element_readers": [],
+   "all_type_readers_agree": true,
+   "disagreeing_type_readers": [],
+   "parmed_idx_is_0_based": true,
+   "mol2_bonds_equal_prmtop_bonds": true,
+   "element_sequence": "CCCCHHHHHHHHHH",
+   "shift_by_1_detectable_elements": true,
+   "shift_by_1_detectable_types": true,
+   "atom0_type": "c3",
+   "atom1_type": "c3",
+   "atom0_and_atom1_same_type": true,
+   "n_positions_where_type_i_equals_type_i_plus_1": 12
+  },
+  "butanol": {
+   "n_atoms": 15,
+   "all_element_readers_agree": true,
+   "disagreeing_element_readers": [],
+   "all_type_readers_agree": true,
+   "disagreeing_type_readers": [],
+   "parmed_idx_is_0_based": true,
+   "mol2_bonds_equal_prmtop_bonds": true,
+   "element_sequence": "CCCCOHHHHHHHHHH",
+   "shift_by_1_detectable_elements": true,
+   "shift_by_1_detectable_types": true,
+   "atom0_type": "c3",
+   "atom1_type": "c3",
+   "atom0_and_atom1_same_type": true,
+   "n_positions_where_type_i_equals_type_i_plus_1": 10
+  },
+  "ccssco": {
+   "n_atoms": 14,
+   "all_element_readers_agree": true,
+   "disagreeing_element_readers": [],
+   "all_type_readers_agree": true,
+   "disagreeing_type_readers": [],
+   "parmed_idx_is_0_based": true,
+   "mol2_bonds_equal_prmtop_bonds": true,
+   "element_sequence": "CCSSCOHHHHHHHH",
+   "shift_by_1_detectable_elements": true,
+   "shift_by_1_detectable_types": true,
+   "atom0_type": "c3",
+   "atom1_type": "c3",
+   "atom0_and_atom1_same_type": true,
+   "n_positions_where_type_i_equals_type_i_plus_1": 6
+  }
+ },
+ "B_atom0_differs_from_atom1": {
+  "new_order_old_indices": [
+   14,
+   4,
+   0,
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "atom0_type": "ho",
+  "atom1_type": "oh",
+  "atom0_and_atom1_same_type": false,
+  "shift_by_1_detectable_types": true,
+  "mol2_types_equal_read_prmtop_atom_types": true,
+  "mol2_types_equal_parmed": true,
+  "mol2_elements_equal_parmed": true,
+  "parmed_bonds_equal_mol2_bonds": true,
+  "driven_quartet_keys_same_as_original": true,
+  "driven_quartet_keys": [
+   "c3-c3-c3-c3",
+   "c3-c3-c3-oh"
+  ],
+  "instances_per_quartet_same_as_original": true,
+  "zero_targets_same_as_original": true,
+  "shifted_spec_result": {
+   "accepted": true,
+   "types": [
+    "c3",
+    "c3",
+    "c3",
+    "hc"
+   ],
+   "quartet_key": "c3-c3-c3-hc"
+  }
+ },
+ "C_one_based_guard": {
+  "butane": {
+   "intended_types": [
+    "c3",
+    "c3",
+    "c3",
+    "c3"
+   ],
+   "intended_key": "c3-c3-c3-c3",
+   "one_based_spelling_accepted": false,
+   "error": "ValueError: driven dihedral(s) are not proper torsions of this molecule (check the connectivity and the 0-based indices): (1, 2, 3, 4)",
+   "declaring_atom_types_catches_it": true
+  },
+  "butanol": {
+   "intended_types": [
+    "c3",
+    "c3",
+    "c3",
+    "c3"
+   ],
+   "intended_key": "c3-c3-c3-c3",
+   "one_based_spelling_accepted": true,
+   "accepted_as_types": [
+    "c3",
+    "c3",
+    "c3",
+    "oh"
+   ],
+   "accepted_as_key": "c3-c3-c3-oh",
+   "same_parameter_set_as_intended": false,
+   "accepted_central_bond_key": "c3-c3",
+   "intended_central_bond_key": "c3-c3",
+   "zero_targets_accepted": [
+    "c3-c3-c3-c3",
+    "c3-c3-c3-h1",
+    "c3-c3-c3-hc",
+    "c3-c3-c3-oh",
+    "h1-c3-c3-hc",
+    "hc-c3-c3-hc",
+    "hc-c3-c3-oh"
+   ],
+   "zero_targets_intended": [
+    "c3-c3-c3-c3",
+    "c3-c3-c3-h1",
+    "c3-c3-c3-hc",
+    "c3-c3-c3-oh",
+    "h1-c3-c3-hc",
+    "hc-c3-c3-hc",
+    "hc-c3-c3-oh"
+   ],
+   "zero_set_identical_so_the_mm_guard_cannot_notice": true,
+   "declaring_atom_types_catches_it": true
+  },
+  "ccssco": {
+   "intended_types": [
+    "c3",
+    "c3",
+    "ss",
+    "ss"
+   ],
+   "intended_key": "c3-c3-ss-ss",
+   "one_based_spelling_accepted": true,
+   "accepted_as_types": [
+    "c3",
+    "ss",
+    "ss",
+    "c3"
+   ],
+   "accepted_as_key": "c3-ss-ss-c3",
+   "same_parameter_set_as_intended": false,
+   "accepted_central_bond_key": "ss-ss",
+   "intended_central_bond_key": "c3-ss",
+   "zero_targets_accepted": [
+    "c3-ss-ss-c3"
+   ],
+   "zero_targets_intended": [
+    "c3-c3-ss-ss",
+    "h1-c3-ss-ss",
+    "h2-c3-ss-ss",
+    "oh-c3-ss-ss"
+   ],
+   "zero_set_identical_so_the_mm_guard_cannot_notice": false,
+   "declaring_atom_types_catches_it": true
+  }
+ }
+}

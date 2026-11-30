@@ -1,0 +1,45 @@
+final fit: ill-conditioned design matrix: condition number 1.879e+05 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.879e+05 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+{
+  "run": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_full",
+  "n_points": 576,
+  "smiles": "OCCF",
+  "fits": {
+    "shared": {
+      "rmse_train_reported_by_fit": 0.30290678764454504,
+      "rmse_cv": 0.14141768097752802,
+      "n_params": 37,
+      "cond": 187852.9118120075,
+      "rmse_fit_vs_ref": 0.3029067876439158,
+      "warnings": [
+        "ill-conditioned design matrix: condition number 1.879e+05 (column-scaled) exceeds cond_warn=1.0e+03",
+        "ridge=0.0001 was selected automatically: the unregularized shared fit had a cancellation ratio of 4256 (not integrable) and this is the smallest penalty on the ladder bringing it to 8.98. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+      ],
+      "sum_abs_pk": 58.761971007968626,
+      "cancellation_ratio": 8.977014054868622,
+      "n_quartets_exported": 6,
+      "rmse_export_vs_fit": 0.0001086398569489563,
+      "rmse_export_vs_ref": 0.3029070082908844
+    },
+    "nominal": {
+      "rmse_train_reported_by_fit": 0.3872363722633314,
+      "rmse_cv": 0.39863024464385777,
+      "n_params": 13,
+      "cond": 1.0140861996378712,
+      "rmse_fit_vs_ref": 0.38723637226262797,
+      "warnings": [],
+      "sum_abs_pk": 4.102327199877102,
+      "cancellation_ratio": 0.6535834491986446,
+      "n_quartets_exported": 2
+    }
+  },
+  "baselines": {
+    "rmse_default_gaff2_vs_ref": 0.9314863284842826,
+    "rmse_zeroed_mm_vs_ref": 1.4968748088687402,
+    "span_e_ref": 9.760058301617391,
+    "default_prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/amber/SYS.prmtop",
+    "export_prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_full/topology/amber/SYS.prmtop"
+  }
+}
+wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/data/G_export_faith_fluoroethanol576.json

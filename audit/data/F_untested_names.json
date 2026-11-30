@@ -1,0 +1,1574 @@
+{
+  "never_in_tests": [
+    {
+      "module": "basis.py",
+      "name": "TorsionBasis.indices_for",
+      "in_benchmarks": false
+    },
+    {
+      "module": "basis.py",
+      "name": "TorsionBasis.periodicities_for",
+      "in_benchmarks": false
+    },
+    {
+      "module": "basis.py",
+      "name": "_as_angle_block",
+      "in_benchmarks": false
+    },
+    {
+      "module": "basis.py",
+      "name": "_columns_identical",
+      "in_benchmarks": false
+    },
+    {
+      "module": "basis.py",
+      "name": "_is_constant",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_version",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_defaults",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_molecule_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_fit_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_sampling_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_loop_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_convergence_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_reference_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_mm_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_conformer_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_export_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_plot_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_common_args",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_setup_logging",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_out_dir",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_resolved_settings",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_molecule_source",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_print",
+      "in_benchmarks": true
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_fit",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_refit",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_load_points",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_load_ground_truth",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_final_fit",
+      "in_benchmarks": true
+    },
+    {
+      "module": "cli.py",
+      "name": "_finish",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_figures_for_fit",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_ground_truth",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_plot",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "_fit_ground_truth",
+      "in_benchmarks": false
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_info",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "ConformerError",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeMismatchError",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "angle_errors",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "min_nonbonded_distance",
+      "in_benchmarks": true
+    },
+    {
+      "module": "conformers.py",
+      "name": "_chiral_parity",
+      "in_benchmarks": true
+    },
+    {
+      "module": "conformers.py",
+      "name": "StructureFingerprint",
+      "in_benchmarks": true
+    },
+    {
+      "module": "conformers.py",
+      "name": "StructureDiff",
+      "in_benchmarks": true
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext.from_rdkit",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext._validate",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext.has_ring_torsion",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext.ring_atoms",
+      "in_benchmarks": true
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext.driven_atoms",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "RingPolicy",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "RingPolicy.is_ring_case",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "RotamerTorsion",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "StartSpec",
+      "in_benchmarks": true
+    },
+    {
+      "module": "conformers.py",
+      "name": "ConformerSettings.resolved_include_warm_start",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "GenerationResult",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "verify_generated",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "RDKitSequentialGenerator._embed",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "RDKitSequentialGenerator._restrained_mmff",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "WarmStartGenerator._pick_anchor",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "WarmStartGenerator._twist",
+      "in_benchmarks": false
+    },
+    {
+      "module": "conformers.py",
+      "name": "_mmff_energy",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "GeometryHint",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "GeometrySource",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ReferenceEngine",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "MMEngine",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "Fitter",
+      "in_benchmarks": true
+    },
+    {
+      "module": "driver.py",
+      "name": "_init_worker",
+      "in_benchmarks": true
+    },
+    {
+      "module": "driver.py",
+      "name": "_worker_compute",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "make_pool",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ProductionFitter._fit_shared",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ProductionFitter._instance_blocks",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "MinimalLLSFitter._prepare",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "MinimalLLSFitter._solve",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ConvergenceState",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ConvergenceMonitor._build_grid",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "HeldOutState",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "_usable_for_scoring",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "IterationRecord",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "DriverResult",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop.max_attempts",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._resume",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._rebuild_convergence_history",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._next_point_id",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._hint_for",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._run_batch",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "SyntheticSurface._rng_for",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "SyntheticSurface._achieved",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "SyntheticSurface._fails",
+      "in_benchmarks": false
+    },
+    {
+      "module": "driver.py",
+      "name": "_SyntheticFactory",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "SolveResult",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_dependent_columns",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "FitData.all_angles",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_as_block",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_verify_driven_instances_present",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_verify_instance_keying",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_verify_instance_keying_against_geometry",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_instance_angles_on_reference",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "compute_weights",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_duplicate_groups",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_resolve_periodicities",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "term_ladders",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_build_basis",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_fold_indices",
+      "in_benchmarks": true
+    },
+    {
+      "module": "fitting.py",
+      "name": "_canonical_scan_order",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_type_string",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "V1FitResult",
+      "in_benchmarks": false
+    },
+    {
+      "module": "fitting.py",
+      "name": "_fit_v1_from_data",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "ZeroingReport",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "MMResult",
+      "in_benchmarks": true
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._resolve_atom_types",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._quartet_key",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._bond_key",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._build",
+      "in_benchmarks": true
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._zero_torsions",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._minimize_energy",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._reference_geometry",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer.relax_to",
+      "in_benchmarks": false
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._require_full_surface",
+      "in_benchmarks": false
+    },
+    {
+      "module": "plots.py",
+      "name": "_mpl",
+      "in_benchmarks": true
+    },
+    {
+      "module": "plots.py",
+      "name": "_style",
+      "in_benchmarks": true
+    },
+    {
+      "module": "plots.py",
+      "name": "_unique_axis",
+      "in_benchmarks": false
+    },
+    {
+      "module": "plots.py",
+      "name": "_extent",
+      "in_benchmarks": false
+    },
+    {
+      "module": "plots.py",
+      "name": "_angle_ticks",
+      "in_benchmarks": false
+    },
+    {
+      "module": "plots.py",
+      "name": "_draw_heatmap",
+      "in_benchmarks": false
+    },
+    {
+      "module": "plots.py",
+      "name": "_surface_panels_1d",
+      "in_benchmarks": false
+    },
+    {
+      "module": "plots.py",
+      "name": "_match_key",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceError",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "BackendUnavailableError",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "_aimnet2_model_path",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "_aimnet2_calculator_class",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "AIMNet2Calculator",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "make_calculator",
+      "in_benchmarks": true
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceSettings",
+      "in_benchmarks": true
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceSettings.energy_scale",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceResult",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceOptimizer._key",
+      "in_benchmarks": false
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceOptimizer._remember",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "_is_multiple",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "AliasReport",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler.n_used",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._linear_index",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._point_from_index",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._draw_grid_random",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._ensure_sobol",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._draw_sobol",
+      "in_benchmarks": false
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._draw_continuous",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "_atomic_write_text",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "StoreRecovery",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._check_compatible",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._open_handles",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._repair_points",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._repair_geoms",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._n_geom_records",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._load_points",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._record_to_point",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._point_to_record",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._read_geoms",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._append_geoms",
+      "in_benchmarks": false
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore.extend",
+      "in_benchmarks": true
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._target_key",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_indent",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_run",
+      "in_benchmarks": true
+    },
+    {
+      "module": "topology.py",
+      "name": "Mol2Topology",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "Mol2Topology.types_of",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_guess_element",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "MoleculePrep",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "smiles_to_sdf",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_formal_charge_from_smiles",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_write_clean_charges",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_is_wildcard_key",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_quartet_key_central_bond",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "phase_in_range",
+      "in_benchmarks": true
+    },
+    {
+      "module": "topology.py",
+      "name": "_right_field",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_parameter_set_atom_types",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord.central_bond_key",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord.is_wildcard",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord.is_zero",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord.as_term",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_collect_dihe_records",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_write_and_run_tleap",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "generate_gromacs",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "generate_openmm",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "_positions_from",
+      "in_benchmarks": false
+    },
+    {
+      "module": "topology.py",
+      "name": "RoundTripReport",
+      "in_benchmarks": false
+    },
+    {
+      "module": "types.py",
+      "name": "periodic_distance",
+      "in_benchmarks": true
+    },
+    {
+      "module": "types.py",
+      "name": "DihedralSpec.central_bond",
+      "in_benchmarks": true
+    }
+  ],
+  "never_anywhere": [
+    {
+      "module": "basis.py",
+      "name": "TorsionBasis.indices_for"
+    },
+    {
+      "module": "basis.py",
+      "name": "TorsionBasis.periodicities_for"
+    },
+    {
+      "module": "basis.py",
+      "name": "_as_angle_block"
+    },
+    {
+      "module": "basis.py",
+      "name": "_columns_identical"
+    },
+    {
+      "module": "basis.py",
+      "name": "_is_constant"
+    },
+    {
+      "module": "cli.py",
+      "name": "_version"
+    },
+    {
+      "module": "cli.py",
+      "name": "_defaults"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_molecule_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_fit_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_sampling_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_loop_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_convergence_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_reference_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_mm_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_conformer_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_export_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_plot_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_add_common_args"
+    },
+    {
+      "module": "cli.py",
+      "name": "_setup_logging"
+    },
+    {
+      "module": "cli.py",
+      "name": "_out_dir"
+    },
+    {
+      "module": "cli.py",
+      "name": "_resolved_settings"
+    },
+    {
+      "module": "cli.py",
+      "name": "_molecule_source"
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_fit"
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_refit"
+    },
+    {
+      "module": "cli.py",
+      "name": "_load_points"
+    },
+    {
+      "module": "cli.py",
+      "name": "_load_ground_truth"
+    },
+    {
+      "module": "cli.py",
+      "name": "_finish"
+    },
+    {
+      "module": "cli.py",
+      "name": "_figures_for_fit"
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_ground_truth"
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_plot"
+    },
+    {
+      "module": "cli.py",
+      "name": "_fit_ground_truth"
+    },
+    {
+      "module": "cli.py",
+      "name": "cmd_info"
+    },
+    {
+      "module": "conformers.py",
+      "name": "ConformerError"
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeMismatchError"
+    },
+    {
+      "module": "conformers.py",
+      "name": "angle_errors"
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext.from_rdkit"
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext._validate"
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext.has_ring_torsion"
+    },
+    {
+      "module": "conformers.py",
+      "name": "MoleculeContext.driven_atoms"
+    },
+    {
+      "module": "conformers.py",
+      "name": "RingPolicy"
+    },
+    {
+      "module": "conformers.py",
+      "name": "RingPolicy.is_ring_case"
+    },
+    {
+      "module": "conformers.py",
+      "name": "RotamerTorsion"
+    },
+    {
+      "module": "conformers.py",
+      "name": "ConformerSettings.resolved_include_warm_start"
+    },
+    {
+      "module": "conformers.py",
+      "name": "GenerationResult"
+    },
+    {
+      "module": "conformers.py",
+      "name": "verify_generated"
+    },
+    {
+      "module": "conformers.py",
+      "name": "RDKitSequentialGenerator._embed"
+    },
+    {
+      "module": "conformers.py",
+      "name": "RDKitSequentialGenerator._restrained_mmff"
+    },
+    {
+      "module": "conformers.py",
+      "name": "WarmStartGenerator._pick_anchor"
+    },
+    {
+      "module": "conformers.py",
+      "name": "WarmStartGenerator._twist"
+    },
+    {
+      "module": "conformers.py",
+      "name": "_mmff_energy"
+    },
+    {
+      "module": "driver.py",
+      "name": "GeometryHint"
+    },
+    {
+      "module": "driver.py",
+      "name": "GeometrySource"
+    },
+    {
+      "module": "driver.py",
+      "name": "ReferenceEngine"
+    },
+    {
+      "module": "driver.py",
+      "name": "MMEngine"
+    },
+    {
+      "module": "driver.py",
+      "name": "_worker_compute"
+    },
+    {
+      "module": "driver.py",
+      "name": "make_pool"
+    },
+    {
+      "module": "driver.py",
+      "name": "ProductionFitter._fit_shared"
+    },
+    {
+      "module": "driver.py",
+      "name": "ProductionFitter._instance_blocks"
+    },
+    {
+      "module": "driver.py",
+      "name": "MinimalLLSFitter._prepare"
+    },
+    {
+      "module": "driver.py",
+      "name": "MinimalLLSFitter._solve"
+    },
+    {
+      "module": "driver.py",
+      "name": "ConvergenceState"
+    },
+    {
+      "module": "driver.py",
+      "name": "ConvergenceMonitor._build_grid"
+    },
+    {
+      "module": "driver.py",
+      "name": "HeldOutState"
+    },
+    {
+      "module": "driver.py",
+      "name": "_usable_for_scoring"
+    },
+    {
+      "module": "driver.py",
+      "name": "IterationRecord"
+    },
+    {
+      "module": "driver.py",
+      "name": "DriverResult"
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop.max_attempts"
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._resume"
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._rebuild_convergence_history"
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._next_point_id"
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._hint_for"
+    },
+    {
+      "module": "driver.py",
+      "name": "ActiveLoop._run_batch"
+    },
+    {
+      "module": "driver.py",
+      "name": "SyntheticSurface._rng_for"
+    },
+    {
+      "module": "driver.py",
+      "name": "SyntheticSurface._achieved"
+    },
+    {
+      "module": "driver.py",
+      "name": "SyntheticSurface._fails"
+    },
+    {
+      "module": "driver.py",
+      "name": "_SyntheticFactory"
+    },
+    {
+      "module": "fitting.py",
+      "name": "SolveResult"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_dependent_columns"
+    },
+    {
+      "module": "fitting.py",
+      "name": "FitData.all_angles"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_as_block"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_verify_driven_instances_present"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_verify_instance_keying"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_verify_instance_keying_against_geometry"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_instance_angles_on_reference"
+    },
+    {
+      "module": "fitting.py",
+      "name": "compute_weights"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_duplicate_groups"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_resolve_periodicities"
+    },
+    {
+      "module": "fitting.py",
+      "name": "term_ladders"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_build_basis"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_canonical_scan_order"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_type_string"
+    },
+    {
+      "module": "fitting.py",
+      "name": "V1FitResult"
+    },
+    {
+      "module": "fitting.py",
+      "name": "_fit_v1_from_data"
+    },
+    {
+      "module": "mm.py",
+      "name": "ZeroingReport"
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._resolve_atom_types"
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._quartet_key"
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._bond_key"
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._zero_torsions"
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._minimize_energy"
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._reference_geometry"
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer.relax_to"
+    },
+    {
+      "module": "mm.py",
+      "name": "RestrainedMinimizer._require_full_surface"
+    },
+    {
+      "module": "plots.py",
+      "name": "_unique_axis"
+    },
+    {
+      "module": "plots.py",
+      "name": "_extent"
+    },
+    {
+      "module": "plots.py",
+      "name": "_angle_ticks"
+    },
+    {
+      "module": "plots.py",
+      "name": "_draw_heatmap"
+    },
+    {
+      "module": "plots.py",
+      "name": "_surface_panels_1d"
+    },
+    {
+      "module": "plots.py",
+      "name": "_match_key"
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceError"
+    },
+    {
+      "module": "reference.py",
+      "name": "BackendUnavailableError"
+    },
+    {
+      "module": "reference.py",
+      "name": "_aimnet2_model_path"
+    },
+    {
+      "module": "reference.py",
+      "name": "_aimnet2_calculator_class"
+    },
+    {
+      "module": "reference.py",
+      "name": "AIMNet2Calculator"
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceSettings.energy_scale"
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceResult"
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceOptimizer._key"
+    },
+    {
+      "module": "reference.py",
+      "name": "ReferenceOptimizer._remember"
+    },
+    {
+      "module": "sampling.py",
+      "name": "_is_multiple"
+    },
+    {
+      "module": "sampling.py",
+      "name": "AliasReport"
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler.n_used"
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._linear_index"
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._point_from_index"
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._draw_grid_random"
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._ensure_sobol"
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._draw_sobol"
+    },
+    {
+      "module": "sampling.py",
+      "name": "Sampler._draw_continuous"
+    },
+    {
+      "module": "store.py",
+      "name": "_atomic_write_text"
+    },
+    {
+      "module": "store.py",
+      "name": "StoreRecovery"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._check_compatible"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._open_handles"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._repair_points"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._repair_geoms"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._n_geom_records"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._load_points"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._record_to_point"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._point_to_record"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._read_geoms"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._append_geoms"
+    },
+    {
+      "module": "store.py",
+      "name": "PointStore._target_key"
+    },
+    {
+      "module": "topology.py",
+      "name": "_indent"
+    },
+    {
+      "module": "topology.py",
+      "name": "Mol2Topology"
+    },
+    {
+      "module": "topology.py",
+      "name": "Mol2Topology.types_of"
+    },
+    {
+      "module": "topology.py",
+      "name": "_guess_element"
+    },
+    {
+      "module": "topology.py",
+      "name": "MoleculePrep"
+    },
+    {
+      "module": "topology.py",
+      "name": "smiles_to_sdf"
+    },
+    {
+      "module": "topology.py",
+      "name": "_formal_charge_from_smiles"
+    },
+    {
+      "module": "topology.py",
+      "name": "_write_clean_charges"
+    },
+    {
+      "module": "topology.py",
+      "name": "_is_wildcard_key"
+    },
+    {
+      "module": "topology.py",
+      "name": "_quartet_key_central_bond"
+    },
+    {
+      "module": "topology.py",
+      "name": "_right_field"
+    },
+    {
+      "module": "topology.py",
+      "name": "_parameter_set_atom_types"
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord"
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord.central_bond_key"
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord.is_wildcard"
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord.is_zero"
+    },
+    {
+      "module": "topology.py",
+      "name": "DiheRecord.as_term"
+    },
+    {
+      "module": "topology.py",
+      "name": "_collect_dihe_records"
+    },
+    {
+      "module": "topology.py",
+      "name": "_write_and_run_tleap"
+    },
+    {
+      "module": "topology.py",
+      "name": "generate_gromacs"
+    },
+    {
+      "module": "topology.py",
+      "name": "generate_openmm"
+    },
+    {
+      "module": "topology.py",
+      "name": "_positions_from"
+    },
+    {
+      "module": "topology.py",
+      "name": "RoundTripReport"
+    }
+  ]
+}

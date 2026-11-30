@@ -1,0 +1,78 @@
+{
+  "interpreter": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+  "command": "python -m pytest -q -p no:cacheprovider -n 2 -rs",
+  "claim_SUMMARY_md": "874 passed, 2 skipped, 0 failed",
+  "claim_ENV_md": "571 passed, 20 skipped",
+  "claim_item9c_report": "906 passed, 2 skipped, 0 failed",
+  "clean_git_archive": {
+    "cwd": "/tmp/pani2_mut/base (git archive audit)",
+    "summary": "908 passed, 20 skipped, 50 warnings in 88.73s (0:01:28)",
+    "wall_s": 89.93,
+    "skips_total": 20,
+    "skips_by_module": {
+      "tests/test_cli.py": {
+        "n": 1,
+        "reasons": {
+          "the chemistry stages are available in this checkout": 1
+        }
+      },
+      "tests/test_numerics.py": {
+        "n": 1,
+        "reasons": {
+          "ParametrizANI v1 examples not found (set PANI2_V1_DIR)": 1
+        }
+      },
+      "tests/test_ground_truth_quality.py": {
+        "n": 1,
+        "reasons": {
+          "butane has no non-driven rotamer to freeze": 1
+        }
+      },
+      "tests/test_v1_regression.py": {
+        "n": 11,
+        "reasons": {
+          "ParametrizANI v1 examples not found (set PANI2_V1_DIR)": 11
+        }
+      },
+      "tests/test_validation_v1_regression.py": {
+        "n": 6,
+        "reasons": {
+          "data set 'qm+mm' not available in this checkout": 4,
+          "data set 'ani' not available in this checkout": 2
+        }
+      }
+    }
+  },
+  "working_tree_copy": {
+    "cwd": "/tmp/pani2_mut/wt (rsync of the working tree, no .git/.claude)",
+    "summary": "926 passed, 2 skipped, 50 warnings in 60.99s (0:01:00)",
+    "wall_s": 61.54,
+    "skips": [
+      {
+        "file": "tests/test_cli.py",
+        "line": 333,
+        "reason": "the chemistry stages are available in this checkout"
+      },
+      {
+        "file": "tests/test_ground_truth_quality.py",
+        "line": 244,
+        "reason": "butane has no non-driven rotamer to freeze"
+      }
+    ]
+  },
+  "difference_explained": "18 tests need reference/ParametrizANI_v1/ (gitignored, not shipped); 908 + 18 = 926",
+  "validation_modules_on_clean_checkout": {
+    "claim": "48 passed / 0 skipped in those modules (CHANGES_PRE_AUDIT 3 bug 4)",
+    "modules": [
+      "tests/test_validation_zeroing.py",
+      "tests/test_validation_audit.py",
+      "tests/test_validation_instance_keying.py"
+    ],
+    "measured": "49 passed, 0 skipped in 18.65s"
+  },
+  "slow_marked": {
+    "total_collected": 928,
+    "marked_slow": 20,
+    "note": "no addopts deselects them, so they run by default; 'pytest -m \"not slow\"' drops 20"
+  }
+}

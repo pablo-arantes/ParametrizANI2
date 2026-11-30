@@ -1,0 +1,58 @@
+the exported torsion series shows 18.2x cancellation (sum|PK|/IDIVF = 291.74 kcal/mol for a correction range of 15.99), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+[ccssco shared] floor (all 5832 nodes) = 1.5006
+the exported torsion series shows 22.7x cancellation (sum|PK|/IDIVF = 390.40 kcal/mol for a correction range of 17.16), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 15.6x cancellation (sum|PK|/IDIVF = 243.02 kcal/mol for a correction range of 15.53), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N=  120  rmse mean=2.0510 min=1.9372  gap_min=+0.4365  nparams=[29, 21, 25]
+the exported torsion series shows 22.7x cancellation (sum|PK|/IDIVF = 355.21 kcal/mol for a correction range of 15.67), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 12.1x cancellation (sum|PK|/IDIVF = 196.05 kcal/mol for a correction range of 16.16), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 22.7x cancellation (sum|PK|/IDIVF = 343.32 kcal/mol for a correction range of 15.11), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N=  240  rmse mean=1.7275 min=1.6944  gap_min=+0.1937  nparams=[39, 25, 27]
+the exported torsion series shows 17.3x cancellation (sum|PK|/IDIVF = 307.79 kcal/mol for a correction range of 17.75), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 15.8x cancellation (sum|PK|/IDIVF = 248.02 kcal/mol for a correction range of 15.66), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 12.1x cancellation (sum|PK|/IDIVF = 178.89 kcal/mol for a correction range of 14.77), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N=  360  rmse mean=1.6822 min=1.6328  gap_min=+0.1322  nparams=[25, 31, 23]
+the exported torsion series shows 14.4x cancellation (sum|PK|/IDIVF = 223.56 kcal/mol for a correction range of 15.53), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 15.9x cancellation (sum|PK|/IDIVF = 254.42 kcal/mol for a correction range of 16.04), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 11.0x cancellation (sum|PK|/IDIVF = 171.90 kcal/mol for a correction range of 15.60), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N=  480  rmse mean=1.6341 min=1.6037  gap_min=+0.1031  nparams=[25, 33, 25]
+the exported torsion series shows 15.8x cancellation (sum|PK|/IDIVF = 238.39 kcal/mol for a correction range of 15.14), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 19.0x cancellation (sum|PK|/IDIVF = 298.69 kcal/mol for a correction range of 15.72), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 19.7x cancellation (sum|PK|/IDIVF = 328.26 kcal/mol for a correction range of 16.69), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N=  720  rmse mean=1.5800 min=1.5714  gap_min=+0.0708  nparams=[35, 37, 37]
+the exported torsion series shows 17.4x cancellation (sum|PK|/IDIVF = 280.03 kcal/mol for a correction range of 16.10), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 15.3x cancellation (sum|PK|/IDIVF = 243.96 kcal/mol for a correction range of 15.97), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 17.7x cancellation (sum|PK|/IDIVF = 278.40 kcal/mol for a correction range of 15.75), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N= 1000  rmse mean=1.5487 min=1.5370  gap_min=+0.0364  nparams=[37, 35, 35]
+the exported torsion series shows 18.3x cancellation (sum|PK|/IDIVF = 295.67 kcal/mol for a correction range of 16.13), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 17.7x cancellation (sum|PK|/IDIVF = 276.78 kcal/mol for a correction range of 15.67), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 17.4x cancellation (sum|PK|/IDIVF = 274.43 kcal/mol for a correction range of 15.81), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N= 1500  rmse mean=1.5257 min=1.5198  gap_min=+0.0191  nparams=[39, 37, 41]
+the exported torsion series shows 17.5x cancellation (sum|PK|/IDIVF = 282.24 kcal/mol for a correction range of 16.12), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 16.5x cancellation (sum|PK|/IDIVF = 263.77 kcal/mol for a correction range of 15.96), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 18.4x cancellation (sum|PK|/IDIVF = 296.81 kcal/mol for a correction range of 16.16), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N= 2000  rmse mean=1.5199 min=1.5183  gap_min=+0.0177  nparams=[39, 39, 37]
+the exported torsion series shows 17.6x cancellation (sum|PK|/IDIVF = 277.73 kcal/mol for a correction range of 15.80), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 18.0x cancellation (sum|PK|/IDIVF = 293.68 kcal/mol for a correction range of 16.36), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 17.8x cancellation (sum|PK|/IDIVF = 291.70 kcal/mol for a correction range of 16.43), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N= 3000  rmse mean=1.5139 min=1.5069  gap_min=+0.0063  nparams=[37, 41, 39]
+the exported torsion series shows 18.5x cancellation (sum|PK|/IDIVF = 288.69 kcal/mol for a correction range of 15.61), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 18.4x cancellation (sum|PK|/IDIVF = 294.83 kcal/mol for a correction range of 16.07), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 17.9x cancellation (sum|PK|/IDIVF = 282.80 kcal/mol for a correction range of 15.80), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N= 4000  rmse mean=1.5062 min=1.5022  gap_min=+0.0016  nparams=[43, 41, 39]
+the exported torsion series shows 18.2x cancellation (sum|PK|/IDIVF = 291.74 kcal/mol for a correction range of 15.99), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 17.8x cancellation (sum|PK|/IDIVF = 284.77 kcal/mol for a correction range of 15.98), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+the exported torsion series shows 18.5x cancellation (sum|PK|/IDIVF = 295.10 kcal/mol for a correction range of 15.98), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics
+  N= 5832  rmse mean=1.5023 min=1.4989  gap_min=-0.0018  nparams=[41, 39, 43]
+[ccssco nominal] floor (all 5832 nodes) = 1.7546
+  N=  120  rmse mean=2.0689 min=2.0321  gap_min=+0.2775  nparams=[19, 21, 19]
+  N=  240  rmse mean=1.8613 min=1.8196  gap_min=+0.0650  nparams=[19, 23, 19]
+  N=  360  rmse mean=1.8113 min=1.8057  gap_min=+0.0512  nparams=[17, 21, 17]
+  N=  480  rmse mean=1.7954 min=1.7793  gap_min=+0.0247  nparams=[17, 27, 23]
+  N=  720  rmse mean=1.7875 min=1.7811  gap_min=+0.0265  nparams=[21, 27, 19]
+  N= 1000  rmse mean=1.7730 min=1.7707  gap_min=+0.0161  nparams=[25, 21, 21]
+  N= 1500  rmse mean=1.7701 min=1.7673  gap_min=+0.0127  nparams=[25, 21, 25]
+  N= 2000  rmse mean=1.7615 min=1.7591  gap_min=+0.0046  nparams=[23, 21, 21]
+  N= 3000  rmse mean=1.7578 min=1.7565  gap_min=+0.0020  nparams=[21, 25, 23]
+  N= 4000  rmse mean=1.7562 min=1.7554  gap_min=+0.0008  nparams=[27, 23, 23]
+  N= 5832  rmse mean=1.7548 min=1.7542  gap_min=-0.0004  nparams=[25, 21, 23]
+-> audit/data/S5b_learning_ccssco.json

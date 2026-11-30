@@ -1,0 +1,67 @@
+{
+  "butane": {
+    "d": 1,
+    "n": 36,
+    "n_usable": 36,
+    "n_instances": 27,
+    "n_param_sets": 3,
+    "floor_mine": 0.00915264529460745,
+    "floor_quoted": 0.0092,
+    "gaff2_mine": 0.06925761867867741,
+    "gaff2_quoted": 0.0693,
+    "n_free": null,
+    "secs": 0.1
+  },
+  "butanol": {
+    "d": 2,
+    "n": 576,
+    "n_usable": 576,
+    "n_instances": 27,
+    "n_param_sets": 7,
+    "floor_mine": 0.2158395093951357,
+    "floor_quoted": 0.2158,
+    "gaff2_mine": 0.7615269946856278,
+    "gaff2_quoted": 0.7615,
+    "n_free": null,
+    "secs": 1.4
+  },
+  "ccssco": {
+    "d": 3,
+    "n": 5832,
+    "n_usable": 5832,
+    "n_instances": 7,
+    "n_param_sets": 5,
+    "floor_mine": 1.500640061381903,
+    "floor_quoted": 1.5006,
+    "gaff2_mine": 2.6768904916791554,
+    "gaff2_quoted": 2.6769,
+    "n_free": null,
+    "secs": 3.0
+  },
+  "acetanilide": {
+    "d": 2,
+    "n": 144,
+    "n_usable": 144,
+    "n_instances": 8,
+    "n_param_sets": 6,
+    "floor_mine": 0.780622753477404,
+    "floor_quoted": 0.7806,
+    "gaff2_mine": 1.910350855963304,
+    "gaff2_quoted": 1.9104,
+    "n_free": null,
+    "secs": 0.2
+  },
+  "glycol": {
+    "d": 3,
+    "n": 1728,
+    "n_usable": 1728,
+    "n_instances": 15,
+    "n_param_sets": 5,
+    "floor_mine": 0.6544713206854649,
+    "floor_quoted": 0.6545,
+    "gaff2_mine": 1.1634912434032045,
+    "gaff2_quoted": 1.1635,
+    "n_free": null,
+    "secs": 1.0
+  }
+}

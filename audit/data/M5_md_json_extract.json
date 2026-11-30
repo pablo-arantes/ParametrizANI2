@@ -1,0 +1,1332 @@
+{
+ "md_stability_ridge_vs_raw.json": {
+  "ladder": {
+   "gaff2": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "highest_ok_K": null,
+    "lowest_failed_K": 1.0
+   },
+   "fitted_ridge": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  },
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.2497425586084392,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": false,
+    "error": "",
+    "n_steps": 500,
+    "energy_drop_kcal": 12480.033624228992,
+    "final_max_force_kcal_per_A": 2243.0524401643297,
+    "max_bond_ratio": 1.187589453569714,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 8,
+    "energy_drop_kcal": 0.9508284236850812,
+    "final_max_force_kcal_per_A": 0.6399548737385824,
+    "max_bond_ratio": 1.0014057605579585,
+    "intact": true
+   }
+  }
+ },
+ "md_sustained_300K_ridge.json": {},
+ "item9b_md_butanol.json": {
+  "verdict": {
+   "gaff2": {
+    "fit_rmse": 0.7615269946856278,
+    "cancellation_ratio": null,
+    "max_abs_pk": null,
+    "ridge_used": null,
+    "max_abs_force_at_node_kcal_per_A": 0.2497425586084392,
+    "bond_strain": 1.0,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 313.1319401014275,
+    "sustained_max_K": 521.5473060945892,
+    "thermostat_faithful": true,
+    "ladder_max_temperature_K": {
+     "1": 1.3676395270054051,
+     "100": 141.07316562135907,
+     "300": 419.72594835380147
+    }
+   },
+   "fitted": {
+    "fit_rmse": 0.2158395093951357,
+    "cancellation_ratio": 1042.7284684003791,
+    "max_abs_pk": 1632.9585992746433,
+    "ridge_used": 0.0,
+    "max_abs_force_at_node_kcal_per_A": 96.85908355413184,
+    "bond_strain": 1.187589453569714,
+    "intact": true,
+    "ladder_all_ok": false,
+    "sustained_mean_K": null,
+    "sustained_max_K": null,
+    "thermostat_faithful": null,
+    "ladder_max_temperature_K": {
+     "1": 3929998759477.567,
+     "100": 6356061031.614077,
+     "300": 320408716.8593426
+    }
+   },
+   "fitted_ridge": {
+    "fit_rmse": 0.2677413454061554,
+    "cancellation_ratio": 4.9438461162111755,
+    "max_abs_pk": 4.138270223514888,
+    "ridge_used": 0.0001,
+    "max_abs_force_at_node_kcal_per_A": 12.060172406531894,
+    "bond_strain": 1.0014057605579585,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 306.41191883393674,
+    "sustained_max_K": 487.29573514565493,
+    "thermostat_faithful": true,
+    "ladder_max_temperature_K": {
+     "1": 10.147109948780498,
+     "100": 153.81507109961038,
+     "300": 429.0365889176208
+    }
+   }
+  },
+  "ladder": {
+   "gaff2": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "highest_ok_K": null,
+    "lowest_failed_K": 1.0
+   },
+   "fitted_ridge": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  },
+  "sustained": {
+   "gaff2": {
+    "leg": "gaff2",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 313.1319401014275,
+    "max_temperature_K": 521.5473060945892,
+    "mean_potential_energy_kcal": 12.990365929147943,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted_ridge": {
+    "leg": "fitted_ridge",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 306.41191883393674,
+    "max_temperature_K": 487.29573514565493,
+    "mean_potential_energy_kcal": 85.38174929580039,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   }
+  },
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.2497425586084392,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": false,
+    "error": "",
+    "n_steps": 500,
+    "energy_drop_kcal": 12480.033624228992,
+    "final_max_force_kcal_per_A": 2243.0524401643297,
+    "max_bond_ratio": 1.187589453569714,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 8,
+    "energy_drop_kcal": 0.9508284236850812,
+    "final_max_force_kcal_per_A": 0.6399548737385824,
+    "max_bond_ratio": 1.0014057605579585,
+    "intact": true
+   }
+  },
+  "node_forces": {
+   "gaff2": {
+    "max_abs_force_kcal_per_A": 0.2497425586084392,
+    "rms_force_kcal_per_A": 0.08541310500153991,
+    "energy_kcal": 0.17451071089270326
+   },
+   "fitted": {
+    "max_abs_force_kcal_per_A": 96.85908355413184,
+    "rms_force_kcal_per_A": 20.921413786810742,
+    "energy_kcal": 16788.50191049807
+   },
+   "fitted_ridge": {
+    "max_abs_force_kcal_per_A": 12.060172406531894,
+    "rms_force_kcal_per_A": 4.2430331945231226,
+    "energy_kcal": 73.94699179122142
+   }
+  }
+ },
+ "item9b_md_ccssco.json": {
+  "verdict": {
+   "gaff2": {
+    "fit_rmse": 2.6768904916791554,
+    "cancellation_ratio": null,
+    "max_abs_pk": null,
+    "ridge_used": null,
+    "max_abs_force_at_node_kcal_per_A": 0.14027249284536755,
+    "bond_strain": 1.0,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 325.9414606828932,
+    "sustained_max_K": 591.2306491866613,
+    "thermostat_faithful": true,
+    "ladder_max_temperature_K": {
+     "1": 75.30819255052504,
+     "100": 178.75041515040098,
+     "300": 404.69633539473557
+    }
+   },
+   "fitted": {
+    "fit_rmse": 1.500640061381903,
+    "cancellation_ratio": 18.24287962813472,
+    "max_abs_pk": 75.46332362408998,
+    "ridge_used": 0.0,
+    "max_abs_force_at_node_kcal_per_A": 65.0070355596806,
+    "bond_strain": 1.0049962881284937,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 424.88768154705895,
+    "sustained_max_K": 1712.129267825146,
+    "thermostat_faithful": false,
+    "ladder_max_temperature_K": {
+     "1": 1496.6303730798854,
+     "100": 1417.4139612436697,
+     "300": 1712.129267825146
+    }
+   },
+   "fitted_ridge": {
+    "fit_rmse": 1.6885740163001008,
+    "cancellation_ratio": 3.2288032616679776,
+    "max_abs_pk": 6.195199473546767,
+    "ridge_used": 0.001,
+    "max_abs_force_at_node_kcal_per_A": 7.994986739272593,
+    "bond_strain": 1.0007354600477234,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 286.9036973229794,
+    "sustained_max_K": 531.5745607357056,
+    "thermostat_faithful": true,
+    "ladder_max_temperature_K": {
+     "1": 201.46079168251984,
+     "100": 254.67815544337418,
+     "300": 465.8010647402382
+    }
+   }
+  },
+  "ladder": {
+   "gaff2": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted_ridge": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  },
+  "sustained": {
+   "gaff2": {
+    "leg": "gaff2",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 325.9414606828932,
+    "max_temperature_K": 591.2306491866613,
+    "mean_potential_energy_kcal": 9.887575412446969,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted": {
+    "leg": "fitted",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 424.88768154705895,
+    "max_temperature_K": 1712.129267825146,
+    "mean_potential_energy_kcal": 297.5386469642819,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted_ridge": {
+    "leg": "fitted_ridge",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 286.9036973229794,
+    "max_temperature_K": 531.5745607357056,
+    "mean_potential_energy_kcal": 69.18018986957648,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   }
+  },
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.14027249284536755,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": true,
+    "error": "",
+    "n_steps": 109,
+    "energy_drop_kcal": 131.8937081204851,
+    "final_max_force_kcal_per_A": 0.8727277562055755,
+    "max_bond_ratio": 1.0049962881284937,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 5,
+    "energy_drop_kcal": 0.24589245556754236,
+    "final_max_force_kcal_per_A": 1.0065342444736285,
+    "max_bond_ratio": 1.0007354600477234,
+    "intact": true
+   }
+  },
+  "node_forces": {
+   "gaff2": {
+    "max_abs_force_kcal_per_A": 0.14027249284536755,
+    "rms_force_kcal_per_A": 0.046463034234743926,
+    "energy_kcal": 4.029368342902441
+   },
+   "fitted": {
+    "max_abs_force_kcal_per_A": 65.0070355596806,
+    "rms_force_kcal_per_A": 18.21302930298651,
+    "energy_kcal": 429.299814652741
+   },
+   "fitted_ridge": {
+    "max_abs_force_kcal_per_A": 7.994986739272593,
+    "rms_force_kcal_per_A": 2.1827151140967977,
+    "energy_kcal": 73.00946098601344
+   }
+  }
+ },
+ "item9b_md_glycol.json": {
+  "verdict": {
+   "gaff2": {
+    "fit_rmse": 1.1634912434032045,
+    "cancellation_ratio": null,
+    "max_abs_pk": null,
+    "ridge_used": null,
+    "max_abs_force_at_node_kcal_per_A": 0.4356903415117814,
+    "bond_strain": 1.0,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 289.5579802272728,
+    "sustained_max_K": 510.8826053601166,
+    "thermostat_faithful": true,
+    "ladder_max_temperature_K": {
+     "1": 1.3117329068950443,
+     "100": 130.34099896156113,
+     "300": 376.26714781512385
+    }
+   },
+   "fitted": {
+    "fit_rmse": 0.6544713206854649,
+    "cancellation_ratio": 1067.9851558270448,
+    "max_abs_pk": 3285.3897442789175,
+    "ridge_used": 0.0,
+    "max_abs_force_at_node_kcal_per_A": 63.06056570609072,
+    "bond_strain": 1.1544185750786304,
+    "intact": true,
+    "ladder_all_ok": false,
+    "sustained_mean_K": null,
+    "sustained_max_K": null,
+    "thermostat_faithful": null,
+    "ladder_max_temperature_K": {
+     "1": 2963574773.9764547,
+     "100": 23520174718.852837,
+     "300": 4158132527.884342
+    }
+   },
+   "fitted_ridge": {
+    "fit_rmse": 0.6915585809658341,
+    "cancellation_ratio": 2.6508790029845137,
+    "max_abs_pk": 12.633123936310815,
+    "ridge_used": 1e-06,
+    "max_abs_force_at_node_kcal_per_A": 9.83977575865452,
+    "bond_strain": 1.0000262133774278,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 322.7960424267284,
+    "sustained_max_K": 600.6508183532549,
+    "thermostat_faithful": true,
+    "ladder_max_temperature_K": {
+     "1": 6.810330681738927,
+     "100": 139.5082794530905,
+     "300": 416.61561968250624
+    }
+   }
+  },
+  "ladder": {
+   "gaff2": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "highest_ok_K": null,
+    "lowest_failed_K": 1.0
+   },
+   "fitted_ridge": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  },
+  "sustained": {
+   "gaff2": {
+    "leg": "gaff2",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 289.5579802272728,
+    "max_temperature_K": 510.8826053601166,
+    "mean_potential_energy_kcal": 22.142806492690145,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted_ridge": {
+    "leg": "fitted_ridge",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 322.7960424267284,
+    "max_temperature_K": 600.6508183532549,
+    "mean_potential_energy_kcal": 68.27114464616429,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   }
+  },
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.4356903415117814,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": false,
+    "error": "",
+    "n_steps": 500,
+    "energy_drop_kcal": 27286.11972586086,
+    "final_max_force_kcal_per_A": 1815.0273314224264,
+    "max_bond_ratio": 1.1544185750786304,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 5,
+    "energy_drop_kcal": 0.4190335323306371,
+    "final_max_force_kcal_per_A": 0.9753603915398749,
+    "max_bond_ratio": 1.0000262133774278,
+    "intact": true
+   }
+  },
+  "node_forces": {
+   "gaff2": {
+    "max_abs_force_kcal_per_A": 0.4356903415117814,
+    "rms_force_kcal_per_A": 0.19472591526299296,
+    "energy_kcal": 14.63656041218629
+   },
+   "fitted": {
+    "max_abs_force_kcal_per_A": 63.06056570609072,
+    "rms_force_kcal_per_A": 27.809846102524187,
+    "energy_kcal": 27776.77901217311
+   },
+   "fitted_ridge": {
+    "max_abs_force_kcal_per_A": 9.83977575865452,
+    "rms_force_kcal_per_A": 4.242599175599351,
+    "energy_kcal": 60.307864154485834
+   }
+  }
+ },
+ "item9b_md_acetanilide.json": {
+  "verdict": {
+   "gaff2": {
+    "fit_rmse": 1.910350855963304,
+    "cancellation_ratio": null,
+    "max_abs_pk": null,
+    "ridge_used": null,
+    "max_abs_force_at_node_kcal_per_A": 0.060579637910429654,
+    "bond_strain": 1.0,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 305.14295744065043,
+    "sustained_max_K": 486.64444205971546,
+    "thermostat_faithful": true,
+    "ladder_max_temperature_K": {
+     "1": 1.3195148822052911,
+     "100": 129.39376207617482,
+     "300": 422.07669194657444
+    }
+   },
+   "fitted": {
+    "fit_rmse": 0.780622753477404,
+    "cancellation_ratio": 11.684911429947405,
+    "max_abs_pk": 68.13729759842428,
+    "ridge_used": 0.0,
+    "max_abs_force_at_node_kcal_per_A": 14.42609511927014,
+    "bond_strain": 1.0003288947446514,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 352.036394783504,
+    "sustained_max_K": 820.4373835737048,
+    "thermostat_faithful": false,
+    "ladder_max_temperature_K": {
+     "1": 455.76411570497413,
+     "100": 701.261867571463,
+     "300": 820.4373835737048
+    }
+   },
+   "fitted_ridge": {
+    "fit_rmse": 0.7875109364852642,
+    "cancellation_ratio": 9.62577269915916,
+    "max_abs_pk": 48.46142145097705,
+    "ridge_used": 1e-05,
+    "max_abs_force_at_node_kcal_per_A": 15.152304189339533,
+    "bond_strain": 1.0010448276769055,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 354.11648064795327,
+    "sustained_max_K": 709.209354310869,
+    "thermostat_faithful": false,
+    "ladder_max_temperature_K": {
+     "1": 492.01039256108425,
+     "100": 515.3540432373594,
+     "300": 709.209354310869
+    }
+   }
+  },
+  "ladder": {
+   "gaff2": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted_ridge": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  },
+  "sustained": {
+   "gaff2": {
+    "leg": "gaff2",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 305.14295744065043,
+    "max_temperature_K": 486.64444205971546,
+    "mean_potential_energy_kcal": -5.39126040882368,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted": {
+    "leg": "fitted",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 352.036394783504,
+    "max_temperature_K": 820.4373835737048,
+    "mean_potential_energy_kcal": 165.66082371684737,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted_ridge": {
+    "leg": "fitted_ridge",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 354.11648064795327,
+    "max_temperature_K": 709.209354310869,
+    "mean_potential_energy_kcal": 144.37195092166436,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   }
+  },
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.060579637910429654,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": true,
+    "error": "",
+    "n_steps": 9,
+    "energy_drop_kcal": 0.007010648620308757,
+    "final_max_force_kcal_per_A": 0.34436218627152587,
+    "max_bond_ratio": 1.0003288947446514,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 42,
+    "energy_drop_kcal": 52.03983050316724,
+    "final_max_force_kcal_per_A": 0.7464266998193211,
+    "max_bond_ratio": 1.0010448276769055,
+    "intact": true
+   }
+  },
+  "node_forces": {
+   "gaff2": {
+    "max_abs_force_kcal_per_A": 0.060579637910429654,
+    "rms_force_kcal_per_A": 0.017822119736643178,
+    "energy_kcal": -20.86388903353334
+   },
+   "fitted": {
+    "max_abs_force_kcal_per_A": 14.42609511927014,
+    "rms_force_kcal_per_A": 2.761250076614265,
+    "energy_kcal": 222.9099374956626
+   },
+   "fitted_ridge": {
+    "max_abs_force_kcal_per_A": 15.152304189339533,
+    "rms_force_kcal_per_A": 2.9018967937536817,
+    "energy_kcal": 178.04539784975154
+   }
+  }
+ },
+ "item9c_md_acetanilide24.json": {
+  "verdict": {
+   "gaff2": {
+    "fit_rmse": 2.7501357419029353,
+    "cancellation_ratio": null,
+    "max_abs_pk": null,
+    "ridge_used": null,
+    "max_abs_force_at_node_kcal_per_A": 0.060579637910429654,
+    "bond_strain": 1.0,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 305.14295744065043,
+    "sustained_max_K": 486.64444205971546,
+    "sustained_mean_over_target": 1.0171431914688347,
+    "thermostat_faithful": true,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 1.3195148822052911,
+     "100": 129.39376207617482,
+     "300": 422.07669194657444
+    }
+   },
+   "fitted": {
+    "fit_rmse": 0.8483859763415308,
+    "cancellation_ratio": 18.39181308862026,
+    "max_abs_pk": 143.42485288482908,
+    "ridge_used": 0.0,
+    "max_abs_force_at_node_kcal_per_A": 16.86877255638531,
+    "bond_strain": 1.001995928058151,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 418.9278334021461,
+    "sustained_max_K": 1978.6498322653565,
+    "sustained_mean_over_target": 1.396426111340487,
+    "thermostat_faithful": false,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 1297.0101393730813,
+     "100": 1242.4328496616213,
+     "300": 1978.6498322653565
+    }
+   },
+   "fitted_ridge": {
+    "fit_rmse": 1.0182671398739689,
+    "cancellation_ratio": 9.422122373706163,
+    "max_abs_pk": 41.11192593942434,
+    "ridge_used": 0.0001,
+    "max_abs_force_at_node_kcal_per_A": 16.193199817949147,
+    "bond_strain": 1.0021867008386187,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 320.5748970369378,
+    "sustained_max_K": 659.8542769237282,
+    "sustained_mean_over_target": 1.0685829901231259,
+    "thermostat_faithful": true,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 235.59020179057526,
+     "100": 391.4866826298392,
+     "300": 659.8542769237282
+    }
+   }
+  },
+  "ladder": {
+   "gaff2": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted_ridge": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  },
+  "sustained": {
+   "gaff2": {
+    "leg": "gaff2",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 305.14295744065043,
+    "max_temperature_K": 486.64444205971546,
+    "mean_potential_energy_kcal": -5.39126040882368,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted": {
+    "leg": "fitted",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 418.9278334021461,
+    "max_temperature_K": 1978.6498322653565,
+    "mean_potential_energy_kcal": 219.8729899045887,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted_ridge": {
+    "leg": "fitted_ridge",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 320.5748970369378,
+    "max_temperature_K": 659.8542769237282,
+    "mean_potential_energy_kcal": 148.37085168568885,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   }
+  },
+  "sustained_spread": {
+   "gaff2": {
+    "n_ok": 48,
+    "mean_of_means_K": 288.0466155345634,
+    "std_of_means_K": 19.132458320463176,
+    "min_mean_K": 254.3737966767172,
+    "max_mean_K": 330.6983960637809,
+    "worst_max_temperature_K": 567.9089824235654,
+    "mean_of_means_over_target": 0.9601553851152113,
+    "every_replica_faithful_vs_target": false
+   },
+   "fitted": {
+    "n_ok": 48,
+    "mean_of_means_K": 372.7373541805991,
+    "std_of_means_K": 48.283060190304326,
+    "min_mean_K": 283.5542013656021,
+    "max_mean_K": 450.70045281975024,
+    "worst_max_temperature_K": 2142.129825496257,
+    "mean_of_means_over_target": 1.2424578472686636,
+    "every_replica_faithful_vs_target": false
+   },
+   "fitted_ridge": {
+    "n_ok": 48,
+    "mean_of_means_K": 309.9221428849391,
+    "std_of_means_K": 17.801707442417612,
+    "min_mean_K": 267.0144713145679,
+    "max_mean_K": 362.1352874941138,
+    "worst_max_temperature_K": 659.8542769237282,
+    "mean_of_means_over_target": 1.0330738096164636,
+    "every_replica_faithful_vs_target": false
+   }
+  },
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.060579637910429654,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": true,
+    "error": "",
+    "n_steps": 103,
+    "energy_drop_kcal": 51.55962854746332,
+    "final_max_force_kcal_per_A": 1.0856010807269114,
+    "max_bond_ratio": 1.001995928058151,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 99,
+    "energy_drop_kcal": 35.674470133515655,
+    "final_max_force_kcal_per_A": 0.838970703020095,
+    "max_bond_ratio": 1.0021867008386187,
+    "intact": true
+   }
+  },
+  "node_forces": {
+   "gaff2": {
+    "max_abs_force_kcal_per_A": 0.060579637910429654,
+    "rms_force_kcal_per_A": 0.017822119736643178,
+    "energy_kcal": -20.86388903353334
+   },
+   "fitted": {
+    "max_abs_force_kcal_per_A": 16.86877255638531,
+    "rms_force_kcal_per_A": 3.292256770353387,
+    "energy_kcal": 376.2868104364881
+   },
+   "fitted_ridge": {
+    "max_abs_force_kcal_per_A": 16.193199817949147,
+    "rms_force_kcal_per_A": 3.1701032525093007,
+    "energy_kcal": 168.30614373782748
+   }
+  }
+ },
+ "item9c_md_acetanilide24s8.json": {
+  "verdict": {
+   "gaff2": {
+    "fit_rmse": 2.6293539551041527,
+    "cancellation_ratio": null,
+    "max_abs_pk": null,
+    "ridge_used": null,
+    "max_abs_force_at_node_kcal_per_A": 0.1280588763997603,
+    "bond_strain": 1.0,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 299.4197413186127,
+    "sustained_max_K": 476.94474952089155,
+    "sustained_mean_over_target": 0.9980658043953756,
+    "thermostat_faithful": true,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 1.0836352444675232,
+     "100": 105.8921975064827,
+     "300": 322.5126835406447
+    }
+   },
+   "fitted": {
+    "fit_rmse": 0.5807326371724261,
+    "cancellation_ratio": 17.52531209217482,
+    "max_abs_pk": 139.81214749751578,
+    "ridge_used": 0.0,
+    "max_abs_force_at_node_kcal_per_A": 2.473952111579378,
+    "bond_strain": 1.0007308228433998,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 317.6384061168927,
+    "sustained_max_K": 674.0473607672413,
+    "sustained_mean_over_target": 1.0587946870563092,
+    "thermostat_faithful": true,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 264.52078227563857,
+     "100": 355.7980290514849,
+     "300": 674.0473607672413
+    }
+   },
+   "fitted_ridge": {
+    "fit_rmse": 1.2155365901565764,
+    "cancellation_ratio": 4.064845868123705,
+    "max_abs_pk": 15.025728797736178,
+    "ridge_used": 0.001,
+    "max_abs_force_at_node_kcal_per_A": 3.415148718028495,
+    "bond_strain": 1.0008578103995933,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 285.8919385289829,
+    "sustained_max_K": 427.0544243106467,
+    "sustained_mean_over_target": 0.952973128429943,
+    "thermostat_faithful": true,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 51.565059422091174,
+     "100": 142.02938830454895,
+     "300": 404.466703534708
+    }
+   }
+  },
+  "ladder": {
+   "gaff2": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted_ridge": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  },
+  "sustained": {
+   "gaff2": {
+    "leg": "gaff2",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 299.4197413186127,
+    "max_temperature_K": 476.94474952089155,
+    "mean_potential_energy_kcal": -5.564251202151564,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted": {
+    "leg": "fitted",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 317.6384061168927,
+    "max_temperature_K": 674.0473607672413,
+    "mean_potential_energy_kcal": 331.9939010104366,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted_ridge": {
+    "leg": "fitted_ridge",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 285.8919385289829,
+    "max_temperature_K": 427.0544243106467,
+    "mean_potential_energy_kcal": 60.982711642302604,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   }
+  },
+  "sustained_spread": {
+   "gaff2": {
+    "n_ok": 48,
+    "mean_of_means_K": 289.13167583029957,
+    "std_of_means_K": 19.26231935919611,
+    "min_mean_K": 253.294819890159,
+    "max_mean_K": 333.5485858804686,
+    "worst_max_temperature_K": 550.4938157087273,
+    "mean_of_means_over_target": 0.9637722527676652,
+    "every_replica_faithful_vs_target": false
+   },
+   "fitted": {
+    "n_ok": 48,
+    "mean_of_means_K": 310.08409090522656,
+    "std_of_means_K": 17.152085578520634,
+    "min_mean_K": 279.263551917465,
+    "max_mean_K": 356.0082338952302,
+    "worst_max_temperature_K": 830.0605657010984,
+    "mean_of_means_over_target": 1.033613636350755,
+    "every_replica_faithful_vs_target": false
+   },
+   "fitted_ridge": {
+    "n_ok": 48,
+    "mean_of_means_K": 292.24062612937433,
+    "std_of_means_K": 13.13858955071563,
+    "min_mean_K": 268.26879258093584,
+    "max_mean_K": 325.11975499221467,
+    "worst_max_temperature_K": 581.1177848409627,
+    "mean_of_means_over_target": 0.9741354204312478,
+    "every_replica_faithful_vs_target": true
+   }
+  },
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.1280588763997603,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": true,
+    "error": "",
+    "n_steps": 10,
+    "energy_drop_kcal": -0.0002759160196887933,
+    "final_max_force_kcal_per_A": 0.8514468004882471,
+    "max_bond_ratio": 1.0007308228433998,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 48,
+    "energy_drop_kcal": 6.8072858297268155,
+    "final_max_force_kcal_per_A": 0.8310213796770473,
+    "max_bond_ratio": 1.0008578103995933,
+    "intact": true
+   }
+  },
+  "node_forces": {
+   "gaff2": {
+    "max_abs_force_kcal_per_A": 0.1280588763997603,
+    "rms_force_kcal_per_A": 0.03033294963987608,
+    "energy_kcal": -20.863785372803758
+   },
+   "fitted": {
+    "max_abs_force_kcal_per_A": 2.473952111579378,
+    "rms_force_kcal_per_A": 0.5227371934955211,
+    "energy_kcal": 354.2752275296024
+   },
+   "fitted_ridge": {
+    "max_abs_force_kcal_per_A": 3.415148718028495,
+    "rms_force_kcal_per_A": 0.6199698471123829,
+    "energy_kcal": 53.60353384525563
+   }
+  }
+ },
+ "item9c_md_acetanilide30_replicas.json": {
+  "verdict": {
+   "gaff2": {
+    "fit_rmse": 1.910350855963304,
+    "cancellation_ratio": null,
+    "max_abs_pk": null,
+    "ridge_used": null,
+    "max_abs_force_at_node_kcal_per_A": 0.060579637910429654,
+    "bond_strain": 1.0,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 305.14295744065043,
+    "sustained_max_K": 486.64444205971546,
+    "sustained_mean_over_target": 1.0171431914688347,
+    "thermostat_faithful": true,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 1.3195148822052911,
+     "100": 129.39376207617482,
+     "300": 422.07669194657444
+    }
+   },
+   "fitted": {
+    "fit_rmse": 0.780622753477404,
+    "cancellation_ratio": 11.684911429947405,
+    "max_abs_pk": 68.13729759842428,
+    "ridge_used": 0.0,
+    "max_abs_force_at_node_kcal_per_A": 14.42609511927014,
+    "bond_strain": 1.0003288947446514,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 352.036394783504,
+    "sustained_max_K": 820.4373835737048,
+    "sustained_mean_over_target": 1.1734546492783466,
+    "thermostat_faithful": false,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 455.76411570497413,
+     "100": 701.261867571463,
+     "300": 820.4373835737048
+    }
+   },
+   "fitted_ridge": {
+    "fit_rmse": 0.7875109364852642,
+    "cancellation_ratio": 9.62577269915916,
+    "max_abs_pk": 48.46142145097705,
+    "ridge_used": 1e-05,
+    "max_abs_force_at_node_kcal_per_A": 15.152304189339533,
+    "bond_strain": 1.0010448276769055,
+    "intact": true,
+    "ladder_all_ok": true,
+    "sustained_mean_K": 354.11648064795327,
+    "sustained_max_K": 709.209354310869,
+    "sustained_mean_over_target": 1.1803882688265108,
+    "thermostat_faithful": false,
+    "sustained_target_K": 300.0,
+    "ladder_max_temperature_K": {
+     "1": 492.01039256108425,
+     "100": 515.3540432373594,
+     "300": 709.209354310869
+    }
+   }
+  },
+  "ladder": {
+   "gaff2": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   },
+   "fitted_ridge": {
+    "highest_ok_K": 300.0,
+    "lowest_failed_K": null
+   }
+  },
+  "sustained": {
+   "gaff2": {
+    "leg": "gaff2",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 305.14295744065043,
+    "max_temperature_K": 486.64444205971546,
+    "mean_potential_energy_kcal": -5.39126040882368,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted": {
+    "leg": "fitted",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 352.036394783504,
+    "max_temperature_K": 820.4373835737048,
+    "mean_potential_energy_kcal": 165.66082371684737,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   },
+   "fitted_ridge": {
+    "leg": "fitted_ridge",
+    "temperature_K": 300.0,
+    "production_ps": 10.0,
+    "replica": 0,
+    "ok": true,
+    "reason": "",
+    "n_frames": 501,
+    "mean_temperature_K": 354.11648064795327,
+    "max_temperature_K": 709.209354310869,
+    "mean_potential_energy_kcal": 144.37195092166436,
+    "transitions_note": "count_transitions uses the three-fold anti/gauche C-C well template of analyze.py, so for a two-fold amide torsion the counts are a 'did it leave its basin' indicator rather than a well population. Stability, not populations, is what this probe is for."
+   }
+  },
+  "sustained_spread": {
+   "gaff2": {
+    "n_ok": 48,
+    "mean_of_means_K": 288.0466155345634,
+    "std_of_means_K": 19.132458320463176,
+    "min_mean_K": 254.3737966767172,
+    "max_mean_K": 330.6983960637809,
+    "worst_max_temperature_K": 567.9089824235654,
+    "mean_of_means_over_target": 0.9601553851152113,
+    "every_replica_faithful_vs_target": false
+   },
+   "fitted": {
+    "n_ok": 48,
+    "mean_of_means_K": 332.4646903624743,
+    "std_of_means_K": 16.013248229784693,
+    "min_mean_K": 304.6935971373212,
+    "max_mean_K": 362.14198035493814,
+    "worst_max_temperature_K": 949.1293140073292,
+    "mean_of_means_over_target": 1.108215634541581,
+    "every_replica_faithful_vs_target": false
+   },
+   "fitted_ridge": {
+    "n_ok": 48,
+    "mean_of_means_K": 322.1378607816894,
+    "std_of_means_K": 20.30652349893061,
+    "min_mean_K": 293.01968427919036,
+    "max_mean_K": 366.34384459594173,
+    "worst_max_temperature_K": 952.2968905916392,
+    "mean_of_means_over_target": 1.073792869272298,
+    "every_replica_faithful_vs_target": false
+   }
+  },
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.060579637910429654,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": true,
+    "error": "",
+    "n_steps": 9,
+    "energy_drop_kcal": 0.007010648620308757,
+    "final_max_force_kcal_per_A": 0.34436218627152587,
+    "max_bond_ratio": 1.0003288947446514,
+    "intact": true
+   },
+   "fitted_ridge": {
+    "converged": true,
+    "error": "",
+    "n_steps": 42,
+    "energy_drop_kcal": 52.03983050316724,
+    "final_max_force_kcal_per_A": 0.7464266998193211,
+    "max_bond_ratio": 1.0010448276769055,
+    "intact": true
+   }
+  },
+  "node_forces": {
+   "gaff2": {
+    "max_abs_force_kcal_per_A": 0.060579637910429654,
+    "rms_force_kcal_per_A": 0.017822119736643178,
+    "energy_kcal": -20.86388903353334
+   },
+   "fitted": {
+    "max_abs_force_kcal_per_A": 14.42609511927014,
+    "rms_force_kcal_per_A": 2.761250076614265,
+    "energy_kcal": 222.9099374956626
+   },
+   "fitted_ridge": {
+    "max_abs_force_kcal_per_A": 15.152304189339533,
+    "rms_force_kcal_per_A": 2.9018967937536817,
+    "energy_kcal": 178.04539784975154
+   }
+  }
+ },
+ "md_populations_butanol_stability.json": {
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.2497425586084392,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": false,
+    "error": "",
+    "n_steps": 500,
+    "energy_drop_kcal": 12480.033624228992,
+    "final_max_force_kcal_per_A": 2243.0524401643297,
+    "max_bond_ratio": 1.187589453569714,
+    "intact": true
+   },
+   "fitted_nominal": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.1888934860598063,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   }
+  }
+ },
+ "md_populations_butane_stability.json": {
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.21084302483108558,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": false,
+    "error": "",
+    "n_steps": 500,
+    "energy_drop_kcal": 24561.205101292202,
+    "final_max_force_kcal_per_A": 14292.613851561839,
+    "max_bond_ratio": 1.4599631666434119,
+    "intact": false
+   },
+   "fitted_nominal": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.1502911100515129,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   }
+  }
+ },
+ "md_populations_ccssco_stability.json": {
+  "minimization": {
+   "gaff2": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.14027249284536755,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   },
+   "fitted": {
+    "converged": true,
+    "error": "",
+    "n_steps": 109,
+    "energy_drop_kcal": 131.8937081204851,
+    "final_max_force_kcal_per_A": 0.8727277562055755,
+    "max_bond_ratio": 1.0049962881284937,
+    "intact": true
+   },
+   "fitted_nominal": {
+    "converged": true,
+    "error": "",
+    "n_steps": 0,
+    "energy_drop_kcal": 0.0,
+    "final_max_force_kcal_per_A": 0.21026392406792377,
+    "max_bond_ratio": 1.0,
+    "intact": true
+   }
+  }
+ }
+}

@@ -1,0 +1,5 @@
+source leaprc.gaff2
+LIG = loadmol2 /Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/topology/butanol.mol2
+loadamberparams /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butanol_raw/butanol_raw_fit.frcmod
+saveoff LIG /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butanol_raw/butanol_raw_fit.lib
+quit

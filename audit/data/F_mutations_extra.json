@@ -1,0 +1,180 @@
+{
+  "interpreter": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+  "base": "/tmp/pani2_mut/wt",
+  "mutant_dir": "/tmp/pani2_mut/m",
+  "mutants": [
+    {
+      "tag": "G01",
+      "exit": 1,
+      "wall_s": 108.7,
+      "summary_line": "6 failed, 920 passed, 2 skipped, 50 warnings in 108.12s (0:01:48)",
+      "counts": {
+        "failed": 6,
+        "passed": 920,
+        "skipped": 2
+      },
+      "n_failed_nodes": 6,
+      "failed_by_file": {
+        "tests/test_validation_audit.py": 3,
+        "tests/test_validation_invariance.py": 2,
+        "tests/test_validation_instance_keying.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_validation_audit.py::test_a_loose_cv_tol_collapses_shared_onto_nominal_on_butanol",
+        "tests/test_validation_audit.py::test_loosening_cv_tol_costs_more_in_shared_mode_than_in_nominal[butanol]",
+        "tests/test_validation_audit.py::test_loosening_cv_tol_costs_more_in_shared_mode_than_in_nominal[ccssco]",
+        "tests/test_validation_instance_keying.py::test_the_training_rmse_does_not_reveal_the_corruption",
+        "tests/test_validation_invariance.py::test_a_non_driven_permutation_is_costly_and_invisible[butanol-driven_positions0-0.5]",
+        "tests/test_validation_invariance.py::test_a_non_driven_permutation_is_costly_and_invisible[ccssco-driven_positions1-2.5]"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_G01.log",
+      "id": "G01",
+      "module": "benchmarks/validation/gtfit.py",
+      "function": "angle_blocks (shared branch)",
+      "why": "GLUE: off-by-one in the instance -> column mapping of the shared-mode angle table every shared guard and every published floor is measured through (same bug class as package bug 3, one level up)",
+      "old": "blocks2.setdefault(ins.quartet_key, []).append(table[:, j])",
+      "new": "blocks2.setdefault(ins.quartet_key, []).append(table[:, j - 1])",
+      "caught": true
+    },
+    {
+      "tag": "G02",
+      "exit": 1,
+      "wall_s": 74.6,
+      "summary_line": "14 failed, 912 passed, 2 skipped, 26 warnings in 74.02s (0:01:14)",
+      "counts": {
+        "failed": 14,
+        "passed": 912,
+        "skipped": 2
+      },
+      "n_failed_nodes": 14,
+      "failed_by_file": {
+        "tests/test_md_populations.py": 5,
+        "tests/test_validation_audit.py": 4,
+        "tests/test_validation_heldout.py": 3,
+        "tests/test_cancellation_check.py": 1,
+        "tests/test_item8_defaults.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_cancellation_check.py::test_the_reference_butanol_shared_fit_is_flagged_not_integrable",
+        "tests/test_item8_defaults.py::test_the_butane_reference_floor_reproduces_live",
+        "tests/test_md_populations.py::test_cancellation_ratio_separates_the_two_fits",
+        "tests/test_md_populations.py::test_reference_fit_export_is_not_integrable_and_says_so",
+        "tests/test_md_populations.py::test_reference_fit_reproduces_the_published_floor",
+        "tests/test_md_populations.py::test_reference_shared_fit_is_near_degenerate_and_nominal_is_not",
+        "tests/test_md_populations.py::test_shared_mode_degeneracy_is_not_butanol_specific",
+        "tests/test_validation_audit.py::test_the_grids_instance_list_is_smaller_than_the_correct_one",
+        "tests/test_validation_audit.py::test_the_shared_instance_list_is_the_set_whose_gaff_energy_is_removed[butane]",
+        "tests/test_validation_audit.py::test_the_shared_instance_list_is_the_set_whose_gaff_energy_is_removed[butanol]",
+        "tests/test_validation_audit.py::test_the_shared_instance_list_is_the_set_whose_gaff_energy_is_removed[ccssco]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butane]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butanol]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[ccssco]"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_G02.log",
+      "id": "G02",
+      "module": "benchmarks/validation/gtfit.py",
+      "function": "instances_on_zeroed_type_bonds",
+      "why": "GLUE: off-by-one on the central bond (q[0],q[1] instead of q[1],q[2]) in the instance list the DESIGN 6.1 zeroing guard compares against",
+      "old": "if canonical_bond_key(at[q[1]], at[q[2]]) not in driven_bonds:",
+      "new": "if canonical_bond_key(at[q[0]], at[q[1]]) not in driven_bonds:",
+      "caught": true
+    },
+    {
+      "tag": "G03",
+      "exit": 1,
+      "wall_s": 58.7,
+      "summary_line": "19 failed, 907 passed, 2 skipped, 26 warnings in 58.12s",
+      "counts": {
+        "failed": 19,
+        "passed": 907,
+        "skipped": 2
+      },
+      "n_failed_nodes": 19,
+      "failed_by_file": {
+        "tests/test_md_populations.py": 8,
+        "tests/test_validation_heldout.py": 6,
+        "tests/test_cancellation_check.py": 4,
+        "tests/test_item8_defaults.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_cancellation_check.py::test_ridge_auto_makes_the_butanol_shared_export_integrable",
+        "tests/test_cancellation_check.py::test_ridge_auto_picks_the_smallest_sufficient_penalty",
+        "tests/test_cancellation_check.py::test_the_reference_butanol_shared_fit_is_flagged_not_integrable",
+        "tests/test_cancellation_check.py::test_the_ridged_butanol_export_is_actually_integrable",
+        "tests/test_item8_defaults.py::test_the_butane_reference_floor_reproduces_live",
+        "tests/test_md_populations.py::test_cancellation_ratio_separates_the_two_fits",
+        "tests/test_md_populations.py::test_gas_phase_nonbonded_settings_are_what_the_report_says",
+        "tests/test_md_populations.py::test_one_femtosecond_timestep_conserves_energy_on_the_legs_that_run",
+        "tests/test_md_populations.py::test_openmm_calculator_reports_ev_and_matches_the_prmtop_energy",
+        "tests/test_md_populations.py::test_reference_fit_export_is_not_integrable_and_says_so",
+        "tests/test_md_populations.py::test_reference_fit_reproduces_the_published_floor",
+        "tests/test_md_populations.py::test_reference_shared_fit_is_near_degenerate_and_nominal_is_not",
+        "tests/test_md_populations.py::test_shared_mode_degeneracy_is_not_butanol_specific",
+        "tests/test_validation_heldout.py::test_correction_on_points_sums_over_every_instance",
+        "tests/test_validation_heldout.py::test_poisoning_the_reserve_does_not_move_a_real_shared_fit",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butane]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butanol]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[ccssco]",
+        "tests/test_validation_heldout.py::test_the_heldout_rule_fires_at_d1_with_a_d1_sized_reserve"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_G03.log",
+      "id": "G03",
+      "module": "benchmarks/validation/gtfit.py",
+      "function": "measure_instance_angles",
+      "why": "GLUE: swapped pair -- 'mm' returns the reference geometry and vice versa, so every re-measured instance angle comes off the wrong geometry",
+      "old": "key = {\"mm\": \"geom_mm\", \"ref\": \"geom_ref\"}[side]",
+      "new": "key = {\"mm\": \"geom_ref\", \"ref\": \"geom_mm\"}[side]",
+      "caught": true
+    },
+    {
+      "tag": "M13",
+      "exit": 0,
+      "wall_s": 90.8,
+      "summary_line": "926 passed, 2 skipped, 50 warnings in 90.31s (0:01:30)",
+      "counts": {
+        "passed": 926,
+        "skipped": 2
+      },
+      "n_failed_nodes": 0,
+      "failed_by_file": {},
+      "failed_nodes": [],
+      "log": "/tmp/pani2_mut/logs/F1_M13.log",
+      "id": "M13",
+      "module": "parametrizani2/reference.py",
+      "function": "ReferenceSettings.energy_scale",
+      "why": "wrong unit conversion factor: eV and Hartree swapped, a 27x error on every reference energy; reference.py's own docstring records that this exact mistake once made an energy 62 kcal/mol too high",
+      "old": "if unit in (\"ev\", \"electronvolt\"):\n            return EV_TO_KCAL\n        if unit in (\"hartree\", \"au\", \"ha\"):\n            return HARTREE_TO_KCAL",
+      "new": "if unit in (\"ev\", \"electronvolt\"):\n            return HARTREE_TO_KCAL\n        if unit in (\"hartree\", \"au\", \"ha\"):\n            return EV_TO_KCAL",
+      "caught": false
+    },
+    {
+      "tag": "R01",
+      "exit": 1,
+      "wall_s": 107.5,
+      "summary_line": "4 failed, 922 passed, 2 skipped, 49 warnings in 106.98s (0:01:46)",
+      "counts": {
+        "failed": 4,
+        "passed": 922,
+        "skipped": 2
+      },
+      "n_failed_nodes": 4,
+      "failed_by_file": {
+        "tests/test_validation_invariance.py": 4
+      },
+      "failed_nodes": [
+        "tests/test_validation_invariance.py::test_a_non_driven_instance_permutation_is_caught_when_geometry_is_stored",
+        "tests/test_validation_invariance.py::test_an_instance_list_from_another_molecule_is_caught_by_the_geometry",
+        "tests/test_validation_invariance.py::test_the_butanol_permutation_is_caught_once_the_geometries_are_loaded",
+        "tests/test_validation_invariance.py::test_without_a_stored_geometry_the_gap_is_reported_not_silent"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_R01.log",
+      "id": "R01",
+      "module": "parametrizani2/fitting.py",
+      "function": "_verify_instance_keying (check c)",
+      "why": "REVERTS the pre-audit fix for bug 3: drop check (c), the geometry re-measurement, which is the only check that sees a permutation of the NON-driven instances (claimed cost: butanol 0.376 -> 24.20, ccssco 2.37 -> 134.83 kcal/mol, training RMSE unchanged)",
+      "old": "notes += _verify_instance_keying_against_geometry(\n        points, instances, settings, mode, tol\n    )\n    return notes",
+      "new": "return notes",
+      "caught": true
+    }
+  ]
+}

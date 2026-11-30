@@ -1,0 +1,800 @@
+{
+  "butanol/singlestart": {
+    "nominal": {
+      "fixed_slice": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.5593290045778397,
+          "heldout_own": 0.5812352883057551,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.5593290045778397,
+          "heldout_own": 0.5812352883057551,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 0.5593290045778397,
+          "heldout_own": 0.5812352883057551,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 0.5593290045778397,
+          "heldout_own": 0.5812352883057551,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        }
+      },
+      "relaxed_multistart": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.6065690225512063,
+          "heldout_own": 0.6065690225512063,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.6065690225512063,
+          "heldout_own": 0.6065690225512063,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 0.6065690225512063,
+          "heldout_own": 0.6065690225512063,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 0.6065690225512063,
+          "heldout_own": 0.6065690225512063,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        }
+      },
+      "relaxed_v1_chain": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.5248625861082125,
+          "heldout_own": 0.5248625861082125,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.5248625861082125,
+          "heldout_own": 0.5248625861082125,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 0.5248625861082125,
+          "heldout_own": 0.5248625861082125,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 0.5248625861082125,
+          "heldout_own": 0.5248625861082125,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        }
+      }
+    },
+    "shared": {
+      "fixed_slice": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.6200704524288234,
+          "heldout_own": 0.6442634291235164,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.6200704524288234,
+          "heldout_own": 0.6442634291235164,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 2.321244570322615,
+          "heldout_own": 2.365004281507414,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 2.321244570322615,
+          "heldout_own": 2.365004281507414,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        }
+      },
+      "relaxed_multistart": {
+        "shipped_default/driven_keys=False": {
+          "full": 1.0825998265763188,
+          "heldout_own": 1.0825998265763188,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 1.0825998265763188,
+          "heldout_own": 1.0825998265763188,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 1.321479358831202,
+          "heldout_own": 1.321479358831202,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 1.321479358831202,
+          "heldout_own": 1.321479358831202,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        }
+      },
+      "relaxed_v1_chain": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.6637762446649905,
+          "heldout_own": 0.6637762446649905,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.6637762446649905,
+          "heldout_own": 0.6637762446649905,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 3.0645368002468243,
+          "heldout_own": 3.0645368002468243,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 3.0645368002468243,
+          "heldout_own": 3.0645368002468243,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        }
+      }
+    }
+  },
+  "ccssco/singlestart": {
+    "nominal": {
+      "fixed_slice": {
+        "shipped_default/driven_keys=False": {
+          "full": 3.257128562763473,
+          "heldout_own": 3.2669857260345396,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 3.257128562763473,
+          "heldout_own": 3.2669857260345396,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 3.257128562763473,
+          "heldout_own": 3.2669857260345396,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 3.257128562763473,
+          "heldout_own": 3.2669857260345396,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        }
+      },
+      "relaxed_multistart": {
+        "shipped_default/driven_keys=False": {
+          "full": 2.6610724527400893,
+          "heldout_own": 2.6610724527400893,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 2.6610724527400893,
+          "heldout_own": 2.6610724527400893,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 2.6610724527400893,
+          "heldout_own": 2.6610724527400893,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 2.6610724527400893,
+          "heldout_own": 2.6610724527400893,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        }
+      },
+      "relaxed_v1_chain": {
+        "shipped_default/driven_keys=False": {
+          "full": 3.3770125173970884,
+          "heldout_own": 3.3770125173970884,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 3.3770125173970884,
+          "heldout_own": 3.3770125173970884,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 3.3770125173970884,
+          "heldout_own": 3.3770125173970884,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 3.3770125173970884,
+          "heldout_own": 3.3770125173970884,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "oh-c3-ss-ss"
+          ]
+        }
+      }
+    },
+    "shared": {
+      "fixed_slice": {
+        "shipped_default/driven_keys=False": {
+          "full": 4.221979654470909,
+          "heldout_own": 4.234426402422795,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 4.221979654470909,
+          "heldout_own": 4.234426402422795,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 4.221979654470909,
+          "heldout_own": 4.234426402422795,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 4.221979654470909,
+          "heldout_own": 4.234426402422795,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        }
+      },
+      "relaxed_multistart": {
+        "shipped_default/driven_keys=False": {
+          "full": 2.6591631324421248,
+          "heldout_own": 2.6591631324421248,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 2.6591631324421248,
+          "heldout_own": 2.6591631324421248,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 2.6591631324421248,
+          "heldout_own": 2.6591631324421248,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 2.6591631324421248,
+          "heldout_own": 2.6591631324421248,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        }
+      },
+      "relaxed_v1_chain": {
+        "shipped_default/driven_keys=False": {
+          "full": 3.429975512959485,
+          "heldout_own": 3.429975512959485,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 3.429975512959485,
+          "heldout_own": 3.429975512959485,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 10.780997199249839,
+          "heldout_own": 10.780997199249839,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 10.780997199249839,
+          "heldout_own": 10.780997199249839,
+          "keys": [
+            "c3-c3-ss-ss",
+            "c3-ss-ss-c3",
+            "h1-c3-ss-ss",
+            "h2-c3-ss-ss",
+            "oh-c3-ss-ss"
+          ]
+        }
+      }
+    }
+  },
+  "butanol/default": {
+    "nominal": {
+      "fixed_slice": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.5738548458596479,
+          "heldout_own": 0.5966166595741572,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.5738548458596479,
+          "heldout_own": 0.5966166595741572,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 0.5738548458596479,
+          "heldout_own": 0.5966166595741572,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 0.5738548458596479,
+          "heldout_own": 0.5966166595741572,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        }
+      },
+      "relaxed_multistart": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.5030481537479697,
+          "heldout_own": 0.5030481537479697,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.5030481537479697,
+          "heldout_own": 0.5030481537479697,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 0.5030481537479697,
+          "heldout_own": 0.5030481537479697,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 0.5030481537479697,
+          "heldout_own": 0.5030481537479697,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        }
+      },
+      "relaxed_v1_chain": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.5913922836066927,
+          "heldout_own": 0.5913922836066927,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.5913922836066927,
+          "heldout_own": 0.5913922836066927,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 0.5913922836066927,
+          "heldout_own": 0.5913922836066927,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 0.5913922836066927,
+          "heldout_own": 0.5913922836066927,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-oh"
+          ]
+        }
+      }
+    },
+    "shared": {
+      "fixed_slice": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.6827264965306182,
+          "heldout_own": 0.7102514580641783,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.6825793039040938,
+          "heldout_own": 0.7100902010120171,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 0.8496459291808701,
+          "heldout_own": 0.8824447341963155,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 0.8495158440459306,
+          "heldout_own": 0.8822906893555094,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        }
+      },
+      "relaxed_multistart": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.9341826173750901,
+          "heldout_own": 0.9341826173750901,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.9341826173750901,
+          "heldout_own": 0.9341826173750901,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 1.5297164460878767,
+          "heldout_own": 1.5297164460878767,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 1.5297164460878767,
+          "heldout_own": 1.5297164460878767,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        }
+      },
+      "relaxed_v1_chain": {
+        "shipped_default/driven_keys=False": {
+          "full": 0.7065349849780765,
+          "heldout_own": 0.7065349849780765,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "shipped_default/driven_keys=True": {
+          "full": 0.7484037981797954,
+          "heldout_own": 0.7484037981797954,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=False": {
+          "full": 3.732530373326857,
+          "heldout_own": 3.732530373326857,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        },
+        "ridge_off/driven_keys=True": {
+          "full": 2.841718924056576,
+          "heldout_own": 2.841718924056576,
+          "keys": [
+            "c3-c3-c3-c3",
+            "c3-c3-c3-h1",
+            "c3-c3-c3-hc",
+            "c3-c3-c3-oh",
+            "h1-c3-c3-hc",
+            "hc-c3-c3-hc",
+            "hc-c3-c3-oh"
+          ]
+        }
+      }
+    }
+  }
+}

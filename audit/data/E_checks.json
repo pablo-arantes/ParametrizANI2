@@ -1,0 +1,310 @@
+{
+  "fixed_slice_pinning": {
+    "butanol/singlestart": {
+      "minimum_slice": [
+        -180.0,
+        -60.0
+      ],
+      "per_scan": {
+        "0": {
+          "n_nodes": 24,
+          "ptp_requested_per_dim": [
+            345.0,
+            0.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            345.10198009488664,
+            1.4591688348138518
+          ]
+        },
+        "1": {
+          "n_nodes": 24,
+          "ptp_requested_per_dim": [
+            0.0,
+            345.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            359.96682616074963,
+            345.13301169452944
+          ]
+        }
+      },
+      "n_distinct_training_nodes": 47,
+      "n_usable": 576,
+      "training_fraction": 0.08159722222222222
+    },
+    "butanol/default": {
+      "minimum_slice": [
+        -180.0,
+        60.0
+      ],
+      "per_scan": {
+        "0": {
+          "n_nodes": 24,
+          "ptp_requested_per_dim": [
+            345.0,
+            0.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            345.0962409077463,
+            1.4662056725257173
+          ]
+        },
+        "1": {
+          "n_nodes": 24,
+          "ptp_requested_per_dim": [
+            0.0,
+            345.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            359.9663079827439,
+            345.12812361281505
+          ]
+        }
+      },
+      "n_distinct_training_nodes": 47,
+      "n_usable": 576,
+      "training_fraction": 0.08159722222222222
+    },
+    "ccssco/singlestart": {
+      "minimum_slice": [
+        -60.0,
+        -80.0,
+        -60.0
+      ],
+      "per_scan": {
+        "0": {
+          "n_nodes": 18,
+          "ptp_requested_per_dim": [
+            340.0,
+            0.0,
+            0.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            339.98025637542656,
+            1.519203183972877,
+            0.30468935897852134
+          ]
+        },
+        "1": {
+          "n_nodes": 18,
+          "ptp_requested_per_dim": [
+            0.0,
+            340.0,
+            0.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            4.43835724150631,
+            339.99207758075033,
+            3.0924202974008494
+          ]
+        },
+        "2": {
+          "n_nodes": 18,
+          "ptp_requested_per_dim": [
+            0.0,
+            0.0,
+            340.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            0.09949121786615933,
+            0.6923665463929183,
+            339.9945853310322
+          ]
+        }
+      },
+      "n_distinct_training_nodes": 52,
+      "n_usable": 5828,
+      "training_fraction": 0.008922443376801648
+    },
+    "ccssco/default": {
+      "minimum_slice": [
+        60.0,
+        80.0,
+        60.0
+      ],
+      "per_scan": {
+        "0": {
+          "n_nodes": 18,
+          "ptp_requested_per_dim": [
+            340.0,
+            0.0,
+            0.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            339.9665275042408,
+            1.5877227892156043,
+            0.5602875606082307
+          ]
+        },
+        "1": {
+          "n_nodes": 18,
+          "ptp_requested_per_dim": [
+            0.0,
+            340.0,
+            0.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            4.442451979420412,
+            339.97392226123276,
+            3.093828658027064
+          ]
+        },
+        "2": {
+          "n_nodes": 18,
+          "ptp_requested_per_dim": [
+            0.0,
+            0.0,
+            340.0
+          ],
+          "ptp_achieved_mm_per_dim": [
+            0.2485973763177185,
+            0.6693394454799204,
+            339.9895230058373
+          ]
+        }
+      },
+      "n_distinct_training_nodes": 52,
+      "n_usable": 5832,
+      "training_fraction": 0.008916323731138546
+    }
+  },
+  "node_selection_instability": {
+    "butanol": {
+      "n_nodes": 10,
+      "per_node": [
+        {
+          "node": 32,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 6.140721471148414e-06
+        },
+        {
+          "node": 96,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 1,
+          "e_mm_spread_among_those": 0.0
+        },
+        {
+          "node": 131,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 3.066409220631172e-05
+        },
+        {
+          "node": 222,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 0.00011907012667866645
+        },
+        {
+          "node": 256,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 1,
+          "e_mm_spread_among_those": 0.0
+        },
+        {
+          "node": 268,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 1.3081850348761748e-05
+        },
+        {
+          "node": 301,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 1,
+          "e_mm_spread_among_those": 0.0
+        },
+        {
+          "node": 370,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 0.000372673972014681
+        },
+        {
+          "node": 472,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 4.440392120652614e-05
+        },
+        {
+          "node": 519,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 1.2347877071050561e-05
+        }
+      ],
+      "max_e_mm_spread": 0.000372673972014681,
+      "n_nodes_with_spread_gt_1kcal": 0,
+      "note": "among the starts whose constrained ANI energy is within 0.01 kcal/mol of the lowest, how far apart their E_MM values are; the grid's selection rule reads only E_ref, so Delta = E_ref - E_MM at such a node is decided by the tie-break"
+    },
+    "ccssco": {
+      "n_nodes": 10,
+      "per_node": [
+        {
+          "node": 330,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 4,
+          "e_mm_spread_among_those": 3.9951422992934043
+        },
+        {
+          "node": 977,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 3,
+          "e_mm_spread_among_those": 3.3105522899402793
+        },
+        {
+          "node": 1352,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 1,
+          "e_mm_spread_among_those": 0.0
+        },
+        {
+          "node": 2260,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 1,
+          "e_mm_spread_among_those": 0.0
+        },
+        {
+          "node": 2634,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 4.2112627705785535
+        },
+        {
+          "node": 2733,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 3,
+          "e_mm_spread_among_those": 0.0008107100859304772
+        },
+        {
+          "node": 3077,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 3,
+          "e_mm_spread_among_those": 0.00018463148582981148
+        },
+        {
+          "node": 3795,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 0.00032923365744919053
+        },
+        {
+          "node": 4824,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 1,
+          "e_mm_spread_among_those": 0.0
+        },
+        {
+          "node": 5279,
+          "n_starts_ok": 4,
+          "n_within_0.01_kcal_of_min_e_ref": 2,
+          "e_mm_spread_among_those": 3.771185704049296
+        }
+      ],
+      "max_e_mm_spread": 4.2112627705785535,
+      "n_nodes_with_spread_gt_1kcal": 4,
+      "note": "among the starts whose constrained ANI energy is within 0.01 kcal/mol of the lowest, how far apart their E_MM values are; the grid's selection rule reads only E_ref, so Delta = E_ref - E_MM at such a node is decided by the tie-break"
+    }
+  }
+}

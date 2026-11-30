@@ -1,0 +1,43 @@
+{
+  "collected_total": 928,
+  "data_pin_collected": 93,
+  "loop_only_collected": 29,
+  "data_pin_by_module": {
+    "test_acetanilide_24deg.py": {
+      "data_pins": 26,
+      "module_total": 33
+    },
+    "test_cli_stages.py": {
+      "data_pins": 1,
+      "module_total": 17
+    },
+    "test_ground_truth_quality.py": {
+      "data_pins": 1,
+      "module_total": 46
+    },
+    "test_item8_defaults.py": {
+      "data_pins": 6,
+      "module_total": 11
+    },
+    "test_notebook.py": {
+      "data_pins": 30,
+      "module_total": 30
+    },
+    "test_unseen_grids.py": {
+      "data_pins": 4,
+      "module_total": 33
+    },
+    "test_validation_heldout.py": {
+      "data_pins": 3,
+      "module_total": 11
+    },
+    "test_validation_linearity.py": {
+      "data_pins": 6,
+      "module_total": 24
+    },
+    "test_validation_relaxed_scans.py": {
+      "data_pins": 16,
+      "module_total": 42
+    }
+  }
+}

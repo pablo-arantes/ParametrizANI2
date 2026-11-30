@@ -1,0 +1,693 @@
+{
+  "floors": {
+    "butane/cv0.0001": {
+      "rmse": 0.00915264529460745,
+      "n_params": 19
+    },
+    "butane/cv0.01": {
+      "rmse": 0.06733133967525781,
+      "n_params": 5
+    },
+    "butane/cv0.05": {
+      "rmse": 0.07319058233072447,
+      "n_params": 5
+    },
+    "butanol/cv0.0001": {
+      "rmse": 0.2158395093951357,
+      "n_params": 53
+    },
+    "butanol/cv0.01": {
+      "rmse": 0.29124863386781685,
+      "n_params": 17
+    },
+    "butanol/cv0.05": {
+      "rmse": 0.3923130991461823,
+      "n_params": 9
+    },
+    "ccssco/cv0.0001": {
+      "rmse": 1.500640061381903,
+      "n_params": 41
+    },
+    "ccssco/cv0.01": {
+      "rmse": 1.5395449237858523,
+      "n_params": 31
+    },
+    "ccssco/cv0.05": {
+      "rmse": 1.6829838346317336,
+      "n_params": 17
+    },
+    "acetanilide/cv0.0001": {
+      "rmse": 0.780622753477404,
+      "n_params": 33
+    },
+    "acetanilide/cv0.01": {
+      "rmse": 1.1366595245289877,
+      "n_params": 19
+    },
+    "acetanilide/cv0.05": {
+      "rmse": 0.9470849628166605,
+      "n_params": 21
+    },
+    "glycol/cv0.0001": {
+      "rmse": 0.6544713206854649,
+      "n_params": 23
+    },
+    "glycol/cv0.01": {
+      "rmse": 0.7087576626903994,
+      "n_params": 9
+    },
+    "glycol/cv0.05": {
+      "rmse": 0.7087576626903994,
+      "n_params": 9
+    }
+  },
+  "perm_dists": {
+    "butane/cv0.0001": {
+      "natural": 0.00915264529460745,
+      "mean": 0.01500396308656897,
+      "sd": 0.005589496903438523,
+      "min": 0.005170317803774494,
+      "max": 0.02233586977769536
+    },
+    "butane/cv0.01": {
+      "natural": 0.06733133967525781,
+      "mean": 0.022185740591034918,
+      "sd": 0.0007506459333025351,
+      "min": 0.01858264011118275,
+      "max": 0.02233586977769559
+    },
+    "butane/cv0.05": {
+      "natural": 0.07319058233072447,
+      "mean": 0.11226362316981138,
+      "sd": 0.014726206350168707,
+      "min": 0.07319058233072444,
+      "max": 0.11759176510241429
+    },
+    "butanol/cv0.0001": {
+      "natural": 0.2158395093951357,
+      "mean": 0.22408228277091413,
+      "sd": 0.005495910509848833,
+      "min": 0.21452456174951806,
+      "max": 0.2336935361944516
+    },
+    "butanol/cv0.01": {
+      "natural": 0.29124863386781685,
+      "mean": 0.2912486338678166,
+      "sd": 6.234201334391954e-16,
+      "min": 0.29124863386781547,
+      "max": 0.2912486338678177
+    },
+    "butanol/cv0.05": {
+      "natural": 0.3923130991461823,
+      "mean": 0.439787444076261,
+      "sd": 0.009719344740497614,
+      "min": 0.39313458932187245,
+      "max": 0.4417313130243606
+    },
+    "ccssco/cv0.0001": {
+      "natural": 1.500640061381903,
+      "mean": 1.5000516849442556,
+      "sd": 0.0017635952123031453,
+      "min": 1.49885489269337,
+      "max": 1.507352674703098
+    },
+    "ccssco/cv0.01": {
+      "natural": 1.5395449237858523,
+      "mean": 1.5405302650406125,
+      "sd": 0.0034103579916278256,
+      "min": 1.5395449237858516,
+      "max": 1.551861689470352
+    },
+    "ccssco/cv0.05": {
+      "natural": 1.6829838346317336,
+      "mean": 1.6829838346317338,
+      "sd": 2.0770370905276122e-16,
+      "min": 1.6829838346317334,
+      "max": 1.6829838346317343
+    },
+    "acetanilide/cv0.0001": {
+      "natural": 0.780622753477404,
+      "mean": 0.8768502987663567,
+      "sd": 0.10077959464691777,
+      "min": 0.7806227534774028,
+      "max": 1.1523166880833506
+    },
+    "acetanilide/cv0.01": {
+      "natural": 1.1366595245289877,
+      "mean": 0.953270921009465,
+      "sd": 0.13545837819443668,
+      "min": 0.8170370960331832,
+      "max": 1.1895703796583441
+    },
+    "acetanilide/cv0.05": {
+      "natural": 0.9470849628166605,
+      "mean": 1.1842675586781526,
+      "sd": 0.18592220952976538,
+      "min": 0.9186653218483424,
+      "max": 1.4942003448689627
+    },
+    "glycol/cv0.0001": {
+      "natural": 0.6544713206854649,
+      "mean": 0.6474647398077937,
+      "sd": 0.006508622794125133,
+      "min": 0.6290171368043236,
+      "max": 0.6556502969627479
+    },
+    "glycol/cv0.01": {
+      "natural": 0.7087576626903994,
+      "mean": 0.7087576626903994,
+      "sd": 2.2662332591841973e-17,
+      "min": 0.7087576626903994,
+      "max": 0.7087576626903995
+    },
+    "glycol/cv0.05": {
+      "natural": 0.7087576626903994,
+      "mean": 0.7087576626903994,
+      "sd": 2.2662332591841973e-17,
+      "min": 0.7087576626903994,
+      "max": 0.7087576626903995
+    }
+  },
+  "heldout": {
+    "butane/nominal/grid-random/cv0.0001": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.048088536170576165,
+      "heldout_rmse_sd": 0.011462205592691318,
+      "full_rmse_mean": 0.03986017238913215
+    },
+    "butane/nominal/grid-random/cv0.01": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.06960623232206997,
+      "heldout_rmse_sd": 0.030475297514670995,
+      "full_rmse_mean": 0.05718278859792085
+    },
+    "butane/nominal/grid-random/cv0.05": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.11511196880099099,
+      "heldout_rmse_sd": 0.01889070334314323,
+      "full_rmse_mean": 0.11230483117550911
+    },
+    "butane/nominal/sobol/cv0.0001": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.04312611609208819,
+      "heldout_rmse_sd": 0.007295555060781075,
+      "full_rmse_mean": 0.0370580201880701
+    },
+    "butane/nominal/sobol/cv0.01": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.05500140405431131,
+      "heldout_rmse_sd": 0.008389787981306162,
+      "full_rmse_mean": 0.04524633072321487
+    },
+    "butane/nominal/sobol/cv0.05": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.12614642835159776,
+      "heldout_rmse_sd": 0.021891077327061415,
+      "full_rmse_mean": 0.11055884216598062
+    },
+    "butane/shared/grid-random/cv0.0001": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.0254146263078651,
+      "heldout_rmse_sd": 0.005464898101478496,
+      "full_rmse_mean": 0.020189303216725307
+    },
+    "butane/shared/grid-random/cv0.01": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.04239144165245107,
+      "heldout_rmse_sd": 0.03026984024874932,
+      "full_rmse_mean": 0.038761803037675006
+    },
+    "butane/shared/grid-random/cv0.05": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.11421136149299058,
+      "heldout_rmse_sd": 0.01874885821821221,
+      "full_rmse_mean": 0.11164548685995816
+    },
+    "butane/shared/sobol/cv0.0001": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.04570299463728568,
+      "heldout_rmse_sd": 0.030010696858543413,
+      "full_rmse_mean": 0.03790193396072683
+    },
+    "butane/shared/sobol/cv0.01": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.02681996572930203,
+      "heldout_rmse_sd": 0.0020518679575477865,
+      "full_rmse_mean": 0.02364547290037328
+    },
+    "butane/shared/sobol/cv0.05": {
+      "N": 24,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.12578353974443313,
+      "heldout_rmse_sd": 0.021784368500602738,
+      "full_rmse_mean": 0.10992919667439556
+    },
+    "butanol/nominal/grid-random/cv0.0001": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.3796362533692788,
+      "heldout_rmse_sd": 0.01271448408760583,
+      "full_rmse_mean": 0.3679293538540856
+    },
+    "butanol/nominal/grid-random/cv0.01": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.37914259866784084,
+      "heldout_rmse_sd": 0.011760762899477485,
+      "full_rmse_mean": 0.37037846491217336
+    },
+    "butanol/nominal/grid-random/cv0.05": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.4383397686478803,
+      "heldout_rmse_sd": 0.02684328879180515,
+      "full_rmse_mean": 0.4284013632825688
+    },
+    "butanol/nominal/sobol/cv0.0001": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.3666587366229838,
+      "heldout_rmse_sd": 0.007661995720196687,
+      "full_rmse_mean": 0.36248516353153304
+    },
+    "butanol/nominal/sobol/cv0.01": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.3678596527522421,
+      "heldout_rmse_sd": 0.007434984600423473,
+      "full_rmse_mean": 0.36595322973807975
+    },
+    "butanol/nominal/sobol/cv0.05": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.4165942482008872,
+      "heldout_rmse_sd": 0.02509762189672308,
+      "full_rmse_mean": 0.4148524065775628
+    },
+    "butanol/shared/grid-random/cv0.0001": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.28916193928439543,
+      "heldout_rmse_sd": 0.022628805614704955,
+      "full_rmse_mean": 0.2682337036211557
+    },
+    "butanol/shared/grid-random/cv0.01": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.3055087473556174,
+      "heldout_rmse_sd": 0.012679282273400474,
+      "full_rmse_mean": 0.29536802500479054
+    },
+    "butanol/shared/grid-random/cv0.05": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.4373263180550328,
+      "heldout_rmse_sd": 0.026986247340357036,
+      "full_rmse_mean": 0.427691585604129
+    },
+    "butanol/shared/sobol/cv0.0001": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.28288835823100383,
+      "heldout_rmse_sd": 0.011294913612067567,
+      "full_rmse_mean": 0.27031507390948634
+    },
+    "butanol/shared/sobol/cv0.01": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.301995935169684,
+      "heldout_rmse_sd": 0.007931498775043015,
+      "full_rmse_mean": 0.295672131118679
+    },
+    "butanol/shared/sobol/cv0.05": {
+      "N": 240,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.40613704236148485,
+      "heldout_rmse_sd": 0.020939632329150467,
+      "full_rmse_mean": 0.4046058789538597
+    },
+    "ccssco/nominal/grid-random/cv0.0001": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.8218966764727909,
+      "heldout_rmse_sd": 0.009219697902717193,
+      "full_rmse_mean": 1.8152241866472525
+    },
+    "ccssco/nominal/grid-random/cv0.01": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.8228678784503773,
+      "heldout_rmse_sd": 0.016388937502236387,
+      "full_rmse_mean": 1.817421194606275
+    },
+    "ccssco/nominal/grid-random/cv0.05": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.836559155140867,
+      "heldout_rmse_sd": 0.03983087376289626,
+      "full_rmse_mean": 1.8334684957686431
+    },
+    "ccssco/nominal/sobol/cv0.0001": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.798104260292293,
+      "heldout_rmse_sd": 0.015564076874528555,
+      "full_rmse_mean": 1.7946550762221598
+    },
+    "ccssco/nominal/sobol/cv0.01": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.8066303492388598,
+      "heldout_rmse_sd": 0.019357599017381558,
+      "full_rmse_mean": 1.804313593745621
+    },
+    "ccssco/nominal/sobol/cv0.05": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.8329152051755693,
+      "heldout_rmse_sd": 0.052881312811855555,
+      "full_rmse_mean": 1.8313618848004243
+    },
+    "ccssco/shared/grid-random/cv0.0001": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.6909218356622837,
+      "heldout_rmse_sd": 0.01638551527346653,
+      "full_rmse_mean": 1.6759107649246239
+    },
+    "ccssco/shared/grid-random/cv0.01": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.715553033150271,
+      "heldout_rmse_sd": 0.04520844263492436,
+      "full_rmse_mean": 1.7022797349464729
+    },
+    "ccssco/shared/grid-random/cv0.05": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.7771855429156553,
+      "heldout_rmse_sd": 0.06041215710619562,
+      "full_rmse_mean": 1.7707721947257462
+    },
+    "ccssco/shared/sobol/cv0.0001": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.6165153640320526,
+      "heldout_rmse_sd": 0.012691827524618091,
+      "full_rmse_mean": 1.6090941598425625
+    },
+    "ccssco/shared/sobol/cv0.01": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.6545002395271418,
+      "heldout_rmse_sd": 0.026980660315943636,
+      "full_rmse_mean": 1.6488664420632273
+    },
+    "ccssco/shared/sobol/cv0.05": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.7202035868228933,
+      "heldout_rmse_sd": 0.0278506681712645,
+      "full_rmse_mean": 1.7178425253577214
+    },
+    "acetanilide/nominal/grid-random/cv0.0001": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.7648657354568797,
+      "heldout_rmse_sd": 0.0387975367135759,
+      "full_rmse_mean": 1.6811579738610742
+    },
+    "acetanilide/nominal/grid-random/cv0.01": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.7842887075301814,
+      "heldout_rmse_sd": 0.06477732513607788,
+      "full_rmse_mean": 1.6936006774287637
+    },
+    "acetanilide/nominal/grid-random/cv0.05": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.8088239285285517,
+      "heldout_rmse_sd": 0.09713847061879383,
+      "full_rmse_mean": 1.715474945120023
+    },
+    "acetanilide/nominal/sobol/cv0.0001": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.8052014122662658,
+      "heldout_rmse_sd": 0.11857727335340312,
+      "full_rmse_mean": 1.725451271802502
+    },
+    "acetanilide/nominal/sobol/cv0.01": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.8336654419876635,
+      "heldout_rmse_sd": 0.11880654676415246,
+      "full_rmse_mean": 1.7505557967624212
+    },
+    "acetanilide/nominal/sobol/cv0.05": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.82687992091967,
+      "heldout_rmse_sd": 0.12348478240831598,
+      "full_rmse_mean": 1.7610363373708882
+    },
+    "acetanilide/shared/grid-random/cv0.0001": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.273638220309914,
+      "heldout_rmse_sd": 0.21938783728805464,
+      "full_rmse_mean": 1.0918282715126022
+    },
+    "acetanilide/shared/grid-random/cv0.01": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.4015594642215585,
+      "heldout_rmse_sd": 0.17965570116256038,
+      "full_rmse_mean": 1.1196915609003042
+    },
+    "acetanilide/shared/grid-random/cv0.05": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.348722439115356,
+      "heldout_rmse_sd": 0.1764638930572998,
+      "full_rmse_mean": 1.1826626231176154
+    },
+    "acetanilide/shared/sobol/cv0.0001": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.257467962160728,
+      "heldout_rmse_sd": 0.18600065710942815,
+      "full_rmse_mean": 1.0136492028899131
+    },
+    "acetanilide/shared/sobol/cv0.01": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.279923857472027,
+      "heldout_rmse_sd": 0.2573324026573065,
+      "full_rmse_mean": 1.0674243530747174
+    },
+    "acetanilide/shared/sobol/cv0.05": {
+      "N": 96,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 1.431861656203263,
+      "heldout_rmse_sd": 0.10215310376005257,
+      "full_rmse_mean": 1.2770286501470653
+    },
+    "glycol/nominal/grid-random/cv0.0001": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7209424079779203,
+      "heldout_rmse_sd": 0.009089927350909502,
+      "full_rmse_mean": 0.7127975781345252
+    },
+    "glycol/nominal/grid-random/cv0.01": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7211731496810725,
+      "heldout_rmse_sd": 0.007405591157887192,
+      "full_rmse_mean": 0.7153899489132091
+    },
+    "glycol/nominal/grid-random/cv0.05": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7211731496810725,
+      "heldout_rmse_sd": 0.007405591157887192,
+      "full_rmse_mean": 0.7153899489132091
+    },
+    "glycol/nominal/sobol/cv0.0001": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7049821461215175,
+      "heldout_rmse_sd": 0.002000677061919601,
+      "full_rmse_mean": 0.7020665669062199
+    },
+    "glycol/nominal/sobol/cv0.01": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7103098307779578,
+      "heldout_rmse_sd": 0.003514488511192992,
+      "full_rmse_mean": 0.7088154664459189
+    },
+    "glycol/nominal/sobol/cv0.05": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7116391439471097,
+      "heldout_rmse_sd": 0.0020445000890120858,
+      "full_rmse_mean": 0.7103962585704583
+    },
+    "glycol/shared/grid-random/cv0.0001": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7219240451725843,
+      "heldout_rmse_sd": 0.012897809547014272,
+      "full_rmse_mean": 0.7127076676220019
+    },
+    "glycol/shared/grid-random/cv0.01": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7211731430310777,
+      "heldout_rmse_sd": 0.007405592364298719,
+      "full_rmse_mean": 0.7153899424998773
+    },
+    "glycol/shared/grid-random/cv0.05": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7211731430310777,
+      "heldout_rmse_sd": 0.007405592364298719,
+      "full_rmse_mean": 0.7153899424998773
+    },
+    "glycol/shared/sobol/cv0.0001": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.6919306803017726,
+      "heldout_rmse_sd": 0.01814145155038302,
+      "full_rmse_mean": 0.6866498731588426
+    },
+    "glycol/shared/sobol/cv0.01": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7103098228904862,
+      "heldout_rmse_sd": 0.0035144870974169757,
+      "full_rmse_mean": 0.7088154599949275
+    },
+    "glycol/shared/sobol/cv0.05": {
+      "N": 420,
+      "n_seeds": 5,
+      "heldout_rmse_mean": 0.7116391361043779,
+      "heldout_rmse_sd": 0.0020444983957594266,
+      "full_rmse_mean": 0.7103962520796256
+    }
+  },
+  "nfolds": {
+    "butane/k2": {
+      "rmse": 0.024626874669570656,
+      "n_params": 11
+    },
+    "butane/k3": {
+      "rmse": 0.01699979618841937,
+      "n_params": 13
+    },
+    "butane/k5": {
+      "rmse": 0.00915264529460745,
+      "n_params": 19
+    },
+    "butane/k10": {
+      "rmse": 0.014418674927267498,
+      "n_params": 15
+    },
+    "butane/kloo": {
+      "rmse": 0.01863101726133192,
+      "n_params": 11
+    },
+    "butanol/k2": {
+      "rmse": 0.2349289693222079,
+      "n_params": 37
+    },
+    "butanol/k3": {
+      "rmse": 0.22747534383965803,
+      "n_params": 45
+    },
+    "butanol/k5": {
+      "rmse": 0.2158395093951357,
+      "n_params": 53
+    },
+    "butanol/k10": {
+      "rmse": 0.2279842900509375,
+      "n_params": 41
+    },
+    "butanol/kloo": {
+      "rmse": 0.22667802382278823,
+      "n_params": 43
+    },
+    "ccssco/k2": {
+      "rmse": 1.500640061381903,
+      "n_params": 41
+    },
+    "ccssco/k3": {
+      "rmse": 1.500640061381903,
+      "n_params": 41
+    },
+    "ccssco/k5": {
+      "rmse": 1.500640061381903,
+      "n_params": 41
+    },
+    "ccssco/k10": {
+      "rmse": 1.500640061381903,
+      "n_params": 41
+    },
+    "ccssco/kloo": {
+      "skipped": "LOO not affordable at this grid size; see S3b"
+    },
+    "acetanilide/k2": {
+      "rmse": 1.0447764280616132,
+      "n_params": 19
+    },
+    "acetanilide/k3": {
+      "rmse": 0.7769504516470631,
+      "n_params": 37
+    },
+    "acetanilide/k5": {
+      "rmse": 0.780622753477404,
+      "n_params": 33
+    },
+    "acetanilide/k10": {
+      "rmse": 0.8436744068710864,
+      "n_params": 29
+    },
+    "acetanilide/kloo": {
+      "rmse": 0.8368389351431169,
+      "n_params": 27
+    },
+    "glycol/k2": {
+      "rmse": 0.655252181684791,
+      "n_params": 21
+    },
+    "glycol/k3": {
+      "rmse": 0.655252181684791,
+      "n_params": 21
+    },
+    "glycol/k5": {
+      "rmse": 0.6544713206854649,
+      "n_params": 23
+    },
+    "glycol/k10": {
+      "rmse": 0.6541942839171809,
+      "n_params": 23
+    },
+    "glycol/kloo": {
+      "skipped": "LOO not affordable at this grid size; see S3b"
+    }
+  }
+}

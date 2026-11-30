@@ -1,0 +1,38 @@
+{
+ "acetanilide": {
+  "step_deg": 30.0,
+  "n_nodes": 144,
+  "n_mirror_pairs": 70,
+  "mirror_rms_kcal": 0.48726670252650583,
+  "mirror_max_kcal": 3.1208524954272434,
+  "n_pairs_over_tol": 2,
+  "quoted": 0.4804514479657792
+ },
+ "acetanilide24": {
+  "step_deg": 24.0,
+  "n_nodes": 225,
+  "n_mirror_pairs": 112,
+  "mirror_rms_kcal": 1.0071152982217157,
+  "mirror_max_kcal": 9.755880059266929,
+  "n_pairs_over_tol": 5,
+  "quoted": 1.0048747719798197
+ },
+ "acetanilide24s8": {
+  "step_deg": 24.0,
+  "n_nodes": 225,
+  "n_mirror_pairs": 112,
+  "mirror_rms_kcal": 0.4014989771893098,
+  "mirror_max_kcal": 4.126390683348291,
+  "n_pairs_over_tol": 2,
+  "quoted": 0.4006057636753502
+ },
+ "glycol": {
+  "step_deg": 30.0,
+  "n_nodes": 1728,
+  "n_mirror_pairs": 860,
+  "mirror_rms_kcal": 0.0001192416349449317,
+  "mirror_max_kcal": 0.0016280440031550825,
+  "n_pairs_over_tol": 0,
+  "quoted": 0.00011896529242989895
+ }
+}

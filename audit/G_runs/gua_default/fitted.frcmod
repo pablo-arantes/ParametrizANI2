@@ -1,0 +1,29 @@
+ParametrizANI2 fitted torsion parameters | fitted constant c0 = -264725.633430 kcal/mol is NOT exportable; E_fit - E_frcmod = -264905.691737 kcal/mol (compare relative energies only); instances per set {'c3-os-ca-ca': 2, 'ca-ca-ca-os': 2, 'ca-os-c3-h1': 3, 'ca-ca-ca-ca': 6, 'ca-ca-ca-ha': 8, 'ca-ca-oh-ho': 2, 'ca-ca-ca-oh': 2, 'ha-ca-ca-ha': 3}
+MASS
+
+BOND
+
+ANGLE
+
+DIHE
+c3-os-ca-ca    1    14.8583437    357.803542   -1.0
+c3-os-ca-ca    1     0.9585457    177.791044    2.0
+ca-ca-ca-ca    1    18.1375240    269.991977    6.0
+ca-ca-ca-ha    1     0.8757467     89.997114    1.0
+ca-ca-ca-oh    1     0.6400600     89.759724   -1.0
+ca-ca-ca-oh    1     0.3185673    268.065923   -2.0
+ca-ca-ca-oh    1     0.1408700    225.853421    6.0
+ca-ca-oh-ho    1     0.7832377    179.816609   -2.0
+ca-ca-oh-ho    1     2.6765133    353.679035   -3.0
+ca-ca-oh-ho    1     0.0498640    125.651004    4.0
+ca-os-c3-h1    1     0.0142656    133.585979   -3.0
+ca-os-c3-h1    1     6.1572017    129.115788   -4.0
+ca-os-c3-h1    1     0.0609692    323.652711    6.0
+ha-ca-ca-ha    1     0.9512305    269.996957    1.0
+ha-ca-ca-oh    1     1.6377820    269.882693    1.0
+ha-ca-ca-os    1     0.1864023    211.848152    6.0
+
+IMPROPER
+
+NONBON
+

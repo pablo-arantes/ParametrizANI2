@@ -1,0 +1,132 @@
+{
+ "auditor": "C",
+ "grids": {
+  "acetanilide24": {
+   "frac_on_or_below_my_best": 0.9244444444444444,
+   "grid_n_starts": 4,
+   "max_positive_bias": 9.755880045704544,
+   "min_bias": -9.755879894713871,
+   "n_bias_above_0.05": 4,
+   "n_bias_above_0.5": 3,
+   "n_bias_above_1e-07": 31,
+   "n_nodes_compared": 225,
+   "rms_of_positive_part": 0.6551416337402213,
+   "worst": [
+    {
+     "bias": 9.755880045704544,
+     "row": 88,
+     "target": [
+      -60.0,
+      132.0
+     ]
+    },
+    {
+     "bias": 1.0136367407394573,
+     "row": 55,
+     "target": [
+      -108.0,
+      60.0
+     ]
+    },
+    {
+     "bias": 0.6003309666411951,
+     "row": 193,
+     "target": [
+      108.0,
+      132.0
+     ]
+    },
+    {
+     "bias": 0.08555850695120171,
+     "row": 217,
+     "target": [
+      156.0,
+      -12.0
+     ]
+    },
+    {
+     "bias": 0.0013582566170953214,
+     "row": 155,
+     "target": [
+      60.0,
+      -60.0
+     ]
+    },
+    {
+     "bias": 0.0012535562855191529,
+     "row": 36,
+     "target": [
+      -132.0,
+      -36.0
+     ]
+    }
+   ]
+  },
+  "acetanilide24s8": {
+   "frac_on_or_below_my_best": 0.9644444444444444,
+   "grid_n_starts": 8,
+   "max_positive_bias": 1.0136366867809556,
+   "min_bias": -9.755879894713871,
+   "n_bias_above_0.05": 1,
+   "n_bias_above_0.5": 1,
+   "n_bias_above_1e-07": 18,
+   "n_nodes_compared": 225,
+   "rms_of_positive_part": 0.06757577943819357,
+   "worst": [
+    {
+     "bias": 1.0136366867809556,
+     "row": 55,
+     "target": [
+      -108.0,
+      60.0
+     ]
+    },
+    {
+     "bias": 8.777156472206116e-05,
+     "row": 160,
+     "target": [
+      60.0,
+      60.0
+     ]
+    },
+    {
+     "bias": 3.613921580836177e-05,
+     "row": 79,
+     "target": [
+      -60.0,
+      -84.0
+     ]
+    },
+    {
+     "bias": 2.5935762096196413e-05,
+     "row": 73,
+     "target": [
+      -84.0,
+      132.0
+     ]
+    },
+    {
+     "bias": 4.785018973052502e-06,
+     "row": 72,
+     "target": [
+      -84.0,
+      108.0
+     ]
+    },
+    {
+     "bias": 2.083193976432085e-06,
+     "row": 168,
+     "target": [
+      84.0,
+      -108.0
+     ]
+    }
+   ]
+  }
+ },
+ "n_starts_mine": 3,
+ "source_run": "audit/data/C_c1_acetanilide24.json",
+ "start_base_seed": 20261130,
+ "targets_identical": true,
+ "task": "one 3-start run bounding both 24 deg grids"
+}

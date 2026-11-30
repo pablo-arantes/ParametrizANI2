@@ -1,0 +1,193 @@
+{
+  "auditor": "G",
+  "date": "2026-11-30",
+  "interpreter": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+  "molecules": {
+    "guaiacol": {
+      "smiles": "COc1ccccc1O",
+      "d": 2,
+      "atoms": 17,
+      "dihedrals": [
+        [
+          0,
+          1,
+          2,
+          7
+        ],
+        [
+          2,
+          7,
+          8,
+          16
+        ]
+      ],
+      "driven_quartets": [
+        "c3-os-ca-ca",
+        "ca-ca-oh-ho"
+      ],
+      "grid_step_deg": 15.0,
+      "grid_nodes": 576,
+      "ref_optimizations": 2304,
+      "n_starts": 4,
+      "failures": 0,
+      "default_run": {
+        "stop_reason": "hard cap on points reached (max_points=300)",
+        "converged": false,
+        "N": 300,
+        "wall_s": 757,
+        "term_switches": 26,
+        "rmse_train": 1.3353,
+        "rmse_cv": 0.737
+      },
+      "full_grid": {
+        "N": 576,
+        "wall_s_additional": 713.7,
+        "gaff2_default_rmse": 1.6293,
+        "zeroed_mm_rmse": 2.4747,
+        "shared_rmse": 1.2587,
+        "nominal_rmse": 0.6628,
+        "export_vs_fit_shared": 0.1801,
+        "export_vs_ref_shared": 1.3219,
+        "export_vs_fit_nominal": 2.3502,
+        "export_vs_ref_nominal": 2.4193,
+        "ridge_used": 0.1,
+        "cancellation_after_ridge": 8.71,
+        "cancellation_unridged": 24979355,
+        "cond": 67400000000.0,
+        "sum_pk_abs_sin_phase_shared": 32.516,
+        "mirror_rms": 0.000243,
+        "mirror_max": 0.0034,
+        "mirror_pairs": 286,
+        "branch_gap_max": 0.0034,
+        "branch_gap_median": 6.3e-09,
+        "ring_pucker_deg_fitted_export": 56.97,
+        "ring_pucker_deg_default": 0.009,
+        "ring_dE_fitted_export_kcal": -11.175
+      },
+      "ridge_cost": {
+        "N576_with_ridge": 1.2502,
+        "N576_no_ridge": 0.5087,
+        "ridge_auto_failed_at_N": [
+          100,
+          400,
+          500
+        ]
+      }
+    },
+    "fluoroethanol": {
+      "smiles": "OCCF",
+      "d": 2,
+      "atoms": 9,
+      "dihedrals": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          0,
+          1,
+          2
+        ]
+      ],
+      "driven_quartets": [
+        "f-c3-c3-oh",
+        "c3-c3-oh-ho"
+      ],
+      "grid_step_deg": 15.0,
+      "grid_nodes": 576,
+      "ref_optimizations": 2304,
+      "n_starts": 4,
+      "failures": 0,
+      "default_run": {
+        "stop_reason": "converged: correction change < 0.05 on all 5184 nodes over 5 refits and CV plateaued",
+        "converged": true,
+        "N": 188,
+        "wall_s": 110.9,
+        "term_switches": 2
+      },
+      "full_grid": {
+        "N": 576,
+        "gaff2_default_rmse": 0.9315,
+        "zeroed_mm_rmse": 1.4969,
+        "shared_rmse": 0.3029,
+        "nominal_rmse": 0.3872,
+        "export_vs_fit_shared": 0.0001086,
+        "export_vs_ref_shared": 0.3029,
+        "export_vs_fit_nominal": 5.27e-05,
+        "ridge_used": 0.0001,
+        "cancellation_after_ridge": 8.98,
+        "cond": 187900.0,
+        "sum_pk_abs_sin_phase_shared": 0.032,
+        "mirror_rms": 5.45e-05,
+        "mirror_max": 0.00083,
+        "mirror_pairs": 286,
+        "branch_gap_max": 0.000237
+      },
+      "ridge_cost": {
+        "N576_with_ridge": 0.3699,
+        "N576_no_ridge": 0.1296
+      }
+    }
+  },
+  "zero_scope_probe_exported_but_not_zeroed": {
+    "butane": 0,
+    "butanol": 2,
+    "ccssco": 4,
+    "glycol": 0,
+    "acetanilide": 7,
+    "guaiacol": 9,
+    "fluoroethanol": 0
+  },
+  "convergence_curve_fullgrid_rmse": {
+    "guaiacol_sobol_mean_3seeds": {
+      "20": 3.0861,
+      "40": 1.4269,
+      "60": 1.0966,
+      "100": 1.0268,
+      "160": 0.8427,
+      "240": 0.8927,
+      "400": 0.5345,
+      "576": 1.2518
+    },
+    "guaiacol_gridrandom_mean_2seeds": {
+      "20": 1.9575,
+      "40": 1.4091,
+      "60": 1.2844,
+      "100": 0.8946,
+      "160": 1.0787,
+      "240": 0.6276,
+      "400": 0.5462,
+      "576": 1.4798
+    },
+    "fluoroethanol_sobol_mean_3seeds": {
+      "20": 0.8898,
+      "40": 0.5047,
+      "60": 0.3861,
+      "100": 0.3578,
+      "160": 0.3193,
+      "240": 0.3283,
+      "400": 0.3263,
+      "576": 0.3246
+    },
+    "fluoroethanol_gridrandom_mean_2seeds": {
+      "20": 0.9676,
+      "40": 0.5542,
+      "60": 0.4312,
+      "100": 0.3896,
+      "160": 0.3256,
+      "240": 0.311,
+      "400": 0.3263,
+      "576": 0.3026
+    }
+  },
+  "figure_fit_bug": {
+    "figure_reports_rms": 10.5564,
+    "fit_actual_rmse": 1.3353,
+    "keys_used_by_figure": 2,
+    "keys_in_fit": 11
+  },
+  "notes": "RMSE values are rmse_relative (optimal constant removed), kcal/mol, against ANI-2x on the molecule's own 576-node 15 deg grid."
+}

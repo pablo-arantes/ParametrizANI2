@@ -1,0 +1,41 @@
+{
+  "butanol/shared": {
+    "n_train": 210,
+    "n_heldout": 30,
+    "bit_identical": true,
+    "max_abs_param_diff": 0.0,
+    "heldout_rmse_clean": 0.24914142327586375,
+    "heldout_rmse_poisoned": 1182634.6699148181,
+    "poison_visible_on_reserve": true
+  },
+  "butanol/nominal": {
+    "n_train": 210,
+    "n_heldout": 30,
+    "bit_identical": true,
+    "max_abs_param_diff": 0.0,
+    "heldout_rmse_clean": 0.3080549839873017,
+    "heldout_rmse_poisoned": 1182634.683151882,
+    "poison_visible_on_reserve": true
+  },
+  "ccssco/shared": {
+    "n_train": 210,
+    "n_heldout": 30,
+    "bit_identical": true,
+    "max_abs_param_diff": 0.0,
+    "heldout_rmse_clean": 1.495286482545276,
+    "heldout_rmse_poisoned": 1182634.9223983092,
+    "poison_visible_on_reserve": true
+  },
+  "warm_start_hint_channel": {
+    "butanol": {
+      "n_training_points": 209,
+      "n_whose_nearest_computed_neighbour_is_reserved": 39,
+      "fraction": 0.18660287081339713
+    },
+    "ccssco": {
+      "n_training_points": 209,
+      "n_whose_nearest_computed_neighbour_is_reserved": 35,
+      "fraction": 0.1674641148325359
+    }
+  }
+}

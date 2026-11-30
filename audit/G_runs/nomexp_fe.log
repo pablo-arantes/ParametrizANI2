@@ -1,0 +1,18 @@
+{
+  "store_run": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_full",
+  "refit_dir": "audit/G_runs/refit_fe_nominal",
+  "mode": "nominal",
+  "export_prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.prmtop",
+  "n_points": 576,
+  "n_quartets_exported": 2,
+  "quartets": [
+    "c3-c3-oh-ho",
+    "f-c3-c3-oh"
+  ],
+  "rmse_train": 0.3872363722633314,
+  "rmse_fit_vs_ref": 0.38723637226262797,
+  "rmse_export_vs_fit": 5.268660816090015e-05,
+  "rmse_export_vs_ref": 0.38723637584739273,
+  "ridge_used": 0.0,
+  "cancellation_ratio": 0.6535834491986446
+}

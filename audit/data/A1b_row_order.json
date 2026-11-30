@@ -1,0 +1,1037 @@
+{
+ "butane": {
+  "quoted_floor": 0.0092,
+  "identity_order_floor": 0.009152645295246608,
+  "raw_mean": 0.015882754462256787,
+  "raw_sd": 0.005248145888820532,
+  "raw_min": 0.006325109897384005,
+  "raw_max": 0.024661237913863397,
+  "ridge_mean": 0.021642772921147954,
+  "ridge_sd": 0.0072688634609529325,
+  "ridge_min": 0.014050195859045678,
+  "ridge_max": 0.0407442490953668,
+  "lambdas_selected": [
+   1e-07,
+   1e-06,
+   1e-08,
+   1e-06,
+   0.0,
+   1e-06,
+   1e-06,
+   1e-05,
+   1e-06,
+   0.0
+  ],
+  "n_perms_with_no_ridge": 2,
+  "rows": [
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "raw",
+    "rmse_full_grid": 0.009152645295246608,
+    "lambda": 0.0,
+    "cancellation_ratio": 990.9813820712166,
+    "n_columns": 19
+   },
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "ridge",
+    "rmse_full_grid": 0.016989521207408348,
+    "lambda": 1e-07,
+    "cancellation_ratio": 9.394982999911623,
+    "n_columns": 19
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.014323752445730982,
+    "lambda": 0.0,
+    "cancellation_ratio": 340.6584947318521,
+    "n_columns": 15
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.019929368657553848,
+    "lambda": 1e-06,
+    "cancellation_ratio": 4.741815008649394,
+    "n_columns": 15
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.006325109897384005,
+    "lambda": 0.0,
+    "cancellation_ratio": 1115.595831057208,
+    "n_columns": 21
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.014050195859045678,
+    "lambda": 1e-08,
+    "cancellation_ratio": 6.69879530949701,
+    "n_columns": 21
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.017250847592163252,
+    "lambda": 0.0,
+    "cancellation_ratio": 11.05696264983177,
+    "n_columns": 13
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.01883700572409922,
+    "lambda": 1e-06,
+    "cancellation_ratio": 6.345251162806293,
+    "n_columns": 13
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.01954903678112364,
+    "lambda": 0.0,
+    "cancellation_ratio": 5.588577266388864,
+    "n_columns": 11
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.01954903678112364,
+    "lambda": 0.0,
+    "cancellation_ratio": 5.588577266388864,
+    "n_columns": 11
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.01693946611815742,
+    "lambda": 0.0,
+    "cancellation_ratio": 20.199437391030525,
+    "n_columns": 13
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.022078101970059185,
+    "lambda": 1e-06,
+    "cancellation_ratio": 2.647895136969592,
+    "n_columns": 13
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.014323752445767137,
+    "lambda": 0.0,
+    "cancellation_ratio": 340.65849475317594,
+    "n_columns": 15
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.019929368657210986,
+    "lambda": 1e-06,
+    "cancellation_ratio": 4.741815009279759,
+    "n_columns": 15
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.01929172285076275,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.517236040449763,
+    "n_columns": 11
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.0407442490953668,
+    "lambda": 1e-05,
+    "cancellation_ratio": 3.12472405427399,
+    "n_columns": 11
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.01700997328236867,
+    "lambda": 0.0,
+    "cancellation_ratio": 12.451780001066272,
+    "n_columns": 13
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.01965964334574844,
+    "lambda": 1e-06,
+    "cancellation_ratio": 4.493974195094333,
+    "n_columns": 13
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.024661237913863397,
+    "lambda": 0.0,
+    "cancellation_ratio": 0.17954632625976655,
+    "n_columns": 11
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.024661237913863397,
+    "lambda": 0.0,
+    "cancellation_ratio": 0.17954632625976655,
+    "n_columns": 11
+   }
+  ]
+ },
+ "butanol": {
+  "quoted_floor": 0.2158,
+  "identity_order_floor": 0.21583950939491478,
+  "raw_mean": 0.2221894503467829,
+  "raw_sd": 0.006340888578122356,
+  "raw_min": 0.2101304013854305,
+  "raw_max": 0.22924374470466807,
+  "ridge_mean": 0.269200443309762,
+  "ridge_sd": 0.008188764075539189,
+  "ridge_min": 0.25373859747612576,
+  "ridge_max": 0.2783042456425137,
+  "lambdas_selected": [
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001
+  ],
+  "n_perms_with_no_ridge": 0,
+  "rows": [
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "raw",
+    "rmse_full_grid": 0.21583950939491478,
+    "lambda": 0.0,
+    "cancellation_ratio": 1042.7284684003791,
+    "n_columns": 53
+   },
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "ridge",
+    "rmse_full_grid": 0.2677413454061557,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.9438461162111755,
+    "n_columns": 53
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.22924374470466807,
+    "lambda": 0.0,
+    "cancellation_ratio": 531.0403712793158,
+    "n_columns": 43
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.27730781773488455,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.269086387480429,
+    "n_columns": 43
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.21958540636749113,
+    "lambda": 0.0,
+    "cancellation_ratio": 520.0624358179983,
+    "n_columns": 49
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.2598995433558138,
+    "lambda": 0.0001,
+    "cancellation_ratio": 5.0248353328893955,
+    "n_columns": 49
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.22917135776767586,
+    "lambda": 0.0,
+    "cancellation_ratio": 430.29493901727926,
+    "n_columns": 39
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.2750778613179095,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.2888280240829895,
+    "n_columns": 39
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.22667802382277347,
+    "lambda": 0.0,
+    "cancellation_ratio": 664.8847756844929,
+    "n_columns": 43
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.2783042456425137,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.160993532893532,
+    "n_columns": 43
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.22320737305311913,
+    "lambda": 0.0,
+    "cancellation_ratio": 554.2982195092289,
+    "n_columns": 49
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.2617950253934554,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.550423471268602,
+    "n_columns": 49
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.22798192784490365,
+    "lambda": 0.0,
+    "cancellation_ratio": 404.86798711941395,
+    "n_columns": 43
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.27330957161691194,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.557922910617048,
+    "n_columns": 43
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.2101304013854305,
+    "lambda": 0.0,
+    "cancellation_ratio": 972.6425063774706,
+    "n_columns": 59
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.25373859747612576,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.98688267753718,
+    "n_columns": 59
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.2181910518005831,
+    "lambda": 0.0,
+    "cancellation_ratio": 893.9793855165252,
+    "n_columns": 47
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.2727694146854481,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.642378605830222,
+    "n_columns": 47
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.22186570732626948,
+    "lambda": 0.0,
+    "cancellation_ratio": 726.4104545798363,
+    "n_columns": 47
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.2720610104684017,
+    "lambda": 0.0001,
+    "cancellation_ratio": 4.739667935879108,
+    "n_columns": 47
+   }
+  ]
+ },
+ "ccssco": {
+  "quoted_floor": 1.5006,
+  "identity_order_floor": 1.5006400613819029,
+  "raw_mean": 1.5002402215009034,
+  "raw_sd": 0.002636947346514088,
+  "raw_min": 1.4988548926933696,
+  "raw_max": 1.5073526747030976,
+  "ridge_mean": 1.6879329690817269,
+  "ridge_sd": 0.0007441282402083999,
+  "ridge_min": 1.6873812454959494,
+  "ridge_max": 1.6893201689399036,
+  "lambdas_selected": [
+   0.001,
+   0.001,
+   0.001,
+   0.001,
+   0.001,
+   0.001,
+   0.001,
+   0.001,
+   0.001,
+   0.001
+  ],
+  "n_perms_with_no_ridge": 0,
+  "rows": [
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "raw",
+    "rmse_full_grid": 1.5006400613819029,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.24287962813472,
+    "n_columns": 41
+   },
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "ridge",
+    "rmse_full_grid": 1.6885740163001006,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.2288032616679776,
+    "n_columns": 41
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.4988548926933716,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.46883469621263,
+    "n_columns": 43
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.6873812454959494,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.3366582346348377,
+    "n_columns": 43
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.4988548926933718,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.468834694890976,
+    "n_columns": 43
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.687381245496225,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.336658234532681,
+    "n_columns": 43
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.4988548926933718,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.468834692813008,
+    "n_columns": 43
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.6873812454962958,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.3366582343949185,
+    "n_columns": 43
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.498854892693371,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.468834694049185,
+    "n_columns": 43
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.68738124549644,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.336658234672669,
+    "n_columns": 43
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.5006400613819038,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.24287962813001,
+    "n_columns": 41
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.6885740162995502,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.2288032614809494,
+    "n_columns": 41
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.4988548926933718,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.46883469536453,
+    "n_columns": 43
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.6873812454965884,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.3366582345473077,
+    "n_columns": 43
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.5073526747030976,
+    "lambda": 0.0,
+    "cancellation_ratio": 17.819877165178152,
+    "n_columns": 39
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.6893201689399036,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.2322218362813016,
+    "n_columns": 39
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.5006400613819049,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.24287962793762,
+    "n_columns": 41
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.6885740162992637,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.228803261489362,
+    "n_columns": 41
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 1.4988548926933696,
+    "lambda": 0.0,
+    "cancellation_ratio": 18.46883469338609,
+    "n_columns": 43
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.687381245496952,
+    "lambda": 0.001,
+    "cancellation_ratio": 3.336658234488677,
+    "n_columns": 43
+   }
+  ]
+ },
+ "acetanilide": {
+  "quoted_floor": 0.7806,
+  "identity_order_floor": 0.7806227534774053,
+  "raw_mean": 0.8439684940819507,
+  "raw_sd": 0.041994849954931995,
+  "raw_min": 0.7806227534774053,
+  "raw_max": 0.9117949655939219,
+  "ridge_mean": 0.8936498455189306,
+  "ridge_sd": 0.0777257150437294,
+  "ridge_min": 0.7875109364852596,
+  "ridge_max": 1.0467694511752885,
+  "lambdas_selected": [
+   1e-05,
+   0.0,
+   1e-05,
+   0.0,
+   0.0,
+   0.0001,
+   0.0001,
+   0.0,
+   0.0001,
+   0.0001
+  ],
+  "n_perms_with_no_ridge": 4,
+  "rows": [
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "raw",
+    "rmse_full_grid": 0.7806227534774053,
+    "lambda": 0.0,
+    "cancellation_ratio": 11.684911429947405,
+    "n_columns": 33
+   },
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "ridge",
+    "rmse_full_grid": 0.7875109364852596,
+    "lambda": 1e-05,
+    "cancellation_ratio": 9.62577269915916,
+    "n_columns": 33
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.8367064590842499,
+    "lambda": 0.0,
+    "cancellation_ratio": 9.724009348987776,
+    "n_columns": 31
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.8367064590842499,
+    "lambda": 0.0,
+    "cancellation_ratio": 9.724009348987776,
+    "n_columns": 31
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.7952176344557114,
+    "lambda": 0.0,
+    "cancellation_ratio": 11.69565580476098,
+    "n_columns": 33
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.8021527718654573,
+    "lambda": 1e-05,
+    "cancellation_ratio": 9.490638570001423,
+    "n_columns": 33
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.862985061956119,
+    "lambda": 0.0,
+    "cancellation_ratio": 9.005692760287907,
+    "n_columns": 27
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.862985061956119,
+    "lambda": 0.0,
+    "cancellation_ratio": 9.005692760287907,
+    "n_columns": 27
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.9117949655939219,
+    "lambda": 0.0,
+    "cancellation_ratio": 9.125100633844465,
+    "n_columns": 25
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.9117949655939219,
+    "lambda": 0.0,
+    "cancellation_ratio": 9.125100633844465,
+    "n_columns": 25
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.8169547221478114,
+    "lambda": 0.0,
+    "cancellation_ratio": 13.251925777967216,
+    "n_columns": 31
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.8846855124234343,
+    "lambda": 0.0001,
+    "cancellation_ratio": 7.456303535039907,
+    "n_columns": 31
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.8606730216126474,
+    "lambda": 0.0,
+    "cancellation_ratio": 17.30162618209241,
+    "n_columns": 31
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 1.0467694511752885,
+    "lambda": 0.0001,
+    "cancellation_ratio": 8.408899205933222,
+    "n_columns": 31
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.9018139433239664,
+    "lambda": 0.0,
+    "cancellation_ratio": 9.128719576318412,
+    "n_columns": 25
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.9018139433239664,
+    "lambda": 0.0,
+    "cancellation_ratio": 9.128719576318412,
+    "n_columns": 25
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.8360774440245594,
+    "lambda": 0.0,
+    "cancellation_ratio": 13.535965916890971,
+    "n_columns": 27
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.9464318522184405,
+    "lambda": 0.0001,
+    "cancellation_ratio": 5.022580534341647,
+    "n_columns": 27
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.8368389351431148,
+    "lambda": 0.0,
+    "cancellation_ratio": 13.976702099817967,
+    "n_columns": 27
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.955647501063169,
+    "lambda": 0.0001,
+    "cancellation_ratio": 5.224060778378212,
+    "n_columns": 27
+   }
+  ]
+ },
+ "glycol": {
+  "quoted_floor": 0.6545,
+  "identity_order_floor": 0.6544713206854769,
+  "raw_mean": 0.6442466576293551,
+  "raw_sd": 0.016165544358719412,
+  "raw_min": 0.601444620637488,
+  "raw_max": 0.6580281662309287,
+  "ridge_mean": 0.6912923468310412,
+  "ridge_sd": 0.0017199477317381422,
+  "ridge_min": 0.6865583997963125,
+  "ridge_max": 0.6924813644439607,
+  "lambdas_selected": [
+   1e-06,
+   1e-06,
+   1e-05,
+   1e-05,
+   1e-05,
+   1e-05,
+   1e-06,
+   1e-05,
+   1e-06,
+   1e-05
+  ],
+  "n_perms_with_no_ridge": 0,
+  "rows": [
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "raw",
+    "rmse_full_grid": 0.6544713206854769,
+    "lambda": 0.0,
+    "cancellation_ratio": 1067.9851558270448,
+    "n_columns": 23
+   },
+   {
+    "perm": 0,
+    "identity": true,
+    "variant": "ridge",
+    "rmse_full_grid": 0.691558580965834,
+    "lambda": 1e-06,
+    "cancellation_ratio": 2.6508790029845137,
+    "n_columns": 23
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.6552502659043439,
+    "lambda": 0.0,
+    "cancellation_ratio": 1074.0417225345366,
+    "n_columns": 21
+   },
+   {
+    "perm": 1,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.6922901035016079,
+    "lambda": 1e-06,
+    "cancellation_ratio": 2.6660109302302404,
+    "n_columns": 21
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.6454220998775757,
+    "lambda": 0.0,
+    "cancellation_ratio": 799.8176926544346,
+    "n_columns": 25
+   },
+   {
+    "perm": 2,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.6921904107163591,
+    "lambda": 1e-05,
+    "cancellation_ratio": 2.82790863689764,
+    "n_columns": 25
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.601444620637488,
+    "lambda": 0.0,
+    "cancellation_ratio": 1303.2221486282895,
+    "n_columns": 37
+   },
+   {
+    "perm": 3,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.6865583997963125,
+    "lambda": 1e-05,
+    "cancellation_ratio": 3.9743366251335055,
+    "n_columns": 37
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.6443489067813527,
+    "lambda": 0.0,
+    "cancellation_ratio": 785.5916127460466,
+    "n_columns": 27
+   },
+   {
+    "perm": 4,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.6914625619060953,
+    "lambda": 1e-05,
+    "cancellation_ratio": 2.7991496022085074,
+    "n_columns": 27
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.6432416603800211,
+    "lambda": 0.0,
+    "cancellation_ratio": 810.3628772295242,
+    "n_columns": 29
+   },
+   {
+    "perm": 5,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.6913793520164242,
+    "lambda": 1e-05,
+    "cancellation_ratio": 2.8601839441671877,
+    "n_columns": 29
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.6580281662309287,
+    "lambda": 0.0,
+    "cancellation_ratio": 1014.8465171474014,
+    "n_columns": 19
+   },
+   {
+    "perm": 6,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.6924813644439607,
+    "lambda": 1e-06,
+    "cancellation_ratio": 2.851568612112579,
+    "n_columns": 19
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.6432525518580063,
+    "lambda": 0.0,
+    "cancellation_ratio": 809.6758309712916,
+    "n_columns": 29
+   },
+   {
+    "perm": 7,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.6914007516653033,
+    "lambda": 1e-05,
+    "cancellation_ratio": 3.1721171551263745,
+    "n_columns": 29
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.6541922650239468,
+    "lambda": 0.0,
+    "cancellation_ratio": 1095.9886943661388,
+    "n_columns": 23
+   },
+   {
+    "perm": 8,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.692226032564826,
+    "lambda": 1e-06,
+    "cancellation_ratio": 2.718333279263893,
+    "n_columns": 23
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "raw",
+    "rmse_full_grid": 0.6428147189144101,
+    "lambda": 0.0,
+    "cancellation_ratio": 823.5335709993348,
+    "n_columns": 31
+   },
+   {
+    "perm": 9,
+    "identity": false,
+    "variant": "ridge",
+    "rmse_full_grid": 0.6913759107336899,
+    "lambda": 1e-05,
+    "cancellation_ratio": 2.9250246020221935,
+    "n_columns": 31
+   }
+  ]
+ }
+}

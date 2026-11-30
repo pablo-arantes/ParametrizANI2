@@ -1,0 +1,92 @@
+{
+  "butanol": {
+    "published": {
+      "j47_full": 0.5171,
+      "j47_held": 0.5303,
+      "fs_full": 2.3212,
+      "fs_held": 2.365,
+      "ms4_full": 1.3215
+    },
+    "variants": {
+      "default_ridge_auto": {
+        "joint@47_full_median": 0.49384609369424437,
+        "joint@47_held_median": 0.5071382185163825,
+        "joint_ridge_median": 0.0,
+        "fixed_slice_full": 0.6200704524288234,
+        "fixed_slice_held": 0.6442634291235164,
+        "multistart4_full": 1.0825998265763188,
+        "sep_ridges": [
+          0.0,
+          1e-05
+        ],
+        "sep4_ridges": [
+          1e-06,
+          0.0
+        ]
+      },
+      "ridge_off": {
+        "joint@47_full_median": 0.5167477813527614,
+        "joint@47_held_median": 0.5299116717151029,
+        "joint_ridge_median": 0.0,
+        "fixed_slice_full": 2.321244570322615,
+        "fixed_slice_held": 2.365004281507414,
+        "multistart4_full": 1.321479358831202,
+        "sep_ridges": [
+          0.0,
+          0.0
+        ],
+        "sep4_ridges": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "ccssco": {
+    "published": {
+      "j52_full": 2.5626,
+      "j52_held": 2.5708,
+      "fs_full": 4.222,
+      "fs_held": 4.2344,
+      "ms4_full": 2.6592
+    },
+    "variants": {
+      "default_ridge_auto": {
+        "joint@52_full_median": 2.516627862319442,
+        "joint@52_held_median": 2.5228400520182666,
+        "joint_ridge_median": 0.0,
+        "fixed_slice_full": 4.221979654470909,
+        "fixed_slice_held": 4.234426402422795,
+        "multistart4_full": 2.6591631324421248,
+        "sep_ridges": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sep4_ridges": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "ridge_off": {
+        "joint@52_full_median": 2.5625755743257033,
+        "joint@52_held_median": 2.570822428368559,
+        "joint_ridge_median": 0.0,
+        "fixed_slice_full": 4.221979654470909,
+        "fixed_slice_held": 4.234426402422795,
+        "multistart4_full": 2.6591631324421248,
+        "sep_ridges": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sep4_ridges": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "run": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full",
+  "n_points": 576,
+  "rows": [
+    {
+      "N": 100,
+      "ridge_auto": true,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 158482.12544536742,
+      "sum_abs_pk": 1408798.9332194566,
+      "max_abs_pk": 1126540.7123418641,
+      "rmse_train": 0.7148795409596375,
+      "rmse_cv": 0.8602281681071358,
+      "rmse_fullgrid": 0.7635607420279583,
+      "n_params": 21
+    },
+    {
+      "N": 100,
+      "ridge_auto": false,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 158482.12544536742,
+      "sum_abs_pk": 1408798.9332194566,
+      "max_abs_pk": 1126540.7123418641,
+      "rmse_train": 0.7148795409596375,
+      "rmse_cv": 0.8602281681071358,
+      "rmse_fullgrid": 0.7635607420279583,
+      "n_params": 21
+    },
+    {
+      "N": 200,
+      "ridge_auto": true,
+      "ridge_used": 0.01,
+      "cancellation_ratio": 5.277600771478072,
+      "sum_abs_pk": 44.11538815493747,
+      "max_abs_pk": 14.390799952741084,
+      "rmse_train": 1.0653441526444256,
+      "rmse_cv": 0.7928902780579827,
+      "rmse_fullgrid": 1.0633873238913663,
+      "n_params": 35
+    },
+    {
+      "N": 200,
+      "ridge_auto": false,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 1184905.1407731837,
+      "sum_abs_pk": 11472906.722180797,
+      "max_abs_pk": 7487745.187254996,
+      "rmse_train": 0.6536547993817671,
+      "rmse_cv": 0.7928902780579827,
+      "rmse_fullgrid": 0.6724157308568411,
+      "n_params": 35
+    },
+    {
+      "N": 300,
+      "ridge_auto": true,
+      "ridge_used": 0.1,
+      "cancellation_ratio": 6.2346508294789444,
+      "sum_abs_pk": 48.44712383754195,
+      "max_abs_pk": 18.13752403254549,
+      "rmse_train": 1.3353113648699346,
+      "rmse_cv": 0.7370032878928671,
+      "rmse_fullgrid": 1.3586015116533094,
+      "n_params": 33
+    },
+    {
+      "N": 300,
+      "ridge_auto": false,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 7500556.187023821,
+      "sum_abs_pk": 73264891.5484568,
+      "max_abs_pk": 57377158.40168204,
+      "rmse_train": 0.6382440830862465,
+      "rmse_cv": 0.7370032878928671,
+      "rmse_fullgrid": 0.6593313779430426,
+      "n_params": 33
+    },
+    {
+      "N": 400,
+      "ridge_auto": true,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 4035338.113758814,
+      "sum_abs_pk": 43986288.16120869,
+      "max_abs_pk": 31878689.71459938,
+      "rmse_train": 0.5051923582442293,
+      "rmse_cv": 0.6143936663669578,
+      "rmse_fullgrid": 0.5243676477086435,
+      "n_params": 53
+    },
+    {
+      "N": 400,
+      "ridge_auto": false,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 4035338.113758814,
+      "sum_abs_pk": 43986288.16120869,
+      "max_abs_pk": 31878689.71459938,
+      "rmse_train": 0.5051923582442293,
+      "rmse_cv": 0.6143936663669578,
+      "rmse_fullgrid": 0.5243676477086435,
+      "n_params": 53
+    },
+    {
+      "N": 500,
+      "ridge_auto": true,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 5187652.513353565,
+      "sum_abs_pk": 55744063.65337706,
+      "max_abs_pk": 38665317.015742056,
+      "rmse_train": 0.5318929268358348,
+      "rmse_cv": 0.5807630322594504,
+      "rmse_fullgrid": 0.5446784359235212,
+      "n_params": 47
+    },
+    {
+      "N": 500,
+      "ridge_auto": false,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 5187652.513353565,
+      "sum_abs_pk": 55744063.65337706,
+      "max_abs_pk": 38665317.015742056,
+      "rmse_train": 0.5318929268358348,
+      "rmse_cv": 0.5807630322594504,
+      "rmse_fullgrid": 0.5446784359235212,
+      "n_params": 47
+    },
+    {
+      "N": 576,
+      "ridge_auto": true,
+      "ridge_used": 0.1,
+      "cancellation_ratio": 5.50011012745147,
+      "sum_abs_pk": 43.10173985393272,
+      "max_abs_pk": 12.794199157241458,
+      "rmse_train": 1.2502410822700956,
+      "rmse_cv": 0.571332139431093,
+      "rmse_fullgrid": 1.2502410822683927,
+      "n_params": 53
+    },
+    {
+      "N": 576,
+      "ridge_auto": false,
+      "ridge_used": 0.0,
+      "cancellation_ratio": 5862376.232616147,
+      "sum_abs_pk": 63001120.95580912,
+      "max_abs_pk": 42580217.862617396,
+      "rmse_train": 0.508663567744734,
+      "rmse_cv": 0.571332139431093,
+      "rmse_fullgrid": 0.5086635667895155,
+      "n_params": 53
+    }
+  ]
+}

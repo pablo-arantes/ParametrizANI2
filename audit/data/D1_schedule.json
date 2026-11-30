@@ -1,0 +1,2988 @@
+{
+ "cv_column_cap_schedule": {
+  "2": 1,
+  "3": 2,
+  "4": 3,
+  "5": 4,
+  "6": 4,
+  "7": 5,
+  "8": 6,
+  "9": 7,
+  "10": 8,
+  "11": 8,
+  "12": 9,
+  "13": 10,
+  "14": 11,
+  "15": 12,
+  "16": 12,
+  "17": 13,
+  "18": 14,
+  "19": 15,
+  "20": 16,
+  "21": 16,
+  "22": 17,
+  "23": 18,
+  "24": 19,
+  "25": 20,
+  "26": 20,
+  "27": 21,
+  "28": 22,
+  "29": 23,
+  "30": 24,
+  "31": 24,
+  "32": 25,
+  "33": 26,
+  "34": 27,
+  "35": 28,
+  "36": 28,
+  "37": 29,
+  "38": 30,
+  "39": 31,
+  "40": 32,
+  "41": 32,
+  "42": 33,
+  "43": 34,
+  "44": 35
+ },
+ "smallest_fittable_n": {
+  "n_columns_3_k5": 4,
+  "note": "offset + one cos/sin pair = 3 columns; cv_rmse returns inf when any fold's training set has fewer rows than the candidate has columns, so n - ceil(n/k) >= 3 is the first N schedulable"
+ },
+ "withdrawn_study_convergence_py": {
+  "butanol": {
+   "n_min": 20,
+   "batch": 2,
+   "n_max": 200,
+   "runs": 20,
+   "nmax": 5,
+   "d": 2,
+   "n_grid": [
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34
+   ],
+   "term_set": "gaff {1,2,3,4,6} (FitSettings default)",
+   "cells": {
+    "nominal/grid-random": {
+     "n_beats_values": [
+      24,
+      22,
+      20,
+      20,
+      20,
+      20,
+      20,
+      22,
+      20,
+      22,
+      22,
+      22,
+      22,
+      20,
+      20,
+      20,
+      24,
+      22,
+      30,
+      28
+     ],
+     "median": 22.0,
+     "min": 20,
+     "n_runs_at_n_min": 9,
+     "n_within_values": [
+      44,
+      38,
+      32,
+      22,
+      20,
+      34,
+      40,
+      34,
+      22,
+      34,
+      24,
+      24,
+      36,
+      34,
+      58,
+      26,
+      38,
+      34,
+      30,
+      32
+     ],
+     "n_within_median_survivors_only": 34.0,
+     "n_within_failed": 0,
+     "n_runs": 20
+    },
+    "nominal/sobol": {
+     "n_beats_values": [
+      24,
+      20,
+      20,
+      20,
+      20,
+      22,
+      22,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+     ],
+     "median": 20.0,
+     "min": 20,
+     "n_runs_at_n_min": 17,
+     "n_within_values": [
+      36,
+      32,
+      32,
+      24,
+      24,
+      24,
+      36,
+      20,
+      34,
+      40,
+      24,
+      42,
+      42,
+      20,
+      20,
+      28,
+      28,
+      22,
+      20,
+      22
+     ],
+     "n_within_median_survivors_only": 26.0,
+     "n_within_failed": 0,
+     "n_runs": 20
+    },
+    "shared/grid-random": {
+     "n_beats_values": [
+      24,
+      20,
+      28,
+      22,
+      20,
+      20,
+      20,
+      26,
+      22,
+      22,
+      24,
+      24,
+      22,
+      20,
+      20,
+      20,
+      24,
+      26,
+      28,
+      26
+     ],
+     "median": 22.0,
+     "min": 20,
+     "n_runs_at_n_min": 7,
+     "n_within_values": [
+      66,
+      80,
+      64,
+      80,
+      80,
+      84,
+      78,
+      80,
+      70,
+      72,
+      46,
+      64,
+      78,
+      78,
+      74,
+      52,
+      54,
+      64,
+      66,
+      82
+     ],
+     "n_within_median_survivors_only": 73.0,
+     "n_within_failed": 0,
+     "n_runs": 20
+    },
+    "shared/sobol": {
+     "n_beats_values": [
+      24,
+      20,
+      20,
+      24,
+      20,
+      22,
+      22,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+     ],
+     "median": 20.0,
+     "min": 20,
+     "n_runs_at_n_min": 16,
+     "n_within_values": [
+      56,
+      48,
+      60,
+      58,
+      44,
+      50,
+      64,
+      48,
+      66,
+      82,
+      66,
+      48,
+      64,
+      60,
+      80,
+      68,
+      58,
+      44,
+      72,
+      70
+     ],
+     "n_within_median_survivors_only": 60.0,
+     "n_within_failed": 0,
+     "n_runs": 20
+    }
+   }
+  },
+  "ccssco": {
+   "n_min": 30,
+   "batch": 3,
+   "n_max": 300,
+   "runs": 20,
+   "nmax": 5,
+   "d": 3,
+   "n_grid": [
+    30,
+    32,
+    33,
+    35,
+    36,
+    38,
+    39,
+    41
+   ],
+   "term_set": "gaff {1,2,3,4,6} (FitSettings default)",
+   "cells": {
+    "nominal/grid-random": {
+     "n_beats_values": [
+      42,
+      30,
+      33,
+      33,
+      39,
+      33,
+      30,
+      30,
+      30,
+      30,
+      30,
+      50,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      33,
+      30
+     ],
+     "median": 30.0,
+     "min": 30,
+     "n_runs_at_n_min": 13,
+     "n_within_values": [
+      null,
+      198,
+      216,
+      227,
+      null,
+      237,
+      186,
+      213,
+      180,
+      168,
+      210,
+      null,
+      291,
+      231,
+      249,
+      135,
+      186,
+      239,
+      180,
+      null
+     ],
+     "n_within_median_survivors_only": 211.5,
+     "n_within_failed": 4,
+     "n_runs": 20
+    },
+    "nominal/sobol": {
+     "n_beats_values": [
+      39,
+      36,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      36,
+      39,
+      36,
+      33,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+     ],
+     "median": 30.0,
+     "min": 30,
+     "n_runs_at_n_min": 14,
+     "n_within_values": [
+      132,
+      186,
+      120,
+      99,
+      117,
+      273,
+      132,
+      165,
+      135,
+      195,
+      117,
+      158,
+      201,
+      135,
+      171,
+      201,
+      105,
+      156,
+      129,
+      246
+     ],
+     "n_within_median_survivors_only": 145.5,
+     "n_within_failed": 0,
+     "n_runs": 20
+    },
+    "shared/grid-random": {
+     "n_beats_values": [
+      39,
+      30,
+      30,
+      33,
+      39,
+      33,
+      30,
+      30,
+      30,
+      30,
+      30,
+      53,
+      30,
+      30,
+      30,
+      36,
+      30,
+      30,
+      33,
+      33
+     ],
+     "median": 30.0,
+     "min": 30,
+     "n_runs_at_n_min": 12,
+     "n_within_values": [
+      null,
+      null,
+      null,
+      302,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      264,
+      null,
+      null,
+      null,
+      null
+     ],
+     "n_within_median_survivors_only": 283.0,
+     "n_within_failed": 18,
+     "n_runs": 20
+    },
+    "shared/sobol": {
+     "n_beats_values": [
+      39,
+      36,
+      30,
+      33,
+      30,
+      30,
+      30,
+      36,
+      30,
+      36,
+      36,
+      33,
+      33,
+      30,
+      36,
+      36,
+      30,
+      30,
+      30,
+      30
+     ],
+     "median": 31.5,
+     "min": 30,
+     "n_runs_at_n_min": 10,
+     "n_within_values": [
+      252,
+      null,
+      285,
+      237,
+      null,
+      291,
+      237,
+      null,
+      null,
+      null,
+      null,
+      null,
+      282,
+      228,
+      null,
+      null,
+      null,
+      258,
+      null,
+      288
+     ],
+     "n_within_median_survivors_only": 258.0,
+     "n_within_failed": 11,
+     "n_runs": 20
+    }
+   }
+  }
+ },
+ "replacement_study_linearity_py": {
+  "butane": {
+   "grid_sha256": "34bde6571ba856dadf59cf4d2ab1774c9fa4da8da0570eae12165602c957d649",
+   "grid_geometry_strategy": "rdkit-sequential",
+   "grid_n_nodes": 36,
+   "e_mm_field": "e_mm",
+   "n_min_used": 4,
+   "batch": 1,
+   "n_max": 36,
+   "runs": 20,
+   "within_kcal": 0.1,
+   "gaff2_bar_used": 0.070517005452167,
+   "floors_used": {
+    "nominal": 0.016623223254553236,
+    "shared": 0.009397813525142698
+   },
+   "command": "benchmarks/validation/linearity.py --molecule butane --runs 20 --n-max 36 --workers 3 --json reports/data/linearity_butane.json",
+   "cells": {
+    "gaff/nominal/grid-random": {
+     "median": 12.0,
+     "p25": 10.0,
+     "p75": 13.25,
+     "min": 9,
+     "max": 14,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      14,
+      13,
+      11,
+      10,
+      11,
+      9,
+      14,
+      12,
+      12,
+      14,
+      13,
+      9,
+      13,
+      14,
+      9,
+      10,
+      9,
+      12,
+      14,
+      13
+     ],
+     "within_median": 5.0,
+     "within_min": 4,
+     "within_max": 8,
+     "within_n_crossed": 20
+    },
+    "gaff/nominal/sobol": {
+     "median": 12.0,
+     "p25": 10.0,
+     "p75": 13.25,
+     "min": 8,
+     "max": 14,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      10,
+      14,
+      8,
+      13,
+      10,
+      14,
+      13,
+      12,
+      9,
+      12,
+      14,
+      10,
+      11,
+      14,
+      13,
+      14,
+      8,
+      13,
+      8,
+      12
+     ],
+     "within_median": 4.5,
+     "within_min": 4,
+     "within_max": 7,
+     "within_n_crossed": 20
+    },
+    "gaff/shared/grid-random": {
+     "median": 13.0,
+     "p25": 10.75,
+     "p75": 14.0,
+     "min": 9,
+     "max": 16,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      15,
+      16,
+      11,
+      10,
+      11,
+      15,
+      14,
+      12,
+      12,
+      14,
+      13,
+      9,
+      14,
+      14,
+      10,
+      10,
+      9,
+      13,
+      14,
+      13
+     ],
+     "within_median": 5.0,
+     "within_min": 4,
+     "within_max": 8,
+     "within_n_crossed": 20
+    },
+    "gaff/shared/sobol": {
+     "median": 12.0,
+     "p25": 11.0,
+     "p75": 13.25,
+     "min": 8,
+     "max": 15,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      12,
+      15,
+      8,
+      13,
+      10,
+      14,
+      13,
+      12,
+      10,
+      12,
+      14,
+      12,
+      11,
+      14,
+      15,
+      13,
+      8,
+      13,
+      11,
+      12
+     ],
+     "within_median": 5.0,
+     "within_min": 4,
+     "within_max": 7,
+     "within_n_crossed": 20
+    },
+    "n123/nominal/grid-random": {
+     "median": 16.0,
+     "p25": 14.0,
+     "p75": 18.0,
+     "min": 12,
+     "max": 22,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      22,
+      15,
+      15,
+      18,
+      13,
+      18,
+      14,
+      14,
+      19,
+      17,
+      14,
+      16,
+      19,
+      14,
+      14,
+      12,
+      19,
+      16,
+      16,
+      17
+     ],
+     "within_median": 5.0,
+     "within_min": 4,
+     "within_max": 8,
+     "within_n_crossed": 20
+    },
+    "n123/nominal/sobol": {
+     "median": 13.0,
+     "p25": 10.0,
+     "p75": 15.25,
+     "min": 8,
+     "max": 19,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      10,
+      15,
+      10,
+      18,
+      19,
+      16,
+      16,
+      12,
+      9,
+      13,
+      14,
+      13,
+      11,
+      15,
+      9,
+      14,
+      8,
+      13,
+      8,
+      16
+     ],
+     "within_median": 4.0,
+     "within_min": 4,
+     "within_max": 7,
+     "within_n_crossed": 20
+    },
+    "n123/shared/grid-random": {
+     "median": 16.0,
+     "p25": 14.0,
+     "p75": 17.25,
+     "min": 12,
+     "max": 19,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      16,
+      17,
+      15,
+      18,
+      13,
+      18,
+      14,
+      14,
+      19,
+      17,
+      14,
+      16,
+      19,
+      14,
+      14,
+      12,
+      19,
+      12,
+      17,
+      17
+     ],
+     "within_median": 5.0,
+     "within_min": 4,
+     "within_max": 8,
+     "within_n_crossed": 20
+    },
+    "n123/shared/sobol": {
+     "median": 13.0,
+     "p25": 11.75,
+     "p75": 15.0,
+     "min": 8,
+     "max": 19,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      12,
+      15,
+      10,
+      18,
+      19,
+      16,
+      13,
+      12,
+      10,
+      15,
+      15,
+      13,
+      11,
+      15,
+      12,
+      15,
+      8,
+      13,
+      11,
+      16
+     ],
+     "within_median": 4.0,
+     "within_min": 4,
+     "within_max": 7,
+     "within_n_crossed": 20
+    },
+    "n3fixed/nominal/grid-random": {
+     "median": null,
+     "p25": null,
+     "p75": null,
+     "min": null,
+     "max": null,
+     "n_crossed": 0,
+     "n_runs": 20,
+     "values": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "within_median": 4.0,
+     "within_min": 4,
+     "within_max": 8,
+     "within_n_crossed": 20
+    },
+    "n3fixed/nominal/sobol": {
+     "median": null,
+     "p25": null,
+     "p75": null,
+     "min": null,
+     "max": null,
+     "n_crossed": 0,
+     "n_runs": 20,
+     "values": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "within_median": 4.0,
+     "within_min": 4,
+     "within_max": 7,
+     "within_n_crossed": 20
+    },
+    "n3fixed/shared/grid-random": {
+     "median": 22.0,
+     "p25": 19.5,
+     "p75": 24.5,
+     "min": 14,
+     "max": 32,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      23,
+      20,
+      20,
+      26,
+      22,
+      22,
+      15,
+      22,
+      17,
+      27,
+      23,
+      14,
+      32,
+      26,
+      18,
+      16,
+      20,
+      20,
+      24,
+      28
+     ],
+     "within_median": 10.0,
+     "within_min": 5,
+     "within_max": 14,
+     "within_n_crossed": 20
+    },
+    "n3fixed/shared/sobol": {
+     "median": 19.5,
+     "p25": 14.5,
+     "p75": 20.25,
+     "min": 11,
+     "max": 27,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      21,
+      19,
+      23,
+      15,
+      12,
+      20,
+      12,
+      20,
+      16,
+      20,
+      21,
+      20,
+      27,
+      11,
+      20,
+      21,
+      18,
+      16,
+      11,
+      13
+     ],
+     "within_median": 9.0,
+     "within_min": 5,
+     "within_max": 12,
+     "within_n_crossed": 20
+    }
+   }
+  },
+  "butanol": {
+   "grid_sha256": "60e979bd4e3f4ff53fa56d7b2bcd848cd35c1a93969aeadd9485d0bbcd5622a8",
+   "grid_geometry_strategy": "rdkit-sequential",
+   "grid_n_nodes": 576,
+   "e_mm_field": "e_mm",
+   "n_min_used": 4,
+   "batch": 1,
+   "n_max": 120,
+   "runs": 20,
+   "within_kcal": 0.1,
+   "gaff2_bar_used": 0.75383125509992,
+   "floors_used": {
+    "nominal": 0.39506768498059336,
+    "shared": 0.32543429043213473
+   },
+   "command": "benchmarks/validation/linearity.py --molecule butanol --runs 20 --n-max 120 --workers 3 --json reports/data/linearity_butanol.json",
+   "cells": {
+    "gaff/nominal/grid-random": {
+     "median": 17.0,
+     "p25": 14.5,
+     "p75": 18.0,
+     "min": 7,
+     "max": 23,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      17,
+      17,
+      17,
+      17,
+      18,
+      13,
+      18,
+      7,
+      18,
+      15,
+      10,
+      21,
+      15,
+      15,
+      19,
+      13,
+      12,
+      21,
+      15,
+      23
+     ],
+     "within_median": 32.0,
+     "within_min": 18,
+     "within_max": 57,
+     "within_n_crossed": 20
+    },
+    "gaff/nominal/sobol": {
+     "median": 14.5,
+     "p25": 13.0,
+     "p75": 18.0,
+     "min": 10,
+     "max": 23,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      23,
+      18,
+      18,
+      13,
+      12,
+      12,
+      14,
+      19,
+      15,
+      16,
+      12,
+      10,
+      13,
+      14,
+      16,
+      16,
+      13,
+      14,
+      18,
+      20
+     ],
+     "within_median": 24.0,
+     "within_min": 12,
+     "within_max": 40,
+     "within_n_crossed": 20
+    },
+    "gaff/shared/grid-random": {
+     "median": 18.0,
+     "p25": 15.75,
+     "p75": 20.0,
+     "min": 7,
+     "max": 23,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      18,
+      20,
+      18,
+      18,
+      20,
+      13,
+      20,
+      7,
+      18,
+      15,
+      17,
+      21,
+      21,
+      18,
+      19,
+      16,
+      12,
+      21,
+      12,
+      23
+     ],
+     "within_median": 67.0,
+     "within_min": 33,
+     "within_max": 83,
+     "within_n_crossed": 20
+    },
+    "gaff/shared/sobol": {
+     "median": 16.0,
+     "p25": 13.0,
+     "p75": 18.0,
+     "min": 10,
+     "max": 24,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      10,
+      18,
+      18,
+      24,
+      16,
+      12,
+      15,
+      20,
+      16,
+      16,
+      12,
+      10,
+      13,
+      14,
+      20,
+      16,
+      13,
+      14,
+      18,
+      20
+     ],
+     "within_median": 58.5,
+     "within_min": 37,
+     "within_max": 80,
+     "within_n_crossed": 20
+    },
+    "n123/nominal/grid-random": {
+     "median": 15.0,
+     "p25": 13.0,
+     "p75": 18.0,
+     "min": 7,
+     "max": 21,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      17,
+      15,
+      15,
+      17,
+      18,
+      13,
+      18,
+      7,
+      17,
+      15,
+      10,
+      11,
+      18,
+      15,
+      19,
+      13,
+      11,
+      18,
+      15,
+      21
+     ],
+     "within_median": 28.5,
+     "within_min": 18,
+     "within_max": 38,
+     "within_n_crossed": 20
+    },
+    "n123/nominal/sobol": {
+     "median": 13.0,
+     "p25": 12.0,
+     "p75": 14.5,
+     "min": 10,
+     "max": 19,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      18,
+      14,
+      13,
+      12,
+      12,
+      12,
+      13,
+      12,
+      11,
+      13,
+      11,
+      10,
+      13,
+      14,
+      16,
+      16,
+      13,
+      12,
+      18,
+      19
+     ],
+     "within_median": 22.5,
+     "within_min": 12,
+     "within_max": 40,
+     "within_n_crossed": 20
+    },
+    "n123/shared/grid-random": {
+     "median": 17.5,
+     "p25": 12.75,
+     "p75": 19.0,
+     "min": 7,
+     "max": 21,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      18,
+      19,
+      18,
+      18,
+      19,
+      13,
+      19,
+      7,
+      15,
+      15,
+      10,
+      11,
+      20,
+      17,
+      19,
+      15,
+      12,
+      18,
+      12,
+      21
+     ],
+     "within_median": 57.5,
+     "within_min": 47,
+     "within_max": 82,
+     "within_n_crossed": 20
+    },
+    "n123/shared/sobol": {
+     "median": 13.5,
+     "p25": 12.0,
+     "p75": 16.5,
+     "min": 10,
+     "max": 23,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      10,
+      14,
+      18,
+      23,
+      12,
+      12,
+      13,
+      12,
+      16,
+      13,
+      11,
+      10,
+      13,
+      14,
+      19,
+      16,
+      13,
+      14,
+      18,
+      20
+     ],
+     "within_median": 54.0,
+     "within_min": 37,
+     "within_max": 80,
+     "within_n_crossed": 20
+    },
+    "n3fixed/nominal/grid-random": {
+     "median": 23.0,
+     "p25": 17.5,
+     "p75": 41.0,
+     "min": 5,
+     "max": 78,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      74,
+      28,
+      16,
+      18,
+      61,
+      22,
+      19,
+      6,
+      18,
+      15,
+      5,
+      11,
+      20,
+      41,
+      28,
+      24,
+      57,
+      41,
+      33,
+      78
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n3fixed/nominal/sobol": {
+     "median": 21.0,
+     "p25": 17.75,
+     "p75": 26.25,
+     "min": 8,
+     "max": 43,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      14,
+      21,
+      18,
+      19,
+      14,
+      17,
+      26,
+      23,
+      23,
+      21,
+      24,
+      21,
+      37,
+      15,
+      8,
+      43,
+      29,
+      27,
+      27,
+      20
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n3fixed/shared/grid-random": {
+     "median": 58.5,
+     "p25": 44.25,
+     "p75": 74.0,
+     "min": 36,
+     "max": 96,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      56,
+      91,
+      60,
+      36,
+      93,
+      39,
+      42,
+      60,
+      49,
+      71,
+      68,
+      47,
+      80,
+      57,
+      45,
+      96,
+      72,
+      41,
+      40,
+      89
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n3fixed/shared/sobol": {
+     "median": 51.0,
+     "p25": 46.75,
+     "p75": 56.5,
+     "min": 31,
+     "max": 94,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      49,
+      51,
+      39,
+      63,
+      56,
+      94,
+      38,
+      48,
+      47,
+      65,
+      41,
+      46,
+      55,
+      51,
+      74,
+      58,
+      31,
+      48,
+      53,
+      52
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    }
+   }
+  },
+  "ccssco": {
+   "grid_sha256": "e53cbd1c08bca89c7ae30dd4479a2cf40c7a280a731534da0a01fb9e68e0e6bc",
+   "grid_geometry_strategy": "rdkit-sequential",
+   "grid_n_nodes": 5832,
+   "e_mm_field": null,
+   "n_min_used": 4,
+   "batch": 1,
+   "n_max": 150,
+   "runs": 20,
+   "within_kcal": 0.1,
+   "gaff2_bar_used": 3.1981938473381737,
+   "floors_used": {
+    "nominal": 1.8301974323490235,
+    "shared": 1.6216818621240665
+   },
+   "command": "benchmarks/validation/linearity.py --molecule ccssco --runs 20 --n-max 150 --workers 3 --json reports/data/linearity_ccssco.json",
+   "cells": {
+    "gaff/nominal/grid-random": {
+     "median": 21.5,
+     "p25": 15.75,
+     "p75": 28.25,
+     "min": 10,
+     "max": 38,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      37,
+      28,
+      29,
+      10,
+      38,
+      21,
+      20,
+      16,
+      24,
+      13,
+      30,
+      22,
+      15,
+      11,
+      18,
+      30,
+      27,
+      26,
+      17,
+      14
+     ],
+     "within_median": 127.0,
+     "within_min": 127,
+     "within_max": 127,
+     "within_n_crossed": 1
+    },
+    "gaff/nominal/sobol": {
+     "median": 21.0,
+     "p25": 18.5,
+     "p75": 24.5,
+     "min": 11,
+     "max": 33,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      15,
+      16,
+      29,
+      24,
+      11,
+      20,
+      22,
+      17,
+      24,
+      31,
+      26,
+      32,
+      33,
+      20,
+      11,
+      23,
+      21,
+      21,
+      19,
+      21
+     ],
+     "within_median": 118.0,
+     "within_min": 94,
+     "within_max": 132,
+     "within_n_crossed": 11
+    },
+    "gaff/shared/grid-random": {
+     "median": 22.0,
+     "p25": 14.75,
+     "p75": 27.25,
+     "min": 10,
+     "max": 32,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      32,
+      28,
+      29,
+      10,
+      26,
+      22,
+      20,
+      16,
+      24,
+      13,
+      30,
+      22,
+      15,
+      11,
+      13,
+      29,
+      27,
+      26,
+      17,
+      14
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "gaff/shared/sobol": {
+     "median": 21.0,
+     "p25": 18.5,
+     "p75": 25.25,
+     "min": 11,
+     "max": 33,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      15,
+      16,
+      25,
+      33,
+      11,
+      20,
+      22,
+      17,
+      24,
+      31,
+      26,
+      32,
+      33,
+      20,
+      11,
+      20,
+      21,
+      24,
+      19,
+      21
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n123/nominal/grid-random": {
+     "median": 17.0,
+     "p25": 15.0,
+     "p75": 22.0,
+     "min": 9,
+     "max": 37,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      37,
+      25,
+      29,
+      10,
+      24,
+      22,
+      20,
+      16,
+      21,
+      9,
+      16,
+      22,
+      15,
+      9,
+      14,
+      17,
+      17,
+      16,
+      15,
+      20
+     ],
+     "within_median": 142.0,
+     "within_min": 140,
+     "within_max": 144,
+     "within_n_crossed": 2
+    },
+    "n123/nominal/sobol": {
+     "median": 20.5,
+     "p25": 17.75,
+     "p75": 23.25,
+     "min": 11,
+     "max": 32,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      15,
+      16,
+      18,
+      24,
+      11,
+      20,
+      21,
+      17,
+      24,
+      31,
+      23,
+      32,
+      28,
+      20,
+      11,
+      19,
+      21,
+      21,
+      19,
+      21
+     ],
+     "within_median": 125.5,
+     "within_min": 95,
+     "within_max": 132,
+     "within_n_crossed": 8
+    },
+    "n123/shared/grid-random": {
+     "median": 17.0,
+     "p25": 15.0,
+     "p75": 22.0,
+     "min": 9,
+     "max": 32,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      32,
+      25,
+      29,
+      10,
+      24,
+      22,
+      20,
+      16,
+      21,
+      9,
+      16,
+      22,
+      15,
+      9,
+      13,
+      17,
+      17,
+      16,
+      15,
+      20
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n123/shared/sobol": {
+     "median": 20.0,
+     "p25": 17.75,
+     "p75": 23.25,
+     "min": 11,
+     "max": 32,
+     "n_crossed": 20,
+     "n_runs": 20,
+     "values": [
+      15,
+      16,
+      18,
+      24,
+      11,
+      20,
+      21,
+      17,
+      24,
+      31,
+      23,
+      32,
+      30,
+      20,
+      11,
+      19,
+      21,
+      21,
+      19,
+      20
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n3fixed/nominal/grid-random": {
+     "median": null,
+     "p25": null,
+     "p75": null,
+     "min": null,
+     "max": null,
+     "n_crossed": 0,
+     "n_runs": 20,
+     "values": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n3fixed/nominal/sobol": {
+     "median": null,
+     "p25": null,
+     "p75": null,
+     "min": null,
+     "max": null,
+     "n_crossed": 0,
+     "n_runs": 20,
+     "values": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n3fixed/shared/grid-random": {
+     "median": null,
+     "p25": null,
+     "p75": null,
+     "min": null,
+     "max": null,
+     "n_crossed": 0,
+     "n_runs": 20,
+     "values": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    },
+    "n3fixed/shared/sobol": {
+     "median": null,
+     "p25": null,
+     "p75": null,
+     "min": null,
+     "max": null,
+     "n_crossed": 0,
+     "n_runs": 20,
+     "values": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "within_median": null,
+     "within_min": null,
+     "within_max": null,
+     "within_n_crossed": 0
+    }
+   }
+  }
+ },
+ "headline": {
+  "butane": {
+   "SUMMARY_reported_median": 12.0,
+   "cells_with_that_median": [
+    "gaff/nominal/grid-random",
+    "gaff/nominal/sobol",
+    "gaff/shared/sobol"
+   ],
+   "gaff_nominal_sobol": {
+    "median": 12.0,
+    "p25": 10.0,
+    "p75": 13.25,
+    "min": 8,
+    "max": 14,
+    "n_crossed": 20,
+    "n_runs": 20,
+    "values": [
+     10,
+     14,
+     8,
+     13,
+     10,
+     14,
+     13,
+     12,
+     9,
+     12,
+     14,
+     10,
+     11,
+     14,
+     13,
+     14,
+     8,
+     13,
+     8,
+     12
+    ],
+    "within_median": 4.5,
+    "within_min": 4,
+    "within_max": 7,
+    "within_n_crossed": 20
+   },
+   "gaff_shared_sobol_median": 12.0,
+   "gaff_nominal_gridrandom_median": 12.0,
+   "gaff_shared_gridrandom_median": 13.0,
+   "median_equals_first_N_attempted": false,
+   "min_equals_schedule_floor": false,
+   "min_over_all_gaff_cells": 8,
+   "n_draws": 20,
+   "n_crossed": 20,
+   "truncated_above": false
+  },
+  "butanol": {
+   "SUMMARY_reported_median": 14.5,
+   "cells_with_that_median": [
+    "gaff/nominal/sobol"
+   ],
+   "gaff_nominal_sobol": {
+    "median": 14.5,
+    "p25": 13.0,
+    "p75": 18.0,
+    "min": 10,
+    "max": 23,
+    "n_crossed": 20,
+    "n_runs": 20,
+    "values": [
+     23,
+     18,
+     18,
+     13,
+     12,
+     12,
+     14,
+     19,
+     15,
+     16,
+     12,
+     10,
+     13,
+     14,
+     16,
+     16,
+     13,
+     14,
+     18,
+     20
+    ],
+    "within_median": 24.0,
+    "within_min": 12,
+    "within_max": 40,
+    "within_n_crossed": 20
+   },
+   "gaff_shared_sobol_median": 16.0,
+   "gaff_nominal_gridrandom_median": 17.0,
+   "gaff_shared_gridrandom_median": 18.0,
+   "median_equals_first_N_attempted": false,
+   "min_equals_schedule_floor": false,
+   "min_over_all_gaff_cells": 7,
+   "n_draws": 20,
+   "n_crossed": 20,
+   "truncated_above": false
+  },
+  "withdrawn_medians_equal_n_min": {
+   "butanol": {
+    "n_min": 20,
+    "median_nominal_sobol": 20.0,
+    "equal": true,
+    "runs_exactly_at_n_min": 17
+   },
+   "ccssco": {
+    "n_min": 30,
+    "median_nominal_sobol": 30.0,
+    "equal": true,
+    "runs_exactly_at_n_min": 14
+   }
+  }
+ },
+ "early_N_behaviour": {
+  "butane": {
+   "bar": 0.070517005452167,
+   "n_runs_with_a_sub8_crossing": 0,
+   "rows": [
+    {
+     "seed": 0,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.0834,
+      0.0864,
+      0.1027,
+      0.0957
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 1,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.0823,
+      0.0783,
+      0.0772,
+      0.0773
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 2,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.1563,
+      0.1162,
+      0.1292,
+      0.0817
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 3,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.0891,
+      0.1178,
+      0.0943,
+      0.0906
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 4,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.1679,
+      0.1231,
+      0.1232,
+      0.1026
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 5,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.1983,
+      0.0896,
+      0.0849,
+      0.1136
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 6,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.2731,
+      0.0819,
+      0.0989,
+      0.0848
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 7,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.101,
+      0.0776,
+      0.0772,
+      0.076
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 8,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.0828,
+      0.0804,
+      1.0645,
+      0.1011
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      1,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 9,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.0802,
+      0.0966,
+      0.0818,
+      0.081
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 10,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.078,
+      0.0789,
+      0.0824,
+      0.0802
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 11,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.2724,
+      0.1637,
+      0.0848,
+      0.1177
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 12,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.0645,
+      0.1198,
+      0.0846,
+      0.0766
+     ],
+     "rank_at_n4_7": [
+      1,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 13,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.1259,
+      0.0959,
+      0.0837,
+      0.0799
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 14,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.2347,
+      0.092,
+      0.0931,
+      0.0813
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 15,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.1077,
+      0.0933,
+      0.0775,
+      0.139
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 16,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.0805,
+      0.079,
+      0.0761,
+      0.0761
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 17,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.1571,
+      0.1097,
+      0.1102,
+      0.1211
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 18,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.0943,
+      0.1013,
+      0.1024,
+      0.0775
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 19,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      0.167,
+      0.0771,
+      0.0761,
+      0.0768
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    }
+   ]
+  },
+  "butanol": {
+   "bar": 0.75383125509992,
+   "n_runs_with_a_sub8_crossing": 0,
+   "rows": [
+    {
+     "seed": 0,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.8763,
+      2.9739,
+      1.6922,
+      1.4887
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 1,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.5831,
+      1.838,
+      1.6698,
+      4.6945
+     ],
+     "rank_at_n4_7": [
+      1,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 2,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.7566,
+      1.5266,
+      1.5672,
+      1.3118
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 3,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.4251,
+      2.2613,
+      2.351,
+      2.2753
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 4,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.8666,
+      2.372,
+      1.6071,
+      2.736
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 5,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.7066,
+      1.7223,
+      2.2406,
+      2.3979
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 6,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.043,
+      14.3477,
+      1.6447,
+      1.4091
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 7,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      3.6941,
+      2.9142,
+      1.6135,
+      1.6157
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 8,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.9952,
+      1.5831,
+      1.9371,
+      1.5831
+     ],
+     "rank_at_n4_7": [
+      3,
+      1,
+      3,
+      1
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 9,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.3032,
+      2.2425,
+      27.0343,
+      1.7407
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 10,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.1637,
+      1.5831,
+      13.3959,
+      9.8707
+     ],
+     "rank_at_n4_7": [
+      3,
+      1,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 11,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.5831,
+      1.5831,
+      1.5831,
+      1.7012
+     ],
+     "rank_at_n4_7": [
+      1,
+      1,
+      1,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 12,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.5831,
+      1.5831,
+      1.6079,
+      7.1264
+     ],
+     "rank_at_n4_7": [
+      1,
+      1,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 13,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.7542,
+      3.2689,
+      1.96,
+      1.6809
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 14,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.5831,
+      2.0352,
+      2.5883,
+      2.4326
+     ],
+     "rank_at_n4_7": [
+      1,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 15,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.8565,
+      1.4838,
+      1.3253,
+      1.3449
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 16,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.4431,
+      2.2262,
+      2.0882,
+      1.2929
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 17,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      3.0602,
+      1.7668,
+      1.5674,
+      1.5831
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      1
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 18,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      1.62,
+      1.5191,
+      1.7073,
+      1.7521
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 19,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      2.3636,
+      1.3648,
+      1.4046,
+      1.6924
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    }
+   ]
+  },
+  "ccssco": {
+   "bar": 3.1981938473381737,
+   "n_runs_with_a_sub8_crossing": 0,
+   "rows": [
+    {
+     "seed": 0,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      5.1892,
+      4.7634,
+      4.4003,
+      4.4669
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 1,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      7.2284,
+      7.3981,
+      13.8024,
+      50.4551
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 2,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      5.5607,
+      5.1295,
+      4.5943,
+      6.3514
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 3,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      4.8069,
+      3.9522,
+      4.5847,
+      5.2813
+     ],
+     "rank_at_n4_7": [
+      3,
+      1,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 4,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      5.3343,
+      5.3275,
+      5.2836,
+      5.9284
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 5,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      6.7492,
+      37.5029,
+      37.2761,
+      14.7361
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 6,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      4.1036,
+      4.3263,
+      4.3377,
+      4.1241
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 7,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      3.9522,
+      4.8859,
+      5.3392,
+      7.2731
+     ],
+     "rank_at_n4_7": [
+      1,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 8,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      4.8233,
+      4.8946,
+      4.2882,
+      3.9723
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 9,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      156.3988,
+      62.7727,
+      6.0217,
+      7.897
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 10,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      4.4179,
+      4.5032,
+      4.5116,
+      5.225
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 11,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      5.2718,
+      5.2599,
+      4.8721,
+      4.8256
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 12,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      4.4217,
+      4.7812,
+      4.2138,
+      4.4498
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 13,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      4.2031,
+      5.1909,
+      4.7832,
+      5.0345
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 14,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      5.4894,
+      4.275,
+      4.4865,
+      4.8867
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 15,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      4.3867,
+      4.6532,
+      4.3236,
+      4.9506
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 16,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      5.9098,
+      3.9522,
+      4.0534,
+      4.4069
+     ],
+     "rank_at_n4_7": [
+      3,
+      1,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 17,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      10.1596,
+      9.6907,
+      5.5291,
+      10.6379
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 18,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      7.8997,
+      5.4665,
+      8.1546,
+      4.5997
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "any_below_bar_before_8": false
+    },
+    {
+     "seed": 19,
+     "n_first": 4,
+     "rmse_at_n4_7": [
+      8.9672,
+      6.253,
+      5.7861,
+      5.8737
+     ],
+     "rank_at_n4_7": [
+      3,
+      3,
+      3,
+      5
+     ],
+     "any_below_bar_before_8": false
+    }
+   ]
+  }
+ }
+}

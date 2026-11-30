@@ -1,0 +1,244 @@
+{
+ "substituent_offsets_11_6": {
+  "butane": {
+   "0-1-2-3": {
+    "n_torsions_on_bond": 9,
+    "circular_offsets_deg": [
+     0.0,
+     -179.97670399234767,
+     179.9763076930432,
+     174.96678115157448,
+     -174.95275618207538,
+     -5.836295179276452,
+     -4.5739648876301064,
+     4.33784813398709,
+     6.2211419644312835
+    ],
+    "circular_sd_deg": [
+     -0.0,
+     64.51639609446717,
+     64.55751895598402,
+     64.2656868758091,
+     64.41331394655597,
+     96.37328747357893,
+     86.10319957503084,
+     86.2559679019396,
+     96.64165194616467
+    ],
+    "sd_min": -0.0,
+    "sd_max": 96.64165194616467,
+    "sd_min_nonzero": 64.2656868758091
+   }
+  },
+  "butanol": {
+   "0-1-2-3": {
+    "n_torsions_on_bond": 9,
+    "circular_offsets_deg": [
+     0.0,
+     -151.23056228447103,
+     151.35888060588275,
+     -159.13511903460565,
+     159.1349993544255,
+     24.62298078687993,
+     -96.45664809303028,
+     96.57923580283178,
+     -24.797624114337125
+    ],
+    "circular_sd_deg": [
+     -0.0,
+     56.59498778869664,
+     56.36164800649758,
+     60.86225363298302,
+     60.8675928948705,
+     54.525459668204995,
+     142.39769755886513,
+     140.8657777717804,
+     54.23695592547226
+    ],
+    "sd_min": -0.0,
+    "sd_max": 142.39769755886513,
+    "sd_min_nonzero": 54.23695592547226
+   },
+   "1-2-3-4": {
+    "n_torsions_on_bond": 9,
+    "circular_offsets_deg": [
+     0.0,
+     146.9701245054106,
+     -146.71706079710876,
+     151.29973098081103,
+     -151.43390052625443,
+     -37.22831176821106,
+     14.93116765864144,
+     -13.494597640841587,
+     37.20085304095972
+    ],
+    "circular_sd_deg": [
+     -0.0,
+     55.90603344247259,
+     56.30012798376074,
+     56.51171082179663,
+     56.267978143947715,
+     62.144215124806315,
+     118.31730474423487,
+     116.45042823622099,
+     62.267324502541285
+    ],
+    "sd_min": -0.0,
+    "sd_max": 118.31730474423487,
+    "sd_min_nonzero": 55.90603344247259
+   }
+  },
+  "ccssco": {
+   "0-1-2-3": {
+    "n_torsions_on_bond": 3,
+    "circular_offsets_deg": [
+     0.0,
+     133.0868075686809,
+     -133.10059150107782
+    ],
+    "circular_sd_deg": [
+     -0.0,
+     42.58039447064374,
+     42.56317765973296
+    ],
+    "sd_min": -0.0,
+    "sd_max": 42.58039447064374,
+    "sd_min_nonzero": 42.56317765973296
+   },
+   "1-2-3-4": {
+    "n_torsions_on_bond": 1,
+    "circular_offsets_deg": [
+     0.0
+    ],
+    "circular_sd_deg": [
+     -0.0
+    ],
+    "sd_min": -0.0,
+    "sd_max": -0.0,
+    "sd_min_nonzero": 0.0
+   },
+   "2-3-4-5": {
+    "n_torsions_on_bond": 3,
+    "circular_offsets_deg": [
+     0.0,
+     -168.89673085134834,
+     168.8859967966859
+    ],
+    "circular_sd_deg": [
+     -0.0,
+     65.87327681779567,
+     65.91278595896043
+    ],
+    "sd_min": -0.0,
+    "sd_max": 65.91278595896043,
+    "sd_min_nonzero": 65.87327681779567
+   }
+  }
+ },
+ "exported_gradients_11_5": {
+  "butane": {
+   "raw": {
+    "lambda": 0.0,
+    "max_abs_single_instance_dEdphi_kcal_per_rad": 1102.7108803383996,
+    "max_abs_total_dEdphi_kcal_per_rad": 7.679981547576838,
+    "max_abs_pk": 1103.6638461069765,
+    "cancellation_ratio": 990.9813820712166
+   },
+   "ridge": {
+    "lambda": 1e-07,
+    "max_abs_single_instance_dEdphi_kcal_per_rad": 10.931888571345986,
+    "max_abs_total_dEdphi_kcal_per_rad": 8.157052987392177,
+    "max_abs_pk": 10.964507396329758,
+    "cancellation_ratio": 9.394982999911623
+   }
+  },
+  "butanol": {
+   "raw": {
+    "lambda": 0.0,
+    "max_abs_single_instance_dEdphi_kcal_per_rad": 1632.9583879436498,
+    "max_abs_total_dEdphi_kcal_per_rad": 14.684209671504206,
+    "max_abs_pk": 1632.9585992746433,
+    "cancellation_ratio": 1042.7284684003791
+   },
+   "ridge": {
+    "lambda": 0.0001,
+    "max_abs_single_instance_dEdphi_kcal_per_rad": 8.747606642751448,
+    "max_abs_total_dEdphi_kcal_per_rad": 16.1137393032153,
+    "max_abs_pk": 4.138270223514888,
+    "cancellation_ratio": 4.9438461162111755
+   }
+  },
+  "ccssco": {
+   "raw": {
+    "lambda": 0.0,
+    "max_abs_single_instance_dEdphi_kcal_per_rad": 75.12743345077402,
+    "max_abs_total_dEdphi_kcal_per_rad": 18.36227800514275,
+    "max_abs_pk": 75.46332362408998,
+    "cancellation_ratio": 18.24287962813472
+   },
+   "ridge": {
+    "lambda": 0.001,
+    "max_abs_single_instance_dEdphi_kcal_per_rad": 11.640469361409778,
+    "max_abs_total_dEdphi_kcal_per_rad": 17.252343124540488,
+    "max_abs_pk": 6.195199473546767,
+    "cancellation_ratio": 3.2288032616679776
+   }
+  }
+ },
+ "rebuild_improvement_10_9": {
+  "butane": {
+   "index/nominal": {
+    "singlestart": 0.016623223254553236,
+    "multistart": 0.0170668349052746,
+    "improvement_pct": -2.6686259573627327
+   },
+   "index/shared": {
+    "singlestart": 0.009397813525145871,
+    "multistart": 0.005369114608667728,
+    "improvement_pct": 42.86847047665388
+   },
+   "type/nominal": {
+    "singlestart": 0.02566651505291677,
+    "multistart": 0.02669162239939097,
+    "improvement_pct": -3.9939483188922704
+   },
+   "type/shared": {
+    "singlestart": 0.013469896828696563,
+    "multistart": 0.01123884689479841,
+    "improvement_pct": 16.563229564944226
+   },
+   "consistent/shared": {
+    "singlestart": 0.018319090279406803,
+    "multistart": 0.009152645295246608,
+    "improvement_pct": 50.03766477675232
+   }
+  },
+  "butanol": {
+   "index/nominal": {
+    "singlestart": 0.39506768498059336,
+    "multistart": 0.29969165625897304,
+    "improvement_pct": 24.141693271193624
+   },
+   "index/shared": {
+    "singlestart": 0.32543429043214406,
+    "multistart": 0.22529624924648,
+    "improvement_pct": 30.770586914086646
+   },
+   "type/nominal": {
+    "singlestart": 0.42379169055244886,
+    "multistart": 0.3566563641652953,
+    "improvement_pct": 15.841586299069933
+   },
+   "type/shared": {
+    "singlestart": 0.36468346182462424,
+    "multistart": 0.2721932279854558,
+    "improvement_pct": 25.361784539504796
+   },
+   "consistent/shared": {
+    "singlestart": 0.3085371897050884,
+    "multistart": 0.21583950939491478,
+    "improvement_pct": 30.044248603799627
+   }
+  }
+ }
+}

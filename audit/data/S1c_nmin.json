@@ -1,0 +1,41 @@
+{
+  "shipped": {
+    "assignment": "systematic",
+    "fraction_requested": 0.16666666666666666,
+    "fraction_realised": 0.16666666666666666,
+    "period": 6,
+    "phase": 5,
+    "seed": 0,
+    "offset": "train",
+    "tol_kcal": 0.01,
+    "window": 8,
+    "min_heldout": 30,
+    "max_heldout": 30
+  },
+  "N_reserve_complete": 180,
+  "formula_max_heldout_over_fraction": 180.0,
+  "d1": {
+    "batch": 1,
+    "n_min_fit": 6,
+    "formula": 188.0,
+    "first_N_on_refit_grid_with_complete_reserve": 180,
+    "earliest_possible_fire_N": 188,
+    "monitor_fires_at_on_a_flat_curve": 188
+  },
+  "d2": {
+    "batch": 2,
+    "n_min_fit": 8,
+    "formula": 196.0,
+    "first_N_on_refit_grid_with_complete_reserve": 180,
+    "earliest_possible_fire_N": 196,
+    "monitor_fires_at_on_a_flat_curve": 196
+  },
+  "d3": {
+    "batch": 3,
+    "n_min_fit": 10,
+    "formula": 204.0,
+    "first_N_on_refit_grid_with_complete_reserve": 181,
+    "earliest_possible_fire_N": 205,
+    "monitor_fires_at_on_a_flat_curve": 205
+  }
+}

@@ -1,0 +1,8 @@
+source leaprc.gaff2
+loadamberparams /Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/topology/ccssco.frcmod
+loadoff /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/ccssco_gaff2ref/ccssco_gaff2.lib
+SYS = loadmol2 /Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/topology/ccssco.mol2
+check SYS
+charge SYS
+saveamberparm SYS /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/ccssco_gaff2ref/ccssco_gaff2.prmtop /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/ccssco_gaff2ref/ccssco_gaff2.inpcrd
+quit

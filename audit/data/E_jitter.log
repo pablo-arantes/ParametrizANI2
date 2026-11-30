@@ -1,0 +1,13 @@
+butanol  singlestart nominal  N=48   joint 0.5050 (sd 0.0459, median SE 0.0088)  single-start separate 0.5239..0.8642 (sd 0.1395)  v1chain 0.5237 gap +0.0227 win 70%
+butanol  singlestart shared   N=48   joint 0.5253 (sd 0.0541, median SE 0.0111)  single-start separate 0.6271..0.9432 (sd 0.1226)  v1chain 0.6634 gap +0.1378 win 98%
+ccssco   singlestart nominal  N=54   joint 2.5012 (sd 0.2350, median SE 0.0342)  single-start separate 2.7871..3.4900 (sd 0.2995)  v1chain 3.3775 gap +0.8766 win 100%
+ccssco   singlestart shared   N=54   joint 2.5030 (sd 0.2128, median SE 0.0348)  single-start separate 2.8315..4.5043 (sd 0.7234)  v1chain 3.4306 gap +0.9314 win 100%
+butanol  default     nominal  N=12   joint 1.3757 (sd 1.0016, median SE 0.1512)  single-start separate 0.4528..0.8136 (sd 0.1292)  v1chain 0.5914 gap -0.7821 win 12%
+butanol  default     nominal  N=48   joint 0.3787 (sd 0.0368, median SE 0.0051)  single-start separate 0.4538..0.8129 (sd 0.1286)  v1chain 0.5925 gap +0.2129 win 100%
+butanol  default     shared   N=12   joint 1.4994 (sd 1.2672, median SE 0.1587)  single-start separate 0.5941..0.8641 (sd 0.1069)  v1chain 0.7066 gap -0.7980 win 18%
+butanol  default     shared   N=48   joint 0.4093 (sd 0.0494, median SE 0.0075)  single-start separate 0.5958..0.8642 (sd 0.1062)  v1chain 0.7076 gap +0.3057 win 100%
+ccssco   default     nominal  N=13   joint 4.1684 (sd 0.7640, median SE 0.1441)  single-start separate 2.1375..3.2811 (sd 0.4833)  v1chain 2.2109 gap -1.9570 win 0%
+ccssco   default     nominal  N=54   joint 2.3420 (sd 0.2613, median SE 0.0229)  single-start separate 2.1378..3.2808 (sd 0.4830)  v1chain 2.2111 gap -0.1289 win 18%
+ccssco   default     shared   N=13   joint 4.2916 (sd 0.9710, median SE 0.1447)  single-start separate 2.1472..4.2218 (sd 0.8849)  v1chain 2.1959 gap -2.0956 win 0%
+ccssco   default     shared   N=54   joint 2.3751 (sd 0.3321, median SE 0.0583)  single-start separate 2.1475..4.2227 (sd 0.8851)  v1chain 2.1960 gap -0.1786 win 25%
+wrote audit/data/E_jitter.json

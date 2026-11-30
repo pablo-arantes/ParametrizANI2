@@ -1,0 +1,525 @@
+{
+  "energy_convention": "All energies are RELATIVE. The fitted global constant is not exportable: AMBER's sum PK(1+cos(PN phi - PHASE)) differs from E_fit by a constant by construction (DESIGN 3.3).",
+  "exports": {
+    "fitted_frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/fitted.frcmod",
+    "fitted_quartets": [
+      "c3-c3-oh-ho",
+      "f-c3-c3-oh"
+    ],
+    "topologies": {
+      "amber": {
+        "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/updated.frcmod",
+        "inpcrd": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.inpcrd",
+        "lib": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.lib",
+        "mol2": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/ligand.mol2",
+        "pdb": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.pdb",
+        "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/SYS.prmtop",
+        "tleap_stage1": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/tleap_stage1.in",
+        "tleap_stage2": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/topology/amber/tleap_stage2.in"
+      }
+    },
+    "updated_frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_fe_nominal/updated.frcmod",
+    "zeroed_quartets": [
+      "f-c3-c3-h1",
+      "h1-c3-c3-h1",
+      "h1-c3-c3-oh",
+      "h1-c3-oh-ho"
+    ]
+  },
+  "figures": {},
+  "fit": {
+    "condition_number": 1.0140861996378712,
+    "design_mode": "nominal",
+    "fitted_constant_not_exportable": -159518.40664371307,
+    "n_dropped": {},
+    "n_params": 13,
+    "n_points": 576,
+    "parameters": {
+      "c3-c3-oh-ho": {
+        "atom_types": [
+          "c3",
+          "c3",
+          "oh",
+          "ho"
+        ],
+        "sum_pk_over_idivf_not_exportable": 1.473636330502727,
+        "terms": [
+          {
+            "idivf": 1,
+            "periodicity": 1,
+            "phase": 359.99898994085027,
+            "pk": 0.3585963150943218
+          },
+          {
+            "idivf": 1,
+            "periodicity": 2,
+            "phase": 0.0007416521706260973,
+            "pk": 0.41058107682363265
+          },
+          {
+            "idivf": 1,
+            "periodicity": 3,
+            "phase": 359.9999418898589,
+            "pk": 0.7044589385847725
+          }
+        ]
+      },
+      "f-c3-c3-oh": {
+        "atom_types": [
+          "f",
+          "c3",
+          "c3",
+          "oh"
+        ],
+        "sum_pk_over_idivf_not_exportable": 2.628690869374376,
+        "terms": [
+          {
+            "idivf": 1,
+            "periodicity": 1,
+            "phase": 179.9997481681543,
+            "pk": 0.6372405507729675
+          },
+          {
+            "idivf": 1,
+            "periodicity": 2,
+            "phase": 0.001087855212182143,
+            "pk": 0.2909415908199018
+          },
+          {
+            "idivf": 1,
+            "periodicity": 3,
+            "phase": 359.9999099858317,
+            "pk": 1.7005087277815067
+          }
+        ]
+      }
+    },
+    "rank": 13,
+    "rank_deficient": false,
+    "rmse_cv_kcal_relative": 0.39863024464385777,
+    "rmse_train_kcal_relative": 0.3872363722633314,
+    "term_sets": {
+      "c3-c3-oh-ho": [
+        1,
+        2,
+        3
+      ],
+      "f-c3-c3-oh": [
+        1,
+        2,
+        3
+      ]
+    },
+    "warnings": []
+  },
+  "settings": {
+    "argv": [
+      "/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/__main__.py",
+      "refit",
+      "--store",
+      "audit/G_runs/fe_full/store",
+      "--design-mode",
+      "nominal",
+      "--out",
+      "audit/G_runs/refit_fe_nominal",
+      "--no-plots"
+    ],
+    "command": "refit",
+    "cwd": "/Users/pabloarantes/Downloads/ParametrizANI2",
+    "d": 2,
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        0,
+        1,
+        2
+      ]
+    ],
+    "environment": {
+      "ambertools": {
+        "antechamber": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/antechamber",
+        "parmchk2": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/parmchk2",
+        "tleap": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/tleap"
+      },
+      "executable": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+      "packages": {
+        "ase": "3.28.0",
+        "matplotlib": "3.10.9",
+        "numpy": "2.4.6",
+        "openmm": "8.5.1",
+        "pandas": "2.3.3",
+        "parmed": "4.3.1",
+        "rdkit": "2025.09.5",
+        "scipy": "1.17.1",
+        "torch": "2.8.0",
+        "torchani": "2.8.0"
+      },
+      "parametrizani2": "0.1.0.dev0",
+      "platform": "macOS-14.5-arm64-arm-64bit",
+      "python": "3.12.13",
+      "stages": {
+        "conformers": {
+          "factory": "make_geometry_source",
+          "importable": true,
+          "reason": ""
+        },
+        "mm": {
+          "factory": "make_mm_engine",
+          "importable": true,
+          "reason": ""
+        },
+        "reference": {
+          "factory": "make_reference_engine",
+          "importable": true,
+          "reason": ""
+        }
+      }
+    },
+    "fit_settings": {
+      "angle_source": "mm",
+      "basis": "gaff",
+      "cancellation_severe": 100.0,
+      "cancellation_warn": 10.0,
+      "cond_warn": 1000.0,
+      "cv_tol": 0.0001,
+      "dedup_mode": "first",
+      "dedup_tol_deg": 1e-06,
+      "design_mode": "nominal",
+      "energy_cap": null,
+      "export_pk_tol": 1e-10,
+      "global_constant": true,
+      "holdout_frac": 0.2,
+      "idivf": 1,
+      "instance_keying_tol_deg": 1.0,
+      "kT": 0.593,
+      "model_selection": "kfold",
+      "n_folds": 5,
+      "on_rank_deficient": "warn",
+      "periodicities": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "phase_mode": "asymmetric",
+      "random_state": 0,
+      "rcond": 1e-10,
+      "ridge": 0.0,
+      "ridge_auto": true,
+      "ridge_ladder": [
+        1e-08,
+        1e-07,
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0
+      ],
+      "term_priority": null,
+      "term_search": "greedy",
+      "v1_max_terms": 6,
+      "verify_instance_keying": "raise",
+      "weight_mode": "uniform"
+    },
+    "flags": {
+      "angle_source": "mm",
+      "baseline_frcmod": null,
+      "basis": "gaff",
+      "command": "refit",
+      "cond_warn": 1000.0,
+      "cv_tol": 0.0001,
+      "dedup_mode": "first",
+      "dedup_tol_deg": 1e-06,
+      "design_mode": "nominal",
+      "dihedrals": null,
+      "dpi": 300,
+      "energy_cap": null,
+      "export": true,
+      "export_pk_tol": 1e-10,
+      "export_prefix": "SYS",
+      "fit_seed": 0,
+      "formats": [
+        "amber"
+      ],
+      "global_constant": true,
+      "ground_truth": null,
+      "holdout_frac": 0.2,
+      "idivf": 1,
+      "kT": 0.593,
+      "log_level": "INFO",
+      "model_selection": "kfold",
+      "mol2": null,
+      "n_folds": 5,
+      "npz": null,
+      "on_rank_deficient": "warn",
+      "out": "audit/G_runs/refit_fe_nominal",
+      "periodicities": null,
+      "phase_mode": "asymmetric",
+      "plot_format": "png",
+      "plots": false,
+      "quiet": false,
+      "rcond": 1e-10,
+      "store": "audit/G_runs/fe_full/store",
+      "term_search": "greedy",
+      "weight_mode": "uniform"
+    },
+    "origin": "store audit/G_runs/fe_full/store",
+    "source_meta": {
+      "atom_types": {
+        "c3-c3-oh-ho": [
+          "ho",
+          "oh",
+          "c3",
+          "c3"
+        ],
+        "f-c3-c3-oh": [
+          "oh",
+          "c3",
+          "c3",
+          "f"
+        ]
+      },
+      "baseline_frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/ligand.frcmod",
+      "created": "2026-11-30T11:00:54",
+      "d": 2,
+      "dihedral_labels": [
+        "oh-c3-c3-f",
+        "ho-oh-c3-c3"
+      ],
+      "dihedrals": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          0,
+          1,
+          2
+        ]
+      ],
+      "format_version": 1,
+      "instance_quartets": [
+        "f-c3-c3-oh",
+        "h1-c3-c3-oh",
+        "h1-c3-c3-oh",
+        "c3-c3-oh-ho",
+        "f-c3-c3-h1",
+        "f-c3-c3-h1",
+        "h1-c3-oh-ho",
+        "h1-c3-oh-ho",
+        "h1-c3-c3-h1",
+        "h1-c3-c3-h1",
+        "h1-c3-c3-h1",
+        "h1-c3-c3-h1"
+      ],
+      "instances": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          7
+        ],
+        [
+          0,
+          1,
+          2,
+          8
+        ],
+        [
+          2,
+          1,
+          0,
+          4
+        ],
+        [
+          3,
+          2,
+          1,
+          5
+        ],
+        [
+          3,
+          2,
+          1,
+          6
+        ],
+        [
+          4,
+          0,
+          1,
+          5
+        ],
+        [
+          4,
+          0,
+          1,
+          6
+        ],
+        [
+          5,
+          1,
+          2,
+          7
+        ],
+        [
+          5,
+          1,
+          2,
+          8
+        ],
+        [
+          6,
+          1,
+          2,
+          7
+        ],
+        [
+          6,
+          1,
+          2,
+          8
+        ]
+      ],
+      "mol2": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/ligand.mol2",
+      "molecule": {
+        "kind": "smiles",
+        "smiles": "OCCF",
+        "source": "OCCF"
+      },
+      "natoms": 9,
+      "parametrizani2_version": "0.1.0.dev0",
+      "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/amber/SYS.prmtop",
+      "quartet_keys": [
+        "f-c3-c3-oh",
+        "c3-c3-oh-ho"
+      ],
+      "settings": {
+        "convergence": {
+          "basis_periodicities": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "corr_statistic": "max",
+          "cv_tol_kcal": 0.01,
+          "cv_window": null,
+          "grid_max_nodes": 500000,
+          "grid_step_deg": 5.0,
+          "on_alias": "warn",
+          "require_cv": true,
+          "reset_window_on_term_switch": true,
+          "seed": 0,
+          "tol_kcal": 0.05,
+          "window": 5
+        },
+        "fit": {
+          "angle_source": "mm",
+          "basis": "gaff",
+          "cancellation_severe": 100.0,
+          "cancellation_warn": 10.0,
+          "cond_warn": 1000.0,
+          "cv_tol": 0.0001,
+          "dedup_mode": "first",
+          "dedup_tol_deg": 1e-06,
+          "design_mode": "shared",
+          "energy_cap": null,
+          "export_pk_tol": 1e-10,
+          "global_constant": true,
+          "holdout_frac": 0.2,
+          "idivf": 1,
+          "instance_keying_tol_deg": 1.0,
+          "kT": 0.593,
+          "model_selection": "kfold",
+          "n_folds": 5,
+          "on_rank_deficient": "warn",
+          "periodicities": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "phase_mode": "asymmetric",
+          "random_state": 0,
+          "rcond": 1e-10,
+          "ridge": 0.0,
+          "ridge_auto": true,
+          "ridge_ladder": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01,
+            0.1,
+            1.0
+          ],
+          "term_priority": null,
+          "term_search": "greedy",
+          "v1_max_terms": 6,
+          "verify_instance_keying": "raise",
+          "weight_mode": "uniform"
+        },
+        "loop": {
+          "batch_size": 4,
+          "heldout": null,
+          "log_every": 1,
+          "max_attempts": null,
+          "max_consecutive_failures": 20,
+          "max_points": null,
+          "mp_context": "spawn",
+          "n_min": null,
+          "n_min_factor": 2.0,
+          "n_workers": 3,
+          "nmax": 5,
+          "point_budget": null,
+          "point_budget_factor": null,
+          "rebuild_convergence_on_resume": true,
+          "refit_every": 1,
+          "resume_refit_max": 400,
+          "use_warm_start_hint": false
+        },
+        "sampling": {
+          "basis_periodicities": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "batch_size": 4,
+          "dedup_tol_deg": 1e-06,
+          "grid_step_deg": 15.0,
+          "mode": "sobol",
+          "on_alias": "warn",
+          "perm_max_nodes": 5000000,
+          "seed": 0,
+          "sobol_chunk": 64,
+          "sobol_scramble": true
+        }
+      }
+    },
+    "started": "2026-11-30T11:09:30"
+  }
+}

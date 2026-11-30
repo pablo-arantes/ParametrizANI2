@@ -1,0 +1,220 @@
+{
+ "baseline": {
+  "update_dihe": [
+   "c3-c3-c3-c3   1   0.2128      359.9710          -3.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-c3   1   1.8382      180.2740           4.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-h1   1   0.4835      186.7101          -1.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-h1   1   0.9970      179.5770          -3.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-h1   1   0.9504      359.7538           4.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-hc   1   0.2211      359.8255          -3.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-hc   1   0.4839      179.9397           4.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-oh   1   4.2334      359.5962          -1.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-oh   1   1.9054        1.2137           3.000      PANI2 fit (relative E only)",
+   "c3-c3-oh-ho   1   3.7833      179.5790           2.000      PANI2 fit (relative E only)",
+   "h1-c3-c3-hc   1   4.2162      179.6309          -1.000      PANI2 fit (relative E only)",
+   "h1-c3-c3-hc   1   0.9429      180.3499          -2.000      PANI2 fit (relative E only)",
+   "h1-c3-c3-hc   1   0.2648        0.2233           6.000      PANI2 fit (relative E only)",
+   "h1-c3-oh-ho   1   3.4712      179.6676          -2.000      PANI2 fit (relative E only)",
+   "h1-c3-oh-ho   1   0.1202      358.3150           3.000      PANI2 fit (relative E only)",
+   "hc-c3-c3-hc   1   0.0444        0.8377          -3.000      PANI2 fit (relative E only)",
+   "hc-c3-c3-hc   1   0.4242        0.9062           4.000      PANI2 fit (relative E only)",
+   "hc-c3-c3-oh   1   0.7453        4.2511          -1.000      PANI2 fit (relative E only)",
+   "hc-c3-c3-oh   1   0.5320      180.6011          -2.000      PANI2 fit (relative E only)",
+   "hc-c3-c3-oh   1   0.7702      357.7528          -3.000      PANI2 fit (relative E only)",
+   "hc-c3-c3-oh   1   1.0176      179.8692          -4.000      PANI2 fit (relative E only)",
+   "hc-c3-c3-oh   1   0.4816      180.3283           6.000      PANI2 fit (relative E only)",
+   "X -c3-c3-X    1   0.0000        0.0000           1.000      PANI2 zeroed"
+  ],
+  "fitted": [
+   "c3-c3-c3-c3",
+   "c3-c3-c3-h1",
+   "c3-c3-c3-hc",
+   "c3-c3-c3-oh",
+   "c3-c3-oh-ho",
+   "h1-c3-c3-hc",
+   "h1-c3-oh-ho",
+   "hc-c3-c3-hc",
+   "hc-c3-c3-oh"
+  ],
+  "zeroed": [
+   "X-c3-c3-X"
+  ],
+  "to_frcmod_dihe": [
+   "c3-c3-c3-c3    1     0.2127895    359.971002   -3.0",
+   "c3-c3-c3-c3    1     1.8381523    180.273981    4.0",
+   "c3-c3-c3-h1    1     0.4834830    186.710073   -1.0",
+   "c3-c3-c3-h1    1     0.9969665    179.577032   -3.0",
+   "c3-c3-c3-h1    1     0.9503573    359.753824    4.0",
+   "c3-c3-c3-hc    1     0.2211202    359.825495   -3.0",
+   "c3-c3-c3-hc    1     0.4838564    179.939738    4.0",
+   "c3-c3-c3-oh    1     4.2333593    359.596179   -1.0",
+   "c3-c3-c3-oh    1     1.9053956      1.213739    3.0",
+   "c3-c3-oh-ho    1     3.7832968    179.579032    2.0",
+   "h1-c3-c3-hc    1     4.2161934    179.630863   -1.0",
+   "h1-c3-c3-hc    1     0.9428644    180.349899   -2.0",
+   "h1-c3-c3-hc    1     0.2648218      0.223267    6.0",
+   "h1-c3-oh-ho    1     3.4712140    179.667593   -2.0",
+   "h1-c3-oh-ho    1     0.1202326    358.314978    3.0",
+   "hc-c3-c3-hc    1     0.0443759      0.837659   -3.0",
+   "hc-c3-c3-hc    1     0.4242026      0.906248    4.0",
+   "hc-c3-c3-oh    1     0.7452502      4.251063   -1.0",
+   "hc-c3-c3-oh    1     0.5319539    180.601150   -2.0",
+   "hc-c3-c3-oh    1     0.7702416    357.752776   -3.0",
+   "hc-c3-c3-oh    1     1.0176177    179.869231   -4.0",
+   "hc-c3-c3-oh    1     0.4815539    180.328272    6.0"
+  ]
+ },
+ "permutations": {
+  "full_seed0": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": false,
+   "to_frcmod_diff": [
+    "@@ -1 +1 @@",
+    "-ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'hc-c3-c3-hc': 10, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2}",
+    "+ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'hc-c3-c3-oh': 2, 'h1-c3-c3-hc': 4, 'hc-c3-c3-hc': 10, 'h1-c3-oh-ho': 2, 'c3-c3-c3-h1': 2}"
+   ],
+   "to_frcmod_diff_is_title_only": true,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "full_seed1": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": false,
+   "to_frcmod_diff": [
+    "@@ -1 +1 @@",
+    "-ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'hc-c3-c3-hc': 10, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2}",
+    "+ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-h1': 2, 'h1-c3-oh-ho': 2, 'h1-c3-c3-hc': 4, 'hc-c3-c3-hc': 10, 'c3-c3-c3-hc': 7, 'hc-c3-c3-oh': 2}"
+   ],
+   "to_frcmod_diff_is_title_only": true,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "full_seed2": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": false,
+   "to_frcmod_diff": [
+    "@@ -1 +1 @@",
+    "-ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'hc-c3-c3-hc': 10, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2}",
+    "+ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'hc-c3-c3-hc': 10, 'c3-c3-c3-hc': 7, 'h1-c3-c3-hc': 4, 'c3-c3-c3-h1': 2, 'h1-c3-oh-ho': 2, 'hc-c3-c3-oh': 2}"
+   ],
+   "to_frcmod_diff_is_title_only": true,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "full_seed3": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": false,
+   "to_frcmod_diff": [
+    "@@ -1 +1 @@",
+    "-ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'hc-c3-c3-hc': 10, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2}",
+    "+ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'hc-c3-c3-hc': 10, 'c3-c3-c3-hc': 7, 'h1-c3-c3-hc': 4, 'hc-c3-c3-oh': 2, 'h1-c3-oh-ho': 2, 'c3-c3-c3-h1': 2}",
+    "@@ -24 +24 @@",
+    "-hc-c3-c3-hc    1     0.0443759      0.837659   -3.0",
+    "+hc-c3-c3-hc    1     0.0443759      0.837660   -3.0"
+   ],
+   "to_frcmod_diff_is_title_only": false,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "full_seed4": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": false,
+   "to_frcmod_diff": [
+    "@@ -1 +1 @@",
+    "-ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'hc-c3-c3-hc': 10, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2}",
+    "+ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-h1': 2, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2, 'c3-c3-c3-hc': 7, 'hc-c3-c3-hc': 10, 'hc-c3-c3-oh': 2}",
+    "@@ -24 +24 @@",
+    "-hc-c3-c3-hc    1     0.0443759      0.837659   -3.0",
+    "+hc-c3-c3-hc    1     0.0443759      0.837660   -3.0"
+   ],
+   "to_frcmod_diff_is_title_only": false,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "nondriven_seed0": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": true,
+   "to_frcmod_diff": [],
+   "to_frcmod_diff_is_title_only": false,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "nondriven_seed1": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": false,
+   "to_frcmod_diff": [
+    "@@ -1 +1 @@",
+    "-ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'hc-c3-c3-hc': 10, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2}",
+    "+ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2, 'hc-c3-c3-hc': 10}",
+    "@@ -24 +24 @@",
+    "-hc-c3-c3-hc    1     0.0443759      0.837659   -3.0",
+    "+hc-c3-c3-hc    1     0.0443759      0.837660   -3.0"
+   ],
+   "to_frcmod_diff_is_title_only": false,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "nondriven_seed2": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": false,
+   "to_frcmod_diff": [
+    "@@ -24 +24 @@",
+    "-hc-c3-c3-hc    1     0.0443759      0.837659   -3.0",
+    "+hc-c3-c3-hc    1     0.0443759      0.837660   -3.0"
+   ],
+   "to_frcmod_diff_is_title_only": false,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "nondriven_seed3": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": false,
+   "to_frcmod_diff": [
+    "@@ -1 +1 @@",
+    "-ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'hc-c3-c3-hc': 10, 'h1-c3-c3-hc': 4, 'h1-c3-oh-ho': 2}",
+    "+ParametrizANI2 fitted torsion parameters | fitted constant c0 = -146582.614824 kcal/mol is NOT exportable; E_fit - E_frcmod = -146645.041698 kcal/mol (compare relative energies only); instances per set {'c3-c3-c3-hc': 7, 'c3-c3-c3-h1': 2, 'hc-c3-c3-oh': 2, 'h1-c3-oh-ho': 2, 'hc-c3-c3-hc': 10, 'h1-c3-c3-hc': 4}",
+    "@@ -24 +24 @@",
+    "-hc-c3-c3-hc    1     0.0443759      0.837659   -3.0",
+    "+hc-c3-c3-hc    1     0.0443759      0.837660   -3.0"
+   ],
+   "to_frcmod_diff_is_title_only": false,
+   "fitted_same": true,
+   "zeroed_same": true
+  },
+  "nondriven_seed4": {
+   "update_frcmod_dihe_identical": true,
+   "update_frcmod_whole_file_identical": true,
+   "update_frcmod_diff": [],
+   "to_frcmod_identical": true,
+   "to_frcmod_diff": [],
+   "to_frcmod_diff_is_title_only": false,
+   "fitted_same": true,
+   "zeroed_same": true
+  }
+ },
+ "summary": {
+  "n_perms": 10,
+  "n_update_frcmod_dihe_identical": 10,
+  "n_update_frcmod_whole_file_identical": 10,
+  "n_to_frcmod_identical": 2,
+  "n_to_frcmod_diff_title_only": 3
+ }
+}

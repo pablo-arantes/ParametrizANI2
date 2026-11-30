@@ -1,0 +1,316 @@
+{
+  "grids_on_disk": {
+    "default/butanol": {
+      "sha256": "b9278ae19a47e00e9fc1d69bd1252195df3619d4ff6287641ae715c73c87ada9",
+      "path": "benchmarks/ground_truth/butanol_grid.npz"
+    },
+    "default/ccssco": {
+      "sha256": "473d2cdab417a3e02b6b9cd98619d446c5a52ecd6679f464a3272834297e3314",
+      "path": "benchmarks/ground_truth/ccssco_grid.npz"
+    },
+    "default/butane": {
+      "sha256": "9b49a3ed50ce7d49d6bfd554316ff3b719da51afcdea27d7ce7c08e43ebd03fa",
+      "path": "benchmarks/ground_truth/butane_grid.npz"
+    },
+    "singlestart/butanol": {
+      "sha256": "fe7653b25b851b5958d64eae5fc1251602150715403aa5e1832fff9293e2f453",
+      "path": "benchmarks/ground_truth/singlestart/butanol_grid.npz"
+    },
+    "singlestart/ccssco": {
+      "sha256": "a6a6b1caf9bfa45b9b63f17b5e0c09f5bd7e8d2802f865ee656f0d77d79165a2",
+      "path": "benchmarks/ground_truth/singlestart/ccssco_grid.npz"
+    },
+    "singlestart/butane": {
+      "sha256": "ab67f025a0ecd11b3cba43e4f258c0f40c436f487c4bf248ab641e92063730be",
+      "path": "benchmarks/ground_truth/singlestart/butane_grid.npz"
+    }
+  },
+  "files": {
+    "joint_vs_separate_butanol.json": {
+      "molecule": "butanol",
+      "d": 2,
+      "draws": 20,
+      "rmse_gaff2_baseline": 0.75383125509992,
+      "n_grid_nodes": 576,
+      "n_usable_nodes": 576,
+      "minimum_slice": [
+        -180.0,
+        -60.0
+      ],
+      "mtime": 1795509591.145358
+    },
+    "joint_vs_separate_ccssco.json": {
+      "molecule": "ccssco",
+      "d": 3,
+      "draws": 20,
+      "rmse_gaff2_baseline": 3.1981938473381737,
+      "n_grid_nodes": 5832,
+      "n_usable_nodes": 5828,
+      "minimum_slice": [
+        -60.0,
+        -80.0,
+        -60.0
+      ],
+      "mtime": 1795509591.1454616
+    },
+    "joint_vs_separate_fair_butanol.json": {
+      "molecule": "butanol",
+      "d": 2,
+      "e_mm_field": "e_mm",
+      "e_mm_zeroing": "atom_indices",
+      "n_starts_in_scans": 4,
+      "grid_n_starts": 1,
+      "draws": 20,
+      "command": "benchmarks/validation/joint_vs_separate_relaxed.py --molecule butanol --scans reports/data/relaxed_scans_butanol.json --v1-chain-scans reports/data/relaxed_scans_v1chain_butanol.json --draws 20 --json reports/data/joint_vs_separate_fair_butanol.json",
+      "scans_file": "reports/data/relaxed_scans_butanol.json",
+      "v1_chain_scans_file": "reports/data/relaxed_scans_v1chain_butanol.json",
+      "rmse_gaff2_baseline": 0.75383125509992,
+      "n_grid_nodes": 576,
+      "n_usable_nodes": 576,
+      "minimum_slice": [
+        -180.0,
+        -60.0
+      ],
+      "relaxed_scan_points": 48,
+      "relaxed_scan_reference_calls": 192,
+      "grid": {
+        "name": "butanol",
+        "path": "benchmarks/ground_truth/butanol_grid.npz",
+        "sha256": "60e979bd4e3f4ff53fa56d7b2bcd848cd35c1a93969aeadd9485d0bbcd5622a8",
+        "n_nodes": 576,
+        "n_usable": 576,
+        "d": 2,
+        "grid_step_deg": 15.0,
+        "geometry_strategy": "rdkit-sequential",
+        "geometry_detail": "ETKDGv3 seed 0xF00D + MMFF94 template, SetDihedralDeg per dihedral, MMFF minimization with MMFFAddTorsionConstraint on all d torsions, achieved angles verified to 1.0 deg",
+        "e_mm_field": "e_mm",
+        "e_mm_zeroing": "atom_indices",
+        "e_mm_fields_present": [
+          "e_mm"
+        ]
+      },
+      "scan_grid": {
+        "name": "butanol",
+        "path": "benchmarks/ground_truth/butanol_grid.npz",
+        "sha256": "60e979bd4e3f4ff53fa56d7b2bcd848cd35c1a93969aeadd9485d0bbcd5622a8",
+        "n_nodes": 576,
+        "n_usable": 576,
+        "d": 2,
+        "grid_step_deg": 15.0,
+        "geometry_strategy": "rdkit-sequential"
+      },
+      "training_overlap": {
+        "n_usable_nodes": 576,
+        "fixed_slice_training_nodes": 47,
+        "fixed_slice_training_fraction": 0.08159722222222222,
+        "relaxed_training_nodes": 0,
+        "relaxed_training_fraction": 0.0,
+        "note": "a relaxed 1-D scan's points are off-grid, so none of them is in the evaluation set; a fixed slice's are all in it"
+      },
+      "cost_model": {
+        "reference_calls_per_grid_node": 1,
+        "reference_calls_per_relaxed_scan_point": "the variant's own start count (4 for the multi-start variants, 1 for single-start and for v1's warm-start chain)",
+        "primary_axis": "equal_reference_calls",
+        "note": "the constrained reference optimization is the expense the method exists to avoid, so equal reference calls is the primary comparison and equal points the secondary"
+      },
+      "mtime": 1795537074.0028234
+    },
+    "joint_vs_separate_fair_ccssco.json": {
+      "molecule": "ccssco",
+      "d": 3,
+      "e_mm_field": "e_mm",
+      "e_mm_zeroing": "atom_indices",
+      "n_starts_in_scans": 4,
+      "grid_n_starts": 1,
+      "draws": 20,
+      "command": "benchmarks/validation/joint_vs_separate_relaxed.py --molecule ccssco --scans reports/data/relaxed_scans_ccssco.json --v1-chain-scans reports/data/relaxed_scans_v1chain_ccssco.json --draws 20 --json reports/data/joint_vs_separate_fair_ccssco.json",
+      "scans_file": "reports/data/relaxed_scans_ccssco.json",
+      "v1_chain_scans_file": "reports/data/relaxed_scans_v1chain_ccssco.json",
+      "rmse_gaff2_baseline": 3.1981938473381737,
+      "n_grid_nodes": 5832,
+      "n_usable_nodes": 5828,
+      "minimum_slice": [
+        -60.0,
+        -80.0,
+        -60.0
+      ],
+      "relaxed_scan_points": 54,
+      "relaxed_scan_reference_calls": 216,
+      "grid": {
+        "name": "ccssco",
+        "path": "benchmarks/ground_truth/ccssco_grid.npz",
+        "sha256": "e53cbd1c08bca89c7ae30dd4479a2cf40c7a280a731534da0a01fb9e68e0e6bc",
+        "n_nodes": 5832,
+        "n_usable": 5828,
+        "d": 3,
+        "grid_step_deg": 20.0,
+        "geometry_strategy": "rdkit-sequential",
+        "geometry_detail": "ETKDGv3 seed 0xF00D + MMFF94 template, SetDihedralDeg per dihedral, MMFF minimization with MMFFAddTorsionConstraint on all d torsions, achieved angles verified to 1.0 deg",
+        "e_mm_field": "e_mm",
+        "e_mm_zeroing": "atom_indices",
+        "e_mm_fields_present": [
+          "e_mm"
+        ]
+      },
+      "scan_grid": {
+        "name": "ccssco",
+        "path": "benchmarks/ground_truth/ccssco_grid.npz",
+        "sha256": "e53cbd1c08bca89c7ae30dd4479a2cf40c7a280a731534da0a01fb9e68e0e6bc",
+        "n_nodes": 5832,
+        "n_usable": 5828,
+        "d": 3,
+        "grid_step_deg": 20.0,
+        "geometry_strategy": "rdkit-sequential"
+      },
+      "training_overlap": {
+        "n_usable_nodes": 5828,
+        "fixed_slice_training_nodes": 52,
+        "fixed_slice_training_fraction": 0.008922443376801648,
+        "relaxed_training_nodes": 0,
+        "relaxed_training_fraction": 0.0,
+        "note": "a relaxed 1-D scan's points are off-grid, so none of them is in the evaluation set; a fixed slice's are all in it"
+      },
+      "cost_model": {
+        "reference_calls_per_grid_node": 1,
+        "reference_calls_per_relaxed_scan_point": "the variant's own start count (4 for the multi-start variants, 1 for single-start and for v1's warm-start chain)",
+        "primary_axis": "equal_reference_calls",
+        "note": "the constrained reference optimization is the expense the method exists to avoid, so equal reference calls is the primary comparison and equal points the secondary"
+      },
+      "mtime": 1795537074.004313
+    },
+    "relaxed_scans_butanol.json": {
+      "molecule": "butanol",
+      "d": 2,
+      "n_starts": 4,
+      "n_points": 192,
+      "n_ok": 192,
+      "command": "benchmarks/validation/relaxed_scans.py --molecule butanol --n-starts 4 --workers 3 --skip-check --json reports/data/relaxed_scans_butanol.json",
+      "slice_origin": [
+        -180.0,
+        -60.0
+      ],
+      "n_reference_optimizations": 192,
+      "wall_s": 46.67823100090027,
+      "grid": {
+        "name": "butanol",
+        "path": "benchmarks/ground_truth/butanol_grid.npz",
+        "sha256": "60e979bd4e3f4ff53fa56d7b2bcd848cd35c1a93969aeadd9485d0bbcd5622a8",
+        "n_nodes": 576,
+        "n_usable": 576,
+        "d": 2,
+        "grid_step_deg": 15.0,
+        "geometry_strategy": "rdkit-sequential"
+      },
+      "mtime": 1795537074.2509172
+    },
+    "relaxed_scans_ccssco.json": {
+      "molecule": "ccssco",
+      "d": 3,
+      "n_starts": 4,
+      "n_points": 216,
+      "n_ok": 216,
+      "command": "benchmarks/validation/relaxed_scans.py --molecule ccssco --n-starts 4 --workers 3 --check-nodes 12 --check-json reports/data/relaxed_scans_check_ccssco.json --json reports/data/relaxed_scans_ccssco.json",
+      "slice_origin": [
+        -60.0,
+        -80.0,
+        -60.0
+      ],
+      "n_reference_optimizations": 216,
+      "wall_s": 237.72158312797546,
+      "grid": {
+        "name": "ccssco",
+        "path": "benchmarks/ground_truth/ccssco_grid.npz",
+        "sha256": "e53cbd1c08bca89c7ae30dd4479a2cf40c7a280a731534da0a01fb9e68e0e6bc",
+        "n_nodes": 5832,
+        "n_usable": 5828,
+        "d": 3,
+        "grid_step_deg": 20.0,
+        "geometry_strategy": "rdkit-sequential"
+      },
+      "mtime": 1795537074.25861
+    },
+    "relaxed_scans_v1chain_butanol.json": {
+      "molecule": "butanol",
+      "d": 2,
+      "n_starts": 1,
+      "n_points": 48,
+      "n_ok": 48,
+      "command": "benchmarks/validation/relaxed_scans.py --molecule butanol --v1-chain --workers 2 --skip-check --json reports/data/relaxed_scans_v1chain_butanol.json",
+      "slice_origin": [
+        -180.0,
+        -60.0
+      ],
+      "scan_mode": "v1-warm-start-chain",
+      "n_reference_optimizations": 48,
+      "wall_s": 43.184906005859375,
+      "grid": {
+        "name": "butanol",
+        "path": "benchmarks/ground_truth/butanol_grid.npz",
+        "sha256": "60e979bd4e3f4ff53fa56d7b2bcd848cd35c1a93969aeadd9485d0bbcd5622a8",
+        "n_nodes": 576,
+        "n_usable": 576,
+        "d": 2,
+        "grid_step_deg": 15.0,
+        "geometry_strategy": "rdkit-sequential"
+      },
+      "mtime": 1795537074.2642145
+    },
+    "relaxed_scans_v1chain_ccssco.json": {
+      "molecule": "ccssco",
+      "d": 3,
+      "n_starts": 1,
+      "n_points": 54,
+      "n_ok": 54,
+      "command": "benchmarks/validation/relaxed_scans.py --molecule ccssco --v1-chain --workers 3 --skip-check --json reports/data/relaxed_scans_v1chain_ccssco.json",
+      "slice_origin": [
+        -60.0,
+        -80.0,
+        -60.0
+      ],
+      "scan_mode": "v1-warm-start-chain",
+      "n_reference_optimizations": 54,
+      "wall_s": 109.74419403076172,
+      "grid": {
+        "name": "ccssco",
+        "path": "benchmarks/ground_truth/ccssco_grid.npz",
+        "sha256": "e53cbd1c08bca89c7ae30dd4479a2cf40c7a280a731534da0a01fb9e68e0e6bc",
+        "n_nodes": 5832,
+        "n_usable": 5828,
+        "d": 3,
+        "grid_step_deg": 20.0,
+        "geometry_strategy": "rdkit-sequential"
+      },
+      "mtime": 1795537074.2695348
+    },
+    "relaxed_scans_check_butanol.json": {
+      "molecule": "butanol",
+      "n_ok": 12,
+      "grid": {
+        "name": "butanol",
+        "path": "benchmarks/ground_truth/butanol_grid.npz",
+        "sha256": "60e979bd4e3f4ff53fa56d7b2bcd848cd35c1a93969aeadd9485d0bbcd5622a8",
+        "n_nodes": 576,
+        "n_usable": 576,
+        "d": 2,
+        "grid_step_deg": 15.0,
+        "geometry_strategy": "rdkit-sequential"
+      },
+      "mtime": 1795537074.2592938
+    },
+    "relaxed_scans_check_ccssco.json": {
+      "molecule": "ccssco",
+      "n_ok": 12,
+      "grid": {
+        "name": "ccssco",
+        "path": "benchmarks/ground_truth/ccssco_grid.npz",
+        "sha256": "e53cbd1c08bca89c7ae30dd4479a2cf40c7a280a731534da0a01fb9e68e0e6bc",
+        "n_nodes": 5832,
+        "n_usable": 5828,
+        "d": 3,
+        "grid_step_deg": 20.0,
+        "geometry_strategy": "rdkit-sequential"
+      },
+      "mtime": 1795537074.2599301
+    }
+  }
+}

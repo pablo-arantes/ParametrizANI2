@@ -1,0 +1,47 @@
+{
+ "butane": {
+  "molecule": "butane",
+  "gaff2_baseline_stored_relaxed": 0.06925761867867741,
+  "gaff2_singlepoint_on_geom_mm": 0.0815551660171926,
+  "raw": {
+   "lambda": 0.0,
+   "analytic_floor_published_style": 0.009152645295246608,
+   "singlepoint_on_geom_mm": 0.05005405230997087
+  },
+  "ridge": {
+   "lambda": 1e-07,
+   "analytic_floor_published_style": 0.016989521207408348,
+   "singlepoint_on_geom_mm": 0.05128524540659779
+  }
+ },
+ "butanol": {
+  "molecule": "butanol",
+  "gaff2_baseline_stored_relaxed": 0.7615269946856278,
+  "gaff2_singlepoint_on_geom_mm": 0.7745666898861943,
+  "raw": {
+   "lambda": 0.0,
+   "analytic_floor_published_style": 0.21583950939491478,
+   "singlepoint_on_geom_mm": 0.2380906722856188
+  },
+  "ridge": {
+   "lambda": 0.0001,
+   "analytic_floor_published_style": 0.2677413454061557,
+   "singlepoint_on_geom_mm": 0.2728155113204709
+  }
+ },
+ "ccssco": {
+  "molecule": "ccssco",
+  "gaff2_baseline_stored_relaxed": 2.6768904916791554,
+  "gaff2_singlepoint_on_geom_mm": 2.717046309790793,
+  "raw": {
+   "lambda": 0.0,
+   "analytic_floor_published_style": 1.5006400613819029,
+   "singlepoint_on_geom_mm": 1.5006451951829447
+  },
+  "ridge": {
+   "lambda": 0.001,
+   "analytic_floor_published_style": 1.6885740163001006,
+   "singlepoint_on_geom_mm": 1.6885794821207036
+  }
+ }
+}

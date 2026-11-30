@@ -1,0 +1,9 @@
+source leaprc.gaff2
+loadamberparams /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_gua_nominal/updated.frcmod
+loadoff /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_gua_nominal/topology/amber/SYS.lib
+SYS = loadmol2 /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_default/prep/ligand.mol2
+check SYS
+charge SYS
+saveamberparm SYS /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_gua_nominal/topology/amber/SYS.prmtop /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_gua_nominal/topology/amber/SYS.inpcrd
+savepdb SYS /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_gua_nominal/topology/amber/SYS.pdb
+quit

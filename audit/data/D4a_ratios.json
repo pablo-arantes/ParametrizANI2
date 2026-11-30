@@ -1,0 +1,279 @@
+{
+ "partA_arithmetic": {
+  "grid_nodes": {
+   "butane": 36,
+   "butanol": 576,
+   "ccssco": 5832
+  },
+  "n_starts_per_node_from_grid_meta": {
+   "butane": 4,
+   "butanol": 4,
+   "ccssco": 4
+  },
+  "reference_optimizations_for_a_full_grid": {
+   "butane": 144,
+   "butanol": 2304,
+   "ccssco": 23328
+  },
+  "unseen_cross_check_from_SUMMARY_7": {
+   "nodes": 1872,
+   "optimizations": 7488,
+   "ratio": 4.0
+  },
+  "ratios": {
+   "full_grid/crossing d=1 (36 / 12)": {
+    "numerator": 36,
+    "denominator": 12,
+    "computed": 3.0,
+    "stated": null,
+    "agrees": true
+   },
+   "full_grid/crossing d=2 (576 / 14.5)": {
+    "numerator": 576,
+    "denominator": 14.5,
+    "computed": 39.7241,
+    "stated": null,
+    "agrees": true
+   },
+   "full_grid/crossing d=3 (5832 / 21)": {
+    "numerator": 5832,
+    "denominator": 21,
+    "computed": 277.7143,
+    "stated": null,
+    "agrees": true
+   },
+   "refopt full_grid/crossing d=2 (2304 / 58)": {
+    "numerator": 2304,
+    "denominator": 58.0,
+    "computed": 39.7241,
+    "stated": null,
+    "agrees": true
+   },
+   "refopt full_grid/crossing d=3 (23328 / 84)": {
+    "numerator": 23328,
+    "denominator": 84,
+    "computed": 277.7143,
+    "stated": null,
+    "agrees": true
+   },
+   "full_grid/match d=2 shared (576 / 60)": {
+    "numerator": 576,
+    "denominator": 60,
+    "computed": 9.6,
+    "stated": null,
+    "agrees": true
+   },
+   "full_grid/match d=3 shared (5832 / 258)": {
+    "numerator": 5832,
+    "denominator": 258,
+    "computed": 22.6047,
+    "stated": null,
+    "agrees": true
+   },
+   "full_grid/match d=2 nominal (576 / 26)": {
+    "numerator": 576,
+    "denominator": 26,
+    "computed": 22.1538,
+    "stated": null,
+    "agrees": true
+   },
+   "full_grid/match d=3 nominal (5832 / 145.5)": {
+    "numerator": 5832,
+    "denominator": 145.5,
+    "computed": 40.0825,
+    "stated": null,
+    "agrees": true
+   },
+   "match d=3/d=2 shared 258/60  (stated 4.3x)": {
+    "numerator": 258,
+    "denominator": 60,
+    "computed": 4.3,
+    "stated": 4.3,
+    "agrees": true
+   },
+   "match d=3/d=2 nominal 145.5/26 (stated 5.6x)": {
+    "numerator": 145.5,
+    "denominator": 26,
+    "computed": 5.5962,
+    "stated": 5.6,
+    "agrees": true
+   },
+   "grid d=3/d=2 5832/576 (stated 10.1x)": {
+    "numerator": 5832,
+    "denominator": 576,
+    "computed": 10.125,
+    "stated": 10.1,
+    "agrees": true
+   },
+   "crossing d=3/d=1 21/12 (stated 1.75x)": {
+    "numerator": 21,
+    "denominator": 12,
+    "computed": 1.75,
+    "stated": 1.75,
+    "agrees": true
+   },
+   "crossing min d=3/d=1 11/8 (stated 1.4x)": {
+    "numerator": 11,
+    "denominator": 8,
+    "computed": 1.375,
+    "stated": 1.4,
+    "agrees": true
+   },
+   "bar span superseded 3.1982/0.0705 (stated 45x)": {
+    "numerator": 3.1982,
+    "denominator": 0.0705,
+    "computed": 45.3645,
+    "stated": 45.0,
+    "agrees": true
+   },
+   "selectable/2dnmax butane nominal 14/10": {
+    "numerator": 14,
+    "denominator": 10,
+    "computed": 1.4,
+    "stated": 1.4,
+    "agrees": true
+   },
+   "selectable/2dnmax butane shared 39/10": {
+    "numerator": 39,
+    "denominator": 10,
+    "computed": 3.9,
+    "stated": 3.9,
+    "agrees": true
+   },
+   "selectable/2dnmax butanol nominal 27/20": {
+    "numerator": 27,
+    "denominator": 20,
+    "computed": 1.35,
+    "stated": 1.35,
+    "agrees": true
+   },
+   "selectable/2dnmax butanol shared 89/20": {
+    "numerator": 89,
+    "denominator": 20,
+    "computed": 4.45,
+    "stated": 4.45,
+    "agrees": true
+   },
+   "selectable/2dnmax ccssco nominal 39/30": {
+    "numerator": 39,
+    "denominator": 30,
+    "computed": 1.3,
+    "stated": 1.3,
+    "agrees": true
+   },
+   "selectable/2dnmax ccssco shared 64/30": {
+    "numerator": 64,
+    "denominator": 30,
+    "computed": 2.1333,
+    "stated": 2.13,
+    "agrees": true
+   },
+   "selectable/columns butane nominal 14/11": {
+    "numerator": 14,
+    "denominator": 11,
+    "computed": 1.2727,
+    "stated": 1.25,
+    "agrees": true
+   },
+   "selectable/columns butane shared 39/31": {
+    "numerator": 39,
+    "denominator": 31,
+    "computed": 1.2581,
+    "stated": 1.25,
+    "agrees": true
+   },
+   "selectable/columns butanol nominal 27/21": {
+    "numerator": 27,
+    "denominator": 21,
+    "computed": 1.2857,
+    "stated": 1.25,
+    "agrees": true
+   },
+   "selectable/columns butanol shared 89/71": {
+    "numerator": 89,
+    "denominator": 71,
+    "computed": 1.2535,
+    "stated": 1.25,
+    "agrees": true
+   },
+   "selectable/columns ccssco nominal 39/31": {
+    "numerator": 39,
+    "denominator": 31,
+    "computed": 1.2581,
+    "stated": 1.25,
+    "agrees": true
+   },
+   "selectable/columns ccssco shared 64/51": {
+    "numerator": 64,
+    "denominator": 51,
+    "computed": 1.2549,
+    "stated": 1.25,
+    "agrees": true
+   }
+  },
+  "saving_vs_full_grid_all_cells": {
+   "butanol/nominal/grid-random": {
+    "match_median_points": 34.0,
+    "n_within_failed": 0,
+    "grid_nodes": 576,
+    "saving": 16.94,
+    "saving_reported_in_json": 16.941176470588236
+   },
+   "butanol/nominal/sobol": {
+    "match_median_points": 26.0,
+    "n_within_failed": 0,
+    "grid_nodes": 576,
+    "saving": 22.15,
+    "saving_reported_in_json": 22.153846153846153
+   },
+   "butanol/shared/grid-random": {
+    "match_median_points": 73.0,
+    "n_within_failed": 0,
+    "grid_nodes": 576,
+    "saving": 7.89,
+    "saving_reported_in_json": 7.890410958904109
+   },
+   "butanol/shared/sobol": {
+    "match_median_points": 60.0,
+    "n_within_failed": 0,
+    "grid_nodes": 576,
+    "saving": 9.6,
+    "saving_reported_in_json": 9.6
+   },
+   "ccssco/nominal/grid-random": {
+    "match_median_points": 211.5,
+    "n_within_failed": 4,
+    "grid_nodes": 5832,
+    "saving": 27.57,
+    "saving_reported_in_json": 27.574468085106382
+   },
+   "ccssco/nominal/sobol": {
+    "match_median_points": 145.5,
+    "n_within_failed": 0,
+    "grid_nodes": 5832,
+    "saving": 40.08,
+    "saving_reported_in_json": 40.08247422680412
+   },
+   "ccssco/shared/grid-random": {
+    "match_median_points": 283.0,
+    "n_within_failed": 18,
+    "grid_nodes": 5832,
+    "saving": 20.61,
+    "saving_reported_in_json": 20.607773851590107
+   },
+   "ccssco/shared/sobol": {
+    "match_median_points": 258.0,
+    "n_within_failed": 11,
+    "grid_nodes": 5832,
+    "saving": 22.6,
+    "saving_reported_in_json": 22.6046511627907
+   }
+  },
+  "saving_range_over_all_cells": [
+   7.89,
+   40.08
+  ],
+  "saving_claim_in_item3": "17-40x",
+  "saving_claim_covers_all_cells": false
+ }
+}

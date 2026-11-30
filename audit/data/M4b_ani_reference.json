@@ -1,0 +1,9 @@
+{
+ "n": 576,
+ "rms_diff_kcal": 2.4955506310501414e-07,
+ "max_abs_diff_kcal": 1.0503281373530626e-06,
+ "committed_range": 13.093951879185624,
+ "mine_range": 13.093952120660106,
+ "model": "torchani.models.ANI2x(periodic_table_index=True).double()",
+ "geometries": "benchmarks/ground_truth/butanol_geoms.npz:geom_ref"
+}

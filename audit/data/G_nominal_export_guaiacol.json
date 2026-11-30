@@ -1,0 +1,18 @@
+{
+  "store_run": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full",
+  "refit_dir": "audit/G_runs/refit_gua_nominal",
+  "mode": "nominal",
+  "export_prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/refit_gua_nominal/topology/amber/SYS.prmtop",
+  "n_points": 576,
+  "n_quartets_exported": 2,
+  "quartets": [
+    "c3-os-ca-ca",
+    "ca-ca-oh-ho"
+  ],
+  "rmse_train": 0.6628018233885427,
+  "rmse_fit_vs_ref": 0.6628018233911205,
+  "rmse_export_vs_fit": 2.350153433306723,
+  "rmse_export_vs_ref": 2.4193494134257634,
+  "ridge_used": 0.0,
+  "cancellation_ratio": 0.6697379248057028
+}

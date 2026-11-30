@@ -1,0 +1,5 @@
+source leaprc.gaff2
+LIG = loadmol2 /Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/topology/butane.mol2
+loadamberparams /Users/pabloarantes/Downloads/ParametrizANI2/benchmarks/ground_truth/topology/butane.frcmod
+saveoff LIG /Users/pabloarantes/Downloads/ParametrizANI2/audit/scratch/butane_gaff2ref/butane_gaff2.lib
+quit

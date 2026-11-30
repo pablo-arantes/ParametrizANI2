@@ -1,0 +1,87 @@
+{
+ "aromatic_H_owners": {
+  "14": 5,
+  "15": 6,
+  "16": 7,
+  "17": 8,
+  "18": 9
+ },
+ "auditor": "C",
+ "pairs": [
+  {
+   "angles_of_sigma_image_deg": [
+    120.00000462981541,
+    120.70484630017154
+   ],
+   "flip_diff_predicted": 5.476985248795245,
+   "image_target": [
+    120.0,
+    120.0
+   ],
+   "improvement_over_committed_image_node": 5.493382109852973,
+   "relaxed_e_ref_at_image_target": -276184.7818244797,
+   "sigma_image_ok": true,
+   "sigma_image_reason": "",
+   "source_target": [
+    120.0,
+    -60.0
+   ],
+   "stored_e_ref_image": -276179.28844236984,
+   "stored_e_ref_source": -276184.76542761864
+  },
+  {
+   "angles_of_sigma_image_deg": [
+    -120.00000238970753,
+    -120.70484950300155
+   ],
+   "flip_diff_predicted": 5.476984141103458,
+   "image_target": [
+    -120.0,
+    -120.0
+   ],
+   "improvement_over_committed_image_node": 5.493380946922116,
+   "relaxed_e_ref_at_image_target": -276184.78182442515,
+   "sigma_image_ok": true,
+   "sigma_image_reason": "",
+   "source_target": [
+    -120.0,
+    60.0
+   ],
+   "stored_e_ref_image": -276179.28844347823,
+   "stored_e_ref_source": -276184.76542761934
+  },
+  {
+   "angles_of_sigma_image_deg": [
+    90.00000015695286,
+    -3.671360354094105
+   ],
+   "flip_diff_predicted": 3.4425999062950723,
+   "image_target": [
+    90.0,
+    0.0
+   ],
+   "improvement_over_committed_image_node": null,
+   "relaxed_e_ref_at_image_target": null,
+   "sigma_image_ok": false,
+   "sigma_image_reason": "ref_input_off_target:3.67deg>1",
+   "source_target": [
+    90.0,
+    -180.0
+   ],
+   "stored_e_ref_image": -276179.3613787483,
+   "stored_e_ref_source": -276182.8039786546
+  }
+ ],
+ "permutation": {
+  "14": 18,
+  "15": 17,
+  "17": 15,
+  "18": 14,
+  "5": 9,
+  "6": 8,
+  "8": 6,
+  "9": 5
+ },
+ "protocol": "BFGS, fmax 0.01 eV/A, 500 steps, float64 (the grid's own)",
+ "task": "phenyl flip demonstrated by construction"
+}

@@ -1,0 +1,278 @@
+{
+ "auditor": "C",
+ "interpreter": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+ "missing_raw_files": [
+  "reports/data/ground_truth_old_vs_new.json",
+  "reports/data/ground_truth_emm_check.json",
+  "reports/data/hysteresis_ccssco_8starts.json"
+ ],
+ "molecules": {
+  "butane": {
+   "frac_old_on_or_below_new": 0.1111111111111111,
+   "mirror_improvement_factor": 0.0,
+   "mirror_new": {
+    "max_abs": 3.088745870627463e-06,
+    "n": 36,
+    "n_abs_above_0.05": 0,
+    "offdiag_rms": 7.974217068818675e-07,
+    "p95_abs": 1.3573480828199536e-06,
+    "rms": 7.749546021222666e-07
+   },
+   "mirror_old": {
+    "max_abs": 0.0,
+    "n": 36,
+    "n_abs_above_0.05": 0,
+    "offdiag_rms": 0.0,
+    "p95_abs": 0.0,
+    "rms": 0.0
+   },
+   "n_aligned_both_ok": 36,
+   "n_new_above_old": 4,
+   "n_ok_new": 36,
+   "n_ok_old": 36,
+   "n_old_above_new": 32,
+   "n_rows_new": 36,
+   "n_rows_old": 36,
+   "new_ref": {
+    "angle_tol_deg": 1.0,
+    "backend": "torchani ANI-2x (CPU)",
+    "check_structure": true,
+    "constraint": "ase.constraints.FixInternals, all d dihedrals",
+    "dtype": "float64",
+    "engine": "parametrizani2.reference.ReferenceOptimizer",
+    "fmax_eV_per_A": 0.01,
+    "max_steps": 500,
+    "optimizer": "ase.optimize.LBFGS"
+   },
+   "new_strategy": "multi-start/rdkit-sequential",
+   "nondriven_rotamer": [],
+   "old_minus_new_centred_rms": 0.004756638929565173,
+   "old_minus_new_max_abs": 0.013843476175679825,
+   "old_minus_new_mean": -0.005539511924628944,
+   "old_minus_new_rms": 0.007301493427331233,
+   "old_path": "benchmarks/ground_truth/singlestart/butane_grid.npz",
+   "old_ref": {
+    "angle_tol_deg": 1.0,
+    "backend": "torchani ANI-2x (CPU)",
+    "constraint": "ase.constraints.FixInternals, all d dihedrals",
+    "fmax_eV_per_A": 0.01,
+    "max_steps": 500,
+    "optimizer": "ase.optimize.LBFGS"
+   },
+   "old_strategy": "rdkit-sequential",
+   "step_new": 10.0,
+   "step_old": 10.0
+  },
+  "butanol": {
+   "frac_old_on_or_below_new": 0.03819444444444445,
+   "mirror_improvement_factor": 105.85986679348976,
+   "mirror_new": {
+    "max_abs": 0.12774312528199516,
+    "n": 576,
+    "n_abs_above_0.05": 2,
+    "offdiag_rms": 0.007553867616645955,
+    "p95_abs": 4.4354237616062164e-08,
+    "rms": 0.0075275932148935205
+   },
+   "mirror_old": {
+    "max_abs": 2.2294865578587633,
+    "n": 576,
+    "n_abs_above_0.05": 520,
+    "offdiag_rms": 0.7996514196737968,
+    "p95_abs": 1.7790852330217604,
+    "rms": 0.7968700150042054
+   },
+   "n_aligned_both_ok": 576,
+   "n_new_above_old": 22,
+   "n_ok_new": 576,
+   "n_ok_old": 576,
+   "n_old_above_new": 554,
+   "n_rows_new": 576,
+   "n_rows_old": 576,
+   "new_ref": {
+    "angle_tol_deg": 1.0,
+    "backend": "torchani ANI-2x (CPU)",
+    "check_structure": true,
+    "constraint": "ase.constraints.FixInternals, all d dihedrals",
+    "dtype": "float64",
+    "engine": "parametrizani2.reference.ReferenceOptimizer",
+    "fmax_eV_per_A": 0.01,
+    "max_steps": 500,
+    "optimizer": "ase.optimize.LBFGS"
+   },
+   "new_strategy": "multi-start/rdkit-sequential",
+   "nondriven_rotamer": [
+    {
+     "new": {
+      "circular_concentration_R": 0.4406326722881536,
+      "circular_mean_deg": 0.8159376811148088,
+      "circular_sd_deg": 73.35398067478421,
+      "frac_in_modal_10deg_bin": 0.3888888888888889,
+      "frac_within_0.5deg_of_median": 0.0,
+      "frac_within_10deg_of_circmean": 0.0,
+      "frac_within_10deg_of_reported": 0.4826388888888889,
+      "frac_within_1deg_of_reported": 0.050347222222222224,
+      "max": 177.3214888643421,
+      "mean": 0.4526016549687848,
+      "median": 53.26543884427507,
+      "min": -177.32148963027603,
+      "n": 576,
+      "n_distinct_1deg": 48,
+      "n_occupied_10deg_bins": 8,
+      "range": 354.6429784946181,
+      "sd": 64.72922308215436
+     },
+     "old": {
+      "circular_concentration_R": 0.9021365913135033,
+      "circular_mean_deg": -65.89309071366596,
+      "circular_sd_deg": 26.003617260163225,
+      "frac_in_modal_10deg_bin": 0.7152777777777778,
+      "frac_within_0.5deg_of_median": 0.1111111111111111,
+      "frac_within_10deg_of_circmean": 0.8680555555555556,
+      "frac_within_10deg_of_reported": 0.8211805555555556,
+      "frac_within_1deg_of_reported": 0.08506944444444445,
+      "max": 179.85609469664354,
+      "mean": -58.87822398228137,
+      "median": -64.69890233756868,
+      "min": -179.99999318270164,
+      "n": 576,
+      "n_distinct_1deg": 56,
+      "n_occupied_10deg_bins": 10,
+      "range": 359.8560878793452,
+      "sd": 42.09090520644998
+     },
+     "old_median_minus_reported": -4.758902337568685,
+     "quartet": [
+      2,
+      3,
+      4,
+      14
+     ],
+     "reported_frozen_value_deg": -59.94
+    }
+   ],
+   "old_minus_new_centred_rms": 0.49169327993858114,
+   "old_minus_new_max_abs": 2.235436054470483,
+   "old_minus_new_mean": -0.3251151474960352,
+   "old_minus_new_rms": 0.5894591933867251,
+   "old_path": "benchmarks/ground_truth/singlestart/butanol_grid.npz",
+   "old_ref": {
+    "angle_tol_deg": 1.0,
+    "backend": "torchani ANI-2x (CPU)",
+    "constraint": "ase.constraints.FixInternals, all d dihedrals",
+    "fmax_eV_per_A": 0.01,
+    "max_steps": 500,
+    "optimizer": "ase.optimize.LBFGS"
+   },
+   "old_strategy": "rdkit-sequential",
+   "step_new": 15.0,
+   "step_old": 15.0
+  },
+  "ccssco": {
+   "frac_old_on_or_below_new": 0.2862045298558682,
+   "mirror_improvement_factor": 10.209816612501717,
+   "mirror_new": {
+    "max_abs": 4.054693395504728,
+    "n": 5832,
+    "n_abs_above_0.05": 90,
+    "offdiag_rms": 0.12491342352824855,
+    "p95_abs": 0.0013728819438256297,
+    "rms": 0.12482771962551523
+   },
+   "mirror_old": {
+    "max_abs": 7.161381064564921,
+    "n": 5826,
+    "n_abs_above_0.05": 468,
+    "offdiag_rms": 1.2753440487470267,
+    "p95_abs": 4.053611923358403,
+    "rms": 1.274468125533292
+   },
+   "n_aligned_both_ok": 5828,
+   "n_new_above_old": 1668,
+   "n_ok_new": 5832,
+   "n_ok_old": 5828,
+   "n_old_above_new": 4160,
+   "n_rows_new": 5832,
+   "n_rows_old": 5832,
+   "new_ref": {
+    "angle_tol_deg": 1.0,
+    "backend": "torchani ANI-2x (CPU)",
+    "check_structure": true,
+    "constraint": "ase.constraints.FixInternals, all d dihedrals",
+    "dtype": "float64",
+    "engine": "parametrizani2.reference.ReferenceOptimizer",
+    "fmax_eV_per_A": 0.01,
+    "max_steps": 500,
+    "optimizer": "ase.optimize.LBFGS"
+   },
+   "new_strategy": "multi-start/rdkit-sequential",
+   "nondriven_rotamer": [
+    {
+     "new": {
+      "circular_concentration_R": 0.6475577252528091,
+      "circular_mean_deg": -0.05153236331831416,
+      "circular_sd_deg": 53.414132248338085,
+      "frac_in_modal_10deg_bin": 0.1526063100137174,
+      "frac_within_0.5deg_of_median": 0.003429355281207133,
+      "frac_within_10deg_of_circmean": 0.038408779149519894,
+      "frac_within_10deg_of_reported": 0.0003429355281207133,
+      "frac_within_1deg_of_reported": 0.0,
+      "max": 178.48557733080133,
+      "mean": -0.018998699097301404,
+      "median": 0.07517059487014421,
+      "min": -170.4444091771345,
+      "n": 5832,
+      "n_distinct_1deg": 165,
+      "n_occupied_10deg_bins": 21,
+      "range": 348.92998650793584,
+      "sd": 50.31344481990315
+     },
+     "old": {
+      "circular_concentration_R": 0.47370893614741943,
+      "circular_mean_deg": -179.1893087950297,
+      "circular_sd_deg": 70.03982909664457,
+      "frac_in_modal_10deg_bin": 0.272477693891558,
+      "frac_within_0.5deg_of_median": 0.001029512697323267,
+      "frac_within_10deg_of_circmean": 0.5161290322580645,
+      "frac_within_10deg_of_reported": 0.4744337680164722,
+      "frac_within_1deg_of_reported": 0.061256005490734386,
+      "max": 179.99999269599954,
+      "mean": -5.5661093014639915,
+      "median": -37.524374901974596,
+      "min": -179.99999935408366,
+      "n": 5828,
+      "n_distinct_1deg": 222,
+      "n_occupied_10deg_bins": 28,
+      "range": 359.99999205008316,
+      "sd": 144.54552343294657
+     },
+     "old_median_minus_reported": 138.30562509802542,
+     "quartet": [
+      3,
+      4,
+      5,
+      13
+     ],
+     "reported_frozen_value_deg": -175.83
+    }
+   ],
+   "old_minus_new_centred_rms": 2.1562403655436047,
+   "old_minus_new_max_abs": 7.2485930188559,
+   "old_minus_new_mean": -2.8730909641781657,
+   "old_minus_new_rms": 3.5922171708350037,
+   "old_path": "benchmarks/ground_truth/singlestart/ccssco_grid.npz",
+   "old_ref": {
+    "angle_tol_deg": 1.0,
+    "backend": "torchani ANI-2x (CPU)",
+    "constraint": "ase.constraints.FixInternals, all d dihedrals",
+    "fmax_eV_per_A": 0.01,
+    "max_steps": 500,
+    "optimizer": "ase.optimize.LBFGS"
+   },
+   "old_strategy": "rdkit-sequential",
+   "step_new": 20.0,
+   "step_old": 20.0
+  }
+ },
+ "task": "C2 addendum: re-derivation of the uncommitted old-vs-new numbers"
+}

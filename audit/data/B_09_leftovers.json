@@ -1,0 +1,71 @@
+{
+ "signed_zero_pk": {
+  "format_dihe_line(-0.0)": "c3-c3-c3-c3   1  -0.0000        0.0000           1.000",
+  "renders_minus_zero": true,
+  "parses_back_to": -0.0,
+  "parsed_is_negative_zero": "True",
+  "is_zero_property": true,
+  "fold_to_positive_pk_leaves_minus_zero": "True",
+  "written_file_dihe": [
+   "c3-c3-c3-c3   1  -0.0000        0.0000           1.000      PANI2 fit (relative E only)"
+  ],
+  "read_back_pk": -0.0,
+  "round_trip_text_stable": true
+ },
+ "dedup_bucket_vs_within_tol": {
+  "tol1.0: 178.9 vs 179.2 (0.3 deg apart)": {
+   "n_in": 2,
+   "n_out": 2,
+   "collapsed": 0
+  },
+  "tol1.0: 179.2 vs 179.9 (0.7 deg apart)": {
+   "n_in": 2,
+   "n_out": 1,
+   "collapsed": 1
+  },
+  "tol1.0: 178.2 vs 178.9 (0.7 deg apart)": {
+   "n_in": 2,
+   "n_out": 2,
+   "collapsed": 0
+  },
+  "tol1e-6: 179.9999985 vs 179.9999995": {
+   "n_in": 2,
+   "n_out": 2,
+   "collapsed": 0
+  },
+  "tol1e-6: 0.0 vs 0.0000009": {
+   "n_in": 2,
+   "n_out": 2,
+   "collapsed": 0
+  },
+  "tol1e-6: 0.0000004 vs 0.0000006": {
+   "n_in": 2,
+   "n_out": 2,
+   "collapsed": 0
+  }
+ },
+ "fitted_wildcard_set": {
+  "fitted_quartets": [
+   "X-c3-c3-X"
+  ],
+  "zeroed_quartets": [
+   "c3-c3-c3-c3",
+   "c3-c3-c3-hc",
+   "hc-c3-c3-hc"
+  ],
+  "warnings": [],
+  "n_warnings": 0,
+  "dihe_lines": [
+   "X -c3-c3-X    1   1.5000        0.0000           3.000      PANI2 fit (relative E only)",
+   "c3-c3-c3-c3   1   0.0000        0.0000           1.000      PANI2 zeroed",
+   "c3-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed",
+   "hc-c3-c3-hc   1   0.0000        0.0000           1.000      PANI2 zeroed"
+  ],
+  "note": "a wildcard cannot override gaff2.dat's specific c3-c3 entries, so this fit reaches no torsion in the molecule; see B_03 wildcard_and_specific_both_fitted for the prmtop proof",
+  "prmtop_nonzero_proper_terms": 0,
+  "prmtop_nonzero_distinct": [],
+  "prmtop_total_proper_terms": 27,
+  "verify_round_trip_frcmod_only_ok": true,
+  "verify_round_trip_prmtop_catches_it": true
+ }
+}

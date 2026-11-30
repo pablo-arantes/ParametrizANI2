@@ -1,0 +1,269 @@
+{
+ "amber_terms_from_coefficients": {
+  "1": {
+   "terms": [
+    [
+     1,
+     0.7280109889280518,
+     15.945395900922858,
+     1
+    ],
+    [
+     3,
+     0.3,
+     180.0,
+     1
+    ]
+   ],
+   "max_abs_dev_from_target_after_centering": 5.551115123125783e-16
+  },
+  "2": {
+   "terms": [
+    [
+     1,
+     1.4560219778561037,
+     15.945395900922858,
+     2
+    ],
+    [
+     3,
+     0.6,
+     180.0,
+     2
+    ]
+   ],
+   "max_abs_dev_from_target_after_centering": 5.551115123125783e-16
+  },
+  "3": {
+   "terms": [
+    [
+     1,
+     2.1840329667841556,
+     15.945395900922858,
+     3
+    ],
+    [
+     3,
+     0.8999999999999999,
+     180.0,
+     3
+    ]
+   ],
+   "max_abs_dev_from_target_after_centering": 5.551115123125783e-16
+  },
+  "6": {
+   "terms": [
+    [
+     1,
+     4.368065933568311,
+     15.945395900922858,
+     6
+    ],
+    [
+     3,
+     1.7999999999999998,
+     180.0,
+     6
+    ]
+   ],
+   "max_abs_dev_from_target_after_centering": 5.551115123125783e-16
+  }
+ },
+ "frcmod_dihe_lines_idivf_override": {
+  "1": {
+   "lines": [
+    "c3-c3-c3-c3    1     0.7280110     15.945396   -1.0",
+    "c3-c3-c3-c3    1     0.3000000    180.000000    3.0"
+   ],
+   "parsed": [
+    [
+     [
+      "c3",
+      "c3",
+      "c3",
+      "c3"
+     ],
+     1,
+     0.728011,
+     15.945396,
+     -1.0
+    ],
+    [
+     [
+      "c3",
+      "c3",
+      "c3",
+      "c3"
+     ],
+     1,
+     0.3,
+     180.0,
+     3.0
+    ]
+   ],
+   "range_written": 1.726510866138794,
+   "range_intended": 1.7265108465655812,
+   "ratio_written_over_intended": 1.0000000113368606,
+   "max_abs_dE_centered": 1.1171502389828447e-08
+  },
+  "2": {
+   "lines": [
+    "c3-c3-c3-c3    2     0.7280110     15.945396   -1.0",
+    "c3-c3-c3-c3    2     0.3000000    180.000000    3.0"
+   ],
+   "parsed": [
+    [
+     [
+      "c3",
+      "c3",
+      "c3",
+      "c3"
+     ],
+     2,
+     0.728011,
+     15.945396,
+     -1.0
+    ],
+    [
+     [
+      "c3",
+      "c3",
+      "c3",
+      "c3"
+     ],
+     2,
+     0.3,
+     180.0,
+     3.0
+    ]
+   ],
+   "range_written": 0.863255433069397,
+   "range_intended": 1.7265108465655812,
+   "ratio_written_over_intended": 0.5000000056684303,
+   "max_abs_dE_centered": 0.4321817233543246
+  },
+  "3": {
+   "lines": [
+    "c3-c3-c3-c3    3     0.7280110     15.945396   -1.0",
+    "c3-c3-c3-c3    3     0.3000000    180.000000    3.0"
+   ],
+   "parsed": [
+    [
+     [
+      "c3",
+      "c3",
+      "c3",
+      "c3"
+     ],
+     3,
+     0.728011,
+     15.945396,
+     -1.0
+    ],
+    [
+     [
+      "c3",
+      "c3",
+      "c3",
+      "c3"
+     ],
+     3,
+     0.3,
+     180.0,
+     3.0
+    ]
+   ],
+   "range_written": 0.5755036220462647,
+   "range_intended": 1.7265108465655812,
+   "ratio_written_over_intended": 0.3333333371122869,
+   "max_abs_dE_centered": 0.5762423010774791
+  }
+ },
+ "to_frcmod_idivf_override": {
+  "1": {
+   "dihe_lines": [
+    "c3-c3-c3-c3    1     0.7280110     15.945396   -1.0",
+    "c3-c3-c3-c3    1     0.3000000    180.000000    3.0"
+   ],
+   "ratio_written_over_intended": 1.0000000113368606,
+   "max_abs_dE_centered": 1.1171502389828447e-08,
+   "verify_round_trip_ok": true,
+   "verify_round_trip_max_pk_error": 1.1071948136098797e-08,
+   "verify_round_trip_messages": []
+  },
+  "3": {
+   "dihe_lines": [
+    "c3-c3-c3-c3    3     0.7280110     15.945396   -1.0",
+    "c3-c3-c3-c3    3     0.3000000    180.000000    3.0"
+   ],
+   "ratio_written_over_intended": 0.3333333371122869,
+   "max_abs_dE_centered": 0.5762423010774791,
+   "verify_round_trip_ok": false,
+   "verify_round_trip_max_pk_error": 0.4853406555947185,
+   "verify_round_trip_messages": [
+    "frcmod c3-c3-c3-c3 n=1: PK 0.7280109889280518 vs 0.24267033333333332 (|d| = 4.853e-01 > 1.000e-04)",
+    "frcmod c3-c3-c3-c3 n=3: PK 0.3 vs 0.09999999999999999 (|d| = 2.000e-01 > 1.000e-04)"
+   ]
+  }
+ },
+ "ambertools_available": true,
+ "butane_instances_per_quartet": {
+  "c3-c3-c3-c3": 1,
+  "c3-c3-c3-hc": 10,
+  "hc-c3-c3-hc": 16
+ },
+ "tleap_idivf": {
+  "1": {
+   "frcmod_lines": [
+    "c3-c3-c3-c3   1   0.7280       15.9454          -1.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-c3   1   0.3000      180.0000           3.000      PANI2 fit (relative E only)"
+   ],
+   "prmtop_terms": [
+    [
+     1,
+     0.728,
+     15.945406844123884,
+     1
+    ],
+    [
+     3,
+     0.3,
+     180.00007714362235,
+     1
+    ]
+   ],
+   "max_abs_dE_centered_one_instance": 1.1334038768850974e-05,
+   "zeroed_quartets": [
+    "c3-c3-c3-hc",
+    "hc-c3-c3-hc"
+   ],
+   "warnings": []
+  },
+  "3": {
+   "frcmod_lines": [
+    "c3-c3-c3-c3   3   2.1840       15.9454          -1.000      PANI2 fit (relative E only)",
+    "c3-c3-c3-c3   3   0.9000      180.0000           3.000      PANI2 fit (relative E only)"
+   ],
+   "prmtop_terms": [
+    [
+     1,
+     0.728,
+     15.945406844123884,
+     1
+    ],
+    [
+     3,
+     0.3,
+     180.00007714362235,
+     1
+    ]
+   ],
+   "max_abs_dE_centered_one_instance": 1.1334038768850974e-05,
+   "zeroed_quartets": [
+    "c3-c3-c3-hc",
+    "hc-c3-c3-hc"
+   ],
+   "warnings": []
+  }
+ }
+}

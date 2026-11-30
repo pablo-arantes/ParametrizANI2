@@ -1,0 +1,978 @@
+{
+ "auditor": "C",
+ "grids": {
+  "acetanilide": {
+   "d": 2,
+   "index_minus_type_emm_centred_rms": 0.0,
+   "mirror_by_surface": {
+    "delta_index": {
+     "frac_abs_above_0.05": 0.027777777777777776,
+     "frac_abs_above_0.12": 0.027777777777777776,
+     "frac_abs_above_0.5": 0.027777777777777776,
+     "max": 3.1203691490227357,
+     "max_abs": 3.1203691490227357,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -3.1203691490227357,
+     "n": 144,
+     "n_abs_above_0.05": 4,
+     "n_abs_above_0.12": 4,
+     "n_abs_above_0.5": 4,
+     "p95": 0.0008961131592513988,
+     "p99": 1.4965545379358631,
+     "rms": 0.4804126804292614,
+     "sd": 0.48208951861807164
+    },
+    "delta_type": {
+     "frac_abs_above_0.05": 0.027777777777777776,
+     "frac_abs_above_0.12": 0.027777777777777776,
+     "frac_abs_above_0.5": 0.027777777777777776,
+     "max": 3.1203691490227357,
+     "max_abs": 3.1203691490227357,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -3.1203691490227357,
+     "n": 144,
+     "n_abs_above_0.05": 4,
+     "n_abs_above_0.12": 4,
+     "n_abs_above_0.5": 4,
+     "p95": 0.0008961131592513988,
+     "p99": 1.4965545379358631,
+     "rms": 0.4804126804292614,
+     "sd": 0.48208951861807164
+    },
+    "e_mm_type": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.00323837635433577,
+     "max_abs": 0.00323837635433577,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.00323837635433577,
+     "n": 144,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.0008065652895043127,
+     "p99": 0.0016281090625431074,
+     "rms": 0.0005949424560178763,
+     "sd": 0.0005970190503107329
+    },
+    "e_ref": {
+     "frac_abs_above_0.05": 0.027777777777777776,
+     "frac_abs_above_0.12": 0.027777777777777776,
+     "frac_abs_above_0.5": 0.027777777777777776,
+     "max": 3.1208524954272434,
+     "max_abs": 3.1208524954272434,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -3.1208524954272434,
+     "n": 144,
+     "n_abs_above_0.05": 4,
+     "n_abs_above_0.12": 4,
+     "n_abs_above_0.5": 4,
+     "p95": 1.2200159835629146e-05,
+     "p99": 1.4957124546787057,
+     "rms": 0.4804514479657792,
+     "sd": 0.4821284214692645
+    }
+   },
+   "n_per_axis": 12,
+   "odd_harmonic_axis1_delta_type": {
+    "even_rms_centred": 5.677726159477013,
+    "frac_odd_variance_from_worst_node": 0.18718251491859803,
+    "n_nodes": 144,
+    "n_nodes_for_50pct_odd_variance": 3,
+    "n_nodes_for_90pct_odd_variance": 7,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5
+    ],
+    "odd_max_abs": 2.7477563082356937,
+    "odd_over_total_centred": 0.09281351080591815,
+    "odd_rms": 0.5292542187651327
+   },
+   "odd_harmonic_axis1_e_mm": {
+    "even_rms_centred": 2.069212914385951,
+    "frac_odd_variance_from_worst_node": 0.09275813568674475,
+    "n_nodes": 144,
+    "n_nodes_for_50pct_odd_variance": 8,
+    "n_nodes_for_90pct_odd_variance": 23,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5
+    ],
+    "odd_max_abs": 0.23901449433548907,
+    "odd_over_total_centred": 0.03158966391072628,
+    "odd_rms": 0.06539837941578419
+   },
+   "odd_harmonic_axis1_e_ref": {
+    "even_rms_centred": 4.691960860398827,
+    "frac_odd_variance_from_worst_node": 0.1892338970262495,
+    "n_nodes": 144,
+    "n_nodes_for_50pct_odd_variance": 3,
+    "n_nodes_for_90pct_odd_variance": 6,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5
+    ],
+    "odd_max_abs": 2.7384926243976224,
+    "odd_over_total_centred": 0.11111653783348857,
+    "odd_rms": 0.5246031124746398
+   },
+   "ring_automorphism_anchor": {
+    "abs_dev_from_180_deg": {
+     "frac_abs_above_0.5": 0.7569444444444444,
+     "frac_abs_above_2.0": 0.4513888888888889,
+     "max": -4.706985237135086e-07,
+     "max_abs": 6.1609814692459395,
+     "mean": -1.994831754298822,
+     "median": -1.7771706044781155,
+     "min": -6.1609814692459395,
+     "n": 144,
+     "n_abs_above_0.5": 109,
+     "n_abs_above_2.0": 65,
+     "p95": -0.05437801913614082,
+     "p99": -0.017578927997430747,
+     "rms": 2.550112335590002,
+     "sd": 1.594166735996137
+    },
+    "note": "a 180 deg offset at every node confirms atoms 5 and 9 are the two ortho carbons, so the 180 deg ring rotation is an exact automorphism",
+    "quartets": "dihedral(1,3,4,9) - dihedral(1,3,4,5)"
+   },
+   "ringflip_by_surface": {
+    "delta_index": {
+     "frac_abs_above_0.05": 0.5972222222222222,
+     "frac_abs_above_0.12": 0.4583333333333333,
+     "frac_abs_above_0.5": 0.05555555555555555,
+     "max": 5.4955126164713874,
+     "max_abs": 5.4955126164713874,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -5.4955126164713874,
+     "n": 144,
+     "n_abs_above_0.05": 86,
+     "n_abs_above_0.12": 66,
+     "n_abs_above_0.5": 8,
+     "p95": 0.3280253148666815,
+     "p99": 4.6120939822570515,
+     "rms": 1.0585084375302654,
+     "sd": 1.062203068091729
+    },
+    "delta_type": {
+     "frac_abs_above_0.05": 0.5972222222222222,
+     "frac_abs_above_0.12": 0.4583333333333333,
+     "frac_abs_above_0.5": 0.05555555555555555,
+     "max": 5.4955126164713874,
+     "max_abs": 5.4955126164713874,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -5.4955126164713874,
+     "n": 144,
+     "n_abs_above_0.05": 86,
+     "n_abs_above_0.12": 66,
+     "n_abs_above_0.5": 8,
+     "p95": 0.3280253148666815,
+     "p99": 4.6120939822570515,
+     "rms": 1.0585084375302654,
+     "sd": 1.062203068091729
+    },
+    "e_mm_type": {
+     "frac_abs_above_0.05": 0.3055555555555556,
+     "frac_abs_above_0.12": 0.19444444444444445,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.4780289886709781,
+     "max_abs": 0.4780289886709781,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.4780289886709781,
+     "n": 144,
+     "n_abs_above_0.05": 44,
+     "n_abs_above_0.12": 28,
+     "n_abs_above_0.5": 0,
+     "p95": 0.25621281481279007,
+     "p99": 0.4058590674606015,
+     "rms": 0.13079675883156838,
+     "sd": 0.13125329340926814
+    },
+    "e_ref": {
+     "frac_abs_above_0.05": 0.4305555555555556,
+     "frac_abs_above_0.12": 0.2361111111111111,
+     "frac_abs_above_0.5": 0.05555555555555555,
+     "max": 5.476985248795245,
+     "max_abs": 5.476985248795245,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -5.476985248795245,
+     "n": 144,
+     "n_abs_above_0.05": 62,
+     "n_abs_above_0.12": 34,
+     "n_abs_above_0.5": 8,
+     "p95": 0.2211958573985612,
+     "p99": 4.602198920135838,
+     "rms": 1.0492062249492795,
+     "sd": 1.0528683869562447
+    }
+   },
+   "ringflip_worst_e_ref": [
+    {
+     "diff": -5.476985248795245,
+     "partner_target": [
+      120.0,
+      -60.0
+     ],
+     "row": 130,
+     "target": [
+      120.0,
+      120.0
+     ]
+    },
+    {
+     "diff": 5.476985248795245,
+     "partner_target": [
+      120.0,
+      120.0
+     ],
+     "row": 124,
+     "target": [
+      120.0,
+      -60.0
+     ]
+    },
+    {
+     "diff": 5.476984141103458,
+     "partner_target": [
+      -120.0,
+      -120.0
+     ],
+     "row": 32,
+     "target": [
+      -120.0,
+      60.0
+     ]
+    },
+    {
+     "diff": -5.476984141103458,
+     "partner_target": [
+      -120.0,
+      60.0
+     ],
+     "row": 26,
+     "target": [
+      -120.0,
+      -120.0
+     ]
+    },
+    {
+     "diff": -3.4425999062950723,
+     "partner_target": [
+      90.0,
+      -180.0
+     ],
+     "row": 114,
+     "target": [
+      90.0,
+      0.0
+     ]
+    },
+    {
+     "diff": 3.4425999062950723,
+     "partner_target": [
+      90.0,
+      0.0
+     ],
+     "row": 108,
+     "target": [
+      90.0,
+      -180.0
+     ]
+    },
+    {
+     "diff": 2.5888377399533056,
+     "partner_target": [
+      90.0,
+      -90.0
+     ],
+     "row": 117,
+     "target": [
+      90.0,
+      90.0
+     ]
+    },
+    {
+     "diff": -2.5888377399533056,
+     "partner_target": [
+      90.0,
+      90.0
+     ],
+     "row": 111,
+     "target": [
+      90.0,
+      -90.0
+     ]
+    },
+    {
+     "diff": 0.321747547655832,
+     "partner_target": [
+      -90.0,
+      0.0
+     ],
+     "row": 36,
+     "target": [
+      -90.0,
+      -180.0
+     ]
+    },
+    {
+     "diff": -0.321747547655832,
+     "partner_target": [
+      -90.0,
+      -180.0
+     ],
+     "row": 42,
+     "target": [
+      -90.0,
+      0.0
+     ]
+    }
+   ],
+   "step_deg": 30.0,
+   "typelevel_point_id_aligned": true,
+   "typelevel_zeroing": null
+  },
+  "acetanilide24": {
+   "d": 2,
+   "index_minus_type_emm_centred_rms": 0.0,
+   "mirror_by_surface": {
+    "delta_index": {
+     "frac_abs_above_0.05": 0.044444444444444446,
+     "frac_abs_above_0.12": 0.035555555555555556,
+     "frac_abs_above_0.5": 0.035555555555555556,
+     "max": 9.755888389947359,
+     "max_abs": 9.755888389947359,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -9.755888389947359,
+     "n": 225,
+     "n_abs_above_0.05": 10,
+     "n_abs_above_0.12": 8,
+     "n_abs_above_0.5": 8,
+     "p95": 0.0012194051174446927,
+     "p99": 0.9150788604514636,
+     "rms": 1.004891809494723,
+     "sd": 1.0071323737244364
+    },
+    "delta_type": {
+     "frac_abs_above_0.05": 0.044444444444444446,
+     "frac_abs_above_0.12": 0.035555555555555556,
+     "frac_abs_above_0.5": 0.035555555555555556,
+     "max": 9.755888389947359,
+     "max_abs": 9.755888389947359,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -9.755888389947359,
+     "n": 225,
+     "n_abs_above_0.05": 10,
+     "n_abs_above_0.12": 8,
+     "n_abs_above_0.5": 8,
+     "p95": 0.0012194051174446927,
+     "p99": 0.9150788604514636,
+     "rms": 1.004891809494723,
+     "sd": 1.0071323737244364
+    },
+    "e_mm_type": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.002819925951872193,
+     "max_abs": 0.002819925951872193,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.002819925951872193,
+     "n": 225,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.0009673466559497955,
+     "p99": 0.002006157357820792,
+     "rms": 0.0006357629831062033,
+     "sd": 0.0006371805166009184
+    },
+    "e_ref": {
+     "frac_abs_above_0.05": 0.044444444444444446,
+     "frac_abs_above_0.12": 0.035555555555555556,
+     "frac_abs_above_0.5": 0.035555555555555556,
+     "max": 9.755880059266929,
+     "max_abs": 9.755880059266929,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -9.755880059266929,
+     "n": 225,
+     "n_abs_above_0.05": 10,
+     "n_abs_above_0.12": 8,
+     "n_abs_above_0.5": 8,
+     "p95": 5.9591082390397516e-05,
+     "p99": 0.9144444864173382,
+     "rms": 1.0048747719798197,
+     "sd": 1.0071152982217157
+    }
+   },
+   "n_per_axis": 15,
+   "odd_harmonic_axis1_delta_type": {
+    "even_rms_centred": 5.619972564082439,
+    "frac_odd_variance_from_worst_node": 0.4002953025970689,
+    "n_nodes": 225,
+    "n_nodes_for_50pct_odd_variance": 2,
+    "n_nodes_for_90pct_odd_variance": 16,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "odd_max_abs": 4.965490908828611,
+    "odd_over_total_centred": 0.09269845153375218,
+    "odd_rms": 0.5232156010670448
+   },
+   "odd_harmonic_axis1_e_mm": {
+    "even_rms_centred": 2.0685891547105655,
+    "frac_odd_variance_from_worst_node": 0.08271426896235416,
+    "n_nodes": 225,
+    "n_nodes_for_50pct_odd_variance": 9,
+    "n_nodes_for_90pct_odd_variance": 40,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "odd_max_abs": 0.3033434740895147,
+    "odd_over_total_centred": 0.0339725521609022,
+    "odd_rms": 0.07031584163480184
+   },
+   "odd_harmonic_axis1_e_ref": {
+    "even_rms_centred": 4.583122055172724,
+    "frac_odd_variance_from_worst_node": 0.4030133359144242,
+    "n_nodes": 225,
+    "n_nodes_for_50pct_odd_variance": 2,
+    "n_nodes_for_90pct_odd_variance": 14,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "odd_max_abs": 4.97424188878443,
+    "odd_over_total_centred": 0.11324311392039609,
+    "odd_rms": 0.5223672401450289
+   },
+   "ring_automorphism_anchor": {
+    "abs_dev_from_180_deg": {
+     "frac_abs_above_0.5": 0.8533333333333334,
+     "frac_abs_above_2.0": 0.4444444444444444,
+     "max": -0.038783439168923906,
+     "max_abs": 7.085055746680382,
+     "mean": -2.0426424539137673,
+     "median": -1.6799220990849335,
+     "min": -7.085055746680382,
+     "n": 225,
+     "n_abs_above_0.5": 192,
+     "n_abs_above_2.0": 100,
+     "p95": -0.18188988521152427,
+     "p99": -0.0474961280031755,
+     "rms": 2.5431798524856,
+     "sd": 1.518427732858232
+    },
+    "note": "a 180 deg offset at every node confirms atoms 5 and 9 are the two ortho carbons, so the 180 deg ring rotation is an exact automorphism",
+    "quartets": "dihedral(1,3,4,9) - dihedral(1,3,4,5)"
+   },
+   "step_deg": 24.0,
+   "typelevel_point_id_aligned": true,
+   "typelevel_zeroing": null
+  },
+  "acetanilide24s8": {
+   "d": 2,
+   "index_minus_type_emm_centred_rms": 0.0,
+   "mirror_by_surface": {
+    "delta_index": {
+     "frac_abs_above_0.05": 0.02666666666666667,
+     "frac_abs_above_0.12": 0.017777777777777778,
+     "frac_abs_above_0.5": 0.017777777777777778,
+     "max": 4.126586545840837,
+     "max_abs": 4.126586545840837,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -4.126586545840837,
+     "n": 225,
+     "n_abs_above_0.05": 6,
+     "n_abs_above_0.12": 4,
+     "n_abs_above_0.5": 4,
+     "p95": 0.00122310307342559,
+     "p99": 0.04454361259471575,
+     "rms": 0.400676876912259,
+     "sd": 0.4015702489843573
+    },
+    "delta_type": {
+     "frac_abs_above_0.05": 0.02666666666666667,
+     "frac_abs_above_0.12": 0.017777777777777778,
+     "frac_abs_above_0.5": 0.017777777777777778,
+     "max": 4.126586545840837,
+     "max_abs": 4.126586545840837,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -4.126586545840837,
+     "n": 225,
+     "n_abs_above_0.05": 6,
+     "n_abs_above_0.12": 4,
+     "n_abs_above_0.5": 4,
+     "p95": 0.00122310307342559,
+     "p99": 0.04454361259471575,
+     "rms": 0.400676876912259,
+     "sd": 0.4015702489843573
+    },
+    "e_mm_type": {
+     "frac_abs_above_0.05": 0.008888888888888889,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.05771950980897955,
+     "max_abs": 0.05771950980897955,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.05771950980897955,
+     "n": 225,
+     "n_abs_above_0.05": 2,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.0011457438412783457,
+     "p99": 0.0024987133912327403,
+     "rms": 0.005483174963849212,
+     "sd": 0.005495400564230449
+    },
+    "e_ref": {
+     "frac_abs_above_0.05": 0.017777777777777778,
+     "frac_abs_above_0.12": 0.017777777777777778,
+     "frac_abs_above_0.5": 0.017777777777777778,
+     "max": 4.126390683348291,
+     "max_abs": 4.126390683348291,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -4.126390683348291,
+     "n": 225,
+     "n_abs_above_0.05": 4,
+     "n_abs_above_0.12": 4,
+     "n_abs_above_0.5": 4,
+     "p95": 6.279873196035612e-06,
+     "p99": 0.0005741952825337627,
+     "rms": 0.4006057636753502,
+     "sd": 0.4014989771893098
+    }
+   },
+   "n_per_axis": 15,
+   "odd_harmonic_axis1_delta_type": {
+    "even_rms_centred": 5.565575651480707,
+    "frac_odd_variance_from_worst_node": 0.10836224241815991,
+    "n_nodes": 225,
+    "n_nodes_for_50pct_odd_variance": 6,
+    "n_nodes_for_90pct_odd_variance": 34,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "odd_max_abs": 1.3019757253383901,
+    "odd_over_total_centred": 0.047323373790143244,
+    "odd_rms": 0.2636772352116799
+   },
+   "odd_harmonic_axis1_e_mm": {
+    "even_rms_centred": 2.06852355028014,
+    "frac_odd_variance_from_worst_node": 0.08378963662721713,
+    "n_nodes": 225,
+    "n_nodes_for_50pct_odd_variance": 9,
+    "n_nodes_for_90pct_odd_variance": 40,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "odd_max_abs": 0.3032574725436588,
+    "odd_over_total_centred": 0.03374560417230988,
+    "odd_rms": 0.06984335588936022
+   },
+   "odd_harmonic_axis1_e_ref": {
+    "even_rms_centred": 4.54443800698417,
+    "frac_odd_variance_from_worst_node": 0.1115832930280491,
+    "n_nodes": 225,
+    "n_nodes_for_50pct_odd_variance": 6,
+    "n_nodes_for_90pct_odd_variance": 24,
+    "odd_harmonics_tested": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "odd_max_abs": 1.3045374689624796,
+    "odd_over_total_centred": 0.05719709403906266,
+    "odd_rms": 0.2603548733947084
+   },
+   "ring_automorphism_anchor": {
+    "abs_dev_from_180_deg": {
+     "frac_abs_above_0.5": 0.8533333333333334,
+     "frac_abs_above_2.0": 0.43555555555555553,
+     "max": -0.038783439168923906,
+     "max_abs": 7.0850580900855675,
+     "mean": -2.0239400847953997,
+     "median": -1.640310914374254,
+     "min": -7.0850580900855675,
+     "n": 225,
+     "n_abs_above_0.5": 192,
+     "n_abs_above_2.0": 98,
+     "p95": -0.18188941320572696,
+     "p99": -0.047504807937241364,
+     "rms": 2.5268219646969143,
+     "sd": 1.516150478490235
+    },
+    "note": "a 180 deg offset at every node confirms atoms 5 and 9 are the two ortho carbons, so the 180 deg ring rotation is an exact automorphism",
+    "quartets": "dihedral(1,3,4,9) - dihedral(1,3,4,5)"
+   },
+   "step_deg": 24.0,
+   "typelevel_point_id_aligned": true,
+   "typelevel_zeroing": null
+  },
+  "butane": {
+   "d": 1,
+   "index_minus_type_emm_centred_rms": 0.0785972487462217,
+   "mirror_by_surface": {
+    "delta_index": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.0003300865355413407,
+     "max_abs": 0.0003300865355413407,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.0003300865355413407,
+     "n": 36,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.00016297246838803403,
+     "p99": 0.0003164084802847355,
+     "rms": 0.00011661229034171427,
+     "sd": 0.0001182664480031243
+    },
+    "delta_type": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.0007046896789688617,
+     "max_abs": 0.0007046896789688617,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.0007046896789688617,
+     "n": 36,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.00026884354156209156,
+     "p99": 0.0005591445187747006,
+     "rms": 0.00020364252931243072,
+     "sd": 0.000206531220110493
+    },
+    "e_mm_type": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.0007053406243116012,
+     "max_abs": 0.0007053406243116012,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.0007053406243116012,
+     "n": 36,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.0002690614067573094,
+     "p99": 0.000559568519118258,
+     "rms": 0.00020380609760240067,
+     "sd": 0.0002066971086339411
+    },
+    "e_ref": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 3.088745870627463e-06,
+     "max_abs": 3.088745870627463e-06,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -3.088745870627463e-06,
+     "n": 36,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 6.832560757175088e-07,
+     "p99": 2.280760236317289e-06,
+     "rms": 7.749546021222666e-07,
+     "sd": 7.85947415046094e-07
+    }
+   },
+   "n_per_axis": 36,
+   "step_deg": 10.0,
+   "typelevel_point_id_aligned": true,
+   "typelevel_zeroing": "atom_types"
+  },
+  "butanol": {
+   "d": 2,
+   "index_minus_type_emm_centred_rms": 0.2146578190002987,
+   "mirror_by_surface": {
+    "delta_index": {
+     "frac_abs_above_0.05": 0.003472222222222222,
+     "frac_abs_above_0.12": 0.003472222222222222,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.1268609081453178,
+     "max_abs": 0.1268609081453178,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.1268609081453178,
+     "n": 576,
+     "n_abs_above_0.05": 2,
+     "n_abs_above_0.12": 2,
+     "n_abs_above_0.5": 0,
+     "p95": 0.0010989004658767954,
+     "p99": 0.0024047012557275593,
+     "rms": 0.007506606619925344,
+     "sd": 0.007513131268371319
+    },
+    "delta_type": {
+     "frac_abs_above_0.05": 0.003472222222222222,
+     "frac_abs_above_0.12": 0.003472222222222222,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.13026885784347542,
+     "max_abs": 0.13026885784347542,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.13026885784347542,
+     "n": 576,
+     "n_abs_above_0.05": 2,
+     "n_abs_above_0.12": 2,
+     "n_abs_above_0.5": 0,
+     "p95": 0.001366349621093832,
+     "p99": 0.00431626529461937,
+     "rms": 0.007777358908223534,
+     "sd": 0.007784118891167045
+    },
+    "e_mm_type": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.01032721699993644,
+     "max_abs": 0.01032721699993644,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.01032721699993644,
+     "n": 576,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.001366348157193109,
+     "p99": 0.004132408256968381,
+     "rms": 0.0012576072670096596,
+     "sd": 0.0012587003634933042
+    },
+    "e_ref": {
+     "frac_abs_above_0.05": 0.003472222222222222,
+     "frac_abs_above_0.12": 0.003472222222222222,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.12774312528199516,
+     "max_abs": 0.12774312528199516,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.12774312528199516,
+     "n": 576,
+     "n_abs_above_0.05": 2,
+     "n_abs_above_0.12": 2,
+     "n_abs_above_0.5": 0,
+     "p95": 2.3013853933662176e-08,
+     "p99": 9.320501703768969e-08,
+     "rms": 0.0075275932148935205,
+     "sd": 0.007534136104624964
+    }
+   },
+   "n_per_axis": 24,
+   "step_deg": 15.0,
+   "typelevel_point_id_aligned": true,
+   "typelevel_zeroing": "atom_types"
+  },
+  "ccssco": {
+   "d": 3,
+   "index_minus_type_emm_centred_rms": 0.0008135858558132019,
+   "mirror_by_surface": {
+    "delta_index": {
+     "frac_abs_above_0.05": 0.047325102880658436,
+     "frac_abs_above_0.12": 0.043209876543209874,
+     "frac_abs_above_0.5": 0.03189300411522634,
+     "max": 4.775712018716149,
+     "max_abs": 4.775712018716149,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -4.775712018716149,
+     "n": 5832,
+     "n_abs_above_0.05": 276,
+     "n_abs_above_0.12": 252,
+     "n_abs_above_0.5": 186,
+     "p95": 0.003414205659646536,
+     "p99": 2.3946568891137936,
+     "rms": 0.543838715952192,
+     "sd": 0.5438853473534312
+    },
+    "delta_type": {
+     "frac_abs_above_0.05": 0.047325102880658436,
+     "frac_abs_above_0.12": 0.043209876543209874,
+     "frac_abs_above_0.5": 0.03189300411522634,
+     "max": 4.775728201959282,
+     "max_abs": 4.775728201959282,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -4.775728201959282,
+     "n": 5832,
+     "n_abs_above_0.05": 276,
+     "n_abs_above_0.12": 252,
+     "n_abs_above_0.5": 186,
+     "p95": 0.0031129186332691412,
+     "p99": 2.394727240863685,
+     "rms": 0.5438524358753344,
+     "sd": 0.5438990684529871
+    },
+    "e_mm_type": {
+     "frac_abs_above_0.05": 0.04046639231824417,
+     "frac_abs_above_0.12": 0.03737997256515775,
+     "frac_abs_above_0.5": 0.026748971193415638,
+     "max": 4.794442744829459,
+     "max_abs": 4.794442744829459,
+     "mean": 1.218351741701132e-18,
+     "median": 0.0,
+     "min": -4.794442744829459,
+     "n": 5832,
+     "n_abs_above_0.05": 236,
+     "n_abs_above_0.12": 218,
+     "n_abs_above_0.5": 156,
+     "p95": 0.002459153162589634,
+     "p99": 2.3939961297561827,
+     "rms": 0.5432377222673312,
+     "sd": 0.5432843021364216
+    },
+    "e_ref": {
+     "frac_abs_above_0.05": 0.015432098765432098,
+     "frac_abs_above_0.12": 0.014060356652949246,
+     "frac_abs_above_0.5": 0.006515775034293553,
+     "max": 4.054693395504728,
+     "max_abs": 4.054693395504728,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -4.054693395504728,
+     "n": 5832,
+     "n_abs_above_0.05": 90,
+     "n_abs_above_0.12": 82,
+     "n_abs_above_0.5": 38,
+     "p95": 0.000398694776231423,
+     "p99": 0.004490674380213012,
+     "rms": 0.12482771962551523,
+     "sd": 0.12483842296698189
+    }
+   },
+   "n_per_axis": 18,
+   "step_deg": 20.0,
+   "typelevel_point_id_aligned": true,
+   "typelevel_zeroing": "atom_types"
+  },
+  "glycol": {
+   "d": 3,
+   "index_minus_type_emm_centred_rms": 0.0,
+   "mirror_by_surface": {
+    "delta_index": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.00357161505962722,
+     "max_abs": 0.00357161505962722,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.00357161505962722,
+     "n": 1728,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.00022442864574259125,
+     "p99": 0.0006399838341167198,
+     "rms": 0.0002294455978141425,
+     "sd": 0.0002295120171519975
+    },
+    "delta_type": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.00357161505962722,
+     "max_abs": 0.00357161505962722,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.00357161505962722,
+     "n": 1728,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.00022442864574259125,
+     "p99": 0.0006399838341167198,
+     "rms": 0.0002294455978141425,
+     "sd": 0.0002295120171519975
+    },
+    "e_mm_type": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.003571614667901457,
+     "max_abs": 0.003571614667901457,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.003571614667901457,
+     "n": 1728,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 0.00016496599085886739,
+     "p99": 0.0004424540216835208,
+     "rms": 0.00019100575696650053,
+     "sd": 0.00019106104883535776
+    },
+    "e_ref": {
+     "frac_abs_above_0.05": 0.0,
+     "frac_abs_above_0.12": 0.0,
+     "frac_abs_above_0.5": 0.0,
+     "max": 0.0016280440031550825,
+     "max_abs": 0.0016280440031550825,
+     "mean": 0.0,
+     "median": 0.0,
+     "min": -0.0016280440031550825,
+     "n": 1728,
+     "n_abs_above_0.05": 0,
+     "n_abs_above_0.12": 0,
+     "n_abs_above_0.5": 0,
+     "p95": 2.1881837164981675e-05,
+     "p99": 0.0004271545601659462,
+     "rms": 0.00011896529242989895,
+     "sd": 0.00011899973020524178
+    }
+   },
+   "n_per_axis": 12,
+   "step_deg": 30.0,
+   "typelevel_point_id_aligned": true,
+   "typelevel_zeroing": null
+  }
+ },
+ "interpreter": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+ "task": "C2 extension: phenyl-flip symmetry, odd-harmonic test, delta surfaces"
+}

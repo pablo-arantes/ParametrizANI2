@@ -1,0 +1,134 @@
+INFO parametrizani2.topology: antechamber wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/prep/ligand.mol2 (gaff2, charges=bcc)
+INFO parametrizani2.topology: parmchk2 wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/prep/ligand.frcmod
+INFO parametrizani2.topology: tleap built /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/prep/amber/SYS.prmtop
+INFO parametrizani2.topology: torsion inventory: 31 proper torsions, 11 distinct atom-type quartets, IDIVF=1
+INFO parametrizani2.driver: resuming from /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/store: 300 stored point(s) (300 ok, 0 failed), 300 marked on the sampling grid
+parametrizani2 0.1.0.dev0  --  fit, d = 2
+  molecule   smiles = COc1ccccc1O
+  torsions   0,1,2,7; 2,7,8,16
+  output     /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full
+  grid       15 deg, 576 full-grid nodes (alias-free)
+  guidelines 2*d*nmax = 20, 4*d*nmax = 40, 6*d*nmax = 60   (hard minimum / beats GAFF / reliable)
+  settings   /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/settings.json
+  preparing the molecule (antechamber, parmchk2, tleap) ...
+  parameter sets c3-os-ca-ca, ca-ca-oh-ho
+  torsion instances 31 (the shared design matrix sums over all of them)
+  n_min 576, max_points 576, workers 3
+  running the active loop ...
+INFO parametrizani2.driver: iter 1: N=304 ok, 0 failed
+INFO parametrizani2.driver: iter 2: N=308 ok, 0 failed
+INFO parametrizani2.driver: iter 3: N=312 ok, 0 failed
+INFO parametrizani2.driver: iter 4: N=316 ok, 0 failed
+INFO parametrizani2.driver: iter 5: N=320 ok, 0 failed
+INFO parametrizani2.driver: iter 6: N=324 ok, 0 failed
+INFO parametrizani2.driver: iter 7: N=328 ok, 0 failed
+INFO parametrizani2.driver: iter 8: N=332 ok, 0 failed
+INFO parametrizani2.driver: iter 9: N=336 ok, 0 failed
+INFO parametrizani2.driver: iter 10: N=340 ok, 0 failed
+INFO parametrizani2.driver: iter 11: N=344 ok, 0 failed
+INFO parametrizani2.driver: iter 12: N=348 ok, 0 failed
+INFO parametrizani2.driver: iter 13: N=352 ok, 0 failed
+INFO parametrizani2.driver: iter 14: N=356 ok, 0 failed
+INFO parametrizani2.driver: iter 15: N=360 ok, 0 failed
+INFO parametrizani2.driver: iter 16: N=364 ok, 0 failed
+INFO parametrizani2.driver: iter 17: N=368 ok, 0 failed
+INFO parametrizani2.driver: iter 18: N=372 ok, 0 failed
+INFO parametrizani2.driver: iter 19: N=376 ok, 0 failed
+INFO parametrizani2.driver: iter 20: N=380 ok, 0 failed
+INFO parametrizani2.driver: iter 21: N=384 ok, 0 failed
+INFO parametrizani2.driver: iter 22: N=388 ok, 0 failed
+INFO parametrizani2.driver: iter 23: N=392 ok, 0 failed
+INFO parametrizani2.driver: iter 24: N=396 ok, 0 failed
+INFO parametrizani2.driver: iter 25: N=400 ok, 0 failed
+INFO parametrizani2.driver: iter 26: N=404 ok, 0 failed
+INFO parametrizani2.driver: iter 27: N=408 ok, 0 failed
+INFO parametrizani2.driver: iter 28: N=412 ok, 0 failed
+INFO parametrizani2.driver: iter 29: N=416 ok, 0 failed
+INFO parametrizani2.driver: iter 30: N=420 ok, 0 failed
+INFO parametrizani2.driver: iter 31: N=424 ok, 0 failed
+INFO parametrizani2.driver: iter 32: N=428 ok, 0 failed
+INFO parametrizani2.driver: iter 33: N=432 ok, 0 failed
+INFO parametrizani2.driver: iter 34: N=436 ok, 0 failed
+INFO parametrizani2.driver: iter 35: N=440 ok, 0 failed
+INFO parametrizani2.driver: iter 36: N=444 ok, 0 failed
+INFO parametrizani2.driver: iter 37: N=448 ok, 0 failed
+INFO parametrizani2.driver: iter 38: N=452 ok, 0 failed
+INFO parametrizani2.driver: iter 39: N=456 ok, 0 failed
+INFO parametrizani2.driver: iter 40: N=460 ok, 0 failed
+INFO parametrizani2.driver: iter 41: N=464 ok, 0 failed
+INFO parametrizani2.driver: iter 42: N=468 ok, 0 failed
+INFO parametrizani2.driver: iter 43: N=472 ok, 0 failed
+INFO parametrizani2.driver: iter 44: N=476 ok, 0 failed
+INFO parametrizani2.driver: iter 45: N=480 ok, 0 failed
+INFO parametrizani2.driver: iter 46: N=484 ok, 0 failed
+INFO parametrizani2.driver: iter 47: N=488 ok, 0 failed
+INFO parametrizani2.driver: iter 48: N=492 ok, 0 failed
+INFO parametrizani2.driver: iter 49: N=496 ok, 0 failed
+INFO parametrizani2.driver: iter 50: N=500 ok, 0 failed
+INFO parametrizani2.driver: iter 51: N=504 ok, 0 failed
+INFO parametrizani2.driver: iter 52: N=508 ok, 0 failed
+INFO parametrizani2.driver: iter 53: N=512 ok, 0 failed
+INFO parametrizani2.driver: iter 54: N=516 ok, 0 failed
+INFO parametrizani2.driver: iter 55: N=520 ok, 0 failed
+INFO parametrizani2.driver: iter 56: N=524 ok, 0 failed
+INFO parametrizani2.driver: iter 57: N=528 ok, 0 failed
+INFO parametrizani2.driver: iter 58: N=532 ok, 0 failed
+INFO parametrizani2.driver: iter 59: N=536 ok, 0 failed
+INFO parametrizani2.driver: iter 60: N=540 ok, 0 failed
+INFO parametrizani2.driver: iter 61: N=544 ok, 0 failed
+INFO parametrizani2.driver: iter 62: N=548 ok, 0 failed
+INFO parametrizani2.driver: iter 63: N=552 ok, 0 failed
+INFO parametrizani2.driver: iter 64: N=556 ok, 0 failed
+INFO parametrizani2.driver: iter 65: N=560 ok, 0 failed
+INFO parametrizani2.driver: iter 66: N=564 ok, 0 failed
+INFO parametrizani2.driver: iter 67: N=568 ok, 0 failed
+INFO parametrizani2.driver: iter 68: N=572 ok, 0 failed
+INFO parametrizani2.driver: iter 69: N=576 ok, 0 failed | fits=1 N=576 | corr: last=n/a max_window=n/a (max=n/a med=n/a) ok=False | cv: rmse=0.6932 improvement=n/a ok=False | converged=False
+INFO parametrizani2.fitting: shared-mode instance keying fully verified against geom_mm on 576 point(s), 17856 position(s); worst disagreement 0.00e+00 deg
+WARNING parametrizani2.fitting: final fit: rank deficient: rank 57 < 59 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1', 'ha-ca-ca-oh|cos n=1']
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: rank deficient: rank 57 < 59 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1', 'ha-ca-ca-oh|cos n=1']
+  return solve_lls(
+INFO parametrizani2.fitting: ridge=0.1 was selected automatically: the unregularized shared fit had a cancellation ratio of 24979355 (not integrable) and this is the smallest penalty on the ladder bringing it to 8.71. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable
+WARNING parametrizani2.fitting: to_frcmod: fitted constant c0 = -264725.229049 kcal/mol is NOT exportable; E_fit - E_frcmod = -264989.885030 kcal/mol (compare relative energies only); instances per set {'c3-os-ca-ca': 2, 'ca-ca-ca-os': 2, 'ca-os-c3-h1': 3, 'ca-ca-ca-ca': 6, 'ca-ca-ca-ha': 8, 'ca-ca-oh-ho': 2, 'ca-ca-ca-oh': 2, 'ha-ca-ca-ha': 3}
+WARNING parametrizani2.topology: parameter set ca-ca-ca-os has no terms; writing a single explicit zero line
+INFO parametrizani2.topology: update_frcmod wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/updated.frcmod: 11 fitted quartet(s), 0 zeroed (0 added), 0 wildcard(s), central bonds ['c3-os', 'ca-ca', 'ca-oh', 'ca-os']
+INFO parametrizani2.topology: tleap built /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/topology/amber/SYS.prmtop
+
+ParametrizANI2 active loop
+  stop reason        : hard cap on points reached (max_points=576)
+  converged          : False
+  points attempted   : 576
+  points usable (ok) : 576
+  points failed      : 0
+  failure reasons    : none
+  free parameters    : 21
+  n_min (first fit)  : 576
+  thesis guidelines  : 2*d*nmax=20 (hard minimum), 4*d*nmax=40 (beats GAFF), 6*d*nmax=60 (reasonable without exception)
+  guidelines reached : ['2*d*nmax', '4*d*nmax', '6*d*nmax']
+  full grid would be : 576 points at 15.0 deg
+  RMSE train         : 0.6628 kcal/mol
+  RMSE cv            : 0.6932 kcal/mol
+  rank / cond        : 17 / 1.035e+00
+  WARNING            : design_mode='shared' requires the TorsionInstance list; the driver fitted in 'nominal' mode on the driven dihedrals only
+  convergence        : fits=1 N=576 | corr: last=n/a max_window=n/a (max=n/a med=n/a) ok=False | cv: rmse=0.6932 improvement=n/a ok=False | converged=False
+      note: first fit: no change to compare yet
+      note: only 1 CV value(s), need 6 for the plateau test
+  wall time          : 713.7 s
+
+  final fit (shared design mode)
+    points            576
+    free parameters   59
+    rank / cond       57 / 6.74e+10
+    training RMSE     1.2587 kcal/mol (relative energies)
+    CV RMSE           0.5626 kcal/mol
+    terms kept        c3-os-ca-ca: [1, 2, 3, 4, 6], ca-ca-ca-ca: [1, 2], ca-ca-ca-ha: [1], ca-ca-ca-oh: [1, 2, 6], ca-ca-ca-os: [], ca-ca-oh-ho: [1, 2, 3, 4], ca-os-c3-h1: [1, 2, 3, 6], ha-ca-ca-ha: [1, 3], ha-ca-ca-oh: [1, 2, 6], ha-ca-ca-os: [1, 2], oh-ca-ca-os: [1, 2, 6]
+    fitted constant   -264725.2290 kcal/mol -- NOT exportable (DESIGN 3.3)
+    warning: rank deficient: rank 57 < 59 columns; linearly dependent column(s): ['ca-ca-ca-oh|cos n=1', 'ha-ca-ca-oh|cos n=1']
+    warning: ridge=0.1 was selected automatically: the unregularized shared fit had a cancellation ratio of 24979355 (not integrable) and this is the smallest penalty on the ladder bringing it to 8.71. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable
+  frcmod (fitted terms only) /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/fitted.frcmod
+  frcmod (full, zeroes applied) /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/updated.frcmod
+  amber    /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/prep/ligand.mol2, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/topology/amber/SYS.inpcrd, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/topology/amber/SYS.lib, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/topology/amber/SYS.pdb, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/topology/amber/SYS.prmtop, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/topology/amber/tleap_stage1.in, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/topology/amber/tleap_stage2.in, /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/updated.frcmod
+  report /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/gua_full/run.json
+real 725.17
+user 1307.69
+sys 58.12

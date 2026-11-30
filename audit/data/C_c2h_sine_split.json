@@ -1,0 +1,66 @@
+{
+ "acetanilide24_fitted.frcmod": {
+  "n6_sine": 0.13172587213958747,
+  "other_sine": 15.455117801107756
+ },
+ "acetanilide24_fitted_ridge.frcmod": {
+  "n6_sine": 0.13465704704059225,
+  "other_sine": 11.050236851565241
+ },
+ "acetanilide24s8_fitted.frcmod": {
+  "n6_sine": 0.3936622062233821,
+  "other_sine": 6.520328689713832
+ },
+ "acetanilide24s8_fitted_ridge.frcmod": {
+  "n6_sine": 0.5651630111156711,
+  "other_sine": 1.3904291880481665
+ },
+ "acetanilide_fitted.frcmod": {
+  "n6_sine": 2.4542780796878594,
+  "other_sine": 6.5092594866747975
+ },
+ "acetanilide_fitted_ridge.frcmod": {
+  "n6_sine": 2.3967144545010357,
+  "other_sine": 4.5756332116735265
+ },
+ "butane_fitted.frcmod": {
+  "n6_sine": 0.0010427391126077664,
+  "other_sine": 1174.8292096765251
+ },
+ "butane_fitted_nominal.frcmod": {
+  "n6_sine": 0.00018515024342138266,
+  "other_sine": 0.0003917225728001881
+ },
+ "butanol_fitted.frcmod": {
+  "n6_sine": 0.0005127547742301564,
+  "other_sine": 28.09053358247001
+ },
+ "butanol_fitted_nominal.frcmod": {
+  "n6_sine": 4.7563709645782674e-05,
+  "other_sine": 0.0013196622693582715
+ },
+ "butanol_fitted_ridge.frcmod": {
+  "n6_sine": 4.543092042096842e-06,
+  "other_sine": 0.372039824099792
+ },
+ "ccssco_fitted.frcmod": {
+  "n6_sine": 0.014685810909081873,
+  "other_sine": 2.070865149355725
+ },
+ "ccssco_fitted_nominal.frcmod": {
+  "n6_sine": 0.015062657533071209,
+  "other_sine": 0.06070450428888201
+ },
+ "ccssco_fitted_ridge.frcmod": {
+  "n6_sine": 0.015171988138381727,
+  "other_sine": 0.5872202784967975
+ },
+ "glycol_fitted.frcmod": {
+  "n6_sine": 0.0011652760233890217,
+  "other_sine": 10.287518593511054
+ },
+ "glycol_fitted_ridge.frcmod": {
+  "n6_sine": 0.0004369877142891824,
+  "other_sine": 0.03994786671165075
+ }
+}

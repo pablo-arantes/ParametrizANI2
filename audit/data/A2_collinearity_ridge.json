@@ -1,0 +1,768 @@
+{
+ "nominal": {
+  "butane": {
+   "index_level": {
+    "cond": 1.0149362958079704,
+    "sum_abs_pk": 1.6962658877522558,
+    "max_abs_pk": 1.5028982546333591,
+    "correction_range": 3.127902295542299,
+    "cancellation_ratio": 0.5423014299934091,
+    "rmse_full_grid": 0.0170668349052746
+   },
+   "type_level": {
+    "cond": 1.018470752841085,
+    "sum_abs_pk": 1.7420675587073382,
+    "max_abs_pk": 1.4485922327662053,
+    "correction_range": 3.161017471618834,
+    "cancellation_ratio": 0.551109753219802,
+    "rmse_full_grid": 0.02669162239939097
+   }
+  },
+  "butanol": {
+   "index_level": {
+    "cond": 1.0342577889603881,
+    "sum_abs_pk": 4.453740194609603,
+    "max_abs_pk": 1.5076505991173936,
+    "correction_range": 6.796670533512952,
+    "cancellation_ratio": 0.6552826376751892,
+    "rmse_full_grid": 0.29969165625897304
+   },
+   "type_level": {
+    "cond": 1.0344997214967664,
+    "sum_abs_pk": 4.264739621322532,
+    "max_abs_pk": 1.5437208896953447,
+    "correction_range": 6.564963769691531,
+    "cancellation_ratio": 0.6496211968467451,
+    "rmse_full_grid": 0.3566563641652953
+   }
+  },
+  "ccssco": {
+   "index_level": {
+    "cond": 1.059264093193932,
+    "sum_abs_pk": 11.237843370870502,
+    "max_abs_pk": 2.5842365035758985,
+    "correction_range": 15.037831673049368,
+    "cancellation_ratio": 0.7473047720710186,
+    "rmse_full_grid": 1.7545907482053495
+   },
+   "type_level": {
+    "cond": 1.0592630083079184,
+    "sum_abs_pk": 11.237950293116333,
+    "max_abs_pk": 2.5842267098609626,
+    "correction_range": 15.037961922585964,
+    "cancellation_ratio": 0.7473054095341017,
+    "rmse_full_grid": 1.7545853241996678
+   }
+  }
+ },
+ "shared": {
+  "butane": {
+   "cond": 916926.608195523,
+   "rank": 19,
+   "n_columns": 19,
+   "full_rank": true,
+   "sum_abs_pk": 3114.8610607085616,
+   "max_abs_pk": 1103.6638461069765,
+   "correction_range": 3.1432084568514256,
+   "cancellation_ratio": 990.9813820712166,
+   "rmse_full_grid": 0.009152645295246608,
+   "smallest_singular_value": 2.0085111831948793e-06,
+   "largest_singular_value": 1.8416573467296575
+  },
+  "butanol": {
+   "cond": 52906.37163842872,
+   "rank": 53,
+   "n_columns": 53,
+   "full_rank": true,
+   "sum_abs_pk": 7123.855437356905,
+   "max_abs_pk": 1632.9585992746433,
+   "correction_range": 6.831937223585555,
+   "cancellation_ratio": 1042.7284684003791,
+   "rmse_full_grid": 0.21583950939491478,
+   "smallest_singular_value": 3.866575509231314e-05,
+   "largest_singular_value": 2.045664808594387
+  },
+  "ccssco": {
+   "cond": 175.9482813279488,
+   "rank": 41,
+   "n_columns": 41,
+   "full_rank": true,
+   "sum_abs_pk": 291.73587707407546,
+   "max_abs_pk": 75.46332362408998,
+   "correction_range": 15.991766816470772,
+   "cancellation_ratio": 18.24287962813472,
+   "rmse_full_grid": 1.5006400613819029,
+   "smallest_singular_value": 0.008140495914773315,
+   "largest_singular_value": 1.4323062653615533
+  }
+ },
+ "ridge": {
+  "butane": {
+   "ladder": [
+    {
+     "lambda": 0.0,
+     "rmse_full_grid": 0.009152645295246608,
+     "rmse_train": 0.00915264529757918,
+     "cancellation_ratio": 990.9813820712166,
+     "sum_abs_pk": 3114.8610607085616,
+     "max_abs_pk": 1103.6638461069765,
+     "correction_range": 3.1432084568514256
+    },
+    {
+     "lambda": 1e-08,
+     "rmse_full_grid": 0.016685393436288557,
+     "rmse_train": 0.01668539343914342,
+     "cancellation_ratio": 14.391171489151311,
+     "sum_abs_pk": 45.751182940175326,
+     "max_abs_pk": 23.955243618660205,
+     "correction_range": 3.1791145685856463
+    },
+    {
+     "lambda": 1e-07,
+     "rmse_full_grid": 0.016989521207408348,
+     "rmse_train": 0.01698952120914965,
+     "cancellation_ratio": 9.394982999911623,
+     "sum_abs_pk": 29.863770916867082,
+     "max_abs_pk": 10.964507396329758,
+     "correction_range": 3.1786934491683496
+    },
+    {
+     "lambda": 1e-06,
+     "rmse_full_grid": 0.017773264215273515,
+     "rmse_train": 0.017773264218235794,
+     "cancellation_ratio": 5.510203286920157,
+     "sum_abs_pk": 17.47660176520449,
+     "max_abs_pk": 5.980021200105283,
+     "correction_range": 3.1716800370486453
+    },
+    {
+     "lambda": 1e-05,
+     "rmse_full_grid": 0.022071413827543213,
+     "rmse_train": 0.022071413827400334,
+     "cancellation_ratio": 1.8607311652255207,
+     "sum_abs_pk": 5.864700833862856,
+     "max_abs_pk": 1.956997780649171,
+     "correction_range": 3.1518259829608724
+    },
+    {
+     "lambda": 0.0001,
+     "rmse_full_grid": 0.028707404155212276,
+     "rmse_train": 0.02870740415494521,
+     "cancellation_ratio": 0.519899394422788,
+     "sum_abs_pk": 1.6392540638885087,
+     "max_abs_pk": 1.1229961702934217,
+     "correction_range": 3.1530216835672036
+    },
+    {
+     "lambda": 0.001,
+     "rmse_full_grid": 0.030962828135369887,
+     "rmse_train": 0.03096282813639073,
+     "cancellation_ratio": 0.5075578265693248,
+     "sum_abs_pk": 1.600860896019837,
+     "max_abs_pk": 1.3404525519988035,
+     "correction_range": 3.154046321855276
+    },
+    {
+     "lambda": 0.01,
+     "rmse_full_grid": 0.03338269319133669,
+     "rmse_train": 0.033382693191445816,
+     "cancellation_ratio": 0.5159056473215126,
+     "sum_abs_pk": 1.6141511536791409,
+     "max_abs_pk": 1.3563093007528721,
+     "correction_range": 3.128772018797463
+    },
+    {
+     "lambda": 0.1,
+     "rmse_full_grid": 0.09839584965939178,
+     "rmse_train": 0.09839584965778951,
+     "cancellation_ratio": 0.5136779049344918,
+     "sum_abs_pk": 1.487441693523917,
+     "max_abs_pk": 1.254408743672217,
+     "correction_range": 2.8956699893751647
+    },
+    {
+     "lambda": 1.0,
+     "rmse_full_grid": 0.5018288349606946,
+     "rmse_train": 0.5018288349594887,
+     "cancellation_ratio": 0.517508571485546,
+     "sum_abs_pk": 0.8694339703262808,
+     "max_abs_pk": 0.7049075611844831,
+     "correction_range": 1.680037816244294
+    }
+   ],
+   "auto_selected_lambda": 1e-07,
+   "auto_rmse_full_grid": 0.016989521207408348,
+   "auto_cancellation_ratio": 9.394982999911623,
+   "nominal_index_rmse": 0.0170668349052746,
+   "nominal_type_rmse": 0.02669162239939097
+  },
+  "butanol": {
+   "ladder": [
+    {
+     "lambda": 0.0,
+     "rmse_full_grid": 0.21583950939491478,
+     "rmse_train": 0.2158395093957243,
+     "cancellation_ratio": 1042.7284684003791,
+     "sum_abs_pk": 7123.855437356905,
+     "max_abs_pk": 1632.9585992746433,
+     "correction_range": 6.831937223585555
+    },
+    {
+     "lambda": 1e-08,
+     "rmse_full_grid": 0.22984782496810593,
+     "rmse_train": 0.22984782496914485,
+     "cancellation_ratio": 182.34348233638931,
+     "sum_abs_pk": 1221.7990808452025,
+     "max_abs_pk": 222.50240149110294,
+     "correction_range": 6.700536071759416
+    },
+    {
+     "lambda": 1e-07,
+     "rmse_full_grid": 0.2350143368306768,
+     "rmse_train": 0.23501433682970752,
+     "cancellation_ratio": 50.77046493007098,
+     "sum_abs_pk": 340.29461798393686,
+     "max_abs_pk": 44.34752182888022,
+     "correction_range": 6.7026098431961145
+    },
+    {
+     "lambda": 1e-06,
+     "rmse_full_grid": 0.2373396636682584,
+     "rmse_train": 0.2373396636668937,
+     "cancellation_ratio": 23.62433356332421,
+     "sum_abs_pk": 157.73058419929671,
+     "max_abs_pk": 20.079515680096883,
+     "correction_range": 6.676615184784168
+    },
+    {
+     "lambda": 1e-05,
+     "rmse_full_grid": 0.2456472803136323,
+     "rmse_train": 0.2456472803140482,
+     "cancellation_ratio": 12.375545740388986,
+     "sum_abs_pk": 82.35750635971594,
+     "max_abs_pk": 12.675426090213147,
+     "correction_range": 6.654858548252378
+    },
+    {
+     "lambda": 0.0001,
+     "rmse_full_grid": 0.2677413454061557,
+     "rmse_train": 0.26774134540426175,
+     "cancellation_ratio": 4.9438461162111755,
+     "sum_abs_pk": 32.86272818097957,
+     "max_abs_pk": 4.138270223514888,
+     "correction_range": 6.647198842460057
+    },
+    {
+     "lambda": 0.001,
+     "rmse_full_grid": 0.2917855632519625,
+     "rmse_train": 0.29178556325315014,
+     "cancellation_ratio": 1.5863163597250056,
+     "sum_abs_pk": 10.552655779737655,
+     "max_abs_pk": 0.9621902728002332,
+     "correction_range": 6.652302181115374
+    },
+    {
+     "lambda": 0.01,
+     "rmse_full_grid": 0.31815283108243836,
+     "rmse_train": 0.31815283108212633,
+     "cancellation_ratio": 0.49691687476142904,
+     "sum_abs_pk": 3.252356029436938,
+     "max_abs_pk": 0.43051600194029027,
+     "correction_range": 6.545070603606291
+    },
+    {
+     "lambda": 0.1,
+     "rmse_full_grid": 0.33983434177033556,
+     "rmse_train": 0.3398343417714597,
+     "cancellation_ratio": 0.48696796353689403,
+     "sum_abs_pk": 3.077638950972458,
+     "max_abs_pk": 0.6567004133067644,
+     "correction_range": 6.320002918917453
+    },
+    {
+     "lambda": 1.0,
+     "rmse_full_grid": 0.5438245601909903,
+     "rmse_train": 0.5438245601912197,
+     "cancellation_ratio": 0.5005757897923705,
+     "sum_abs_pk": 2.38532539806599,
+     "max_abs_pk": 0.47699516641673334,
+     "correction_range": 4.7651633313216735
+    }
+   ],
+   "auto_selected_lambda": 0.0001,
+   "auto_rmse_full_grid": 0.2677413454061557,
+   "auto_cancellation_ratio": 4.9438461162111755,
+   "nominal_index_rmse": 0.29969165625897304,
+   "nominal_type_rmse": 0.3566563641652953
+  },
+  "ccssco": {
+   "ladder": [
+    {
+     "lambda": 0.0,
+     "rmse_full_grid": 1.5006400613819029,
+     "rmse_train": 1.5006400613796569,
+     "cancellation_ratio": 18.24287962813472,
+     "sum_abs_pk": 291.73587707407546,
+     "max_abs_pk": 75.46332362408998,
+     "correction_range": 15.991766816470772
+    },
+    {
+     "lambda": 1e-08,
+     "rmse_full_grid": 1.500640064180025,
+     "rmse_train": 1.5006400641818791,
+     "cancellation_ratio": 18.241363955277013,
+     "sum_abs_pk": 291.70998095521526,
+     "max_abs_pk": 75.45340337231944,
+     "correction_range": 15.991675933357328
+    },
+    {
+     "lambda": 1e-07,
+     "rmse_full_grid": 1.5006403405639541,
+     "rmse_train": 1.5006403405635944,
+     "cancellation_ratio": 18.22773773531755,
+     "sum_abs_pk": 291.4771747224808,
+     "max_abs_pk": 75.36424515447594,
+     "correction_range": 15.990858490229584
+    },
+    {
+     "lambda": 1e-06,
+     "rmse_full_grid": 1.5006673616211705,
+     "rmse_train": 1.50066736161856,
+     "cancellation_ratio": 18.09292636553534,
+     "sum_abs_pk": 289.1744264471662,
+     "max_abs_pk": 74.48476934268103,
+     "correction_range": 15.982733837794513
+    },
+    {
+     "lambda": 1e-05,
+     "rmse_full_grid": 1.5028545137611027,
+     "rmse_train": 1.5028545137606597,
+     "cancellation_ratio": 16.873022368683703,
+     "sum_abs_pk": 268.4039267483659,
+     "max_abs_pk": 66.74895035787951,
+     "correction_range": 15.907282102969475
+    },
+    {
+     "lambda": 0.0001,
+     "rmse_full_grid": 1.5589630138290846,
+     "rmse_train": 1.5589630138267647,
+     "cancellation_ratio": 10.68538685397121,
+     "sum_abs_pk": 165.26003875392075,
+     "max_abs_pk": 33.38750122849691,
+     "correction_range": 15.465985556947999
+    },
+    {
+     "lambda": 0.001,
+     "rmse_full_grid": 1.6885740163001006,
+     "rmse_train": 1.68857401629991,
+     "cancellation_ratio": 3.2288032616679776,
+     "sum_abs_pk": 49.23175991643554,
+     "max_abs_pk": 6.195199473546767,
+     "correction_range": 15.247680309577845
+    },
+    {
+     "lambda": 0.01,
+     "rmse_full_grid": 1.7412138249524145,
+     "rmse_train": 1.7412138249518823,
+     "cancellation_ratio": 0.9259660669340577,
+     "sum_abs_pk": 13.883123686121975,
+     "max_abs_pk": 2.580208195914932,
+     "correction_range": 14.993123594787903
+    },
+    {
+     "lambda": 0.1,
+     "rmse_full_grid": 1.7666686439707087,
+     "rmse_train": 1.7666686439691959,
+     "cancellation_ratio": 0.7213010314303671,
+     "sum_abs_pk": 10.098965940490379,
+     "max_abs_pk": 2.3665698585395614,
+     "correction_range": 14.001041868003085
+    },
+    {
+     "lambda": 1.0,
+     "rmse_full_grid": 2.211625270411672,
+     "rmse_train": 2.211625270412074,
+     "cancellation_ratio": 0.7029055909526903,
+     "sum_abs_pk": 6.146318450329153,
+     "max_abs_pk": 1.3074587205129757,
+     "correction_range": 8.744159286026843
+    }
+   ],
+   "auto_selected_lambda": 0.001,
+   "auto_rmse_full_grid": 1.6885740163001006,
+   "auto_cancellation_ratio": 3.2288032616679776,
+   "nominal_index_rmse": 1.7545907482053495,
+   "nominal_type_rmse": 1.7545853241996678
+  }
+ },
+ "package_vs_mine": {
+  "butane": {
+   "package_rmse_full_grid_ridge_on_default": 0.016989521207409358,
+   "package_ridge_used": 1e-07,
+   "package_cond": 916926.608195523,
+   "package_rank": 19,
+   "package_n_params": 19,
+   "package_cancellation_ratio": 9.394982999911623,
+   "package_sum_abs_pk": 29.863770916867082,
+   "package_max_abs_pk": 10.964507396329758,
+   "package_correction_range": 3.1786934491683496,
+   "package_term_sets": {
+    "c3-c3-c3-c3": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "c3-c3-c3-hc": [
+     1
+    ],
+    "hc-c3-c3-hc": [
+     1,
+     2,
+     3,
+     6
+    ]
+   },
+   "my_term_sets": {
+    "c3-c3-c3-c3": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "c3-c3-c3-hc": [
+     1
+    ],
+    "hc-c3-c3-hc": [
+     1,
+     2,
+     3,
+     6
+    ]
+   },
+   "term_sets_identical": true,
+   "max_abs_dPK_vs_mine_unregularised": 1092.6993387106468,
+   "max_abs_dPHASE_deg_vs_mine_unregularised": 175.8951374960756,
+   "max_abs_dcoeff_vs_mine_unregularised": 1011.0351761228333,
+   "n_warnings": 2,
+   "warnings": [
+    "ill-conditioned design matrix: condition number 9.169e+05 (column-scaled) exceeds cond_warn=1.0e+03",
+    "ridge=1e-07 was selected automatically: the unregularized shared fit had a cancellation ratio of 991 (not integrable) and this is the smallest penalty on the ladder bringing it to 9.39. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a "
+   ]
+  },
+  "butanol": {
+   "package_rmse_full_grid_ridge_on_default": 0.2677413454061554,
+   "package_ridge_used": 0.0001,
+   "package_cond": 52906.37163842872,
+   "package_rank": 53,
+   "package_n_params": 53,
+   "package_cancellation_ratio": 4.9438461162111755,
+   "package_sum_abs_pk": 32.86272818097957,
+   "package_max_abs_pk": 4.138270223514888,
+   "package_correction_range": 6.647198842460057,
+   "package_term_sets": {
+    "c3-c3-c3-c3": [
+     1,
+     3,
+     4
+    ],
+    "c3-c3-c3-oh": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "c3-c3-c3-hc": [
+     1,
+     3,
+     4
+    ],
+    "c3-c3-c3-h1": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "hc-c3-c3-oh": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "hc-c3-c3-hc": [
+     1,
+     3,
+     4
+    ],
+    "h1-c3-c3-hc": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "my_term_sets": {
+    "c3-c3-c3-c3": [
+     1,
+     3,
+     4
+    ],
+    "c3-c3-c3-oh": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "c3-c3-c3-hc": [
+     1,
+     3,
+     4
+    ],
+    "c3-c3-c3-h1": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "hc-c3-c3-oh": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "hc-c3-c3-hc": [
+     1,
+     3,
+     4
+    ],
+    "h1-c3-c3-hc": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "term_sets_identical": true,
+   "max_abs_dPK_vs_mine_unregularised": 1628.8589219701755,
+   "max_abs_dPHASE_deg_vs_mine_unregularised": 179.9653000950907,
+   "max_abs_dcoeff_vs_mine_unregularised": 1637.0578000014295,
+   "n_warnings": 2,
+   "warnings": [
+    "ill-conditioned design matrix: condition number 5.291e+04 (column-scaled) exceeds cond_warn=1.0e+03",
+    "ridge=0.0001 was selected automatically: the unregularized shared fit had a cancellation ratio of 1043 (not integrable) and this is the smallest penalty on the ladder bringing it to 4.94. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of "
+   ]
+  },
+  "ccssco": {
+   "package_rmse_full_grid_ridge_on_default": 1.6885740163001008,
+   "package_ridge_used": 0.001,
+   "package_cond": 175.9482813279488,
+   "package_rank": 41,
+   "package_n_params": 41,
+   "package_cancellation_ratio": 3.2288032616679776,
+   "package_sum_abs_pk": 49.23175991643554,
+   "package_max_abs_pk": 6.195199473546767,
+   "package_correction_range": 15.247680309577845,
+   "package_term_sets": {
+    "c3-c3-ss-ss": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "c3-ss-ss-c3": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "oh-c3-ss-ss": [
+     1,
+     3,
+     4,
+     6
+    ],
+    "h2-c3-ss-ss": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "h1-c3-ss-ss": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "my_term_sets": {
+    "c3-c3-ss-ss": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "c3-ss-ss-c3": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "oh-c3-ss-ss": [
+     1,
+     3,
+     4,
+     6
+    ],
+    "h2-c3-ss-ss": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "h1-c3-ss-ss": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "term_sets_identical": true,
+   "max_abs_dPK_vs_mine_unregularised": 70.1939872837644,
+   "max_abs_dPHASE_deg_vs_mine_unregularised": 3.7767415990293784,
+   "max_abs_dcoeff_vs_mine_unregularised": 70.19282789003857,
+   "n_warnings": 1,
+   "warnings": [
+    "ridge=0.001 was selected automatically: the unregularized shared fit had a cancellation ratio of 18 (not integrable) and this is the smallest penalty on the ladder bringing it to 3.23. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a f"
+   ]
+  }
+ },
+ "warnings_at_cond_warn_1e8": {
+  "butane": {
+   "n_warnings": 0,
+   "warnings": [],
+   "cond": 916926.608195523,
+   "rank_deficient": false,
+   "rmse_full_grid": 0.00915264529460745
+  },
+  "butanol": {
+   "n_warnings": 0,
+   "warnings": [],
+   "cond": 52906.37163842872,
+   "rank_deficient": false,
+   "rmse_full_grid": 0.2158395093951357
+  },
+  "ccssco": {
+   "n_warnings": 0,
+   "warnings": [],
+   "cond": 175.9482813279488,
+   "rank_deficient": false,
+   "rmse_full_grid": 1.500640061381903
+  }
+ },
+ "ladder_determinism": {
+  "butane": {
+   "lambda_by_cv_fold_seed": {
+    "0": {
+     "lambda": 1e-07,
+     "rmse_full_grid": 0.016989521207408348,
+     "cancellation_ratio": 9.394982999911623,
+     "n_cols": 19
+    },
+    "1": {
+     "lambda": 0.0,
+     "rmse_full_grid": 0.019905912275136144,
+     "cancellation_ratio": 5.294938417456222,
+     "n_cols": 11
+    },
+    "7": {
+     "lambda": 0.0,
+     "rmse_full_grid": 0.019549036781126867,
+     "cancellation_ratio": 5.588577266560539,
+     "n_cols": 11
+    },
+    "12345": {
+     "lambda": 0.0,
+     "rmse_full_grid": 0.018924046164134758,
+     "cancellation_ratio": 9.287844049820515,
+     "n_cols": 11
+    }
+   },
+   "lambda_repeats_same_termsets": [
+    1e-07,
+    1e-07,
+    1e-07
+   ],
+   "identical_across_repeats": true
+  },
+  "butanol": {
+   "lambda_by_cv_fold_seed": {
+    "0": {
+     "lambda": 0.0001,
+     "rmse_full_grid": 0.2677413454061557,
+     "cancellation_ratio": 4.9438461162111755,
+     "n_cols": 53
+    },
+    "1": {
+     "lambda": 0.0001,
+     "rmse_full_grid": 0.2767671965622016,
+     "cancellation_ratio": 4.389371711669932,
+     "n_cols": 45
+    },
+    "7": {
+     "lambda": 0.0001,
+     "rmse_full_grid": 0.2783042456426075,
+     "cancellation_ratio": 4.160993533499692,
+     "n_cols": 43
+    },
+    "12345": {
+     "lambda": 0.0001,
+     "rmse_full_grid": 0.2750778613179644,
+     "cancellation_ratio": 4.288828023859147,
+     "n_cols": 39
+    }
+   },
+   "lambda_repeats_same_termsets": [
+    0.0001,
+    0.0001,
+    0.0001
+   ],
+   "identical_across_repeats": true
+  },
+  "ccssco": {
+   "lambda_by_cv_fold_seed": {
+    "0": {
+     "lambda": 0.001,
+     "rmse_full_grid": 1.6885740163001006,
+     "cancellation_ratio": 3.2288032616679776,
+     "n_cols": 41
+    },
+    "1": {
+     "lambda": 0.001,
+     "rmse_full_grid": 1.6885740163001006,
+     "cancellation_ratio": 3.2288032616679776,
+     "n_cols": 41
+    },
+    "7": {
+     "lambda": 0.001,
+     "rmse_full_grid": 1.6873812454959765,
+     "cancellation_ratio": 3.336658234200238,
+     "n_cols": 43
+    },
+    "12345": {
+     "lambda": 0.001,
+     "rmse_full_grid": 1.6873812454959765,
+     "cancellation_ratio": 3.336658234200238,
+     "n_cols": 43
+    }
+   },
+   "lambda_repeats_same_termsets": [
+    0.001,
+    0.001,
+    0.001
+   ],
+   "identical_across_repeats": true
+  }
+ }
+}

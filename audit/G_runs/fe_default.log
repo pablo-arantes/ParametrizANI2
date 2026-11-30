@@ -1,0 +1,103 @@
+INFO parametrizani2.topology: antechamber wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/ligand.mol2 (gaff2, charges=bcc)
+INFO parametrizani2.topology: parmchk2 wrote /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/ligand.frcmod
+INFO parametrizani2.topology: tleap built /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/prep/amber/SYS.prmtop
+INFO parametrizani2.topology: torsion inventory: 12 proper torsions, 6 distinct atom-type quartets, IDIVF=1
+parametrizani2 0.1.0.dev0  --  fit, d = 2
+  molecule   smiles = OCCF
+  torsions   0,1,2,3; 4,0,1,2
+  output     /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default
+  grid       15 deg, 576 full-grid nodes (alias-free)
+  guidelines 2*d*nmax = 20, 4*d*nmax = 40, 6*d*nmax = 60   (hard minimum / beats GAFF / reliable)
+  settings   /Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/settings.json
+  preparing the molecule (antechamber, parmchk2, tleap) ...
+  parameter sets f-c3-c3-oh, c3-c3-oh-ho
+  torsion instances 12 (the shared design matrix sums over all of them)
+  n_min 42, max_points 300, workers 3
+  running the active loop ...
+INFO parametrizani2.driver: iter 1: N=4 ok, 0 failed
+INFO parametrizani2.driver: iter 2: N=8 ok, 0 failed
+INFO parametrizani2.driver: iter 3: N=12 ok, 0 failed
+INFO parametrizani2.driver: iter 4: N=16 ok, 0 failed
+INFO parametrizani2.driver: iter 5: N=20 ok, 0 failed
+INFO parametrizani2.driver: iter 6: N=24 ok, 0 failed
+INFO parametrizani2.driver: iter 7: N=28 ok, 0 failed
+INFO parametrizani2.driver: iter 8: N=32 ok, 0 failed
+INFO parametrizani2.driver: iter 9: N=36 ok, 0 failed
+INFO parametrizani2.driver: iter 10: N=40 ok, 0 failed
+INFO parametrizani2.driver: iter 11: N=44 ok, 0 failed | fits=1 N=44 | corr: last=n/a max_window=n/a (max=n/a med=n/a) ok=False | cv: rmse=0.5362 improvement=n/a ok=False | converged=False
+INFO parametrizani2.driver: iter 12: N=48 ok, 0 failed | fits=2 N=48 | corr: last=0.2702 max_window=0.2702 (max=0.2702 med=0.2702) ok=False | cv: rmse=0.5326 improvement=n/a ok=False | converged=False
+INFO parametrizani2.driver: iter 13: N=52 ok, 0 failed | fits=3 N=52 | corr: last=0.1883 max_window=0.2702 (max=0.2702 med=0.2292) ok=False | cv: rmse=0.5052 improvement=n/a ok=False | converged=False
+INFO parametrizani2.driver: iter 14: N=56 ok, 0 failed | fits=4 N=56 | corr: last=0.1243 max_window=0.2702 (max=0.2702 med=0.1883) ok=False | cv: rmse=0.5438 improvement=n/a ok=False | converged=False
+INFO parametrizani2.driver: iter 15: N=60 ok, 0 failed | fits=5 N=60 | corr: last=0.1398 max_window=0.2702 (max=0.2702 med=0.1640) ok=False | cv: rmse=0.5766 improvement=n/a ok=False | converged=False
+INFO parametrizani2.driver: iter 16: N=64 ok, 0 failed | fits=6 N=64 | corr: last=0.1639 max_window=0.2702 (max=0.2702 med=0.1639) ok=False | cv: rmse=0.5039 improvement=0.0323 ok=False | converged=False
+INFO parametrizani2.driver: iter 17: N=68 ok, 0 failed | fits=7 N=68 | corr: last=0.0814 max_window=0.1883 (max=0.1883 med=0.1398) ok=False | cv: rmse=0.5161 improvement=0.0287 ok=False | converged=False
+INFO parametrizani2.driver: iter 18: N=72 ok, 0 failed | fits=7 N=72 | corr: last=0.1201 max_window=0.1639 (max=0.1639 med=0.1243) ok=False | cv: rmse=0.4930 improvement=0.0122 ok=False | converged=False
+INFO parametrizani2.driver: iter 19: N=76 ok, 0 failed | fits=7 N=76 | corr: last=0.1501 max_window=0.1639 (max=0.1639 med=0.1398) ok=False | cv: rmse=0.4633 improvement=0.0419 ok=False | converged=False
+INFO parametrizani2.driver: iter 20: N=80 ok, 0 failed | fits=7 N=80 | corr: last=0.1117 max_window=0.1639 (max=0.1639 med=0.1201) ok=False | cv: rmse=0.4662 improvement=0.0419 ok=False | converged=False
+INFO parametrizani2.driver: iter 21: N=84 ok, 0 failed | fits=7 N=84 | corr: last=0.0594 max_window=0.1501 (max=0.1501 med=0.1117) ok=False | cv: rmse=0.4345 improvement=0.0694 ok=False | converged=False
+INFO parametrizani2.driver: iter 22: N=88 ok, 0 failed | fits=7 N=88 | corr: last=0.1016 max_window=0.1501 (max=0.1501 med=0.1117) ok=False | cv: rmse=0.4342 improvement=0.0697 ok=False | converged=False
+INFO parametrizani2.driver: iter 23: N=92 ok, 0 failed | fits=7 N=92 | corr: last=0.1279 max_window=0.1501 (max=0.1501 med=0.1117) ok=False | cv: rmse=0.4461 improvement=0.0589 ok=False | converged=False
+INFO parametrizani2.driver: iter 24: N=96 ok, 0 failed | fits=7 N=96 | corr: last=0.0705 max_window=0.1279 (max=0.1279 med=0.1016) ok=False | cv: rmse=0.5043 improvement=0.0291 ok=False | converged=False
+INFO parametrizani2.driver: iter 25: N=100 ok, 0 failed | fits=7 N=100 | corr: last=0.0697 max_window=0.1279 (max=0.1279 med=0.0705) ok=False | cv: rmse=0.4521 improvement=0.0291 ok=False | converged=False
+INFO parametrizani2.driver: iter 26: N=104 ok, 0 failed | fits=7 N=104 | corr: last=0.0325 max_window=0.1279 (max=0.1279 med=0.0705) ok=False | cv: rmse=0.4347 improvement=0.0003 ok=True | converged=False
+INFO parametrizani2.driver: iter 27: N=108 ok, 0 failed | fits=7 N=108 | corr: last=0.1092 max_window=0.1279 (max=0.1279 med=0.0705) ok=False | cv: rmse=0.4598 improvement=-0.0005 ok=True | converged=False
+INFO parametrizani2.driver: iter 28: N=112 ok, 0 failed | fits=7 N=112 | corr: last=0.0588 max_window=0.1092 (max=0.1092 med=0.0697) ok=False | cv: rmse=0.4506 improvement=-0.0005 ok=True | converged=False
+INFO parametrizani2.driver: iter 29: N=116 ok, 0 failed | fits=7 N=116 | corr: last=0.0571 max_window=0.1092 (max=0.1092 med=0.0588) ok=False | cv: rmse=0.4437 improvement=-0.0005 ok=True | converged=False
+INFO parametrizani2.driver: iter 30: N=120 ok, 0 failed | fits=7 N=120 | corr: last=0.0541 max_window=0.1092 (max=0.1092 med=0.0571) ok=False | cv: rmse=0.4386 improvement=-0.0005 ok=True | converged=False
+INFO parametrizani2.driver: iter 31: N=124 ok, 0 failed | fits=7 N=124 | corr: last=0.0634 max_window=0.1092 (max=0.1092 med=0.0588) ok=False | cv: rmse=0.4422 improvement=-0.0044 ok=True | converged=False
+INFO parametrizani2.driver: iter 32: N=128 ok, 0 failed | fits=7 N=128 | corr: last=0.1105 max_window=n/a (max=0.1105 med=0.0588) ok=False TERMS-SWITCHED | cv: rmse=0.4505 improvement=-0.0044 ok=True | converged=False
+INFO parametrizani2.driver: iter 33: N=132 ok, 0 failed | fits=7 N=132 | corr: last=0.0832 max_window=n/a (max=0.0832 med=0.0832) ok=False TERMS-SWITCHED | cv: rmse=0.4286 improvement=0.0056 ok=True | converged=False
+INFO parametrizani2.driver: iter 34: N=136 ok, 0 failed | fits=7 N=136 | corr: last=0.0683 max_window=0.0683 (max=0.0683 med=0.0683) ok=False | cv: rmse=0.4475 improvement=0.0056 ok=True | converged=False
+INFO parametrizani2.driver: iter 35: N=140 ok, 0 failed | fits=7 N=140 | corr: last=0.0594 max_window=0.0683 (max=0.0683 med=0.0639) ok=False | cv: rmse=0.4263 improvement=0.0079 ok=True | converged=False
+INFO parametrizani2.driver: iter 36: N=144 ok, 0 failed | fits=7 N=144 | corr: last=0.0548 max_window=0.0683 (max=0.0683 med=0.0594) ok=False | cv: rmse=0.4327 improvement=0.0079 ok=True | converged=False
+INFO parametrizani2.driver: iter 37: N=148 ok, 0 failed | fits=7 N=148 | corr: last=0.0455 max_window=0.0683 (max=0.0683 med=0.0571) ok=False | cv: rmse=0.4378 improvement=0.0079 ok=True | converged=False
+INFO parametrizani2.driver: iter 38: N=152 ok, 0 failed | fits=7 N=152 | corr: last=0.0619 max_window=0.0683 (max=0.0683 med=0.0594) ok=False | cv: rmse=0.4365 improvement=0.0023 ok=True | converged=False
+INFO parametrizani2.driver: iter 39: N=156 ok, 0 failed | fits=7 N=156 | corr: last=0.0514 max_window=0.0619 (max=0.0619 med=0.0548) ok=False | cv: rmse=0.4353 improvement=0.0023 ok=True | converged=False
+INFO parametrizani2.driver: iter 40: N=160 ok, 0 failed | fits=7 N=160 | corr: last=0.0312 max_window=0.0619 (max=0.0619 med=0.0514) ok=False | cv: rmse=0.4257 improvement=0.0006 ok=True | converged=False
+INFO parametrizani2.driver: iter 41: N=164 ok, 0 failed | fits=7 N=164 | corr: last=0.0616 max_window=0.0619 (max=0.0619 med=0.0514) ok=False | cv: rmse=0.4334 improvement=0.0006 ok=True | converged=False
+INFO parametrizani2.driver: iter 42: N=168 ok, 0 failed | fits=7 N=168 | corr: last=0.0600 max_window=0.0619 (max=0.0619 med=0.0600) ok=False | cv: rmse=0.4280 improvement=0.0006 ok=True | converged=False
+INFO parametrizani2.driver: iter 43: N=172 ok, 0 failed | fits=7 N=172 | corr: last=0.0286 max_window=0.0616 (max=0.0616 med=0.0514) ok=False | cv: rmse=0.4214 improvement=0.0049 ok=True | converged=False
+INFO parametrizani2.driver: iter 44: N=176 ok, 0 failed | fits=7 N=176 | corr: last=0.0309 max_window=0.0616 (max=0.0616 med=0.0312) ok=False | cv: rmse=0.4252 improvement=0.0049 ok=True | converged=False
+INFO parametrizani2.driver: iter 45: N=180 ok, 0 failed | fits=7 N=180 | corr: last=0.0373 max_window=0.0616 (max=0.0616 med=0.0373) ok=False | cv: rmse=0.4181 improvement=0.0075 ok=True | converged=False
+INFO parametrizani2.driver: iter 46: N=184 ok, 0 failed | fits=7 N=184 | corr: last=0.0483 max_window=0.0600 (max=0.0600 med=0.0373) ok=False | cv: rmse=0.4234 improvement=0.0075 ok=True | converged=False
+INFO parametrizani2.driver: iter 47: N=188 ok, 0 failed | fits=7 N=188 | corr: last=0.0290 max_window=0.0483 (max=0.0483 med=0.0309) ok=True | cv: rmse=0.4286 improvement=0.0075 ok=True | converged=True
+INFO parametrizani2.fitting: shared-mode instance keying fully verified against geom_mm on 188 point(s), 2256 position(s); worst disagreement 0.00e+00 deg
+WARNING parametrizani2.fitting: final fit: ill-conditioned design matrix: condition number 1.020e+03 (column-scaled) exceeds cond_warn=1.0e+03
+/Users/pabloarantes/Downloads/ParametrizANI2/parametrizani2/fitting.py:1593: RuntimeWarning: final fit: ill-conditioned design matrix: condition number 1.020e+03 (column-scaled) exceeds cond_warn=1.0e+03
+  return solve_lls(
+INFO parametrizani2.fitting: ridge=0.0001 was selected automatically: the unregularized shared fit had a cancellation ratio of 34 (not integrable) and this is the smallest penalty on the ladder bringing it to 5.39. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable
+parametrizani2: OSError: [Errno 28] No space left on device: '/Users/pabloarantes/Downloads/ParametrizANI2/audit/G_runs/fe_default/fitted.frcmod'
+  re-run with --log-level DEBUG for the traceback.
+
+ParametrizANI2 active loop
+  stop reason        : converged: the fitted correction changed by less than 0.05 kcal/mol on all 5184 grid nodes over the last 5 refits, and the CV RMSE has stopped improving
+  converged          : True
+  points attempted   : 188
+  points usable (ok) : 188
+  points failed      : 0
+  failure reasons    : none
+  free parameters    : 21
+  n_min (first fit)  : 42
+  thesis guidelines  : 2*d*nmax=20 (hard minimum), 4*d*nmax=40 (beats GAFF), 6*d*nmax=60 (reasonable without exception)
+  guidelines reached : ['2*d*nmax', '4*d*nmax', '6*d*nmax']
+  full grid would be : 576 points at 15.0 deg
+  RMSE train         : 0.3899 kcal/mol
+  RMSE cv            : 0.4286 kcal/mol
+  rank / cond        : 13 / 1.195e+00
+  WARNING            : design_mode='shared' requires the TorsionInstance list; the driver fitted in 'nominal' mode on the driven dihedrals only
+  convergence        : fits=7 N=188 | corr: last=0.0290 max_window=0.0483 (max=0.0483 med=0.0309) ok=True | cv: rmse=0.4286 improvement=0.0075 ok=True | converged=True
+  wall time          : 110.9 s
+
+  final fit (shared design mode)
+    points            188
+    free parameters   27
+    rank / cond       27 / 1.02e+03
+    training RMSE     0.3408 kcal/mol (relative energies)
+    CV RMSE           0.1792 kcal/mol
+    terms kept        c3-c3-oh-ho: [1], f-c3-c3-h1: [1, 2, 4], f-c3-c3-oh: [1, 2], h1-c3-c3-h1: [3, 4, 6], h1-c3-c3-oh: [3], h1-c3-oh-ho: [1, 2, 3]
+    fitted constant   -159518.4213 kcal/mol -- NOT exportable (DESIGN 3.3)
+    warning: ill-conditioned design matrix: condition number 1.020e+03 (column-scaled) exceeds cond_warn=1.0e+03
+    warning: ridge=0.0001 was selected automatically: the unregularized shared fit had a cancellation ratio of 34 (not integrable) and this is the smallest penalty on the ladder bringing it to 5.39. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable
+real 113.53
+user 228.96
+sys 8.14

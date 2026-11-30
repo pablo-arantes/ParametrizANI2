@@ -1,0 +1,72 @@
+{
+  "auditor": "F",
+  "commit": "f6d4964987e279f2b0491c9ef78286ea491fe597",
+  "interpreter": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+  "catch_rates": {
+    "package": "10/13",
+    "glue": "3/3",
+    "reverted_fix": "1/1",
+    "all": "14/17"
+  },
+  "survivors": [
+    "M11 conformers.angle_errors",
+    "M12 store.PointStore._target_key",
+    "M13 reference.ReferenceSettings.energy_scale"
+  ],
+  "survivor_liveness_check": {
+    "M11 max_angle_error((179.95,),(-180.0,))": {
+      "mutated": 359.95,
+      "shipped": 0.05
+    },
+    "M12 PointStore._target_key((180.0,))": {
+      "mutated": [
+        180.0
+      ],
+      "shipped": [
+        -180.0
+      ]
+    },
+    "M13 energy_scale() at energy_unit='eV'": {
+      "mutated": 627.5094740631,
+      "shipped": 23.060547830619026
+    }
+  },
+  "control_rerun_unmutated_workspace": "926 passed, 2 skipped, 50 warnings in 106.14s",
+  "shipped_target_key_seam_residual": {
+    "_target_key((180.0,))": [
+      -180.0
+    ],
+    "_target_key((179.9999999,))": [
+      180.0
+    ],
+    "note": "wraps then rounds; two buckets for one node. reachable only with mode='continuous-random'"
+  },
+  "ev_to_kcal_duplicates": {
+    "parametrizani2/reference.py:138": 23.060547830619026,
+    "benchmarks/ground_truth/generate.py:540 (literal)": 23.060547830619026,
+    "benchmarks/md_populations/engine.py:64": 23.060547830618308,
+    "benchmarks/conformer_bench/reference.py:41": 23.060547830619,
+    "benchmarks/ground_truth/mirror_repair.py:92": 23.060541945329334,
+    "max_rel_diff": 2.552e-07,
+    "acetanilide_mean_abs_e_ref_kcal": -276190.0,
+    "acetanilide_grid_range_kcal": 17.78,
+    "per_repaired_node_kcal": 0.0705,
+    "rmse_contribution_estimate_kcal": {
+      "225_nodes_5_repaired": 0.0105,
+      "225_nodes_2_repaired": 0.0066,
+      "144_nodes_5_repaired": 0.0131
+    }
+  },
+  "slow_marked_tests": 20,
+  "needs_ml_tests": 5,
+  "needs_ambertools_tests": 53,
+  "needs_openmm_tests": 40,
+  "skip_call_sites": 73,
+  "skipif_markers": 28,
+  "untested_defs": {
+    "total_defs": 561,
+    "never_named_in_tests": 184,
+    "never_named_in_tests_or_benchmarks": 162,
+    "of_which_public": 56
+  }
+}

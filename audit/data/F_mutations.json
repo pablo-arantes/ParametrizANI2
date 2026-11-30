@@ -1,0 +1,432 @@
+{
+  "interpreter": "/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python",
+  "base": "/tmp/pani2_mut/wt",
+  "mutant_dir": "/tmp/pani2_mut/m",
+  "mutants": [
+    {
+      "tag": "M01",
+      "exit": 1,
+      "wall_s": 60.2,
+      "summary_line": "15 failed, 911 passed, 2 skipped, 50 warnings in 59.86s",
+      "counts": {
+        "failed": 15,
+        "passed": 911,
+        "skipped": 2
+      },
+      "n_failed_nodes": 15,
+      "failed_by_file": {
+        "tests/test_fitting.py": 8,
+        "tests/test_driver.py": 2,
+        "tests/test_validation_heldout.py": 2,
+        "tests/test_basis.py": 1,
+        "tests/test_item8_defaults.py": 1,
+        "tests/test_md_populations.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_basis.py::test_design_matrix_sums_over_instances",
+        "tests/test_driver.py::test_both_fitters_agree_on_a_noiseless_surface",
+        "tests/test_driver.py::test_production_fitter_recovers_the_planted_coefficients",
+        "tests/test_fitting.py::test_exact_recovery_without_noise[1d]",
+        "tests/test_fitting.py::test_exact_recovery_without_noise[2d]",
+        "tests/test_fitting.py::test_exact_recovery_without_noise[3d]",
+        "tests/test_fitting.py::test_recovery_with_noise[1d]",
+        "tests/test_fitting.py::test_recovery_with_noise[2d]",
+        "tests/test_fitting.py::test_recovery_with_noise[3d]",
+        "tests/test_fitting.py::test_shared_mode_recovers_per_instance_parameters",
+        "tests/test_fitting.py::test_tied_dihedrals_are_one_parameter_set",
+        "tests/test_item8_defaults.py::test_the_butane_reference_floor_reproduces_live",
+        "tests/test_md_populations.py::test_shared_mode_degeneracy_is_not_butanol_specific",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butane]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[ccssco]"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M01.log",
+      "id": "M01",
+      "module": "parametrizani2/basis.py",
+      "function": "BasisColumn.evaluate",
+      "why": "sign flip on the sine column: every fitted b coefficient and hence every exported PHASE depends on it (claim: the frcmod reproduces the fit)",
+      "old": "return np.sum(np.sin(np.radians(self.periodicity * phi)), axis=1)",
+      "new": "return -np.sum(np.sin(np.radians(self.periodicity * phi)), axis=1)",
+      "caught": true
+    },
+    {
+      "tag": "M02",
+      "exit": 1,
+      "wall_s": 67.9,
+      "summary_line": "5 failed, 921 passed, 2 skipped, 50 warnings in 67.66s (0:01:07)",
+      "counts": {
+        "failed": 5,
+        "passed": 921,
+        "skipped": 2
+      },
+      "n_failed_nodes": 5,
+      "failed_by_file": {
+        "tests/test_ground_truth.py": 3,
+        "tests/test_sampling.py": 1,
+        "tests/test_validation_invariance.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_ground_truth.py::test_generate_two_real_grid_nodes_end_to_end",
+        "tests/test_ground_truth.py::test_the_active_loop_produces_a_good_fit_on_the_real_butanol_surface",
+        "tests/test_ground_truth.py::test_the_max_criterion_is_decided_at_the_third_decimal_place",
+        "tests/test_sampling.py::test_grid_axis_is_canonical_half_open",
+        "tests/test_validation_invariance.py::test_plus_and_minus_180_are_the_same_point_and_are_not_double_counted"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M02.log",
+      "id": "M02",
+      "module": "parametrizani2/types.py",
+      "function": "wrap_deg",
+      "why": "boundary off-by-one: +180 no longer collapses onto -180, which the docstring says is what makes periodic de-duplication well defined",
+      "old": "return (np.asarray(x, dtype=float) + 180.0) % 360.0 - 180.0",
+      "new": "_y = (np.asarray(x, dtype=float) + 180.0) % 360.0 - 180.0\n    return np.where(_y == -180.0, 180.0, _y)",
+      "caught": true
+    },
+    {
+      "tag": "M03",
+      "exit": 1,
+      "wall_s": 63.7,
+      "summary_line": "3 failed, 923 passed, 2 skipped, 50 warnings in 63.43s (0:01:03)",
+      "counts": {
+        "failed": 3,
+        "passed": 923,
+        "skipped": 2
+      },
+      "n_failed_nodes": 3,
+      "failed_by_file": {
+        "tests/test_numerics.py": 3
+      },
+      "failed_nodes": [
+        "tests/test_numerics.py::test_matches_rotprof_with_nonuniform_weights",
+        "tests/test_numerics.py::test_v1_weighting_minimises_sum_w2_r2",
+        "tests/test_numerics.py::test_weighted_lls_uses_sqrt_w"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M03.log",
+      "id": "M03",
+      "module": "parametrizani2/fitting.py",
+      "function": "solve_lls",
+      "why": "wrong power on the weights (w instead of sqrt(w)) -- exactly the v1 error the docstring claims to have fixed; it minimises sum w^2 r^2",
+      "old": "sw = np.sqrt(w)",
+      "new": "sw = w.copy()",
+      "caught": true
+    },
+    {
+      "tag": "M04",
+      "exit": 1,
+      "wall_s": 70.1,
+      "summary_line": "31 failed, 895 passed, 2 skipped, 50 warnings in 69.81s (0:01:09)",
+      "counts": {
+        "failed": 31,
+        "passed": 895,
+        "skipped": 2
+      },
+      "n_failed_nodes": 31,
+      "failed_by_file": {
+        "tests/test_validation_invariance.py": 6,
+        "tests/test_fitting.py": 5,
+        "tests/test_ground_truth.py": 3,
+        "tests/test_md_populations.py": 3,
+        "tests/test_validation_heldout.py": 3,
+        "tests/test_cancellation_check.py": 2,
+        "tests/test_driver.py": 2,
+        "tests/test_validation_audit.py": 2,
+        "tests/test_item8_defaults.py": 1,
+        "tests/test_reference_surfaces.py": 1,
+        "tests/test_v1_regression.py": 1,
+        "tests/test_validation_instance_keying.py": 1,
+        "tests/test_validation_linearity.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_cancellation_check.py::test_ridge_auto_makes_the_butanol_shared_export_integrable",
+        "tests/test_cancellation_check.py::test_the_reference_butanol_shared_fit_is_flagged_not_integrable",
+        "tests/test_driver.py::test_both_fitters_agree_on_a_noiseless_surface",
+        "tests/test_driver.py::test_production_fitter_recovers_the_planted_coefficients",
+        "tests/test_fitting.py::test_amber_terms_fold_cos_sin_into_positive_pk",
+        "tests/test_fitting.py::test_fit_minus_amber_is_a_constant",
+        "tests/test_fitting.py::test_frcmod_round_trip",
+        "tests/test_fitting.py::test_shared_mode_recovers_per_instance_parameters",
+        "tests/test_fitting.py::test_symmetric_phase_mode_gives_phases_of_0_or_180",
+        "tests/test_ground_truth.py::test_the_active_loop_produces_a_good_fit_on_the_real_butanol_surface",
+        "tests/test_ground_truth.py::test_the_max_criterion_is_decided_at_the_third_decimal_place",
+        "tests/test_ground_truth.py::test_the_median_statistic_certifies_the_same_surface",
+        "tests/test_item8_defaults.py::test_the_butane_reference_floor_reproduces_live",
+        "tests/test_md_populations.py::test_reference_fit_reproduces_the_published_floor",
+        "tests/test_md_populations.py::test_reference_shared_fit_is_near_degenerate_and_nominal_is_not",
+        "tests/test_md_populations.py::test_shared_mode_degeneracy_is_not_butanol_specific",
+        "tests/test_reference_surfaces.py::test_fit_ref_2d_round_trips_through_the_frcmod",
+        "tests/test_v1_regression.py::test_as_fit_result_preserves_the_v1_energy_exactly",
+        "tests/test_validation_audit.py::test_loosening_cv_tol_costs_more_in_shared_mode_than_in_nominal[butanol]",
+        "tests/test_validation_audit.py::test_loosening_cv_tol_costs_more_in_shared_mode_than_in_nominal[ccssco]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butane]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butanol]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[ccssco]",
+        "tests/test_validation_instance_keying.py::test_the_training_rmse_does_not_reveal_the_corruption",
+        "tests/test_validation_invariance.py::test_a_non_driven_permutation_is_costly_and_invisible[butanol-driven_positions0-0.5]",
+        "tests/test_validation_invariance.py::test_a_non_driven_permutation_is_costly_and_invisible[ccssco-driven_positions1-2.5]",
+        "tests/test_validation_invariance.py::test_the_exported_pk_idivf_reproduce_the_shared_mode_total[1]",
+        "tests/test_validation_invariance.py::test_the_exported_pk_idivf_reproduce_the_shared_mode_total[2]",
+        "tests/test_validation_invariance.py::test_the_exported_pk_idivf_reproduce_the_shared_mode_total[3]",
+        "tests/test_validation_invariance.py::test_the_stated_constant_offset_counts_instances_not_parameter_sets",
+        "tests/test_validation_linearity.py::test_three_folds_is_worse_than_five_everywhere_measured"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M04.log",
+      "id": "M04",
+      "module": "parametrizani2/fitting.py",
+      "function": "amber_terms_from_coefficients",
+      "why": "swapped argument pair in atan2: the phase/PK export arithmetic, which the round-trip and frcmod claims rest on",
+      "old": "phase = math.degrees(math.atan2(b, a)) % 360.0",
+      "new": "phase = math.degrees(math.atan2(a, b)) % 360.0",
+      "caught": true
+    },
+    {
+      "tag": "M05",
+      "exit": 1,
+      "wall_s": 80.8,
+      "summary_line": "15 failed, 911 passed, 2 skipped, 54 warnings in 80.39s (0:01:20)",
+      "counts": {
+        "failed": 15,
+        "passed": 911,
+        "skipped": 2
+      },
+      "n_failed_nodes": 15,
+      "failed_by_file": {
+        "tests/test_fitting.py": 3,
+        "tests/test_md_populations.py": 3,
+        "tests/test_validation_heldout.py": 3,
+        "tests/test_validation_linearity.py": 3,
+        "tests/test_driver_heldout.py": 1,
+        "tests/test_item8_defaults.py": 1,
+        "tests/test_reference_surfaces.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_driver_heldout.py::test_no_budget_by_default_and_the_stop_reason_names_it",
+        "tests/test_fitting.py::test_cv_is_deterministic_for_a_fixed_seed",
+        "tests/test_fitting.py::test_cv_picks_a_smaller_term_set_than_training_rmse",
+        "tests/test_fitting.py::test_ladder_search_can_stall_where_forward_stepwise_does_not",
+        "tests/test_item8_defaults.py::test_the_butane_reference_floor_reproduces_live",
+        "tests/test_md_populations.py::test_reference_fit_reproduces_the_published_floor",
+        "tests/test_md_populations.py::test_reference_shared_fit_is_near_degenerate_and_nominal_is_not",
+        "tests/test_md_populations.py::test_shared_mode_degeneracy_is_not_butanol_specific",
+        "tests/test_reference_surfaces.py::test_fit_ref_2d_default_path",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butane]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[butanol]",
+        "tests/test_validation_heldout.py::test_the_drivers_shared_path_reproduces_the_reference_floor[ccssco]",
+        "tests/test_validation_linearity.py::test_cv_rmse_refuses_a_model_above_the_cap",
+        "tests/test_validation_linearity.py::test_leave_one_out_lifts_the_cap_and_over_selects",
+        "tests/test_validation_linearity.py::test_three_folds_is_worse_than_five_everywhere_measured"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M05.log",
+      "id": "M05",
+      "module": "parametrizani2/fitting.py",
+      "function": "_fold_indices",
+      "why": "CV fold assignment leaks: the training set now includes the test fold, so cv_rmse becomes a training RMSE (model selection + stopping rule)",
+      "old": "train = np.concatenate([folds[j] for j in range(k) if j != i])",
+      "new": "train = np.concatenate([folds[j] for j in range(k)])",
+      "caught": true
+    },
+    {
+      "tag": "M06",
+      "exit": 1,
+      "wall_s": 90.0,
+      "summary_line": "10 failed, 916 passed, 2 skipped, 50 warnings in 89.49s (0:01:29)",
+      "counts": {
+        "failed": 10,
+        "passed": 916,
+        "skipped": 2
+      },
+      "n_failed_nodes": 10,
+      "failed_by_file": {
+        "tests/test_validation_zeroing.py": 4,
+        "tests/test_topology.py": 3,
+        "tests/test_validation_invariance.py": 2,
+        "tests/test_validation_audit.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_topology.py::test_inventory_reports_quartets_sharing_a_central_bond",
+        "tests/test_topology.py::test_update_frcmod_does_not_zero_the_outer_bond",
+        "tests/test_topology.py::test_update_frcmod_handles_wildcards_and_one_char_types",
+        "tests/test_validation_audit.py::test_the_shared_instance_list_is_the_set_whose_gaff_energy_is_removed[ccssco]",
+        "tests/test_validation_invariance.py::test_one_central_bond_carries_several_quartets_and_all_are_zeroed",
+        "tests/test_validation_invariance.py::test_zeroing_the_propers_on_a_bond_leaves_the_impropers_alone",
+        "tests/test_validation_zeroing.py::test_index_level_zeroing_is_harmless_only_when_each_bond_is_unique",
+        "tests/test_validation_zeroing.py::test_mm_and_frcmod_remove_the_same_gaff_terms[ccssco]",
+        "tests/test_validation_zeroing.py::test_mm_internal_check_agrees_with_the_inventory_prediction[ccssco]",
+        "tests/test_validation_zeroing.py::test_the_invariant_is_the_union_with_the_fitted_quartets[ccssco]"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M06.log",
+      "id": "M06",
+      "module": "parametrizani2/topology.py",
+      "function": "_quartet_key_central_bond",
+      "why": "off-by-one on the central bond (parts 0,1 instead of 1,2): decides which sibling terms get zeroed, i.e. the DESIGN 6.1 invariant",
+      "old": "return canonical_bond_key(parts[1], parts[2])",
+      "new": "return canonical_bond_key(parts[0], parts[1])",
+      "caught": true
+    },
+    {
+      "tag": "M07",
+      "exit": 1,
+      "wall_s": 91.8,
+      "summary_line": "1 failed, 925 passed, 2 skipped, 50 warnings in 91.30s (0:01:31)",
+      "counts": {
+        "failed": 1,
+        "passed": 925,
+        "skipped": 2
+      },
+      "n_failed_nodes": 1,
+      "failed_by_file": {
+        "tests/test_validation_invariance.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_validation_invariance.py::test_relabelling_the_atoms_leaves_the_exported_frcmod_identical"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M07.log",
+      "id": "M07",
+      "module": "parametrizani2/topology.py",
+      "function": "phase_in_range",
+      "why": "< for <=: reintroduces pre-audit bug 8, PHASE rendering as 360.0000 outside the documented [0, 360)",
+      "old": "if rounded >= 360.0:",
+      "new": "if rounded > 360.0:",
+      "caught": true
+    },
+    {
+      "tag": "M08",
+      "exit": 1,
+      "wall_s": 114.5,
+      "summary_line": "12 failed, 914 passed, 2 skipped, 50 warnings in 114.00s (0:01:54)",
+      "counts": {
+        "failed": 12,
+        "passed": 914,
+        "skipped": 2
+      },
+      "n_failed_nodes": 12,
+      "failed_by_file": {
+        "tests/test_sampling.py": 4,
+        "tests/test_ground_truth.py": 3,
+        "tests/test_driver.py": 2,
+        "tests/test_validation_linearity.py": 2,
+        "tests/test_driver_heldout.py": 1
+      },
+      "failed_nodes": [
+        "tests/test_driver.py::test_resume_after_a_crash_loses_nothing_expensive",
+        "tests/test_driver.py::test_resume_reproduces_an_uninterrupted_run",
+        "tests/test_driver_heldout.py::test_a_systematic_reserve_is_not_fair_under_sobol",
+        "tests/test_ground_truth.py::test_grid_covers_every_node_exactly_once",
+        "tests/test_ground_truth.py::test_the_max_criterion_is_decided_at_the_third_decimal_place",
+        "tests/test_ground_truth.py::test_the_median_statistic_certifies_the_same_surface",
+        "tests/test_sampling.py::test_grid_axis_is_canonical_half_open",
+        "tests/test_sampling.py::test_mark_used_counts_off_grid_points_instead_of_ignoring_them",
+        "tests/test_sampling.py::test_mark_used_prevents_redrawing",
+        "tests/test_sampling.py::test_snap_to_grid_is_periodic",
+        "tests/test_validation_linearity.py::test_leave_one_out_lifts_the_cap_and_over_selects",
+        "tests/test_validation_linearity.py::test_three_folds_is_worse_than_five_everywhere_measured"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M08.log",
+      "id": "M08",
+      "module": "parametrizani2/sampling.py",
+      "function": "grid_axis",
+      "why": "off-by-one on the node index: the canonical grid shifts one step and ends at +180 instead of starting at -180 (sampler + every grid claim)",
+      "old": "return -180.0 + float(step_deg) * np.arange(n, dtype=float)",
+      "new": "return -180.0 + float(step_deg) * np.arange(1, n + 1, dtype=float)",
+      "caught": true
+    },
+    {
+      "tag": "M09",
+      "exit": 1,
+      "wall_s": 123.8,
+      "summary_line": "2 failed, 924 passed, 2 skipped, 50 warnings in 123.18s (0:02:03)",
+      "counts": {
+        "failed": 2,
+        "passed": 924,
+        "skipped": 2
+      },
+      "n_failed_nodes": 2,
+      "failed_by_file": {
+        "tests/test_driver_heldout.py": 2
+      },
+      "failed_nodes": [
+        "tests/test_driver_heldout.py::test_a_reserve_below_min_heldout_is_kept_out_of_the_plateau_history",
+        "tests/test_driver_heldout.py::test_the_monitor_implements_min_before_minus_min_inside"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M09.log",
+      "id": "M09",
+      "module": "parametrizani2/driver.py",
+      "function": "HeldOutMonitor.update",
+      "why": "comparison flip in the shipped stopping rule: it now stops when the held-out RMSE is still improving (claim: fires 8/8 at d=3)",
+      "old": "state.ok = bool(state.improvement <= float(s.tol_kcal))",
+      "new": "state.ok = bool(state.improvement >= float(s.tol_kcal))",
+      "caught": true
+    },
+    {
+      "tag": "M10",
+      "exit": 1,
+      "wall_s": 127.0,
+      "summary_line": "7 failed, 919 passed, 2 skipped, 50 warnings in 126.52s (0:02:06)",
+      "counts": {
+        "failed": 7,
+        "passed": 919,
+        "skipped": 2
+      },
+      "n_failed_nodes": 7,
+      "failed_by_file": {
+        "tests/test_chemistry_layer.py": 7
+      },
+      "failed_nodes": [
+        "tests/test_chemistry_layer.py::test_a_complete_point_end_to_end_on_butanol_d2",
+        "tests/test_chemistry_layer.py::test_achieved_angles_are_recorded_for_every_instance",
+        "tests/test_chemistry_layer.py::test_single_point_at_reference_mode",
+        "tests/test_chemistry_layer.py::test_the_restraint_energy_is_excluded_from_e_mm",
+        "tests/test_chemistry_layer.py::test_the_two_twist_modes_agree_and_v1s_ase_bug_is_not_reproduced",
+        "tests/test_chemistry_layer.py::test_warm_start_is_an_extra_member_never_a_replacement",
+        "tests/test_chemistry_layer.py::test_zeroing_changes_the_energy_and_the_full_surface_is_available"
+      ],
+      "log": "/tmp/pani2_mut/logs/F1_M10.log",
+      "id": "M10",
+      "module": "parametrizani2/mm.py",
+      "function": "RestrainedMMEngine.set_targets",
+      "why": "degrees/radians confusion: the OpenMM torsion restraint is retargeted in degrees, so E_MM is computed at the wrong geometry",
+      "old": "[math.radians(value)],",
+      "new": "[value],",
+      "caught": true
+    },
+    {
+      "tag": "M11",
+      "exit": 0,
+      "wall_s": 124.4,
+      "summary_line": "926 passed, 2 skipped, 50 warnings in 123.89s (0:02:03)",
+      "counts": {
+        "passed": 926,
+        "skipped": 2
+      },
+      "n_failed_nodes": 0,
+      "failed_by_file": {},
+      "failed_nodes": [],
+      "log": "/tmp/pani2_mut/logs/F1_M11.log",
+      "id": "M11",
+      "module": "parametrizani2/conformers.py",
+      "function": "angle_errors",
+      "why": "drops the periodic wrap: -179 vs +179 reads as a 358 deg error, so the generated-geometry acceptance check is wrong on the branch cut",
+      "old": "return np.abs(\n        wrap_deg(np.asarray(achieved, dtype=float) - np.asarray(target, dtype=float))\n    )",
+      "new": "return np.abs(\n        np.asarray(achieved, dtype=float) - np.asarray(target, dtype=float)\n    )",
+      "caught": false
+    },
+    {
+      "tag": "M12",
+      "exit": 0,
+      "wall_s": 113.6,
+      "summary_line": "926 passed, 2 skipped, 50 warnings in 113.01s (0:01:53)",
+      "counts": {
+        "passed": 926,
+        "skipped": 2
+      },
+      "n_failed_nodes": 0,
+      "failed_by_file": {},
+      "failed_nodes": [],
+      "log": "/tmp/pani2_mut/logs/F1_M12.log",
+      "id": "M12",
+      "module": "parametrizani2/store.py",
+      "function": "PointStore._target_key",
+      "why": "drops the periodic wrap from the de-dup bucket key: reintroduces pre-audit bug 7 (+180-1e-7 and -180 become two points)",
+      "old": "arr = wrap_deg(np.asarray(target, dtype=float))",
+      "new": "arr = np.asarray(target, dtype=float)",
+      "caught": false
+    }
+  ]
+}

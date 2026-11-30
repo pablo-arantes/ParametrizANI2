@@ -1,0 +1,422 @@
+[
+  {
+    "file": "test_acetanilide_24deg.py",
+    "test": "test_the_two_grids_were_computed_on_the_same_gaff2_topology",
+    "assert": "list(a.atom_types) == list(b.atom_types)"
+  },
+  {
+    "file": "test_acetanilide_24deg.py",
+    "test": "test_the_two_grids_were_computed_on_the_same_gaff2_topology",
+    "assert": "[tuple(x) for x in a.bonds] == [tuple(x) for x in b.bonds]"
+  },
+  {
+    "file": "test_acetanilide_24deg.py",
+    "test": "test_the_two_grids_were_computed_on_the_same_gaff2_topology",
+    "assert": "[str(t) for t in read_prmtop_atom_types(os.path.join(TOPOLOGY, 'acetanilide.prmtop'))] == [str(t) for t in read_prmtop_atom_types(os.path.join(TOPOLOG"
+  },
+  {
+    "file": "test_acetanilide_24deg.py",
+    "test": "test_the_alias_free_steps_of_the_gaff_basis_are_what_design_39_says",
+    "assert": "alias_free_subset(step) == basis"
+  },
+  {
+    "file": "test_acetanilide_24deg.py",
+    "test": "test_the_alias_free_steps_of_the_gaff_basis_are_what_design_39_says",
+    "assert": "alias_free_subset(step) != basis"
+  },
+  {
+    "file": "test_cancellation_check.py",
+    "test": "test_cancellation_thresholds_separate_the_measured_cases",
+    "assert": "s.cancellation_warn < s.cancellation_severe"
+  },
+  {
+    "file": "test_cancellation_check.py",
+    "test": "test_ridge_must_not_suppress_rank_or_underdetermination_diagnostics",
+    "assert": "plain.rank == ridged.rank"
+  },
+  {
+    "file": "test_cancellation_check.py",
+    "test": "test_ridge_auto_makes_the_butanol_shared_export_integrable",
+    "assert": "res.cancellation_ratio <= s.cancellation_warn"
+  },
+  {
+    "file": "test_cancellation_check.py",
+    "test": "test_ridge_auto_picks_the_smallest_sufficient_penalty",
+    "assert": "res2.cancellation_ratio > s.cancellation_warn"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_position_constraints_are_off_for_acyclic_and_on_for_rings",
+    "assert": "settings.resolved_position_constraints(ring) == 'ring_relaxed'"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_the_zeroed_set_equals_topology_zero_targets",
+    "assert": "mm.zeroing.n_zeroed_terms == mm.zeroing.n_terms_on_zero_targets"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_the_zeroed_set_equals_topology_zero_targets",
+    "assert": "mm.zeroing.n_zeroed_terms < mm.zeroing.n_torsion_terms"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_index_level_zeroing_is_detected_as_a_mismatch",
+    "assert": "warned.zeroing.n_zeroed_terms < warned.zeroing.n_terms_on_zero_targets"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_single_point_at_reference_mode",
+    "assert": "single.settings.mm_mode == 'single_point_at_reference'"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_single_point_at_reference_mode",
+    "assert": "relaxed.settings.mm_mode == 'relaxed'"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_a_reordered_topology_is_refused",
+    "assert": "types == list(inventory.topology.atom_types)"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_the_zeroing_invariant_also_holds_on_a_ring_molecule",
+    "assert": "mm.zeroing.n_zeroed_terms == mm.zeroing.n_terms_on_zero_targets"
+  },
+  {
+    "file": "test_chemistry_layer.py",
+    "test": "test_warm_start_is_an_extra_member_never_a_replacement",
+    "assert": "len(gen.members) == settings.n_starts + 1"
+  },
+  {
+    "file": "test_cli.py",
+    "test": "test_sampling_settings_carry_the_basis_periodicities",
+    "assert": "ss.basis_periodicities == fs.periodicities"
+  },
+  {
+    "file": "test_cli.py",
+    "test": "test_loop_and_convergence_settings_from_flags",
+    "assert": "cs.require_cv is False"
+  },
+  {
+    "file": "test_cli.py",
+    "test": "test_loop_and_convergence_settings_from_flags",
+    "assert": "cs.reset_window_on_term_switch is False"
+  },
+  {
+    "file": "test_cli.py",
+    "test": "test_env_report_shape",
+    "assert": "set(env['stages']) == set(cli.STAGE_MODULES)"
+  },
+  {
+    "file": "test_cli_stages.py",
+    "test": "test_shared_reference_optimizer_is_shared_and_keyed",
+    "assert": "a is b"
+  },
+  {
+    "file": "test_cli_stages.py",
+    "test": "test_shared_reference_optimizer_is_shared_and_keyed",
+    "assert": "c is not a"
+  },
+  {
+    "file": "test_conformer_bench.py",
+    "test": "test_nearest_neighbour_distance_grows_with_d",
+    "assert": "r3['maxcomp_mean'] > 5.0 * r1['maxcomp_mean']"
+  },
+  {
+    "file": "test_driver.py",
+    "test": "test_convergence_grid_is_subsampled_and_says_so",
+    "assert": "'subsampled' in m.grid_note"
+  },
+  {
+    "file": "test_driver.py",
+    "test": "test_parallel_batches_match_the_serial_result",
+    "assert": "[p.target for p in parallel] == [p.target for p in serial]"
+  },
+  {
+    "file": "test_driver.py",
+    "test": "test_parallel_batches_match_the_serial_result",
+    "assert": "[p.ok for p in parallel] == [p.ok for p in serial]"
+  },
+  {
+    "file": "test_driver.py",
+    "test": "test_resume_after_a_crash_loses_nothing_expensive",
+    "assert": "len({p.target for p in res.points}) == len(res.points)"
+  },
+  {
+    "file": "test_driver.py",
+    "test": "test_compute_target_list_reports_failures_honestly",
+    "assert": "sum(stats['failure_reasons'].values()) == stats['n_failed']"
+  },
+  {
+    "file": "test_driver_heldout.py",
+    "test": "test_split_is_a_pure_function_of_point_id_and_the_seed",
+    "assert": "[a.is_heldout(i) for i in range(200)] == [b.is_heldout(i) for i in range(200)]"
+  },
+  {
+    "file": "test_driver_heldout.py",
+    "test": "test_split_is_a_pure_function_of_point_id_and_the_seed",
+    "assert": "phases <= set(range(a.period))"
+  },
+  {
+    "file": "test_driver_heldout.py",
+    "test": "test_heldout_rmse_offsets_and_their_documented_bias",
+    "assert": "b <= a + 1e-12"
+  },
+  {
+    "file": "test_fitting.py",
+    "test": "test_quartet_key_is_reversal_invariant",
+    "assert": "a.quartet_key == b.quartet_key"
+  },
+  {
+    "file": "test_fitting.py",
+    "test": "test_cv_is_deterministic_for_a_fixed_seed",
+    "assert": "a == b"
+  },
+  {
+    "file": "test_fitting.py",
+    "test": "test_cv_is_deterministic_for_a_fixed_seed",
+    "assert": "a != c"
+  },
+  {
+    "file": "test_fitting.py",
+    "test": "test_search_modes_agree_on_a_clean_surface",
+    "assert": "greedy.n_params <= ladder.n_params"
+  },
+  {
+    "file": "test_fitting.py",
+    "test": "test_ladder_search_can_stall_where_forward_stepwise_does_not",
+    "assert": "greedy.rmse_cv < ladder.rmse_cv / 10"
+  },
+  {
+    "file": "test_ground_truth.py",
+    "test": "test_instance_angles_are_stored_for_every_instance",
+    "assert": "gt.angles_instances_mm.shape == (gt.n_points, n_inst)"
+  },
+  {
+    "file": "test_ground_truth.py",
+    "test": "test_instance_angles_are_stored_for_every_instance",
+    "assert": "gt.angles_instances_ref.shape == (gt.n_points, n_inst)"
+  },
+  {
+    "file": "test_ground_truth.py",
+    "test": "test_as_points_feeds_a_fitter_directly",
+    "assert": "gt.rmse_against_reference(model) < gt.gaff2_baseline_rmse()"
+  },
+  {
+    "file": "test_ground_truth.py",
+    "test": "test_geometries_are_requested_explicitly",
+    "assert": "g.geometries['geom_ref'].shape == (g.n_points, g.meta['natoms'], 3)"
+  },
+  {
+    "file": "test_ground_truth_quality.py",
+    "test": "test_grid_is_a_complete_torus",
+    "assert": "idx['stored_rows'] == idx['expected_nodes']"
+  },
+  {
+    "file": "test_ground_truth_quality.py",
+    "test": "test_grid_is_a_complete_torus",
+    "assert": "idx['n_distinct_nodes'] == idx['expected_nodes']"
+  },
+  {
+    "file": "test_ground_truth_quality.py",
+    "test": "test_both_instance_lists_are_shipped_and_consistent",
+    "assert": "info['n_type_level'] >= info['n_index_level']"
+  },
+  {
+    "file": "test_ground_truth_quality.py",
+    "test": "test_both_instance_lists_are_shipped_and_consistent",
+    "assert": "info['n_type_level'] <= info['n_all_proper_torsions']"
+  },
+  {
+    "file": "test_ground_truth_quality.py",
+    "test": "test_type_level_sidecar_columns_line_up_with_the_grid",
+    "assert": "int(np.sum(typed.mask())) <= int(np.sum(base.mask()))"
+  },
+  {
+    "file": "test_ground_truth_quality.py",
+    "test": "test_loader_variant_round_trip",
+    "assert": "a.n_points == b.n_points"
+  },
+  {
+    "file": "test_item8_defaults.py",
+    "test": "test_the_cli_help_cannot_drift_from_the_dataclasses",
+    "assert": "args.mode == SamplingSettings().mode"
+  },
+  {
+    "file": "test_item8_defaults.py",
+    "test": "test_the_cli_help_cannot_drift_from_the_dataclasses",
+    "assert": "args.cv_tol == FitSettings().cv_tol"
+  },
+  {
+    "file": "test_numerics.py",
+    "test": "test_rank_and_cond_are_reported_in_the_fit_result",
+    "assert": "res.rank == res.n_params"
+  },
+  {
+    "file": "test_numerics.py",
+    "test": "test_fewer_points_than_parameters_warns",
+    "assert": "res.n_points < res.n_params"
+  },
+  {
+    "file": "test_numerics.py",
+    "test": "test_boltzmann_weights_and_energy_cap",
+    "assert": "capped.n_points < data.n_points"
+  },
+  {
+    "file": "test_numerics.py",
+    "test": "test_boltzmann_weights_and_energy_cap",
+    "assert": "capped.n_dropped['energy_cap'] == data.n_points - capped.n_points"
+  },
+  {
+    "file": "test_reference_surfaces.py",
+    "test": "test_fit_ref_2d_default_path",
+    "assert": "res.rmse_train <= res.rmse_cv"
+  },
+  {
+    "file": "test_reference_surfaces.py",
+    "test": "test_fit_ref_2d_default_path",
+    "assert": "res.rmse_train < base"
+  },
+  {
+    "file": "test_reference_surfaces.py",
+    "test": "test_fit_ref_2d_full_basis_and_legacy_comparison",
+    "assert": "full.rmse_train <= sym.rmse_train + 1e-12"
+  },
+  {
+    "file": "test_reference_surfaces.py",
+    "test": "test_fit_ref_3d_default_path",
+    "assert": "res.rmse_train < base"
+  },
+  {
+    "file": "test_reference_surfaces.py",
+    "test": "test_ref_3d_sampling_cannot_support_the_full_gaff_basis",
+    "assert": "ok.rmse_train >= res.rmse_train - 1e-12"
+  },
+  {
+    "file": "test_reference_surfaces.py",
+    "test": "test_fit_ani_1d_profile",
+    "assert": "full.rmse_train <= res.rmse_train + 1e-09"
+  },
+  {
+    "file": "test_sampling.py",
+    "test": "test_same_seed_same_sequence",
+    "assert": "s1.next_batch(12) == s2.next_batch(12)"
+  },
+  {
+    "file": "test_sampling.py",
+    "test": "test_different_seed_different_sequence",
+    "assert": "a != b"
+  },
+  {
+    "file": "test_sampling.py",
+    "test": "test_no_replacement_over_the_whole_grid",
+    "assert": "sorted((x[0] for x in drawn)) == sorted(grid_axis(15.0).tolist())"
+  },
+  {
+    "file": "test_sampling.py",
+    "test": "test_sobol_handles_duplicate_snaps_without_replacement",
+    "assert": "st['sobol_consumed'] == len(drawn) + st['sobol_duplicates']"
+  },
+  {
+    "file": "test_sampling.py",
+    "test": "test_fine_steps_support_the_whole_gaff_basis",
+    "assert": "'supports every periodicity' in r.message()"
+  },
+  {
+    "file": "test_sampling.py",
+    "test": "test_30_deg_loses_exactly_the_n6_phase",
+    "assert": "'sin(6*phi) is 0 at every node' in r.message()"
+  },
+  {
+    "file": "test_topology.py",
+    "test": "test_fold_to_positive_pk_preserves_shape_shifts_constant",
+    "assert": "T.fold_to_positive_pk(ok) is ok"
+  },
+  {
+    "file": "test_topology.py",
+    "test": "test_canonical_keys_are_reversal_invariant",
+    "assert": "spec.quartet_key == T.canonical_quartet_key(spec.atom_types)"
+  },
+  {
+    "file": "test_v1_regression.py",
+    "test": "test_max_terms_selects_the_largest_run_not_the_best",
+    "assert": "v1.best_rmse == v1.all_rmse[-1]"
+  },
+  {
+    "file": "test_v1_regression.py",
+    "test": "test_v1_mode_keeps_periodic_duplicates",
+    "assert": "v1_examples['qm_energies'][0] != v1_examples['qm_energies'][-1]"
+  },
+  {
+    "file": "test_validation_audit.py",
+    "test": "test_failed_points_are_excluded_and_counted",
+    "assert": "rec['n_points_fitted'] == rec['n_points_in_grid'] - rec['n_not_ok']"
+  },
+  {
+    "file": "test_validation_audit.py",
+    "test": "test_the_shared_instance_list_is_the_set_whose_gaff_energy_is_removed",
+    "assert": "len(inst) == minimizer.zeroing.n_zeroed_terms"
+  },
+  {
+    "file": "test_validation_audit.py",
+    "test": "test_the_shared_instance_list_is_the_set_whose_gaff_energy_is_removed",
+    "assert": "set((i.quartet_key for i in inst)) == set(minimizer.zeroing.zeroed_quartet_keys)"
+  },
+  {
+    "file": "test_validation_instance_keying.py",
+    "test": "test_the_grids_instance_list_is_not_the_inventorys",
+    "assert": "len(stored) != len(sysinfo.inventory.instances)"
+  },
+  {
+    "file": "test_validation_instance_keying.py",
+    "test": "test_the_training_rmse_does_not_reveal_the_corruption",
+    "assert": "rmse_bad > 4.0 * rmse_good"
+  },
+  {
+    "file": "test_validation_invariance.py",
+    "test": "test_relabelling_the_atoms_leaves_the_fitted_parameters_unchanged",
+    "assert": "list(data_a.angles) != list(data_b.angles)"
+  },
+  {
+    "file": "test_validation_invariance.py",
+    "test": "test_the_term_search_scan_order_is_canonical_not_positional",
+    "assert": "first.term_sets == second.term_sets"
+  },
+  {
+    "file": "test_validation_invariance.py",
+    "test": "test_the_term_search_scan_order_is_canonical_not_positional",
+    "assert": "_param_table(first) == _param_table(second)"
+  },
+  {
+    "file": "test_validation_invariance.py",
+    "test": "test_the_stated_constant_offset_counts_instances_not_parameter_sets",
+    "assert": "f'{constant_offset(res):.6f}' in to_frcmod(res).splitlines()[0]"
+  },
+  {
+    "file": "test_validation_invariance.py",
+    "test": "test_prmtop_parmed_and_mol2_agree_atom_for_atom",
+    "assert": "from_prmtop == list(topo.atom_types)"
+  },
+  {
+    "file": "test_validation_invariance.py",
+    "test": "test_a_non_driven_permutation_is_costly_and_invisible",
+    "assert": "rmse_bad > 3.0 * rmse_good"
+  },
+  {
+    "file": "test_validation_linearity.py",
+    "test": "test_full_gaff_basis_does_not_fit_in_2_d_nmax_points",
+    "assert": "cv_column_cap(n, FitSettings().n_folds) < nominal"
+  },
+  {
+    "file": "test_validation_linearity.py",
+    "test": "test_three_folds_is_worse_than_five_everywhere_measured",
+    "assert": "fs['by_folds']['3']['cv_column_cap'] < fs['by_folds']['5']['cv_column_cap']"
+  },
+  {
+    "file": "test_validation_linearity.py",
+    "test": "test_three_folds_is_worse_than_five_everywhere_measured",
+    "assert": "fs['by_folds']['3']['rmse_median'] > fs['by_folds']['5']['rmse_median']"
+  }
+]

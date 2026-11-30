@@ -1,0 +1,552 @@
+{
+  "default/butane": {
+    "d": 1,
+    "step_deg": 10.0,
+    "n_points": 36,
+    "n_usable": 36,
+    "gaff2_baseline_rmse": 0.06925761867867741,
+    "geometry_strategy": "multi-start/rdkit-sequential",
+    "geometry_n_starts": 4,
+    "geometry_keys": [
+      "base_seed",
+      "detail",
+      "n_starts",
+      "nondriven_rotamers",
+      "selection",
+      "strategy",
+      "supersedes"
+    ],
+    "geometry_detail": "parametrizani2.conformers.make_generator: n_starts RDKitSequentialGenerator members, each a fresh ETKDGv3 embed (seed base_seed + 97*k) with a preset of every non-driven rotamer, SetDihedralDeg per dr",
+    "n_instances": 9,
+    "meta_keys": [
+      "atom_types",
+      "created",
+      "d",
+      "dihedral_labels",
+      "dihedrals",
+      "format_version",
+      "generation_stats",
+      "geometry",
+      "grid_step_deg",
+      "instance_keys",
+      "instance_level",
+      "instance_level_note",
+      "instance_quartets_note",
+      "instance_zeroing",
+      "instances",
+      "mm",
+      "molecule",
+      "n_grid_points",
+      "n_instances",
+      "natoms",
+      "note",
+      "numbers",
+      "parametrizani2_version",
+      "quartet_keys",
+      "reference",
+      "smiles",
+      "topology_shipped",
+      "zeroing"
+    ],
+    "arrays": [
+      "angles_gaff2",
+      "angles_instances_mm",
+      "angles_instances_ref",
+      "angles_mm",
+      "angles_ref",
+      "e_gaff2",
+      "e_gaff2_restraint",
+      "e_mm",
+      "e_mm_restraint",
+      "e_ref",
+      "gaff2_angle_error_deg",
+      "instance_quartets",
+      "mm_angle_error_deg",
+      "ok",
+      "point_id",
+      "reason",
+      "ref_angle_error_deg",
+      "ref_fmax_reached",
+      "ref_steps",
+      "target",
+      "wall_time"
+    ],
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "labels": [
+      "C-C-C-C"
+    ],
+    "quartet_keys": [
+      "c3-c3-c3-c3"
+    ]
+  },
+  "default/butanol": {
+    "d": 2,
+    "step_deg": 15.0,
+    "n_points": 576,
+    "n_usable": 576,
+    "gaff2_baseline_rmse": 0.7615269946856278,
+    "geometry_strategy": "multi-start/rdkit-sequential",
+    "geometry_n_starts": 4,
+    "geometry_keys": [
+      "base_seed",
+      "detail",
+      "n_starts",
+      "nondriven_rotamers",
+      "selection",
+      "strategy",
+      "supersedes"
+    ],
+    "geometry_detail": "parametrizani2.conformers.make_generator: n_starts RDKitSequentialGenerator members, each a fresh ETKDGv3 embed (seed base_seed + 97*k) with a preset of every non-driven rotamer, SetDihedralDeg per dr",
+    "n_instances": 18,
+    "meta_keys": [
+      "atom_types",
+      "created",
+      "d",
+      "dihedral_labels",
+      "dihedrals",
+      "format_version",
+      "generation_stats",
+      "geometry",
+      "grid_step_deg",
+      "instance_keys",
+      "instance_level",
+      "instance_level_note",
+      "instance_quartets_note",
+      "instance_zeroing",
+      "instances",
+      "mm",
+      "molecule",
+      "n_grid_points",
+      "n_instances",
+      "natoms",
+      "note",
+      "numbers",
+      "parametrizani2_version",
+      "quartet_keys",
+      "reference",
+      "smiles",
+      "topology_shipped",
+      "zeroing"
+    ],
+    "arrays": [
+      "angles_gaff2",
+      "angles_instances_mm",
+      "angles_instances_ref",
+      "angles_mm",
+      "angles_ref",
+      "e_gaff2",
+      "e_gaff2_restraint",
+      "e_mm",
+      "e_mm_restraint",
+      "e_ref",
+      "gaff2_angle_error_deg",
+      "instance_quartets",
+      "mm_angle_error_deg",
+      "ok",
+      "point_id",
+      "reason",
+      "ref_angle_error_deg",
+      "ref_fmax_reached",
+      "ref_steps",
+      "target",
+      "wall_time"
+    ],
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "labels": [
+      "C-C-C-C",
+      "C-C-C-O"
+    ],
+    "quartet_keys": [
+      "c3-c3-c3-c3",
+      "c3-c3-c3-oh"
+    ]
+  },
+  "default/ccssco": {
+    "d": 3,
+    "step_deg": 20.0,
+    "n_points": 5832,
+    "n_usable": 5832,
+    "gaff2_baseline_rmse": 2.6768904916791554,
+    "geometry_strategy": "multi-start/rdkit-sequential",
+    "geometry_n_starts": 4,
+    "geometry_keys": [
+      "base_seed",
+      "detail",
+      "n_starts",
+      "nondriven_rotamers",
+      "selection",
+      "strategy",
+      "supersedes"
+    ],
+    "geometry_detail": "parametrizani2.conformers.make_generator: n_starts RDKitSequentialGenerator members, each a fresh ETKDGv3 embed (seed base_seed + 97*k) with a preset of every non-driven rotamer, SetDihedralDeg per dr",
+    "n_instances": 7,
+    "meta_keys": [
+      "atom_types",
+      "created",
+      "d",
+      "dihedral_labels",
+      "dihedrals",
+      "export",
+      "format_version",
+      "generation_stats",
+      "geometry",
+      "grid_step_deg",
+      "instance_keys",
+      "instance_level",
+      "instance_level_note",
+      "instance_quartets_note",
+      "instance_zeroing",
+      "instances",
+      "mm",
+      "molecule",
+      "n_grid_points",
+      "n_instances",
+      "natoms",
+      "note",
+      "numbers",
+      "parametrizani2_version",
+      "quartet_keys",
+      "reference",
+      "smiles",
+      "topology_shipped",
+      "zeroing"
+    ],
+    "arrays": [
+      "angles_gaff2",
+      "angles_instances_mm",
+      "angles_instances_ref",
+      "angles_mm",
+      "angles_ref",
+      "e_gaff2",
+      "e_gaff2_restraint",
+      "e_mm",
+      "e_mm_restraint",
+      "e_ref",
+      "gaff2_angle_error_deg",
+      "instance_quartets",
+      "mm_angle_error_deg",
+      "ok",
+      "point_id",
+      "reason",
+      "ref_angle_error_deg",
+      "ref_fmax_reached",
+      "ref_steps",
+      "target",
+      "wall_time"
+    ],
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "labels": [
+      "C-C-S-S",
+      "C-S-S-C",
+      "S-S-C-O"
+    ],
+    "quartet_keys": [
+      "c3-c3-ss-ss",
+      "c3-ss-ss-c3",
+      "oh-c3-ss-ss"
+    ]
+  },
+  "singlestart/butane": {
+    "d": 1,
+    "step_deg": 10.0,
+    "n_points": 36,
+    "n_usable": 36,
+    "gaff2_baseline_rmse": 0.070517005452167,
+    "geometry_strategy": "rdkit-sequential",
+    "geometry_n_starts": null,
+    "geometry_keys": [
+      "detail",
+      "strategy"
+    ],
+    "geometry_detail": "ETKDGv3 seed 0xF00D + MMFF94 template, SetDihedralDeg per dihedral, MMFF minimization with MMFFAddTorsionConstraint on all d torsions, achieved angles verified to 1.0 deg",
+    "n_instances": 9,
+    "meta_keys": [
+      "atom_types",
+      "created",
+      "d",
+      "dihedral_labels",
+      "dihedrals",
+      "format_version",
+      "generation_stats",
+      "geometry",
+      "grid_step_deg",
+      "instance_keys",
+      "instance_level",
+      "instance_quartets_note",
+      "instance_zeroing",
+      "instances",
+      "mm",
+      "molecule",
+      "n_grid_points",
+      "n_instances",
+      "natoms",
+      "note",
+      "numbers",
+      "parametrizani2_version",
+      "quartet_keys",
+      "reference",
+      "smiles",
+      "zeroing"
+    ],
+    "arrays": [
+      "angles_gaff2",
+      "angles_instances_mm",
+      "angles_instances_ref",
+      "angles_mm",
+      "angles_ref",
+      "e_gaff2",
+      "e_gaff2_restraint",
+      "e_mm",
+      "e_mm_restraint",
+      "e_ref",
+      "gaff2_angle_error_deg",
+      "instance_quartets",
+      "mm_angle_error_deg",
+      "ok",
+      "point_id",
+      "reason",
+      "ref_angle_error_deg",
+      "ref_fmax_reached",
+      "ref_steps",
+      "target",
+      "wall_time"
+    ],
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "labels": [
+      "C-C-C-C"
+    ],
+    "quartet_keys": [
+      "c3-c3-c3-c3"
+    ]
+  },
+  "singlestart/butanol": {
+    "d": 2,
+    "step_deg": 15.0,
+    "n_points": 576,
+    "n_usable": 576,
+    "gaff2_baseline_rmse": 0.75383125509992,
+    "geometry_strategy": "rdkit-sequential",
+    "geometry_n_starts": null,
+    "geometry_keys": [
+      "detail",
+      "strategy"
+    ],
+    "geometry_detail": "ETKDGv3 seed 0xF00D + MMFF94 template, SetDihedralDeg per dihedral, MMFF minimization with MMFFAddTorsionConstraint on all d torsions, achieved angles verified to 1.0 deg",
+    "n_instances": 18,
+    "meta_keys": [
+      "atom_types",
+      "created",
+      "d",
+      "dihedral_labels",
+      "dihedrals",
+      "format_version",
+      "generation_stats",
+      "geometry",
+      "grid_step_deg",
+      "instance_keys",
+      "instance_level",
+      "instance_quartets_note",
+      "instance_zeroing",
+      "instances",
+      "mm",
+      "molecule",
+      "n_grid_points",
+      "n_instances",
+      "natoms",
+      "note",
+      "numbers",
+      "parametrizani2_version",
+      "quartet_keys",
+      "reference",
+      "smiles",
+      "zeroing"
+    ],
+    "arrays": [
+      "angles_gaff2",
+      "angles_instances_mm",
+      "angles_instances_ref",
+      "angles_mm",
+      "angles_ref",
+      "e_gaff2",
+      "e_gaff2_restraint",
+      "e_mm",
+      "e_mm_restraint",
+      "e_ref",
+      "gaff2_angle_error_deg",
+      "instance_quartets",
+      "mm_angle_error_deg",
+      "ok",
+      "point_id",
+      "reason",
+      "ref_angle_error_deg",
+      "ref_fmax_reached",
+      "ref_steps",
+      "target",
+      "wall_time"
+    ],
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "labels": [
+      "C-C-C-C",
+      "C-C-C-O"
+    ],
+    "quartet_keys": [
+      "c3-c3-c3-c3",
+      "c3-c3-c3-oh"
+    ]
+  },
+  "singlestart/ccssco": {
+    "d": 3,
+    "step_deg": 20.0,
+    "n_points": 5832,
+    "n_usable": 5828,
+    "gaff2_baseline_rmse": 3.1981938473381737,
+    "geometry_strategy": "rdkit-sequential",
+    "geometry_n_starts": null,
+    "geometry_keys": [
+      "detail",
+      "strategy"
+    ],
+    "geometry_detail": "ETKDGv3 seed 0xF00D + MMFF94 template, SetDihedralDeg per dihedral, MMFF minimization with MMFFAddTorsionConstraint on all d torsions, achieved angles verified to 1.0 deg",
+    "n_instances": 7,
+    "meta_keys": [
+      "atom_types",
+      "created",
+      "d",
+      "dihedral_labels",
+      "dihedrals",
+      "format_version",
+      "generation_stats",
+      "geometry",
+      "grid_step_deg",
+      "instance_keys",
+      "instance_level",
+      "instance_quartets_note",
+      "instance_zeroing",
+      "instances",
+      "mm",
+      "molecule",
+      "n_grid_points",
+      "n_instances",
+      "natoms",
+      "note",
+      "numbers",
+      "parametrizani2_version",
+      "quartet_keys",
+      "reference",
+      "smiles",
+      "zeroing"
+    ],
+    "arrays": [
+      "angles_gaff2",
+      "angles_instances_mm",
+      "angles_instances_ref",
+      "angles_mm",
+      "angles_ref",
+      "e_gaff2",
+      "e_gaff2_restraint",
+      "e_mm",
+      "e_mm_restraint",
+      "e_ref",
+      "gaff2_angle_error_deg",
+      "instance_quartets",
+      "mm_angle_error_deg",
+      "ok",
+      "point_id",
+      "reason",
+      "ref_angle_error_deg",
+      "ref_fmax_reached",
+      "ref_steps",
+      "target",
+      "wall_time"
+    ],
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "labels": [
+      "C-C-S-S",
+      "C-S-S-C",
+      "S-S-C-O"
+    ],
+    "quartet_keys": [
+      "c3-c3-ss-ss",
+      "c3-ss-ss-c3",
+      "oh-c3-ss-ss"
+    ]
+  }
+}

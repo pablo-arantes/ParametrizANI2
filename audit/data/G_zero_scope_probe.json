@@ -1,0 +1,321 @@
+{
+  "butane": {
+    "smiles": "CCCC",
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "driven_quartets": [
+      "c3-c3-c3-c3"
+    ],
+    "n_instances": 27,
+    "inventory_quartets": [
+      "c3-c3-c3-c3",
+      "c3-c3-c3-hc",
+      "hc-c3-c3-hc"
+    ],
+    "zero_target_quartets": [
+      "c3-c3-c3-c3",
+      "c3-c3-c3-hc",
+      "hc-c3-c3-hc"
+    ],
+    "exported_but_not_zeroed": [],
+    "n_exported_but_not_zeroed": 0
+  },
+  "butanol": {
+    "smiles": "CCCCO",
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "driven_quartets": [
+      "c3-c3-c3-c3",
+      "c3-c3-c3-oh"
+    ],
+    "n_instances": 30,
+    "inventory_quartets": [
+      "c3-c3-c3-c3",
+      "c3-c3-c3-h1",
+      "c3-c3-c3-hc",
+      "c3-c3-c3-oh",
+      "c3-c3-oh-ho",
+      "h1-c3-c3-hc",
+      "h1-c3-oh-ho",
+      "hc-c3-c3-hc",
+      "hc-c3-c3-oh"
+    ],
+    "zero_target_quartets": [
+      "c3-c3-c3-c3",
+      "c3-c3-c3-h1",
+      "c3-c3-c3-hc",
+      "c3-c3-c3-oh",
+      "h1-c3-c3-hc",
+      "hc-c3-c3-hc",
+      "hc-c3-c3-oh"
+    ],
+    "exported_but_not_zeroed": [
+      "c3-c3-oh-ho",
+      "h1-c3-oh-ho"
+    ],
+    "n_exported_but_not_zeroed": 2
+  },
+  "ccssco": {
+    "smiles": "CCSSCO",
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "driven_quartets": [
+      "c3-c3-ss-ss",
+      "c3-ss-ss-c3",
+      "oh-c3-ss-ss"
+    ],
+    "n_instances": 19,
+    "inventory_quartets": [
+      "c3-c3-ss-ss",
+      "c3-ss-ss-c3",
+      "h1-c3-c3-hc",
+      "h1-c3-ss-ss",
+      "h2-c3-oh-ho",
+      "h2-c3-ss-ss",
+      "hc-c3-c3-ss",
+      "ho-oh-c3-ss",
+      "oh-c3-ss-ss"
+    ],
+    "zero_target_quartets": [
+      "c3-c3-ss-ss",
+      "c3-ss-ss-c3",
+      "h1-c3-ss-ss",
+      "h2-c3-ss-ss",
+      "oh-c3-ss-ss"
+    ],
+    "exported_but_not_zeroed": [
+      "h1-c3-c3-hc",
+      "h2-c3-oh-ho",
+      "hc-c3-c3-ss",
+      "ho-oh-c3-ss"
+    ],
+    "n_exported_but_not_zeroed": 4
+  },
+  "glycol": {
+    "smiles": "OCCO",
+    "dihedrals": [
+      [
+        4,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        9
+      ]
+    ],
+    "driven_quartets": [
+      "c3-c3-oh-ho",
+      "oh-c3-c3-oh",
+      "c3-c3-oh-ho"
+    ],
+    "n_instances": 15,
+    "inventory_quartets": [
+      "c3-c3-oh-ho",
+      "h1-c3-c3-h1",
+      "h1-c3-c3-oh",
+      "h1-c3-oh-ho",
+      "oh-c3-c3-oh"
+    ],
+    "zero_target_quartets": [
+      "c3-c3-oh-ho",
+      "h1-c3-c3-h1",
+      "h1-c3-c3-oh",
+      "h1-c3-oh-ho",
+      "oh-c3-c3-oh"
+    ],
+    "exported_but_not_zeroed": [],
+    "n_exported_but_not_zeroed": 0
+  },
+  "acetanilide": {
+    "smiles": "CC(=O)Nc1ccccc1",
+    "dihedrals": [
+      [
+        0,
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        3,
+        4,
+        5
+      ]
+    ],
+    "driven_quartets": [
+      "c3-c-ns-ca",
+      "c-ns-ca-ca"
+    ],
+    "n_instances": 38,
+    "inventory_quartets": [
+      "c-ns-ca-ca",
+      "c3-c-ns-ca",
+      "c3-c-ns-hn",
+      "ca-ca-ca-ca",
+      "ca-ca-ca-ha",
+      "ca-ca-ca-ns",
+      "ca-ca-ns-hn",
+      "ca-ns-c-o",
+      "ha-ca-ca-ha",
+      "ha-ca-ca-ns",
+      "hc-c3-c-ns",
+      "hc-c3-c-o",
+      "hn-ns-c-o"
+    ],
+    "zero_target_quartets": [
+      "c-ns-ca-ca",
+      "c3-c-ns-ca",
+      "c3-c-ns-hn",
+      "ca-ca-ns-hn",
+      "ca-ns-c-o",
+      "hn-ns-c-o"
+    ],
+    "exported_but_not_zeroed": [
+      "ca-ca-ca-ca",
+      "ca-ca-ca-ha",
+      "ca-ca-ca-ns",
+      "ha-ca-ca-ha",
+      "ha-ca-ca-ns",
+      "hc-c3-c-ns",
+      "hc-c3-c-o"
+    ],
+    "n_exported_but_not_zeroed": 7
+  },
+  "guaiacol_G": {
+    "smiles": "COc1ccccc1O",
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        7
+      ],
+      [
+        2,
+        7,
+        8,
+        16
+      ]
+    ],
+    "driven_quartets": [
+      "c3-os-ca-ca",
+      "ca-ca-oh-ho"
+    ],
+    "n_instances": 31,
+    "inventory_quartets": [
+      "c3-os-ca-ca",
+      "ca-ca-ca-ca",
+      "ca-ca-ca-ha",
+      "ca-ca-ca-oh",
+      "ca-ca-ca-os",
+      "ca-ca-oh-ho",
+      "ca-os-c3-h1",
+      "ha-ca-ca-ha",
+      "ha-ca-ca-oh",
+      "ha-ca-ca-os",
+      "oh-ca-ca-os"
+    ],
+    "zero_target_quartets": [
+      "c3-os-ca-ca",
+      "ca-ca-oh-ho"
+    ],
+    "exported_but_not_zeroed": [
+      "ca-ca-ca-ca",
+      "ca-ca-ca-ha",
+      "ca-ca-ca-oh",
+      "ca-ca-ca-os",
+      "ca-os-c3-h1",
+      "ha-ca-ca-ha",
+      "ha-ca-ca-oh",
+      "ha-ca-ca-os",
+      "oh-ca-ca-os"
+    ],
+    "n_exported_but_not_zeroed": 9
+  },
+  "fluoroethanol_G": {
+    "smiles": "OCCF",
+    "dihedrals": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        0,
+        1,
+        2
+      ]
+    ],
+    "driven_quartets": [
+      "f-c3-c3-oh",
+      "c3-c3-oh-ho"
+    ],
+    "n_instances": 12,
+    "inventory_quartets": [
+      "c3-c3-oh-ho",
+      "f-c3-c3-h1",
+      "f-c3-c3-oh",
+      "h1-c3-c3-h1",
+      "h1-c3-c3-oh",
+      "h1-c3-oh-ho"
+    ],
+    "zero_target_quartets": [
+      "c3-c3-oh-ho",
+      "f-c3-c3-h1",
+      "f-c3-c3-oh",
+      "h1-c3-c3-h1",
+      "h1-c3-c3-oh",
+      "h1-c3-oh-ho"
+    ],
+    "exported_but_not_zeroed": [],
+    "n_exported_but_not_zeroed": 0
+  }
+}
