@@ -1413,3 +1413,47 @@ neighbours. **Correcting it makes the project's own claim stronger**: *"it
 dominates `nominal` on two of three molecules and ties on the third"* becomes
 **dominates on all three** — a fourth case of the project being harder on
 itself than the evidence required (§15.10).
+
+### 17.3 E F4 — the separate side's error bar, measured, and §16's verdict made quantitative
+
+Every joint-vs-separate win rate in the project compares **20 joint draws
+against one separate realization**, so the joint side carries an error bar and
+the separate side does not. The committed relaxed scans record every ETKDG
+start, so the single-start separate protocol can be rebuilt from **each** start
+and its spread measured with no new chemistry
+(`benchmarks/validation/separate_side_spread.py`):
+
+| molecule | mode | per-start RMSE (starts 0-3) | spread | sd |
+|---|---|---|---|---|
+| butanol | nominal | 0.592 / 0.452 / 0.745 / 0.592 | 0.2921 | 0.1193 |
+| butanol | shared | 0.744 / 0.567 / 0.855 / 0.722 | 0.2881 | 0.1187 |
+| ccssco | nominal | **3.906** / 2.153 / 2.161 / 2.210 | 1.7532 | 0.8662 |
+| ccssco | shared | **4.797** / 2.210 / 2.223 / 2.233 | 2.5866 | 1.2875 |
+
+**The separate side's uncertainty is 2.5x to 27x the uncertainty that was
+quoted.** The published comparison reads its gaps against "a draw SD of 0.047
+and a resampling jitter of 0.028", with a bootstrap SE of 0.0088 for the joint
+median. Against the separate side's own sd:
+
+| molecule | mode | protocol | gap | separate sd | gap / sd |
+|---|---|---|---|---|---|
+| butanol | nominal | relaxed_multistart_4 | +0.1287 | 0.1193 | 1.08 |
+| butanol | shared | relaxed_multistart_4 | +0.6346 | 0.1187 | 5.35 |
+| **ccssco** | **nominal** | **relaxed_multistart_4** | **+0.1439** | **0.8662** | **0.17** |
+| **ccssco** | **shared** | **relaxed_multistart_4** | **+0.0649** | **1.2875** | **0.05** |
+
+**This is what makes §16.4's "unresolved" quantitative rather than asserted.**
+The two contested ccssco cells sit at **0.05 and 0.17 of the separate side's
+own standard deviation** — far inside noise, whichever sign a given set of
+scans happens to give. The butanol cells survive (1.08 and 5.35 sd), so the
+verdict is not uniform: butanol's joint advantage is real, ccssco's is not
+resolved.
+
+**And a new, fixable problem the measurement exposed.** The harness's
+`singlestart` variant selects by `rule="first"`, which is **start 0** — and on
+ccssco start 0 is the **worst of the four** (3.906 against 2.153, 2.161,
+2.210; rank 4 of 4). On butanol it is rank 3 of 4. So every published ccssco
+`singlestart` comparison is against the worst of four equally legitimate
+starts, by about 1.7 kcal/mol, which flatters the joint side. `rule="first"`
+is an arbitrary choice presented as a protocol; the median or the best of the
+four would both be defensible, and either would change the cell.
