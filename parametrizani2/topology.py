@@ -110,7 +110,17 @@ import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import (
+    Any,
+    Dict,
+    Iterable,
+    List,
+    Mapping,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+)
 
 import numpy as np
 
@@ -1666,6 +1676,12 @@ class FrcmodUpdate:
     added_zero_quartets: List[str] = field(default_factory=list)
     zeroed_wildcards: List[str] = field(default_factory=list)
     central_bonds: List[str] = field(default_factory=list)
+    #: central type bonds this export replaces that ``mm.py`` did NOT zero --
+    #: non-empty means the export is inconsistent with the fit (DESIGN 6.1,
+    #: audit finding 11)
+    undriven_bonds: List[str] = field(default_factory=list)
+    #: the fitted quartets responsible for :attr:`undriven_bonds`
+    undriven_quartets: List[str] = field(default_factory=list)
     removed_lines: List[str] = field(default_factory=list)
     inserted_lines: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
@@ -1687,6 +1703,7 @@ def update_frcmod(
     dihedrals: Sequence[DihedralSpec] = (),
     zero_scope: str = "central_bond",
     zero_wildcards: bool = True,
+    on_unzeroed: str = "warn",
     pk_decimals: int = DEFAULT_PK_DECIMALS,
     phase_decimals: int = DEFAULT_PHASE_DECIMALS,
     title: Optional[str] = CONSTANT_OFFSET_REMARK,
@@ -1759,6 +1776,12 @@ def update_frcmod(
         raise ValueError(
             f"zero_scope must be 'central_bond', 'quartet' or 'all', got {zero_scope!r}"
         )
+    if on_unzeroed not in ("warn", "raise"):
+        raise ValueError(
+            f"on_unzeroed must be 'warn' or 'raise', got {on_unzeroed!r} "
+            "(exporting a torsion mm.py never zeroed is never ignored "
+            "silently: it is DESIGN 6.1's failure mode)"
+        )
     baseline_frcmod = os.path.abspath(baseline_frcmod)
     output_file = os.path.abspath(output_file)
     report = FrcmodUpdate(path=output_file, baseline=baseline_frcmod)
@@ -1817,6 +1840,62 @@ def update_frcmod(
                 "a frcmod wildcard does not override a specific parm.dat entry."
             )
     report.central_bonds = target_bonds
+
+    # ---- DESIGN 6.1 consistency: is the export touching bonds mm.py kept?
+    #
+    # Audit finding 11.  A frcmod DIHE record *replaces* the ``gaff2.dat``
+    # value, so every bond in ``target_bonds`` has its GAFF torsion surface
+    # removed from the exported force field.  ``mm.py`` removes the GAFF
+    # energy only on the **driven** central type bonds.  Any bond in the first
+    # set and not the second is therefore fitted against an ``E_MM`` that
+    # still contained its torsion and exported without it -- the failure mode
+    # DESIGN 6.1 describes, and measured by the auditor on guaiacol as a
+    # 0.1801 kcal/mol unfaithful export and a benzene ring puckered to 57 deg.
+    #
+    # ``target_bonds`` grows beyond the driven set whenever ``parameter_sets``
+    # carries a quartet whose central bond is not driven, which is what
+    # ``design_mode="shared"`` over the whole ``TorsionInventory`` produces.
+    # The benchmark harness avoids it by fitting the consistent type-level
+    # instance list; the CLI does not.
+    driven_bonds: Set[str] = set()
+    for spec in (inventory.driven if inventory is not None else list(dihedrals)):
+        types = getattr(spec, "atom_types", None)
+        if types is not None:
+            driven_bonds.add(canonical_bond_key(types[1], types[2]))
+    if driven_bonds and zero_scope != "all":
+        extra_bonds = sorted(b for b in target_bonds if b not in driven_bonds)
+        extra_keys = sorted(
+            k for k in fitted if _quartet_key_central_bond(k) not in driven_bonds
+        )
+        report.undriven_bonds = extra_bonds
+        report.undriven_quartets = extra_keys
+        if extra_bonds:
+            message = (
+                f"{os.path.basename(output_file)} replaces the force field's "
+                f"torsions on {len(extra_bonds)} central bond(s) that are NOT "
+                f"driven: {extra_bonds}. mm.py removes the GAFF energy only on "
+                f"the driven bonds {sorted(driven_bonds)}, so these torsions "
+                "were present in E_MM when the fit was made and are absent "
+                "from the exported force field (DESIGN 6.1). "
+                + (
+                    f"The fitted quartets responsible are {extra_keys}. "
+                    if extra_keys else ""
+                )
+                + "Measured consequence on an aromatic molecule: a 0.1801 "
+                "kcal/mol unfaithful export and a benzene ring puckered 57 deg "
+                "out of plane under plain minimization. Fit the consistent "
+                "type-level instance list (every proper torsion on a driven "
+                "central TYPE bond) instead, or pass on_unzeroed='raise' to "
+                "refuse the export."
+            )
+            report.warnings.append(message)
+            if on_unzeroed == "raise":
+                raise ValueError(message)
+            logger.warning("%s", message)
+    else:
+        report.undriven_bonds = []
+        report.undriven_quartets = []
+
     zero_keys = [k for k in zero_keys if k not in fitted]
     wildcard_keys = [k for k in zero_keys if _is_wildcard_key(k)]
     if not zero_wildcards:
