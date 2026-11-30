@@ -1113,3 +1113,56 @@ Set against the three corrections this remediation made **against** the
 project — the MD retraction of §15.1, ccssco's noise floor being 4.4x too
 small (§15.8), and the four factual errors of §15.2 — the honest summary is
 that the write-up's error was not a direction. It was precision.
+
+### 15.11 Audit finding 20: the d=3 "ceiling" is a schedule, and the probe's limit
+
+**The published claim.** *"At d=3 the `shared` fit never comes within 0.1 of
+its own floor at any budget tested — best 1.6485 against 1.5006, up to
+N = 480 … a ceiling, not a schedule. This is new and unexplained."*
+
+**Measured** (`benchmarks/validation/d3_learning_curve.py`, 3 seeds per
+budget, every subset fit scored on the **whole** 5,832-node grid because a
+subset fit judged on its own subset flatters itself; ridge off, so the target
+is the published floor itself):
+
+| N | RMSE best | gap to floor | within 0.1 |
+|---|---|---|---|
+| 240 | 1.6846 | +0.1839 | no |
+| 360 | 1.6467 | +0.1460 | no |
+| **480** | 1.5868 | **+0.0861** | **yes** |
+| 600 | 1.5665 | +0.0659 | yes |
+| 720 | 1.5528 | +0.0521 | yes |
+| 1000 | 1.5398 | +0.0392 | yes |
+| 2000 | 1.5184 | +0.0177 | yes |
+| 4000 | 1.5024 | +0.0017 | yes |
+| **5832** | 1.5006 | **+0.0000** | yes |
+
+**Verdict, one line: it is a schedule, not a ceiling — the gap closes
+monotonically to exactly 0.0000 at the full grid, and the published probe
+stopped at N = 480, which is 8% of this grid.**
+
+Two halves, because only one of them is sampler-independent:
+
+* **The monotone closure to zero is a property of the fit.** At the full grid
+  the subset fit *is* the floor, which it must be — the two are the same
+  quantity. Nothing about the sampler can change that, and it is what refutes
+  "a ceiling".
+* **The budget at which 0.1 is first crossed depends on the draw.** Under
+  uniform random subsets it is **N = 480, the probe's own stopping point**;
+  the published probe used the active loop's trajectory and reported 1.6485
+  there where uniform draws give 1.5868. So "never at any budget tested" is
+  not literally true either, but that part is a statement about subset
+  selection, not about the method.
+
+The auditor's independent curve has the same shape (+0.134 → +0.002 across
+480 → 5832 against my +0.0861 → +0.0000), slightly higher throughout,
+consistent with a different draw.
+
+**Why this matters beyond the one claim:** a probe's stopping point was
+reported as a property of the method. That is the same error as reading a
+0.5 ps equilibration transient as a force-field defect (§15.1), and it is the
+third time in this remediation that an instrument's limit was mistaken for a
+result — the other being the row-order lottery (§15.9's cross-reference to the
+floors). The fix in all three cases is the same: state where you stopped. This
+measurement does, in its own output: `largest_budget_measured` is the whole
+grid, so there is no budget left for the curve to hide behind.

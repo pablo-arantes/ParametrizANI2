@@ -1,0 +1,103 @@
+{
+  "generated_by": "benchmarks/validation/d3_learning_curve.py",
+  "molecule": "ccssco",
+  "d": 3,
+  "n_grid_nodes": 5832,
+  "floor": 1.500640061381903,
+  "ridge": false,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "probe_stopped_at": 480,
+  "probe_stopped_at_fraction_of_grid": 0.0823,
+  "largest_budget_measured": 5832,
+  "rows": [
+    {
+      "N": 240,
+      "n_seeds": 3,
+      "rmse_mean": 1.72270925614366,
+      "rmse_best": 1.6845758770463475,
+      "gap_mean": 0.22206919476175702,
+      "gap_best": 0.1839358156644444,
+      "within_0.1_of_floor": false
+    },
+    {
+      "N": 360,
+      "n_seeds": 3,
+      "rmse_mean": 1.6518387657204776,
+      "rmse_best": 1.6466634050312527,
+      "gap_mean": 0.15119870433857452,
+      "gap_best": 0.14602334364934966,
+      "within_0.1_of_floor": false
+    },
+    {
+      "N": 480,
+      "n_seeds": 3,
+      "rmse_mean": 1.6148584355665314,
+      "rmse_best": 1.586789258081349,
+      "gap_mean": 0.11421837418462832,
+      "gap_best": 0.08614919669944587,
+      "within_0.1_of_floor": true
+    },
+    {
+      "N": 600,
+      "n_seeds": 3,
+      "rmse_mean": 1.5871584684280122,
+      "rmse_best": 1.5665284008609512,
+      "gap_mean": 0.08651840704610914,
+      "gap_best": 0.06588833947904815,
+      "within_0.1_of_floor": true
+    },
+    {
+      "N": 720,
+      "n_seeds": 3,
+      "rmse_mean": 1.5753738983046803,
+      "rmse_best": 1.5527707123543757,
+      "gap_mean": 0.07473383692277724,
+      "gap_best": 0.0521306509724726,
+      "within_0.1_of_floor": true
+    },
+    {
+      "N": 1000,
+      "n_seeds": 3,
+      "rmse_mean": 1.550952323723644,
+      "rmse_best": 1.539842974556445,
+      "gap_mean": 0.05031226234174091,
+      "gap_best": 0.03920291317454194,
+      "within_0.1_of_floor": true
+    },
+    {
+      "N": 2000,
+      "n_seeds": 3,
+      "rmse_mean": 1.5221391086699299,
+      "rmse_best": 1.5183797892931343,
+      "gap_mean": 0.021499047288026762,
+      "gap_best": 0.01773972791123124,
+      "within_0.1_of_floor": true
+    },
+    {
+      "N": 4000,
+      "n_seeds": 3,
+      "rmse_mean": 1.5062348051336665,
+      "rmse_best": 1.502378896431473,
+      "gap_mean": 0.005594743751763387,
+      "gap_best": 0.0017388350495699534,
+      "within_0.1_of_floor": true
+    },
+    {
+      "N": 5832,
+      "n_seeds": 1,
+      "rmse_mean": 1.500640061381903,
+      "rmse_best": 1.500640061381903,
+      "gap_mean": 0.0,
+      "gap_best": 0.0,
+      "within_0.1_of_floor": true
+    }
+  ],
+  "first_budget_within_0.1": 480,
+  "gap_closes_monotonically": true,
+  "verdict": "a schedule, not a ceiling",
+  "note": "Each subset fit is scored on the WHOLE grid, which is what 'within 0.1 of its floor' has to mean -- a subset fit judged on its own subset flatters itself. The published probe stopped at N = 480, which is 8% of this grid; the largest budget here is the whole grid, so there is no budget left for the curve to hide behind."
+}
