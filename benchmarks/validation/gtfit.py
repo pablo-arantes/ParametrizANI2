@@ -118,16 +118,42 @@ def angle_blocks(
     return {k: np.column_stack(v) for k, v in blocks2.items()}
 
 
-#: The published full-grid "floor" is a **benchmark** quantity: the best energy
-#: fit the basis can achieve on every node.  It is deliberately measured
-#: WITHOUT the automatic ridge penalty that the production path applies, for
-#: two reasons.  First, a floor regularized toward zero is no longer a floor.
-#: Second, the distinction is the whole point of the finding: the unregularized
-#: shared fit reaches 0.2158 kcal/mol on 1-butanol and its exported force field
-#: destroys the molecule in 20 fs, so "best achievable energy fit" and "force
-#: field you can run" are different objects and should be reported separately.
-#: Production (``fitting.fit`` / ``FitSettings.ridge_auto``) defaults the
-#: penalty ON; this harness defaults it OFF.
+#: The published full-grid "floor" is a **benchmark** quantity.  It is
+#: deliberately measured WITHOUT the automatic ridge penalty that the
+#: production path applies, for two reasons.  First, a floor regularized
+#: toward zero is no longer a floor.  Second, the distinction is the whole
+#: point of the finding: the unregularized shared fit reaches 0.2158 kcal/mol
+#: on 1-butanol and its exported force field destroys the molecule in 20 fs,
+#: so "best achievable energy fit" and "force field you can run" are different
+#: objects and should be reported separately.  Production (``fitting.fit`` /
+#: ``FitSettings.ridge_auto``) defaults the penalty ON; this harness defaults
+#: it OFF.
+#:
+#: **It is NOT "the best energy fit the basis can achieve on every node", and
+#: this comment used to say that it was** (audit findings 19 and 21).  Three
+#: corrections, all measured in ``benchmarks/validation/floor_lottery.py``:
+#:
+#: 1. It is the result of a **greedy term search**, not of the basis.  Forcing
+#:    the full basis (``term_search="none"``) is the real least-squares
+#:    minimum and is lower everywhere -- by 0.002-0.007 on the development
+#:    molecules but by **0.0553 on glycol and 0.1215 on acetanilide**, i.e.
+#:    the quantity is least trustworthy exactly where it was used to support a
+#:    new claim.
+#: 2. It **depends on the row order of the training matrix**.
+#:    ``fitting._fold_indices`` permutes row *positions* with a fixed
+#:    ``random_state``, so the fold partition and therefore the selected model
+#:    move with the order the rows happen to be in.  The project disclosed
+#:    this on butanol, where the spread is 0.0152 kcal/mol, and generalised
+#:    from it; on acetanilide the spread over random orders is an order of
+#:    magnitude larger.  A published difference smaller than that spread is
+#:    not resolved against it.
+#: 3. Because of (1) and (2) together, a "gap to the floor" is a gap to one
+#:    arbitrarily selected model, not to an achievable bound -- and since the
+#:    floor is unregularized while the shipped fitter is not, it is a gap the
+#:    shipped configuration cannot close at any N.
+#:
+#: Read it as "the unregularized greedy-search fit at this grid's stored row
+#: order", which is what it is.
 FLOOR_SETTINGS_OVERRIDES = {"ridge_auto": False, "ridge": 0.0}
 
 
