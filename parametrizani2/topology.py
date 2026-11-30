@@ -455,6 +455,49 @@ class Mol2Topology:
     def n_atoms(self) -> int:
         return len(self.atom_types)
 
+    def ring_bonds(self) -> Set[Tuple[int, int]]:
+        """Every bond that lies in a ring, as ``(lo, hi)`` pairs.
+
+        A bond is in a ring exactly when its two atoms are still connected
+        after it is removed, which needs only the bond graph -- no RDKit, no
+        coordinates, no SSSR perception.  That is the same criterion
+        ``conformers.MoleculeContext.ring_bond_flags`` uses ("is its central
+        bond in a ring"), which is what decides the code path, rather than
+        "all four atoms are in a ring".
+
+        Exists because ``DihedralSpec.in_ring`` was never derived from the
+        molecule, so ``cli._check_ring_refusal`` -- the refusal
+        ``docs/limitations.md`` says "the CLI, the Python API and the notebook
+        all enforce" -- could not fire (audit finding G-6).
+        """
+        adjacency: Dict[int, Set[int]] = {}
+        for i, j in self.bonds:
+            adjacency.setdefault(int(i), set()).add(int(j))
+            adjacency.setdefault(int(j), set()).add(int(i))
+        out: Set[Tuple[int, int]] = set()
+        for i, j in self.bonds:
+            a, b = int(i), int(j)
+            # breadth-first from a to b with the bond a-b removed
+            seen = {a}
+            stack = [a]
+            found = False
+            while stack and not found:
+                node = stack.pop()
+                for nxt in adjacency.get(node, ()):
+                    if node == a and nxt == b:
+                        continue
+                    if node == b and nxt == a:
+                        continue
+                    if nxt == b:
+                        found = True
+                        break
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        stack.append(nxt)
+            if found:
+                out.add((min(a, b), max(a, b)))
+        return out
+
     @property
     def neighbors(self) -> Dict[int, List[int]]:
         """Adjacency list, each neighbour list sorted."""
@@ -1016,6 +1059,11 @@ def resolve_dihedral_specs(
     parameter set downstream.
     """
     out: List[DihedralSpec] = []
+    # Audit finding G-6: `in_ring` was passed through from the caller and
+    # never derived, so it was always False for anything the CLI built and
+    # `cli._check_ring_refusal` was unreachable. Derive it here, from the bond
+    # graph, for every spec that did not already declare it.
+    ring_bonds = topology.ring_bonds()
     for spec in specs:
         idx = tuple(int(i) for i in spec.indices)
         if len(idx) != 4 or len(set(idx)) != 4:
@@ -1027,10 +1075,13 @@ def resolve_dihedral_specs(
                     f"[0, {topology.n_atoms - 1}] for {topology.path!r}"
                 )
         actual = topology.types_of(idx)
+        central = (min(idx[1], idx[2]), max(idx[1], idx[2]))
+        in_ring = bool(spec.in_ring or central in ring_bonds)
         if spec.atom_types is None:
             out.append(
                 DihedralSpec(
-                    indices=idx, atom_types=actual, in_ring=spec.in_ring, name=spec.name
+                    indices=idx, atom_types=actual, in_ring=in_ring,
+                    name=spec.name,
                 )
             )
             continue
@@ -1040,7 +1091,13 @@ def resolve_dihedral_specs(
                 f"dihedral {spec.name or idx} declares atom types {given} but "
                 f"{topology.path!r} has {actual} at those indices"
             )
-        out.append(spec)
+        out.append(
+            spec if spec.in_ring == in_ring
+            else DihedralSpec(
+                indices=idx, atom_types=spec.atom_types, in_ring=in_ring,
+                name=spec.name,
+            )
+        )
     return out
 
 

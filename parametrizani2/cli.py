@@ -973,8 +973,81 @@ def _molecule_source(args: argparse.Namespace) -> Tuple[str, str]:
     raise SystemExit(f"{PROG}: no molecule given")  # pragma: no cover
 
 
+def _early_ring_refusal(args, d: int) -> None:
+    """Refuse a ring pair **before** antechamber, parmchk2 and tleap run.
+
+    Audit finding G-6: ``docs/limitations.md`` says the ring refusal is
+    enforced by "the CLI, the Python API and the notebook", and it was
+    enforced by none of them -- ``_check_ring_refusal`` reads
+    ``DihedralSpec.in_ring``, which nothing derived. That is now fixed in
+    ``topology.resolve_dihedral_specs``, but the check there runs *after*
+    molecule preparation, so a user still paid minutes of ``sqm`` time to be
+    told no, and ``--dry-run`` never said anything at all.
+
+    This fires first, straight off the input structure. It is best-effort by
+    design: it needs RDKit and a structure RDKit can read, and when either is
+    missing it stays silent and leaves the authoritative check downstream.
+    """
+    quartets = [tuple(int(i) for i in q) for q in getattr(args, "dihedrals", ())]
+    if len(quartets) < 2:
+        return
+    mol = None
+    try:
+        from rdkit import Chem
+
+        smiles = getattr(args, "smiles", None)
+        if smiles:
+            mol = Chem.MolFromSmiles(smiles)
+            if mol is not None:
+                mol = Chem.AddHs(mol)
+        else:
+            for attr, reader in (
+                ("sdf", Chem.MolFromMolFile),
+                ("mol2", Chem.MolFromMol2File),
+                ("pdb", Chem.MolFromPDBFile),
+            ):
+                path = getattr(args, attr, None)
+                if path:
+                    mol = reader(path, removeHs=False)
+                    break
+    except Exception:  # noqa: BLE001 - best effort only
+        return
+    if mol is None:
+        return
+    n = mol.GetNumAtoms()
+    in_ring = []
+    for q in quartets:
+        if len(q) != 4 or any(not 0 <= i < n for i in q):
+            return  # indices do not match this reading; let the real check speak
+        bond = mol.GetBondBetweenAtoms(int(q[1]), int(q[2]))
+        in_ring.append(bool(bond is not None and bond.IsInRing()))
+    if sum(in_ring) >= 2:
+        names = ", ".join(
+            "-".join(str(i) for i in q)
+            for q, flag in zip(quartets, in_ring) if flag
+        )
+        raise SystemExit(
+            f"{PROG}: refusing to fit {sum(in_ring)} torsions that lie in a "
+            f"ring ({names}).\n"
+            "  Two fitted torsions in one ring do not span a 2-D surface: "
+            "unrestrained, the pair occupies 5-17% of the torus in isolated "
+            "clusters, and under forcing the reachable set spans 54-70 "
+            "kcal/mol (DESIGN 11.3).\n"
+            "  ONE endocyclic torsion per ring is supported, and needs warm "
+            "start, a reachability pre-scan and --energy-cap.\n"
+            "  (Refused from the input structure, before any chemistry ran.)"
+        )
+    del d
+
+
 def _check_ring_refusal(specs) -> None:
-    """DESIGN 11.3: two fitted torsions in one ring are refused."""
+    """DESIGN 11.3: two fitted torsions in one ring are refused.
+
+    Reads ``DihedralSpec.in_ring``, which
+    ``topology.resolve_dihedral_specs`` now derives from the bond graph; see
+    :func:`_early_ring_refusal` for the pre-chemistry version and audit
+    finding G-6 for why both exist.
+    """
     ring = [s for s in specs if getattr(s, "in_ring", False)]
     if len(ring) < 2:
         return
@@ -1130,6 +1203,8 @@ def cmd_fit(args: argparse.Namespace) -> int:
     _print(args, "  guidelines " + ", ".join(
         f"{k} = {v}" for k, v in guide.items())
         + "   (hard minimum / beats GAFF / reliable)")
+
+    _early_ring_refusal(args, d)
 
     settings_payload = _resolved_settings(
         args,
