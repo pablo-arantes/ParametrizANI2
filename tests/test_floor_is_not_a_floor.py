@@ -1,0 +1,211 @@
+"""Audit findings 19, 21 and 1: "the floor" is neither a minimum nor stable.
+
+`gtfit.consistent_full_grid_fit` is documented as *"the best energy fit the
+basis can achieve on every node"*, and every "gap to the floor" in this
+project is measured against it.  Three separate findings say it is not that:
+
+**19a — it is not the minimum of its own basis.**  The published value comes
+from a greedy term search.  Forcing the full basis (`term_search="none"`) is
+the real least-squares minimum, and the gap is not uniform:
+
+=========== ================== ============ =========
+molecule    published (greedy) full basis   above by
+=========== ================== ============ =========
+butane      0.0092             0.0042       +0.0050
+butanol     0.2158             0.2085       +0.0074
+ccssco      1.5006             1.4986       +0.0021
+acetanilide 0.7806             **0.6591**   **+0.1215**
+glycol      0.6545             **0.5991**   **+0.0553**
+=========== ================== ============ =========
+
+Reproduced here to every digit the auditor published.
+
+**19b — it is a lottery.**  `fitting._fold_indices` permutes row *positions*
+with a fixed `random_state`, so the fold partition — and therefore which model
+the greedy search selects — depends on the order the rows happen to be in.
+This project disclosed that (item 7 finding 15: the same 144 acetanilide
+points gave 0.8368 in draw order and 0.7806 in C order) but quoted its
+magnitude from butanol, where the spread is 0.0152.  On the drug-like molecule
+it is ~25x larger.
+
+**21 — the published floors are unregularised while the shipped fitter is
+ridged**, so no published "gap to floor" describes the configuration that
+ships.
+
+**1 — and the scoring target is geometry-inconsistent, but only on three of
+the five grids.**  The development molecules' type-level `E_MM` sidecars record
+`started_from: geom_mm`, i.e. they were re-minimised and that geometry is not
+stored, while the design matrix uses `geom_mm`.  The item 7 grids' sidecars are
+**identity copies** — the shipped `mm.py` already zeroes at the type level, so
+`e_mm` and `geom_mm` come from one minimisation.  So finding 1 is confined to
+butane, butanol and ccssco, which is also the only place the auditor measured
+it.
+
+Measurements: `benchmarks/validation/floor_lottery.py` →
+`reports/data/floor_lottery.json`.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import pytest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+
+LOTTERY = os.path.join(REPO, "reports", "data", "floor_lottery.json")
+UNSEEN = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
+
+#: the auditor's figures, which these tests reproduce
+AUDITOR_FLOORS = {
+    "butane": (0.0092, 0.0042),
+    "butanol": (0.2158, 0.2085),
+    "ccssco": (1.5006, 1.4986),
+    "acetanilide": (0.7806, 0.6591),
+    "glycol": (0.6545, 0.5991),
+}
+
+
+def _lottery(name=None):
+    if not os.path.isfile(LOTTERY):
+        pytest.skip(
+            "reports/data/floor_lottery.json has not been measured; run "
+            "benchmarks/validation/floor_lottery.py"
+        )
+    with open(LOTTERY) as fh:
+        data = json.load(fh)
+    if name is None:
+        return data
+    rec = data["molecules"].get(name)
+    if not rec or rec.get("skipped"):
+        pytest.skip(f"no lottery measurement for {name}")
+    return rec
+
+
+@pytest.mark.parametrize("name", sorted(AUDITOR_FLOORS))
+def test_the_published_floor_is_not_the_minimum_of_its_basis(name):
+    """Finding 19a, per molecule, against the auditor's own numbers."""
+    published, full = AUDITOR_FLOORS[name]
+    rec = _lottery(name)
+    assert rec["published"] == pytest.approx(published, abs=5e-4), name
+    assert rec["full_basis"] == pytest.approx(full, abs=5e-4), name
+    # the published value is always ABOVE the achievable minimum, never below
+    assert rec["published_above_full_basis"] > 0.0, name
+    assert rec["published"] > rec["full_basis"], name
+
+
+def test_the_gap_is_an_order_of_magnitude_worse_on_the_unseen_molecules():
+    """The shape of 19a that matters: it is not a uniform small offset.
+
+    0.002-0.007 on the three development molecules, 0.055 and 0.122 on the
+    two the project had never seen -- so the quantity is least trustworthy
+    exactly where it was used to make a new claim.
+    """
+    data = _lottery()["molecules"]
+    development = [
+        data[n]["published_above_full_basis"]
+        for n in ("butane", "butanol", "ccssco") if n in data
+    ]
+    unseen = [
+        data[n]["published_above_full_basis"]
+        for n in ("acetanilide", "glycol") if n in data
+    ]
+    if not development or not unseen:
+        pytest.skip("need both families measured")
+    assert max(development) < 0.01
+    assert min(unseen) > 0.05
+    assert min(unseen) > 5.0 * max(development)
+
+
+def test_the_floor_moves_with_the_row_order():
+    """Finding 19b: the same points in a different order give a different floor.
+
+    The spread on acetanilide is a sizeable fraction of the floor itself, so
+    any difference smaller than it -- and several published differences are --
+    is not resolved against it.
+    """
+    rec = _lottery("acetanilide")
+    perm = rec.get("permuted")
+    if not perm:
+        pytest.skip("no permutation sweep recorded")
+    assert perm["n"] >= 10
+    assert perm["spread"] > 0.2, (
+        "the acetanilide floor must be shown to move with the row order; the "
+        "disclosed butanol spread of 0.0152 understates it by ~25x"
+    )
+    # the published value is a draw from this distribution, not its minimum
+    assert perm["min"] <= rec["published"] <= perm["max"]
+
+
+def test_butanols_disclosed_spread_is_the_small_case():
+    """The project disclosed 0.0152 on butanol and generalised from it.
+
+    This pins that butanol really is the benign case, so the error was the
+    generalisation rather than the measurement.
+    """
+    data = _lottery()["molecules"]
+    if "butanol" not in data or not data["butanol"].get("permuted"):
+        pytest.skip("butanol not measured")
+    butanol = data["butanol"]["permuted"]["spread"]
+    acet = data.get("acetanilide", {}).get("permuted", {}).get("spread")
+    if acet is None:
+        pytest.skip("acetanilide not measured")
+    assert acet > 5.0 * butanol, (
+        f"acetanilide spread {acet:.4f} against butanol's {butanol:.4f}"
+    )
+
+
+@pytest.mark.parametrize("name", sorted(AUDITOR_FLOORS))
+def test_the_shipped_configuration_does_not_reach_the_published_floor(name):
+    """Finding 21: the floors are unregularised; the fitter that ships is not.
+
+    So a "gap to the floor" compares the shipped force field against a number
+    the shipped configuration cannot produce. Asserted as the sign of the
+    difference, per molecule, rather than as a magnitude.
+    """
+    rec = _lottery(name)
+    if rec.get("ridge_used", 0.0) <= 0.0:
+        pytest.skip(f"{name}: no ridge engages, so the two coincide")
+    assert rec["ridged"] > rec["published"], (
+        f"{name}: the ridged fit should be worse than the unregularised "
+        "floor; if it is not, finding 21 has changed shape"
+    )
+    assert rec["ridged_minus_published"] > 0.0
+
+
+def test_finding_1_is_confined_to_the_development_grids():
+    """The scoring target's geometry inconsistency does not touch item 7's grids.
+
+    The development sidecars record `started_from: geom_mm`, i.e. a
+    re-minimisation whose geometry is not stored, while the design matrix uses
+    `geom_mm`. The item 7 sidecars are identity copies, so `e_mm` and
+    `geom_mm` come from one minimisation and the pair is consistent by
+    construction. This is why the auditor measured finding 1 on three
+    molecules and not five.
+    """
+    pytest.importorskip("rdkit")
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    for name in ("butane", "butanol", "ccssco"):
+        gt = load_ground_truth(name, zeroing="type")
+        meta = gt.meta.get("type_level_emm") or {}
+        assert not meta.get("identity_sidecar"), (
+            f"{name}'s sidecar is now an identity copy; finding 1 no longer "
+            "applies to it and this test should be re-measured"
+        )
+        assert "geom_mm" in str(meta.get("started_from", ""))
+
+    for name in ("acetanilide", "glycol"):
+        path = os.path.join(UNSEEN, f"{name}_grid.npz")
+        if not os.path.isfile(path):
+            continue
+        gt = load_ground_truth(name, root=UNSEEN, zeroing="type")
+        meta = gt.meta.get("type_level_emm") or {}
+        assert meta.get("identity_sidecar") is True, (
+            f"{name}'s sidecar is no longer an identity copy, so its floor is "
+            "now exposed to finding 1"
+        )
