@@ -1457,3 +1457,91 @@ ccssco start 0 is the **worst of the four** (3.906 against 2.153, 2.161,
 starts, by about 1.7 kcal/mol, which flatters the joint side. `rule="first"`
 is an arbitrary choice presented as a protocol; the median or the best of the
 four would both be defensible, and either would change the cell.
+
+## 18. The two surviving mutants: both are a dropped periodic wrap
+
+Auditor F mutated 13 functions; **3 survived the whole suite**. A mutation the
+suite cannot see is a missing guard, which is why I treated the survivors as
+findings rather than as trivia. M13 (`reference.energy_scale`) was closed
+earlier in §15. The two left are the same bug in two places:
+
+| mutant | function | mutation | caught by (before) |
+|---|---|---|---|
+| M11 | `conformers.angle_errors` | drops the periodic wrap | **0 tests** |
+| M12 | `store.PointStore._target_key` | drops the wrap from the de-dup key | **0 tests** |
+
+Both survivors being **periodic-wrap** bugs is worth stating on its own.
+Periodicity is the central concept of a torsion package — it is what
+`wrap_deg`, the alias analysis of §2 and the seam checks all exist for — and
+the two places where an angle is *compared* or *bucketed* had no test on that
+property.
+
+I verified the survival claim rather than taking it: with each mutation
+applied, the pre-existing suite reports **1058 passed, 2 skipped, 0 failed**.
+Neither mutant is caught by anything that was already there.
+
+### 18.1 M11 is a live bug; M12 is latent
+
+They are **not** equally serious, and the difference only appeared when I went
+to the call sites instead of trusting the symmetry of the table above.
+
+**M11 is live and reachable.** Every grid in the project contains the `-180.0`
+node — all producers step with the half-open `np.arange(-180.0, 180.0, step)`
+(`conformer_bench/bench.py:56`, `ring.py:366`, `probes.py:239,423`) — while
+the *achieved* angle is measured by `np.degrees(np.arctan2(...))`
+(`topology.py:966`), whose range is `(-180, 180]`. A relaxed geometry a hair
+on the plus side of that node therefore gives `achieved = +179.9`,
+`target = -180.0`: a **0.1 deg** error with the wrap, **359.8** without.
+`max_angle_error` feeds three acceptance gates —
+
+- `conformers.py:1338` → `gen_target_not_reached`
+- `reference.py:954` → `ref_target_not_reached`
+- `mm.py:924` → `mm_target_not_reached`
+
+— so the mutation throws away converged points at the seam as failed
+optimizations: silent data loss on one node of every axis of every grid.
+
+**Why it survived is the interesting part: there are two implementations.**
+The benchmark twin in `benchmarks/conformer_bench/geometry.py` *is* pinned at
+the seam (`tests/test_conformer_bench.py:72` asserts
+`max_angle_error((179.0,), (-179.0,)) == 2.0`). The shipped one in
+`parametrizani2/conformers.py` had nothing. **The suite tested the copy and
+not the original.** That is a duplication problem presenting as a coverage
+problem, and the new `test_the_shipped_function_matches_its_tested_benchmark_twin`
+ties the two together so the tested copy cannot drift from the one that ships.
+
+**M12 is latent, not live — and claiming otherwise was the easy mistake
+here.** I had written up "the seam point is stored twice and `--resume`
+recomputes it" before checking, and it is not true of anything the project
+currently computes: `driver.compute_target_list` wraps `tt` before asking
+`store.has_target` (`driver.py:480-482`), and the half-open `arange` never
+emits `+180`, so no unwrapped target reaches the store. The guard is still
+warranted — the contract it breaks is the one `wrap_deg` is *documented* by,
+"the two names of the same grid node collapse onto one canonical value ...
+what makes periodic de-duplication well defined" — but it is a contract guard,
+not a bug fix, and §18 says so.
+
+There is also a specific reason the *existing* wrapped-equivalence test could
+not see M12. `tests/test_store.py:106` asserts
+`has_target((-345.0, 330.0))` for a point stored at `(15.0, -30.0)`, which
+looks like exactly this property; it passes under the mutant because `find`
+wraps the **query** before it builds the key, so the query side is protected
+twice over. The unprotected side is the **stored** key, built in `append`
+(`store.py:578`) and rebuilt by `_load_points` (`store.py:421`) from
+`point.target` as given. The seam is the only place where wrapping the query
+is not enough: stored `+180` keys as `+180`, every lookup keys as `-180`.
+
+### 18.2 Result
+
+`tests/test_periodic_wrap_guards.py`, 10 tests. Re-applying each mutation:
+
+| mutant | new tests failing | pre-existing suite |
+|---|---|---|
+| M11 | **5 of 10** | 1058 passed (blind) |
+| M12 | **5 of 10** | 1058 passed (blind) |
+
+Suite: **1068 passed, 2 skipped, 0 failed**. No source file changed — both
+functions were already correct; what was missing was any statement that they
+have to be.
+
+**All three of auditor F's surviving mutants are now closed.**
