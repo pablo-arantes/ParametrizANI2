@@ -1688,6 +1688,14 @@ def _final_fit(args, fs, specs, inventory, points, fit_instances=None):
         settings = fs
     data = fitting.build_fit_data(points, specs, None, settings)
     result = fitting.fit(data, settings, specs=specs)
+    # audit G-4: a nominal export applies each parameter to every instance of
+    # its quartet, while the fit saw the driven torsion once
+    multiplicity = fitting.nominal_multiplicity_warning(
+        result.parameter_sets, inventory, settings.design_mode
+    )
+    if multiplicity:
+        notes.append(multiplicity)
+        logger.warning("%s", multiplicity)
     result.warnings.extend(notes)
     return result, data, settings
 
