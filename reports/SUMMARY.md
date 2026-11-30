@@ -237,6 +237,8 @@ export is stable at 1 / 100 / 300 K and holds a sustained 10 ps Langevin run at
 521.5 K. So it is marginally *better behaved* than GAFF2 while reproducing the
 ANI-2x surface 2.8x more accurately. One residual: at a 1 K target it runs at
 mean 5.9 K against GAFF2's 1.07 K, so its gradients are slightly rougher.
+> **RETRACTED — see §-1.** Every thermal-fidelity verdict in this subsection is an artefact of a 0.5 ps equilibration, and the protocol was *biased* against the fitted exports (GAFF2 out by ~13 K, fitted legs by 25-44 K). At 5 ps every leg is within -2.1 to +7.5 K of GAFF2 with all |t| < 1. The text is kept for the record; **do not read it as a finding.**
+
 **Extended to four molecules.** 1-butanol (d=2), CH3CH2SSCH2OH (d=3) and
 ethylene glycol (unseen, d=3) are all confirmed: the raw export blows up or
 runs hot, the regularised one is stable *and* thermostat-faithful. **ccssco
@@ -252,6 +254,8 @@ barely engages because amplitudes-in-general are not the pathology. A probe
 that snapped the aliased phases onto the identifiable axis made it **worse**
 (567 K), refuting the phase explanation: the amplitude is the problem.
 
+> **PARTLY RETRACTED — see §-1.** The *in-model* half below (alias content, `n = 6` amplitudes) stands and was confirmed by the auditor. The *MD* half - "24 deg flips the export to faithful", the -12.2 K / t = -3.37 improvement and the 8/48 -> 1/48 band counts - is an equilibration artefact: the arithmetic is exact but it compares start-geometry strain, gone by 5 ps.
+
 **Regenerated at 24 deg (alias-free), and the diagnosis is confirmed in the
 exported model**: the unconstrainable `PK*|sin PHASE|` content goes
 **2.4543 -> 0.0000** kcal/mol and the `n = 6` amplitudes collapse from
@@ -266,6 +270,8 @@ ratio is 1.074 — *inside* the 15% band. So the 30 deg ridged export is
 **single-trajectory verdicts on a 10 ps 19-atom mean are not reliable** — the
 band is about as wide as the thermostat's own spread. Corrected rather than
 left standing.
+
+> **RETRACTED — see §-1.** Every thermal-fidelity verdict in this subsection, including the 0/48 band counts is an artefact of a 0.5 ps equilibration, and the protocol was *biased* against the fitted exports (GAFF2 out by ~13 K, fitted legs by 25-44 K). At 5 ps every leg is within -2.1 to +7.5 K of GAFF2 with all |t| < 1. The text is kept for the record; **do not read it as a finding.**
 
 **RESOLVED by adding starts.** `n_starts = 8` at 24 deg (545 s) closes the
 confound: mirror violation **1.0049 -> 0.4006** (below the 30 deg grid's
