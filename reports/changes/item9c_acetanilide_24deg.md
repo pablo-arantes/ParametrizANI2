@@ -1337,3 +1337,79 @@ written are:
 
 And one recommendation: `n_within_0.1_failed` is computed and stored already.
 Printing it beside its median would have prevented finding 5 entirely.
+
+## 17. Two "should fix" items, and one of them breaks my own fix
+
+### 17.1 M 5.6 — the 1 K check shows `DEFAULT_EQUILIBRATION_PS = 5.0` is not enough
+
+The auditor's objection was that *"thermostat-faithful is only ever evaluated
+at 300 K, which is the least sensitive place to look"*. Following it showed
+**the fix I made for finding 18 is incomplete.**
+
+acetanilide 30 deg at a **1 K** target, 12 replicas, against a ±15% band of
+±0.15 K:
+
+| equilibration | GAFF2 | raw export | ridged export | fitted legs out of band |
+|---|---|---|---|---|
+| 0.5 ps (published) | 0.94 K | **48.03 K** | **29.19 K** | 12/12 and 12/12 |
+| 2 ps | 0.95 K | 11.52 K | 7.25 K | 12/12 and 12/12 |
+| **5 ps (my default)** | 0.99 K | **1.51 K** | **1.31 K** | **12/12 and 12/12** |
+| 10 ps | 1.00 K | 1.00 K | 0.98 K | **0/12 and 0/12** |
+
+The 0.5 ps figures reproduce the auditor's (48.0 and 30.1) exactly. **At 5 ps
+every fitted leg is still 12/12 outside the band**, because the band at a 1 K
+target is ±0.15 K and the residual transient is ~0.3 K. It takes 10 ps.
+
+**GAFF2 is inside the band at every length**, which isolates the mechanism:
+it starts near its own minimum, the fitted exports do not. If GAFF2 were also
+out, the effect would be the thermostat rather than the start geometry and the
+diagnosis would be wrong.
+
+**Fixed:** the default equilibration is now a **function of the target** —
+`recommended_equilibration_ps(T)`, 5 ps at 100 K and above, 10 ps below —
+rather than one constant. A 300 K run stays cheap; the 1/100/300 K ladder now
+equilibrates its cold rung for twice as long, which is the rung M 5.6 says was
+measuring the transient and calling it a result.
+
+The physics is why a single constant was always going to be wrong: the
+transient is a fixed amount of *energy*, so what matters is its size relative
+to the target, and that grows without bound as the target falls.
+
+### 17.2 M 5.1 — the butane auto-ridge row is reproducible, and now archived
+
+The objection was that *"the butane auto-ridge row has no data behind it …
+one third of the table that resolves the project's central tension is
+unverifiable"*. **The row is verifiable** — it recomputes from the committed
+grid in seconds — and five of its six numbers are exact:
+
+| quantity | published | measured |
+|---|---|---|
+| GAFF2 baseline | 0.0693 | **0.0693** |
+| `shared` + auto ridge | 0.0170 | **0.0170** |
+| lambda selected | 1e-7 | **1e-7** |
+| cancellation ratio | 9.39 | **9.39** |
+| `max abs PK` | 10.96 | **10.96** |
+| `shared` raw | 0.0092 @ 991x | **0.0092 @ 991x** |
+
+So M 5.1 is a **provenance** gap, not a correctness one — the artefacts were
+missing, not the result. Both are now committed:
+`benchmarks/md_populations/exported/butane_fitted_ridge.frcmod` and
+`reports/data/auto_ridge_table.json`, which archives every cell of the table
+for all three molecules.
+
+**But the `nominal` column is wrong for two of the three molecules**, which is
+M 5.4 — and the auditor only reported it for butanol. Measured like-for-like
+against the committed `nominal` export:
+
+| molecule | published `nominal` | measured | consequence |
+|---|---|---|---|
+| butane | 0.0171 | **0.0267** | "ties on the third" becomes a win by 0.0097 |
+| 1-butanol | 0.2997 | **0.3567** | the margin is 0.089, not 0.032 |
+| ccssco | 1.7546 | 1.7546 | correct |
+
+The published figures are the index-zeroing full-grid floors from item 5, not
+the `nominal` export's score, so the column mixes configurations with its
+neighbours. **Correcting it makes the project's own claim stronger**: *"it
+dominates `nominal` on two of three molecules and ties on the third"* becomes
+**dominates on all three** — a fourth case of the project being harder on
+itself than the evidence required (§15.10).
