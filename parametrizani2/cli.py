@@ -1697,6 +1697,14 @@ def _final_fit(args, fs, specs, inventory, points, fit_instances=None):
         settings = fs
     data = fitting.build_fit_data(points, specs, None, settings)
     result = fitting.fit(data, settings, specs=specs)
+    # audit G-4: a nominal export applies each parameter to every instance of
+    # its quartet, while the fit saw the driven torsion once
+    multiplicity = fitting.nominal_multiplicity_warning(
+        result.parameter_sets, inventory, settings.design_mode
+    )
+    if multiplicity:
+        notes.append(multiplicity)
+        logger.warning("%s", multiplicity)
     result.warnings.extend(notes)
     return result, data, settings
 
@@ -1796,7 +1804,7 @@ def _finish(
     figures: Dict[str, str] = {}
     if getattr(args, "plots", True):
         figures = _figures_for_fit(args, out, result, used_settings, specs,
-                                   usable, labels)
+                                   usable, labels, data=data)
         for name, path in sorted(figures.items()):
             _print(args, f"  figure {name:<12s} {path}")
 
@@ -1866,8 +1874,19 @@ def _finish(
     return 0
 
 
-def _figures_for_fit(args, out, result, settings, specs, points, labels):
-    """Figures a fit can make from its own points, with no extra chemistry."""
+def _figures_for_fit(args, out, result, settings, specs, points, labels,
+                     data=None):
+    """Figures a fit can make from its own points, with no extra chemistry.
+
+    ``data`` is the :class:`~parametrizani2.fitting.FitData` the fit was made
+    from.  **Audit finding G-5:** without it the plotted ``e_fit`` was rebuilt
+    from the *driven* specs only, so in ``shared`` design mode
+    ``amber_correction`` saw 2 of 11 parameter sets and one instance of each
+    instead of several -- and the residual panel of a shipped-default run was
+    titled ``RMS 10.556 kcal/mol`` for a fit whose ``rmse_train`` was 1.3353,
+    a 7.9x misreport in the figure a user is most likely to look at. With
+    ``data`` the figure evaluates the model that was actually fitted.
+    """
     import numpy as np
 
     from . import fitting, plots
@@ -1895,15 +1914,48 @@ def _figures_for_fit(args, out, result, settings, specs, points, labels):
     e_ref = np.asarray(e_ref)
     e_mm = np.asarray(e_mm)
 
-    keys = [s.quartet_key for s in specs]
-    blocks = {}
-    for key in dict.fromkeys(keys):
-        cols = [i for i, k in enumerate(keys) if k == key]
-        blocks[key] = angles[:, cols]
-    present = {k: v for k, v in blocks.items() if k in result.parameter_sets}
-    corr = (fitting.amber_correction(result.parameter_sets, present)
-            if present else np.zeros(angles.shape[0]))
-    e_fit = e_mm + np.asarray(corr, dtype=float)
+    # Audit finding G-5: prefer the fit's OWN angle blocks. Rebuilding them
+    # from the driven specs drops every parameter set that is not a driven
+    # quartet and collapses each set's instance axis to one column, which is a
+    # different model from the one that was fitted -- and the figure then
+    # reports its RMS as if it were the fit's.
+    e_fit = None
+    fit_blocks = getattr(data, "angles", None) if data is not None else None
+    if fit_blocks:
+        try:
+            n_fit = len(np.asarray(data.e_mm, dtype=float).ravel())
+            if n_fit == angles.shape[0]:
+                e_fit = fitting.fitted_energies(
+                    result, fit_blocks, np.asarray(data.e_mm, dtype=float)
+                )
+            else:
+                logger.debug(
+                    "figure: %d fitted points against %d plotted; falling back",
+                    n_fit, angles.shape[0],
+                )
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("figure: could not use the fit's own blocks (%s)", exc)
+    if e_fit is None:
+        keys = [s.quartet_key for s in specs]
+        blocks = {}
+        for key in dict.fromkeys(keys):
+            cols = [i for i, k in enumerate(keys) if k == key]
+            blocks[key] = angles[:, cols]
+        present = {k: v for k, v in blocks.items() if k in result.parameter_sets}
+        corr = (fitting.amber_correction(result.parameter_sets, present)
+                if present else np.zeros(angles.shape[0]))
+        e_fit = e_mm + np.asarray(corr, dtype=float)
+        if settings.design_mode == "shared" and len(result.parameter_sets) > len(
+            set(s.quartet_key for s in specs)
+        ):
+            # not added to `made`: that dict is printed as "figure <name>
+            # <path>" and a warning there would read as a file
+            logger.warning(
+                "the residual panel was drawn from the driven quartets only "
+                "and does NOT describe the fitted model (audit G-5); pass the "
+                "fit's FitData to _figures_for_fit to fix it"
+            )
+    e_fit = np.asarray(e_fit, dtype=float)
 
     try:
         fig = plots.parameter_series(

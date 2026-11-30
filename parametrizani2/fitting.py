@@ -60,7 +60,7 @@ import logging
 import math
 import warnings
 from dataclasses import dataclass, field
-from typing import Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -107,6 +107,7 @@ __all__ = [
     "amber_terms_from_coefficients",
     "amber_correction",
     "fitted_energies",
+    "nominal_multiplicity_warning",
     "rmse_relative",
     "frcmod_dihe_lines",
     "constant_offset",
@@ -2028,6 +2029,57 @@ def fitted_energies(result: FitResult, angles: Mapping[str, np.ndarray],
     if e_mm is not None:
         total = total + np.asarray(e_mm, dtype=float).ravel()
     return total
+
+
+def nominal_multiplicity_warning(
+    parameter_sets: Mapping[str, Any],
+    inventory: Any,
+    design_mode: str,
+) -> Optional[str]:
+    """Does a ``nominal`` export apply a parameter more than once?
+
+    **Audit finding G-4.**  A frcmod ``DIHE`` record applies to *every*
+    torsion instance of its atom-type quartet, but a ``nominal`` fit saw each
+    driven torsion exactly **once**.  So for any fitted quartet with more than
+    one instance in the molecule, the exported energy is multiplied by that
+    instance count -- and the training RMSE cannot see it, because the fit was
+    scored on the single driven angle.  The auditor measured the result as an
+    export 2.3502 kcal/mol away from its own fit, with ``warnings: []``.
+
+    ``shared`` mode is unaffected: its design matrix sums the instances, so
+    the parameter it fits is already the per-instance one.
+
+    Returns the message, or ``None`` when there is nothing to say.  Separate
+    from :func:`fit` because the instance counts live in the
+    :class:`~parametrizani2.topology.TorsionInventory`, which a bare
+    ``FitData`` does not carry.
+    """
+    if str(design_mode) != "nominal":
+        return None
+    by_quartet = getattr(inventory, "by_quartet", None)
+    if not by_quartet:
+        return None
+    multiplied = {
+        key: len(by_quartet.get(key, ()))
+        for key in parameter_sets
+        if len(by_quartet.get(key, ())) > 1
+    }
+    if not multiplied:
+        return None
+    detail = ", ".join(
+        f"{key} x{n}" for key, n in sorted(multiplied.items())
+    )
+    worst = max(multiplied.values())
+    return (
+        f"nominal design mode fitted {len(multiplied)} quartet(s) that the "
+        f"molecule contains more than once ({detail}). A frcmod record "
+        "applies to EVERY instance of its quartet, but a nominal fit saw each "
+        f"driven torsion once, so the exported energy of these terms is up to "
+        f"{worst}x too large -- and the training RMSE cannot show it, because "
+        "the fit was scored on the single driven angle (DESIGN 3.4, audit "
+        "G-4). Use design_mode='shared', which sums the instances and "
+        "therefore fits the per-instance parameter."
+    )
 
 
 def rmse_relative(a: Sequence[float], b: Sequence[float]) -> float:
