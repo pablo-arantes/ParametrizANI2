@@ -1659,3 +1659,118 @@ recalibration, and `test_the_thresholds_the_table_is_said_to_set_still_follow_fr
 checks that.
 
 Suite: **1088 passed, 2 skipped, 0 failed**.
+
+## 20. A P2: the export is faithful to 1.3e-03, not 6e-05 — and the fix exists
+
+`reports/SUMMARY.md:340` and `reports/validation.md:574,621,646,911` say the
+frcmod export is faithful to **6e-05 kcal/mol, 800x inside the 0.05 target**.
+Re-measured, **no shipped configuration reaches it.**
+
+New module `benchmarks/validation/export_faithfulness.py` isolates exactly
+the claimed quantity without needing `tleap` or OpenMM: the fitted series
+over the whole grid, minus the same series read back from the written
+frcmod, with the constant part removed (the export cannot represent the fit's
+`c0` and is not meant to).
+
+| configuration | `sum|PK|` | `max|PK|` | export error | margin |
+|---|---|---|---|---|
+| **1-butanol raw (reference config)** | 7123.86 | 1632.96 | **1.27e-03** | **39x** |
+| 1-butanol + auto ridge (ships) | 32.86 | 4.14 | 6.87e-04 | 73x |
+| 1-butanol `nominal` | 4.26 | 1.54 | 1.37e-04 | 366x |
+| butane raw | 3114.86 | 1103.66 | **1.31e-03** | 38x |
+| butane + auto ridge | 29.86 | 10.96 | 3.25e-04 | 154x |
+| ccssco raw | 291.74 | 75.46 | 3.17e-04 | 158x |
+| ccssco + auto ridge | 49.23 | 6.20 | 3.42e-04 | 146x |
+
+The closest any configuration comes to 6e-05 is **1.37e-04** — `nominal`,
+which is not the shipped mode — and that is still more than twice the claim.
+
+**This reproduces audit A independently**, by a different instrument: the
+audit built a prmtop with `tleap` and evaluated it in OpenMM, this evaluates
+the written parameters directly. 1.27e-03 / 1.31e-03 / 3.17e-04 against the
+audit's 1.27e-03 / 1.32e-03 / 3.1e-04, agreeing to ~1%. That agreement is
+what justifies the audit's conclusion that the **whole** error is text
+precision and nothing in the `tleap` path.
+
+**For what should replace the sentence:** the export is faithful to
+**1.3e-03 kcal/mol**, ~**39x** inside the 0.05 target. The conclusion ("the
+export works") stands; only the number and the margin are wrong.
+
+### 20.1 For the configuration that ships, the audit's mechanism is the wrong one
+
+The audit attributes the error to phase rounding on a huge amplitude ("a
+1e-4-deg phase rounding on a 1633 kcal/mol amplitude is already ~3e-3").
+Splitting the two roundings shows that is true of the **raw** fits and false
+of the **ridged** ones:
+
+| configuration | `PK` rounding only | `PHASE` rounding only | both |
+|---|---|---|---|
+| 1-butanol raw | 3.17e-04 | **1.09e-03** | 1.27e-03 |
+| butane raw | 1.75e-04 | **1.26e-03** | 1.31e-03 |
+| **1-butanol + ridge (ships)** | **6.85e-04** | 5.27e-06 | 6.87e-04 |
+| **butane + ridge** | **3.25e-04** | 5.38e-06 | 3.25e-04 |
+| **ccssco + ridge** | **3.41e-04** | 1.27e-05 | 3.42e-04 |
+
+Every ridged fit is dominated by **`PK`** rounding by two orders of
+magnitude. Since `ridge_auto` is what production applies (DESIGN 3.8b),
+**widening `PHASE` alone would leave the shipped path where it is**; widening
+`PK` is what helps.
+
+### 20.2 The error barely depends on the amplitude, which is why 6e-05 was never reachable
+
+1-butanol + ridge has `max|PK| = 4.14` and a **larger** PK-rounding error
+(6.85e-04) than 1-butanol raw at `max|PK| = 1632.96` (3.17e-04) — amplitudes
+395x smaller, error twice as big. Rounding is **absolute**: each term
+contributes up to half a quantum whatever its size, and in the raw fit the
+large terms' roundings partly cancel. Every measured error sits within a
+factor of 3 of `n_terms x 5e-5`.
+
+So 6e-05 is not a property of the export *path* at all. At a 1e-4 quantum it
+needs about **one term** — consistent with the audit's "a property of one
+sparse small-amplitude fit", and it means no amount of better fitting would
+have reached it.
+
+### 20.3 The claim is achievable, and the project already wrote the code
+
+`fitting.frcmod_dihe_lines` writes `{pk:>13.7f}` and `{phase:>13.6f}`, and
+its docstring says why: "more digits than a hand-made frcmod so that a text
+round trip costs ~1e-7 kcal/mol rather than ~1e-5". The path that writes the
+shipped exports, `topology.format_dihe_line`, defaults to
+`DEFAULT_PK_DECIMALS = DEFAULT_PHASE_DECIMALS = 4`.
+
+Non-constant export error against PK decimals:
+
+| configuration | 4 (ships) | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|
+| 1-butanol raw | 1.27e-03 | 1.11e-03 | 1.38e-04 | **8.08e-06** | 5.37e-07 |
+| 1-butanol + ridge | 6.87e-04 | 4.01e-05 | 2.66e-06 | **2.89e-07** | 3.32e-08 |
+| butane raw | 1.31e-03 | 1.28e-03 | 7.66e-05 | **1.63e-05** | 6.80e-07 |
+| butane + ridge | 3.25e-04 | 2.29e-05 | 2.76e-06 | **2.52e-07** | 9.13e-09 |
+| ccssco raw | 3.17e-04 | 8.66e-05 | 6.96e-06 | **1.24e-06** | 1.53e-07 |
+| ccssco + ridge | 3.42e-04 | 3.43e-05 | 4.54e-06 | **3.91e-07** | 4.22e-08 |
+
+**At 7 decimals every configuration beats the published 6e-05**, the
+reference config by 7x (8.08e-06), and the gain is ~160x. (4 to 5 decimals
+barely moves the raw rows because their phase term dominates and the sweep
+holds phase at `max(4, d-1)`.)
+
+**And it is format-safe.** `_right_field` widens its column rather than
+truncating, and its docstring anticipates exactly this case ("`IDIVF=4` next
+to `PK=10.000000` at 6 decimals in 9 columns") because everything after the
+11-character type field is free-format.
+`test_a_wider_pk_field_still_round_trips` writes a real frcmod at 7 decimals
+and reads it back to 5e-08, so the recommendation rests on a round trip and
+not on reading the formatter.
+
+**I did not make the change.** Raising `DEFAULT_PK_DECIMALS` alters the text
+of every future export while the committed frcmods stay at 4 decimals, and
+AMBER compatibility beyond our own parser wants a `tleap` round trip I cannot
+run here. It is a one-line shipping decision for the coordinator, now with a
+measured payoff attached.
+
+### 20.4 Result
+
+`tests/test_export_faithfulness.py`, 14 tests, 0.12 s. Data:
+`reports/data/export_faithfulness.json`.
+
+Suite: **1102 passed, 2 skipped, 0 failed**.
