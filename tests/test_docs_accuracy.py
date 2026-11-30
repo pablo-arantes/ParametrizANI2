@@ -184,13 +184,17 @@ def test_the_refit_output_block_matches_a_real_refit():
     # the documented block
     assert "free parameters   47" in text
     assert "training RMSE     0.2660" in text
-    assert "CV RMSE           0.2485" in text
+    assert "CV RMSE           0.2832" in text
     assert "-146583.7268" in text
     assert "points            576" in text
     # ... and what the fit actually produces
     assert int(res.n_params) == 47
     assert float(res.rmse_train) == pytest.approx(0.2660, abs=2e-4)
-    assert float(res.rmse_cv) == pytest.approx(0.2485, abs=2e-4)
+    # scored at the penalty the fit used, so it is comparable with the
+    # training RMSE and is correctly WORSE than it (audit finding G 3.8)
+    assert float(res.rmse_cv) == pytest.approx(0.2832, abs=2e-4)
+    assert float(res.rmse_cv) > float(res.rmse_train)
+    assert float(res.rmse_cv_unridged) == pytest.approx(0.2485, abs=2e-4)
     assert float(res.constant) == pytest.approx(-146583.7268, abs=5e-3)
     # the superseded numbers are gone
     for stale in ("0.3254", "0.3483", "-146583.3330", "37 / 3.34e+04"):

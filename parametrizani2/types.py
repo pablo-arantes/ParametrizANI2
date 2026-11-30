@@ -206,7 +206,14 @@ class FitResult:
     parameter_sets: Dict[str, ParameterSet]
     constant: float                    # global energy offset, fitted, not exported
     rmse_train: float
+    #: cross-validated RMSE of the selected model, scored at the penalty the
+    #: final fit actually used -- so it is comparable with
+    #: :attr:`rmse_train` (audit finding G 3.8)
     rmse_cv: Optional[float] = None
+    #: the same score with **no** penalty, which is what the term search
+    #: selected on.  Equal to :attr:`rmse_cv` when no ridge was applied; when
+    #: one was, the pair shows what the penalty cost on held-out points
+    rmse_cv_unridged: Optional[float] = None
     n_points: int = 0
     n_params: int = 0
     rank: int = 0

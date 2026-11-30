@@ -200,6 +200,21 @@ instance-sum columns — but it fits the surface less well, and its own export
 has a separate multiplicity defect. There is no configuration that is best on
 every axis; this page exists so the trade is visible.
 
+### The term search selects on an unpenalised estimator
+
+`rmse_cv` is now scored at the penalty the final fit used, so it is
+comparable with `rmse_train` — before that fix the two described different
+models, visibly, as a held-out score *better* than the training score
+(1-butanol reported 0.2660 train against 0.2485 CV, which cannot happen for
+one model). The unpenalised value is kept as `rmse_cv_unridged`.
+
+**What is still true:** the greedy term search scores candidates with **no**
+penalty, because scoring them under one would change every selected term set
+and therefore every published model. So the model that ships is chosen by an
+estimator that is not the model that ships. The gap is visible — compare
+`rmse_cv` with `rmse_cv_unridged` in `run.json`; on 1-butanol it is 0.2832
+against 0.2485 — and it is not yet closed.
+
 ## The fitted constant is not exportable
 
 `E_fit - E_amber` is a constant **by construction**, so an absolute energy from

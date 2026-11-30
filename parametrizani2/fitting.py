@@ -1320,6 +1320,7 @@ def cv_rmse(
     data: FitData,
     term_sets: Mapping[str, Sequence[int]],
     settings: FitSettings,
+    ridge: float = 0.0,
 ) -> float:
     """Cross-validated RMSE of one candidate model.
 
@@ -1332,6 +1333,16 @@ def cv_rmse(
 
     A fold whose training set has fewer points than parameters scores
     ``inf``: an underdetermined candidate is never selected silently.
+
+    ``ridge`` is the penalty to fit each fold with.  **It defaults to 0.0,
+    which is what the term search uses**, so model selection is unchanged by
+    its existence.  The reason it exists is audit finding G 3.8: with
+    ``ridge_auto`` on, the final fit is penalised and the CV score was not, so
+    ``rmse_train`` and ``rmse_cv`` described *different models* -- visibly, as
+    a CV score better than the training score, which cannot happen for one
+    model.  :func:`fit` now re-scores the selected model at the penalty it
+    actually used and reports that as ``rmse_cv``, keeping the unpenalised
+    value as ``rmse_cv_unridged``.
     """
     basis = _build_basis(term_sets, settings)
     A = basis.design_matrix(data.angles)
@@ -1349,6 +1360,7 @@ def cv_rmse(
             rcond=settings.rcond,
             labels=basis.labels,
             cond_warn=settings.cond_warn,
+            ridge=float(ridge),
             on_rank_deficient="warn",
             quiet=True,
             context="cv",
@@ -1739,11 +1751,46 @@ def fit(
         )
         rmse_cv = None
 
+    # Audit finding G 3.8: `rmse_train` and `rmse_cv` must describe the SAME
+    # model.  `sel_score` is the term search's score, computed with no penalty
+    # (that is what selects the model, and changing it would move every
+    # published term set), while the final fit above was solved at
+    # `ridge_used`.  With `ridge_auto` on, the two therefore described
+    # different models -- which showed up as a CV score *better* than the
+    # training score, impossible for one model and measured on four of this
+    # project's own runs.  So when a penalty was actually applied, the
+    # selected model is re-scored at that penalty and the unpenalised value is
+    # kept beside it, labelled.
+    rmse_cv_unridged = rmse_cv
+    if (
+        rmse_cv is not None
+        and ridge_used > 0.0
+        and settings.model_selection != "fixed"
+    ):
+        try:
+            rescored = cv_rmse(prepared, term_sets, settings, ridge=ridge_used)
+        except Exception as exc:  # noqa: BLE001
+            messages.append(
+                f"could not re-score the CV at ridge={ridge_used:g} ({exc}); "
+                "rmse_cv is the unpenalised score and is NOT comparable with "
+                "rmse_train"
+            )
+        else:
+            if math.isfinite(rescored):
+                rmse_cv = float(rescored)
+            else:
+                messages.append(
+                    f"the CV re-score at ridge={ridge_used:g} was not finite; "
+                    "rmse_cv is the unpenalised score and is NOT comparable "
+                    "with rmse_train"
+                )
+
     return FitResult(
         parameter_sets=parameter_sets,
         constant=constant,
         rmse_train=rmse_train,
         rmse_cv=rmse_cv,
+        rmse_cv_unridged=rmse_cv_unridged,
         n_points=prepared.n_points,
         n_params=basis.n_columns,
         rank=sol.rank,
