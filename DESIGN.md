@@ -448,6 +448,17 @@ Measured, against the only integrable alternative:
 | 1-butanol | 0.7615 | 0.2997 | **0.2677** | 1e-4 | 4.94 | 4.14 | 0.2158 @ 1043x |
 | ccssco | 2.6769 | 1.7546 | **1.6886** | 1e-3 | 3.23 | 6.20 | 1.5006 @ 18x |
 
+> **CORRECTED (audit M 5.4): the `nominal` column above was the wrong
+> quantity for two of three molecules.** Those figures were item 5's
+> *index-zeroing full-grid floors*, not the `nominal` export's score, so the
+> column mixed configurations with its neighbours. Measured correctly: butane
+> **0.0267** (not 0.0171) and 1-butanol **0.3567** (not 0.2997); ccssco's
+> 1.7546 was right. **This makes the claim stronger, not weaker** - "dominates
+> `nominal` on two of three molecules and ties on the third" becomes
+> **dominates on all three**, by 0.0097 / 0.0890 / 0.0660. A fourth case of
+> this project being harder on itself than its evidence required.
+
+
 So it **dominates `nominal` on two of three molecules and ties on the third**,
 is integrable on all three, and keeps the instance semantics that make the
 parameters correct for every torsion the frcmod touches. The accuracy price

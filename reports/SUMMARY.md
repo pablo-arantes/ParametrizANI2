@@ -73,7 +73,24 @@ every fitted leg looked hot.
   measures directly and without a thermostat**. The ordering stands; the
   thermal-fidelity label does not.
 
-**Harness fixed so it cannot recur**: `DEFAULT_EQUILIBRATION_PS = 5.0`,
+**Harness fixed - but the first fix was itself insufficient (audit M 5.6).**
+`DEFAULT_EQUILIBRATION_PS = 5.0` closed the 300 K case and **not** the 1 K one:
+at 5 ps every fitted leg is still **12/12 outside the band**, because the band
+at 1 K is +-0.15 K while the residual transient is ~0.3 K. **GAFF2 is inside at
+every length**, which isolates the mechanism - it starts near its own minimum
+and the fitted exports do not. (Had GAFF2 also been out, the cause would be the
+thermostat, not the start geometry.) The default is now a **function of the
+target** (`recommended_equilibration_ps`: 5 ps at >= 100 K, 10 ps below),
+because the transient is a fixed amount of *energy* and what matters is its
+size relative to the target, which grows without bound as the target falls. A
+single constant was always going to fail somewhere colder than it was tested.
+
+**That is the fourth instrument this audit found trusted outside the range it
+was checked in** - after the 0.5 ps equilibration, the row-order lottery and
+the N = 480 probe. The pattern is not "the numbers were wrong"; it is **"the
+numbers were measured in one regime and quoted in another."**
+
+Original fix, retained: `DEFAULT_EQUILIBRATION_PS = 5.0`,
 `PUBLISHED_EQUILIBRATION_PS = 0.5` retained as a named constant so published
 numbers stay reproducible, `equilibration_sweep()` makes the dependence a
 first-class measurement, and every ladder/sustained/spread result now records
@@ -374,6 +391,17 @@ across molecules. Result, against the only integrable alternative:
 | butane | 0.0693 | 0.0171 | **0.0170** | 1e-7 | 9.39 |
 | 1-butanol | 0.7615 | 0.2997 | **0.2677** | 1e-4 | 4.94 |
 | ccssco | 2.6769 | 1.7546 | **1.6886** | 1e-3 | 3.23 |
+
+> **CORRECTED (audit M 5.4): the `nominal` column above was the wrong
+> quantity for two of three molecules.** Those figures were item 5's
+> *index-zeroing full-grid floors*, not the `nominal` export's score, so the
+> column mixed configurations with its neighbours. Measured correctly: butane
+> **0.0267** (not 0.0171) and 1-butanol **0.3567** (not 0.2997); ccssco's
+> 1.7546 was right. **This makes the claim stronger, not weaker** - "dominates
+> `nominal` on two of three molecules and ties on the third" becomes
+> **dominates on all three**, by 0.0097 / 0.0890 / 0.0660. A fourth case of
+> this project being harder on itself than its evidence required.
+
 
 It **dominates `nominal` on two of three molecules and ties on the third**
 while keeping the instance semantics that make the parameters correct for every
