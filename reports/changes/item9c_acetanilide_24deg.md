@@ -1545,3 +1545,117 @@ functions were already correct; what was missing was any statement that they
 have to be.
 
 **All three of auditor F's surviving mutants are now closed.**
+
+## 19. M 3.1: DESIGN 3.8a's table has ten wrong cells, not six
+
+The audit reports six wrong cells in DESIGN 3.8a. I re-measured the whole
+table and the count is **ten** — and the audit checked four of the table's
+**five** numeric columns, leaving `cond` out. Both of DESIGN's thresholds are
+documented as "set from that table", so the table is load-bearing.
+
+New module `benchmarks/validation/cancellation_table.py` measures every row
+**three independent ways**, all of which agree on all six rows:
+
+1. re-running the published recipe (`forcefield.reference_fit` for `shared`,
+   `nominal_fit` for `nominal`) and reading `FitResult`;
+2. parsing the **exported frcmod on disk** and recomputing `sum|PK|/IDIVF`
+   and `max|PK|/IDIVF` as `fitting._cancellation_probe` defines them;
+3. the committed `md_populations_*_forces.json`, which records `sum_abs_pk`,
+   `energy_range_over_grid` and `cancellation_ratio` per variant.
+
+So the replacements below are properties of the **shipped force fields**, not
+of one re-run.
+
+### 19.1 The measured table
+
+| molecule | mode | cond | `sum|PK|/IDIVF` | `max|PK|` | corr. range | ratio |
+|---|---|---|---|---|---|---|
+| butane | `nominal` | 1.018 | 1.74 | 1.45 | 3.16 | 0.55 |
+| butane | `shared` | 9.17e5 | 3114.86 | 1103.66 | 3.14 | 991 |
+| 1-butanol | `nominal` | 1.034 | 4.26 | 1.54 | 6.56 | 0.65 |
+| 1-butanol | `shared` | 5.29e4 | 7123.86 | 1632.96 | 6.83 | 1043 |
+| ccssco | `nominal` | 1.059 | 11.24 | 2.58 | 15.04 | 0.75 |
+| ccssco | `shared` | 1.76e2 | 291.74 | 75.46 | 15.99 | 18.2 |
+
+### 19.2 The ten cells to change, for the coordinator
+
+DESIGN.md is coordinator-owned, so this fragment does not edit it.
+
+| row | column | DESIGN prints | should print |
+|---|---|---|---|
+| butane `nominal` | cond | 1.015 | **1.018** |
+| butane `nominal` | `sum|PK|` | 1.70 | **1.74** |
+| butane `nominal` | `max|PK|` | 1.50 | **1.45** |
+| butane `nominal` | corr. range | 3.13 | **3.16** |
+| butane `shared` | corr. range | 3.66 | **3.14** |
+| 1-butanol `nominal` | `sum|PK|` | 4.45 | **4.26** |
+| 1-butanol `nominal` | `max|PK|` | 1.51 | **1.54** |
+| 1-butanol `nominal` | corr. range | 6.80 | **6.56** |
+| 1-butanol `nominal` | ratio | 0.7 | **0.6** |
+| 1-butanol `shared` | corr. range | 7.10 | **6.83** |
+
+**The pattern is not random.** Both ccssco rows are correct in all five
+columns, and the two `shared` rows are correct except their correction
+ranges. What drifted is **the `nominal` rows and the `correction_range`
+column** — consistent with those having been computed at a different time
+from the `shared` amplitudes that sit beside them. Twenty of the thirty cells
+are right.
+
+### 19.3 Why my count differs from the audit's
+
+My rule is deliberately **generous to the document**, so ten is a *lower
+bound*: a cell is wrong only if it is neither the correctly **rounded** nor
+the correctly **truncated** rendering of the measured value, judged at the
+precision that cell itself prints. DESIGN mixes both conventions in one
+column (it prints `0.5` for 0.5511 — truncated — but `991` for 990.98 —
+rounded), so under this rule butane `nominal`'s `0.5` and 1-butanol
+`shared`'s `1043` both pass.
+
+Judging the ratio column at a fixed one decimal instead, as I did first,
+convicts `1043` of being wrong about 1042.7285 and gives eleven. Per-cell
+precision is the fair rule, and `test_the_rule_judges_each_cell_at_its_own_precision`
+pins that.
+
+### 19.4 Three things the re-measurement turned up that the audit did not
+
+**(a) The `cond` column has a wrong cell too.** butane `nominal` is 1.0185,
+printed as 1.015. `cond_warn = 1.0e3` is the other threshold said to be "set
+from that table", so this column is not decoration.
+
+**(b) `cond_warn` does not catch what `cancellation_warn` catches.** I
+assumed the two thresholds separated `nominal` from `shared` the same way and
+wrote a test asserting it; the test failed. ccssco's `shared` fit sits at
+cond **175.9**, comfortably *under* `cond_warn = 1e3`, while its cancellation
+ratio of 18.2 is caught. So the ill-conditioning threshold **misses one of
+the three `shared` fits** the amplitude threshold catches — which is the
+concrete justification for DESIGN's own claim that the cancellation ratio is
+"the better-targeted diagnostic". It is now pinned rather than asserted.
+
+**(c) A trap in the committed JSON that I walked into.** The ranges in
+`md_populations_*_forces.json` are stored per atom type *and* as a
+`__total__`. A recursive search for the first key named
+`energy_range_over_grid` finds the per-type record: for butane that is
+**2204.3770**, one type's own contribution, against a total of **3.1432** —
+a factor of 700. My first version of the harness did exactly that and printed
+2204.3770 as "the correction range also recorded as". The module now takes
+explicit paths only, and `test_butanes_per_type_range_is_not_the_total` pins
+the distinction so nobody repeats it.
+
+### 19.5 Result
+
+`tests/test_cancellation_table.py`, 20 tests, 0.05 s (they read the frcmods
+and the committed JSONs; the six full-grid refits live in the module and run
+on demand). Data: `reports/data/cancellation_table.json`.
+
+The guard runs in the direction that survives the fix: **no cell that is
+currently right may drift**, and **no new cell may start disagreeing**
+(a subset check, not equality, so it stays green after the coordinator
+corrects any subset of the ten rather than becoming a landmine).
+
+The corrected numbers **do not move either threshold** — the healthiest fits
+are still at 0.55-0.75 against `cancellation_warn = 10`, and the mildest
+`shared` case is still 18.2. This is a documentation fix, not a
+recalibration, and `test_the_thresholds_the_table_is_said_to_set_still_follow_from_it`
+checks that.
+
+Suite: **1088 passed, 2 skipped, 0 failed**.
