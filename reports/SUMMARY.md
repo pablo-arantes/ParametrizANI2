@@ -16,6 +16,78 @@ doi:10.1021/acs.jcim.5c01957).
 
 ---
 
+## -1. RETRACTION: every "runs N% too hot" verdict in this report is an equilibration artefact
+
+**An external audit (`audit/AUDIT_REPORT.md`, finding 18, blocks publication)
+found that the MD harness equilibrated for only 0.5 ps, and that every
+thermal-fidelity verdict built on it does not survive a proper equilibration.**
+Confirmed by the auditor with OpenMM BAOAB and independently re-run inside this
+project's own ASE harness; the two agree within the replica spread at every
+point. Sweeping **only** the equilibration length, paired on the replica seed:
+
+| leg, minus GAFF2 (K) | 0.5 ps (published) | 2 ps | **5 ps** | 10 ps |
+|---|---|---|---|---|
+| acetanilide 30 deg, ridged | **+38.1 (t = +7.02)** | +15.5 | **+4.9 (t = +0.94)** | +2.7 |
+| acetanilide 30 deg, raw | +43.5 (+6.40) | +11.1 | **-0.3** | +5.9 |
+| acetanilide 24 deg / 8, ridged | +5.3 (+0.77) | +2.1 | +2.2 | +2.0 |
+| ccssco, raw | **402.6 K (1.34x target)** | 319.0 | **291.6 K (0.97x)** | 297.0 |
+
+**The cause is measured, and it is this project's own §7 item 9**: the stored
+node geometry is **not a stationary point of the exported potential**, so the
+run releases that strain. At a 1 K target the successive 5 ps windows for
+acetanilide 30 deg ridged are **91.3, 1.6, 0.94, 1.11, 1.13, 1.03 K** - and
+**0.87 K from the start if the geometry is minimised first**.
+
+**And the protocol was biased, not merely noisy.** GAFF2 is also unequilibrated
+at 0.5 ps, but by only ~13 K against the fitted legs' 25-44 K - so pairing
+against GAFF2 did not cancel the artefact, it **amplified** it. That is why
+every fitted leg looked hot.
+
+### Retracted
+
+* **"ccssco raw integrates but runs 42% too hot (424.9 K)"** - the number
+  reproduces at 0.5 ps; the verdict does not. **291.6 K = 0.97x target at 5 ps.**
+* **"acetanilide FAILS the MD check and the ridge does not fix it."**
+* **"24 deg flips the shipped export from unfaithful to faithful."**
+* **"It takes an alias-free step *and* enough starts"** - *as an MD result*.
+* The **-12.2 K, t = -3.37, 8/48 -> 1/48** improvement: the arithmetic is exact
+  and reproduces, but what it compares is start-geometry strain at the node
+  geometry, gone by 5 ps.
+
+### What survives
+
+* **The catastrophic blow-ups are real**: butanol raw at **3.9e12 K** and
+  glycol raw are instability, not a transient - no equilibration fixes a
+  12-order-of-magnitude excursion, and the 19% bond strain under plain
+  minimisation needs no thermostat at all. **The ridge is still necessary.**
+* **Everything model-level**, which never depended on MD: the aliasing
+  arithmetic (re-derived and rank-verified by the auditor, exact at
+  15/20/24/30/36/40/45/60 deg), the alias being confined to acetanilide across
+  all 27 frcmods, the n=6 collapse 16.5308 -> 1.0376, every grid-quality
+  number, the reflection repair including 0.7806 -> 0.8688, and the committed
+  `e_ref` surface to RMS **2.5e-07**.
+* **The export *ordering*** - the artefact ranks exactly with the force each
+  export exerts at the stored node geometry (24/4 raw 16.87 kcal/mol/A ->
+  +88.9 K; 30 deg ridged 15.15 -> +32.5; 24/8 ridged 3.415 -> +1.7). So the
+  0.5 ps protocol was a noisy proxy for a real quantity that the **node force
+  measures directly and without a thermostat**. The ordering stands; the
+  thermal-fidelity label does not.
+
+**Harness fixed so it cannot recur**: `DEFAULT_EQUILIBRATION_PS = 5.0`,
+`PUBLISHED_EQUILIBRATION_PS = 0.5` retained as a named constant so published
+numbers stay reproducible, `equilibration_sweep()` makes the dependence a
+first-class measurement, and every ladder/sustained/spread result now records
+its own `equilibration_ps`. 9 new tests, including one asserting that **GAFF2 is
+also unequilibrated at 0.5 ps** - the reason pairing did not save us.
+
+**This is the sixth instance in this report of a number being flattered by a
+weak instrument, and the largest.** The audit's one-line summary is fair and I
+adopt it: *the science is largely sound and the write-up is not yet
+publishable.* **21 findings block publication**; 20 are outside item 9c and
+unaddressed.
+
+---
+
 ## 0. CRITICAL: the reference `shared` force field reproduces energies and cannot run dynamics
 
 Found by the MD check (item 9) and it reframes everything below. The
