@@ -156,6 +156,7 @@ __all__ = [
     "alias_audit",
     "amplitude_content",
     "sustained_spread",
+    "equilibration_sweep",
     "run_molecule",
     "main",
     "LEGS",
@@ -475,6 +476,7 @@ def sustained_spread(
     temperature_K: float = SUSTAINED_K,
     production_ps: float = SUSTAINED_PS,
     n_replicas: int = 4,
+    equilibration_ps: Optional[float] = None,
 ) -> Dict[str, Any]:
     """The sustained mean temperature over ``n_replicas`` RNG streams, per leg.
 
@@ -492,7 +494,12 @@ def sustained_spread(
     """
     from benchmarks.md_populations import stability
 
+    eq = (
+        stability.DEFAULT_EQUILIBRATION_PS
+        if equilibration_ps is None else float(equilibration_ps)
+    )
     out: Dict[str, Any] = {
+        "equilibration_ps": float(eq),
         "what": (
             f"{n_replicas} independent {production_ps:g} ps Langevin replicas "
             f"at {temperature_K:g} K per leg (RNG stream = seed + 1000*r, same "
@@ -512,6 +519,7 @@ def sustained_spread(
                 temperature_K=float(temperature_K),
                 production_ps=float(production_ps),
                 replica=r,
+                equilibration_ps=eq,
             )
             rows.append(
                 {
@@ -553,6 +561,127 @@ def sustained_spread(
     return out
 
 
+def equilibration_sweep(
+    legs: Sequence[str], ffs, sysinfo, positions, *,
+    temperature_K: float = SUSTAINED_K,
+    production_ps: float = SUSTAINED_PS,
+    n_replicas: int = 12,
+    equilibrations_ps: Sequence[float] = (0.5, 2.0, 5.0, 10.0),
+    reference_leg: str = "gaff2",
+) -> Dict[str, Any]:
+    """Is a "runs N% too hot" verdict a property of the force field, or of the
+    equilibration?  **The independent audit's blocking finding 18.**
+
+    Every item 9 / 9b / 9c thermostat verdict was measured at 0.5 ps of
+    equilibration from a stored grid-node geometry.  That geometry is a
+    stationary point of the *reference* surface, not of the **exported**
+    potential, so each fitted leg starts with strain that has to go somewhere;
+    read as a kinetic temperature over the next 10 ps it looks exactly like
+    "this force field runs hot".  The auditor showed that lengthening the
+    equilibration alone -- same force fields, same geometries, same seeds --
+    removes the effect: acetanilide 30 deg ridged goes from **+38.1 K against
+    GAFF2 (paired t = +7.02)** at 0.5 ps to **+4.9 K (t = +0.94)** at 5 ps.
+
+    This runs the same sweep through the project's own harness, so the finding
+    is confirmed or refuted with the instrument that produced the original
+    numbers rather than with the auditor's.  Everything is paired on the
+    replica seed, and the reference leg (GAFF2) is swept too -- it is not
+    equilibrated at 0.5 ps either, which is *why* the bias is not symmetric.
+    """
+    from benchmarks.md_populations import stability
+
+    out: Dict[str, Any] = {
+        "what": (
+            "the same force fields, geometries and replica seeds at several "
+            "equilibration lengths. A verdict that moves with the "
+            "equilibration is a property of the start geometry, not of the "
+            "force field."
+        ),
+        "temperature_K": float(temperature_K),
+        "production_ps": float(production_ps),
+        "n_replicas": int(n_replicas),
+        "reference_leg": reference_leg,
+        "published_equilibration_ps": stability.PUBLISHED_EQUILIBRATION_PS,
+        "equilibrations_ps": [float(x) for x in equilibrations_ps],
+        "rows": [],
+    }
+    for eq in equilibrations_ps:
+        means: Dict[str, np.ndarray] = {}
+        for leg in legs:
+            vals = []
+            for r in range(int(n_replicas)):
+                res = stability.sustained_replica(
+                    leg, ffs, sysinfo, positions,
+                    temperature_K=float(temperature_K),
+                    production_ps=float(production_ps),
+                    replica=r, equilibration_ps=float(eq),
+                )
+                vals.append(
+                    res["mean_temperature_K"] if res["ok"] else float("nan")
+                )
+            means[leg] = np.asarray(vals, dtype=float)
+        ref = means.get(reference_leg)
+        row: Dict[str, Any] = {"equilibration_ps": float(eq), "legs": {}}
+        for leg, vals in means.items():
+            good = np.isfinite(vals)
+            entry = {
+                "n_ok": int(good.sum()),
+                "mean_K": float(np.mean(vals[good])) if good.any() else None,
+                "sd_K": (
+                    float(np.std(vals[good], ddof=1)) if good.sum() > 1 else None
+                ),
+                "ratio_to_target": (
+                    float(np.mean(vals[good]) / float(temperature_K))
+                    if good.any() else None
+                ),
+                "n_outside_band": (
+                    int(np.sum(np.abs(vals[good] / float(temperature_K) - 1.0)
+                               > THERMOSTAT_BAND))
+                    if good.any() else None
+                ),
+            }
+            if ref is not None and leg != reference_leg:
+                pair = np.isfinite(vals) & np.isfinite(ref)
+                if pair.sum() > 1:
+                    d = vals[pair] - ref[pair]
+                    se = float(np.std(d, ddof=1)) / np.sqrt(d.size)
+                    entry["paired_vs_reference_K"] = float(np.mean(d))
+                    entry["paired_t"] = (
+                        float(np.mean(d) / se) if se > 0 else None
+                    )
+                    entry["n_paired"] = int(d.size)
+            row["legs"][leg] = entry
+        out["rows"].append(row)
+
+    # the headline: does the verdict survive adequate equilibration?
+    def _at(eq, leg, key):
+        for row in out["rows"]:
+            if abs(row["equilibration_ps"] - eq) < 1e-9:
+                return row["legs"].get(leg, {}).get(key)
+        return None
+
+    out["verdict"] = {
+        leg: {
+            "paired_vs_reference_K_at_published": _at(
+                stability.PUBLISHED_EQUILIBRATION_PS, leg,
+                "paired_vs_reference_K",
+            ),
+            "paired_t_at_published": _at(
+                stability.PUBLISHED_EQUILIBRATION_PS, leg, "paired_t"
+            ),
+            "paired_vs_reference_K_at_default": _at(
+                stability.DEFAULT_EQUILIBRATION_PS, leg,
+                "paired_vs_reference_K",
+            ),
+            "paired_t_at_default": _at(
+                stability.DEFAULT_EQUILIBRATION_PS, leg, "paired_t"
+            ),
+        }
+        for leg in legs if leg != reference_leg
+    }
+    return out
+
+
 # ==========================================================================
 # one molecule, end to end
 # ==========================================================================
@@ -568,6 +697,8 @@ def run_molecule(
     sustained_ps: float = SUSTAINED_PS,
     check_grid: bool = True,
     n_replicas: int = 0,
+    equilibration_ps: Optional[float] = None,
+    sweep_replicas: int = 0,
 ) -> Dict[str, Any]:
     from benchmarks.md_populations import forcefield, stability
 
@@ -645,10 +776,16 @@ def run_molecule(
         out["minimization"] = stability.minimization_probe(
             legs, ffs, sysinfo.numbers, pos, stability.bonds_of(sysinfo)
         )
+        eq = (
+            stability.DEFAULT_EQUILIBRATION_PS
+            if equilibration_ps is None else float(equilibration_ps)
+        )
+        out["equilibration_ps"] = float(eq)
         out["ladder"] = stability.temperature_ladder(
             legs, ffs, sysinfo, pos,
             temperatures=tuple(float(t) for t in ladder_K),
             production_ps=float(ladder_ps),
+            equilibration_ps=eq,
         )
         survivors = [
             leg for leg in legs
@@ -669,6 +806,7 @@ def run_molecule(
                     leg, ffs, sysinfo, pos,
                     temperature_K=float(sustained_K),
                     production_ps=float(sustained_ps),
+                    equilibration_ps=eq,
                 )
                 for leg in survivors
             },
@@ -680,6 +818,14 @@ def run_molecule(
                 temperature_K=float(sustained_K),
                 production_ps=float(sustained_ps),
                 n_replicas=int(n_replicas),
+                equilibration_ps=eq,
+            )
+        if sweep_replicas:
+            out["equilibration_sweep"] = equilibration_sweep(
+                legs, ffs, sysinfo, pos,
+                temperature_K=float(sustained_K),
+                production_ps=float(sustained_ps),
+                n_replicas=int(sweep_replicas),
             )
     # Only worth the extra tleap call when there is aliased content to remove.
     # The fit is recomputed rather than read back out of the frcmod so the
@@ -893,6 +1039,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="also run this many independent sustained replicas per leg and "
              "report the spread of the means (0 = off, the published protocol)",
     )
+    ap.add_argument(
+        "--equilibration-ps", type=float, default=None,
+        help="Langevin equilibration before production. Default is "
+             "stability.DEFAULT_EQUILIBRATION_PS = 5.0; pass 0.5 to reproduce "
+             "a published item 9 number (audit finding 18)",
+    )
+    ap.add_argument(
+        "--sweep-replicas", type=int, default=0,
+        help="also sweep the equilibration length with this many replicas per "
+             "leg and report the paired difference at each (0 = off)",
+    )
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
@@ -905,6 +1062,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sustained_ps=args.sustained_ps,
         check_grid=args.check_grid,
         n_replicas=args.replicas,
+        equilibration_ps=args.equilibration_ps,
+        sweep_replicas=args.sweep_replicas,
     )
     out = args.out or os.path.join(
         DATA_DIR, f"item9b_md_{args.molecule}.json"

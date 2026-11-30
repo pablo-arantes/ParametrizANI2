@@ -1,23 +1,52 @@
 # Item 9c — acetanilide at an alias-free 24 deg step: does it fix the MD?
 
-> **Final verdict (sections 1-10 answer the question as asked, at the shipped
-> `n_starts = 4`; sections 11-13 are a follow-up that changes the answer).**
+> ## RETRACTION — the MD half of this item does not stand (§15)
 >
-> At `n_starts = 4`, **24 deg fixes the force field the package ships and
-> nothing else**: the ridged export goes from unfaithful to faithful, the
-> unregularised one gets worse, and the grid's own mirror violation doubles.
+> **The independent audit's blocking finding 18 is correct, and I have now
+> confirmed it with this project's own harness.** Every thermostat verdict
+> below was measured at **0.5 ps of Langevin equilibration** from a stored
+> grid-node geometry. That geometry is a stationary point of the *reference*
+> surface, not of the **exported** potential, so each fitted leg begins with
+> strain it has to shed — and read as a kinetic temperature over the next
+> 10 ps, that transient looks exactly like "this force field runs hot".
 >
-> With **`n_starts = 8` as well** — 545 s against 248 s — it fixes
-> everything that was broken: both legs thermally faithful (1.034 and
-> **0.974** of target over 48 replicas, 0/48 replicas out of band), the
-> cancellation ratio down to **4.06** and under the warning threshold for the
-> first time on this molecule, node forces in GAFF2's régime, the lowest
-> floor ever measured on it (**0.5807**), and a mirror violation (0.4006)
-> below the 30 deg grid's — though still above the guard's limit, which the
-> reflection repair of §12 closes **exactly and at zero cost**.
+> Lengthening the equilibration alone, on the same force fields, the same
+> geometries and the same replica seeds, removes the effect. acetanilide at
+> 30 deg, ridged leg minus GAFF2, 12 replicas:
 >
-> So: **the recipe is an alias-free step *plus* enough starts. Neither half
-> alone is sufficient.**
+> | equilibration | 0.5 ps (published) | 2 ps | 5 ps | 10 ps |
+> |---|---|---|---|---|
+> | ridged − GAFF2 | **+32.5 K (t = +3.79)** | +8.0 (+0.99) | **+7.5 (+0.94)** | +4.7 (+0.54) |
+> | raw − GAFF2 | **+40.8 K (t = +7.04)** | +7.8 (+1.40) | **+0.5 (+0.07)** | +8.5 (+1.14) |
+> | replicas outside the 15% band | 2/12 and 3/12 | 0/12 | 0/12 | 1/12 and 0/12 |
+>
+> **So the 30 deg export was never thermally unfaithful, and there was no MD
+> defect for 24 deg to fix.** Three claims are withdrawn:
+>
+> 1. "acetanilide FAILS the MD check and the ridge does not fix it";
+> 2. "24 deg flips the shipped export from unfaithful to faithful";
+> 3. "it takes an alias-free step **and** enough starts" — **as an MD
+>    result**. The −12.2 K / t = −3.37 arithmetic is exact, but what it
+>    compares is how much start-geometry strain each export carries at the
+>    node geometry, which is gone by 5 ps.
+>
+> **What survives is the model-level half, and it survives intact**: the alias
+> is real, its arithmetic is confirmed exactly by the auditor, the 24 deg step
+> removes it, the grid-quality measurements (mirror violations, floors, branch
+> defects) stand, and the reflection repair stands. Those never depended on
+> the MD. Sections 1-14 are left as written, with the specific errors the
+> audit found corrected in place and marked; **§15 is the audit response and
+> is the part to read.**
+
+> **Original verdict (superseded by §15 on the MD claims only; the
+> model-level claims stand).** At `n_starts = 4`, 24 deg fixes the force field
+> the package ships and nothing else. With `n_starts = 8` as well — 545 s
+> against 248 s — the cancellation ratio drops to **4.06**, under the warning
+> threshold for the first time on this molecule, node forces land in GAFF2's
+> régime, the floor is the lowest ever measured on it (**0.5807**), and the
+> mirror violation (0.4006) falls below the 30 deg grid's — though still above
+> the guard's limit, which the reflection repair of §12 closes **exactly and
+> at zero cost**.
 
 **Verdict of the experiment as specified, stated first: yes for the force
 field the package ships, no for the unregularised one, and the grid itself got
@@ -27,8 +56,14 @@ worse while that happened.**
   basis is aliased, the exported `PK |sin(PHASE)|` content that no node can
   constrain falls from **2.4543 to exactly 0.0000** kcal/mol, and the `n = 6`
   amplitudes collapse from **50.9 kcal/mol summed (max 15.5)** to **1.27 (max
-  0.67)**. The 10-16 kcal/mol `n = 6` terms were an artefact of the alias:
-  restore the sine column and least squares stops putting amplitude there.
+  0.67)**. **Corrected (audit M 2.3d):** this fragment originally called the
+  10-16 kcal/mol `n = 6` terms "an artefact of the alias: restore the sine
+  column and least squares stops putting amplitude there". That does **not**
+  generalise — at the same alias-free 24 deg step with 8 starts the raw export
+  puts **13.65** kcal/mol back into `n = 6` (max 4.58), ridged 14.38 (max
+  4.13). So the collapse to 1.27 was a property of *that fit*, not of the
+  step. What the step does guarantee is that the amplitude is now
+  **identifiable**, whatever its size.
 * The **shipped (ridge-regularised) export becomes thermally faithful.** On
   the item 9b protocol, sustained 10 ps at a 300 K target: **354.1 K → 320.6
   K**, i.e. from outside the 15% band to inside it. Over 48 replicas the
@@ -184,8 +219,10 @@ remain usable, as before.
 | summed `n = 6` PK (fit) | **52.11** | **1.830** |
 | largest `n = 6` PK (fit) | **16.531** | **1.038** |
 | summed `n = 6` PK (shipped frcmod, ridged) | 50.861 | **1.270** |
-| **unconstrained `PK*abs(sin PHASE)`** | **2.4543** | **0.0000** |
-| node torque from unscored content | 14.38 kcal/mol/rad | **0.00** |
+| **unconstrained `PK*abs(sin PHASE)`, raw export** | **2.4543** | **0.0000** |
+| … ridged export | 2.3967 | **0.0000** |
+| node torque, raw export | 14.73 kcal/mol/rad | **0.00** |
+| … ridged export | 14.38 kcal/mol/rad | **0.00** |
 | de-alias (phase-snap) diagnostic | applicable, and made it *worse* (567.6 K) | **not applicable: nothing to snap** |
 
 Per-quartet `n = 6` amplitude, consistent `shared` fit:
@@ -671,7 +708,9 @@ repair, its cost and its caveat measurable so the call can be made on numbers.
 > unfaithful (1.074 of target, 8/48 replicas out of band). 24 deg with 4
 > starts fixes the shipped export (1.033) but makes the raw export *worse*
 > (1.242) and doubles the grid's mirror violation. 24 deg with 8 starts gives
-> **both** legs faithful (1.034 raw, 0.974 ridged, 0/48 out of band), a
+> **both** legs faithful (1.034 raw, 0.974 ridged; 1/48 and 0/48 out of
+> band — **corrected**, audit M 5.2: this said 0/48 for both, but the raw
+> leg has a replica at 356.01 K = 1.187 of target), a
 > cancellation ratio of 4.06 that clears the warning threshold for the first
 > time, node forces in GAFF2's régime, the lowest floor measured on this
 > molecule (0.5807), and a mirror violation below the 30 deg grid's — though
@@ -749,3 +788,176 @@ floors, so the tool cannot be "fixing" good data.
 * **The best conformer policy is still CLI-unreachable** for acyclic
   molecules (§11), which is an interface gap rather than a measurement gap.
 
+## 15. Audit response — what the independent audit broke, and what I did
+
+Audit of `pre-audit-fixes@f6d4964`, branch `audit`, auditor M's scope covers
+this fragment. **Verdict accepted in full.** Reproduction of everything below:
+`python benchmarks/md_populations/md_extension.py --molecule <m> --replicas 12
+--sweep-replicas 12 --out reports/data/item9d_md_<m>_eqsweep.json`.
+
+### 15.1 Finding 18 — the blocking one. CONFIRMED, and it retracts my MD claims
+
+The auditor measured the equilibration dependence with OpenMM `LangevinMiddle`
+(BAOAB) — deliberately a different integrator — and wrote that *"a re-run of
+§4.2 inside the project's own ASE harness would settle it beyond argument, and
+I did not do that (the brief forbids using `benchmarks/**` as an
+instrument)."*
+
+**That re-run is now done, inside this project's harness.** acetanilide 30
+deg, leg minus GAFF2 in K, 12 replicas paired on the replica seed, 10 ps
+production, sweeping *only* the equilibration length:
+
+| equilibration | ridged: auditor | ridged: project harness | raw: auditor | raw: project harness |
+|---|---|---|---|---|
+| **0.5 ps** (published) | **+38.1** | **+32.5 (t = +3.79)** | **+43.5** | **+40.8 (t = +7.04)** |
+| 2 ps | +15.5 | +8.0 (+0.99) | +11.1 | +7.8 (+1.40) |
+| **5 ps** | **+4.9** | **+7.5 (+0.94)** | **−0.3** | **+0.5 (+0.07)** |
+| 10 ps | +2.7 | +4.7 (+0.54) | +5.9 | +8.5 (+1.14) |
+
+Two independently written harnesses, two different integrators, agreement
+within the replica spread at every point. **Finding 18 is confirmed beyond
+argument.** Band exceedances over 12 replicas go 2/12 (ridged) and 3/12 (raw)
+at 0.5 ps to **0/12 for both at 2 ps and 5 ps**.
+
+**Withdrawn:** (1) "acetanilide FAILS the MD check, and the ridge does not fix
+it"; (2) "24 deg flips the shipped export from unfaithful to faithful"; (3)
+"it takes an alias-free step **and** enough starts" *as an MD result*. The
+−12.2 K / `t = −3.37` paired arithmetic is exact and reproduces, but the
+quantity it compares is start-geometry strain at the node geometry, which is
+gone by 5 ps. There was no MD defect for 24 deg to fix.
+
+**Fixed in code, so it cannot recur:** `stability.ladder_settings` had `0.5`
+hardcoded. It is now a parameter threaded through `temperature_ladder`,
+`sustained_replica`, `sustained_spread` and `run_molecule`, with
+`DEFAULT_EQUILIBRATION_PS = 5.0` as the new default and
+`PUBLISHED_EQUILIBRATION_PS = 0.5` kept as a named constant so every published
+number stays reproducible by a one-line change. New `equilibration_sweep()`
+and `--sweep-replicas N` make the dependence a first-class measurement rather
+than something to rediscover. Every ladder and sustained result now records
+its own `equilibration_ps`.
+
+### 15.2 Four factual errors, corrected in place and marked
+
+| audit | error | correction |
+|---|---|---|
+| M 5.2 | the summary box said **0/48 out of band for both legs** at 24/8 | the raw leg is **1/48** (one replica at 356.01 K = 1.187 of target). Corrected at §13 and in the §11 table |
+| M 2.3c | §3's 30 deg column paired the **raw** export's sine content (2.4543) with the **ridged** export's node torque (14.38) | both legs now listed separately: raw 2.4543 / torque **14.73**, ridged 2.3967 / torque 14.38 |
+| M 2.3d | "the 10-16 kcal/mol `n = 6` terms were **an artefact of the alias**" | does not generalise: at 24 deg with 8 starts the raw export puts **13.65** kcal/mol back into `n = 6` (max 4.58). The collapse to 1.27 was a property of that fit. What the step guarantees is that the amplitude is **identifiable**, not that it is small |
+| M 2.3a | "all **16** committed frcmods" | 16 is the number of *fitted exports*; **27** `.frcmod` files are git-tracked. The auditor checked all 27 and the conclusion is unchanged |
+
+### 15.3 Two claims weakened, not withdrawn
+
+**"`PK*abs(sin PHASE)` is zero at every node, so neither fitted nor scored"**
+is false at the 0.07 kcal/mol level, and the auditor's version is the sharper
+one. The design matrix and the score both use the **achieved** relaxed angles,
+which miss their node by up to 2.18 deg on acetanilide, so the sine half is
+*weakly* constrained rather than unconstrained: evaluated over the real
+achieved angles of the 144-node grid it carries **RMS 0.0745, range 0.3383
+kcal/mol**, i.e. 9.5% of the 0.7806 floor. Tiny leverage against a 16 kcal/mol
+amplitude is a better statement of the pathology than zero leverage. (§7a of
+`validation.md` already says "no rank loss — the design matrix uses achieved
+angles"; this fragment did not.)
+
+**The 24/8 run is not the same controlled experiment as the 24/4 one.** The
+bit-identical-GAFF2 argument of §1 covers 30 deg against 24 deg/4 starts, and
+the auditor verified it is *exactly* true there (all 48 GAFF2 replica means
+identical, Δ = 0.00 ± 0.00) — the test in this item asserts that pair only.
+The 8-start grid has its own node-0 relaxed geometry, so its GAFF2 baseline
+differs (2.6294 against 2.7501 RMSE, GAFF2 Δ = +1.09 ± 22.01 K, t = 0.34).
+Small, but it is a different control and the fragment should not have implied
+otherwise.
+
+### 15.4 Finding 11 reproduced here, on a *committed* molecule
+
+The auditor found that a `shared` export writes frcmod records for quartets
+`mm` never zeroed, flattening guaiacol's benzene ring. **It reproduces on
+acetanilide through the documented `fit` command**, and acetanilide is one of
+this project's own grid molecules: `work/item7/acetanilide24s8/updated.frcmod`
+carries explicit `0.0000` records for `ca-ca-ca-ca`, `ca-ca-ca-ha`,
+`ha-ca-ca-ha` and `ha-ca-ca-ns` — **a flat benzene ring** — because the CLI
+builds the MM engine with the whole `TorsionInventory` while `mm.py` zeroes
+only the driven central type bonds.
+
+**The MD legs of this item are not affected**, and now say so by test:
+`forcefield._export` passes the consistent type-level instance list with
+`zero_scope="central_bond"`, so no ring quartet appears in any of the six
+committed acetanilide exports. Both halves are pinned —
+`test_the_md_exports_do_not_zero_the_benzene_ring` and
+`test_the_cli_export_does_zero_the_benzene_ring`.
+
+### 15.5 What survives the audit, unchanged
+
+Everything model-level, which is the part that never depended on MD:
+
+* the **aliasing arithmetic** — the auditor re-derived the `n*h ≡ 0 (mod 180)`
+  rule, measured design-matrix ranks against DESIGN 3.9's predicted column
+  loss (**exact** at 15/20/24/30/36/40/45/60 deg, d=1 and d=2), and reproduced
+  2.4543 / 14.7257 and the per-step table to the last digit;
+* **"the alias was confined to acetanilide"** — confirmed across all 27
+  tracked frcmods, not just the 16 I checked;
+* the `n = 6` **collapse 16.5308 → 1.0376** — confirmed exactly;
+* every **grid-quality** number: mirror violations 0.4873 / 1.0071 / 0.4015 by
+  the auditor's own measure against my 0.4805 / 1.0049 / 0.4006 (they count
+  non-self pairs), maxima and bad-pair counts **identical**;
+* the **reflection repair**: "lands within 0.05 kcal/mol of the 8-start grid"
+  confirmed (0.0091 / 0.0128 / 0.0108), "correcting the 30 deg reference makes
+  its floor worse 0.7806 → 0.8688" confirmed exactly, glycol control 0.0000,
+  and *nothing was applied* — verified independently;
+* the committed `e_ref` surface itself, re-evaluated with TorchANI 2.8.0:
+  **RMS 2.5e-07 kcal/mol** against the stored values;
+* the paired statistics, recomputable from the committed per-replica data:
+  −12.22 ± 25.11 K, `t = −3.370`, 8/48 → 1/48, 292.24 ± 13.14, `z = +1.57`.
+
+The auditor's closing note on provenance — *"the fragments are unusually well
+backed: every headline number I looked for is in `reports/data`"* — is the one
+part of this item I would not change.
+
+### 15.6 Not mine to fix
+
+Flagged for the coordinator, outside this item's scope: the butane auto-ridge
+row has no committed frcmod or JSON behind it (M 5.1); DESIGN §3.8a's
+cancellation table disagrees with the committed data in six cells (M 3.1);
+`cancellation_ratio` is not invariant under splitting an exported line in two,
+so it is not a well-defined diagnostic (M 3.2) — which also means **the "4.06
+clears the threshold" claim in §11 is a statement about a reparametrisable
+quantity**, and should be read as such; and "thermostat-faithful" is only ever
+evaluated at 300 K, which M 4.3 shows is the least sensitive place to look.
+
+### 15.7 All three grids swept: there was never an MD defect on this molecule
+
+The sweep run on every acetanilide grid, leg mean minus GAFF2 mean in K with
+the paired `t`, 12 replicas, 10 ps production:
+
+| grid | leg | eq 0.5 ps | eq 2 ps | eq 5 ps | eq 10 ps |
+|---|---|---|---|---|---|
+| 30 deg / 4 | raw | **+40.8 (+7.04)** | +7.8 (+1.40) | +0.5 (+0.07) | +8.5 (+1.14) |
+| 30 deg / 4 | ridged | **+32.5 (+3.79)** | +8.0 (+0.99) | +7.5 (+0.94) | +4.7 (+0.54) |
+| 24 deg / 4 | raw | **+88.9 (+6.79)** | +17.6 (+2.20) | +2.6 (+0.39) | +11.7 (+1.81) |
+| 24 deg / 4 | ridged | **+19.4 (+2.88)** | +3.9 (+0.60) | −0.4 (−0.06) | +5.8 (+0.81) |
+| 24 deg / 8 | raw | **+22.4 (+5.86)** | +2.8 (+0.59) | −2.1 (−0.45) | +7.6 (+1.84) |
+| 24 deg / 8 | ridged | +1.7 (+0.23) | −0.2 (−0.04) | −2.1 (−0.37) | +1.5 (+0.29) |
+
+Replicas outside the 15% band, 0.5 ps → 5 ps:
+
+| grid | GAFF2 | raw | ridged |
+|---|---|---|---|
+| 30 deg / 4 | 1/12 → **0/12** | 3/12 → **0/12** | 2/12 → **0/12** |
+| 24 deg / 4 | 1/12 → **0/12** | 10/12 → **0/12** | 0/12 → **0/12** |
+| 24 deg / 8 | 0/12 → **0/12** | 1/12 → **0/12** | 0/12 → **0/12** |
+
+**At 5 ps every leg of every grid is within −2.1 to +7.5 K of GAFF2, every
+paired `|t| < 1`, and every leg has 0/12 replicas outside the band.** All six
+acetanilide exports are thermally faithful. The molecule never had an MD
+defect, so §13's "both halves of the fix are needed" has no MD content left.
+
+**What the 0.5 ps protocol was actually measuring, and it is a real
+quantity.** The artefact ranks exactly with the force the export exerts at the
+stored node geometry — 24/4 raw pulls 16.87 kcal/mol/Å and shows +88.9 K;
+30 deg ridged pulls 15.15 and shows +32.5; 24/8 ridged pulls 3.415 and shows
++1.7. So the measurement was a (noisy, 10 ps, 12-replica) proxy for **how far
+the exported potential's minimum sits from the reference geometry it was
+fitted at**. That is worth knowing and the node force measures it directly,
+cheaply and without a thermostat. It is not thermal fidelity and must not be
+reported as it. The ordering of exports this item found — 24/8 gentlest at the
+node — survives as a statement about node forces; a test pins the ordering and
+its mechanism.
