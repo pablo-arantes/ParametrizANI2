@@ -1166,3 +1166,174 @@ result — the other being the row-order lottery (§15.9's cross-reference to th
 floors). The fix in all three cases is the same: state where you stopped. This
 measurement does, in its own output: `largest_budget_measured` is the whole
 grid, so there is no budget left for the curve to hide behind.
+
+---
+
+## 16. Items 3 and 4 re-measured (audit findings 5, 6, 7, 8, 9)
+
+Taken on at the coordinator's request. All five are measured with **the
+project's own harness** (`benchmarks/validation/joint_vs_separate_relaxed.py`)
+and its own committed relaxed scans, so nothing here depends on the auditor's
+instruments. New data: `reports/data/item4r_fair_{butanol,ccssco}.json`.
+
+### 16.1 The published cells are triply superseded, and the grid says so
+
+Read straight out of `joint_vs_separate_fair_butanol.json`:
+
+| field | published value | what it means |
+|---|---|---|
+| `grid.geometry_strategy` | `rdkit-sequential` | the **single-template** grid, superseded by the multi-start rebuild |
+| `grid_n_starts` | **1** | the cost model of finding 7 — a joint point costed as one reference call |
+| `e_mm_zeroing` | `atom_indices` | the index-level zeroing item 5 established as misspecified |
+
+plus `ridge_auto` landing a day after the data was committed (finding 6). So
+four configuration changes separate the published cells from today's shipped
+behaviour, three of them visible in the data file itself.
+
+### 16.2 Finding 5 — the "258 points" is a survivor median, and the project recorded the survivors
+
+**No re-measurement needed: the failure count is in the project's own JSON**,
+under an explicit field name, next to the median that was published without
+it. From `reports/data/convergence_summary.json`:
+
+| molecule | mode / sampler | published median | failed | the median rests on |
+|---|---|---|---|---|
+| butanol | nominal/grid-random | 34.0 | 0 | 20 of 20 |
+| butanol | nominal/sobol | 26.0 | 0 | 20 of 20 |
+| butanol | shared/grid-random | 73.0 | 0 | 20 of 20 |
+| butanol | shared/sobol | 60.0 | 0 | 20 of 20 |
+| ccssco | nominal/grid-random | 211.5 | 4 | 16 of 20 |
+| ccssco | nominal/sobol | 145.5 | 0 | 20 of 20 |
+| ccssco | shared/grid-random | 283.0 | **18** | **2 of 20** |
+| **ccssco** | **shared/sobol** | **258.0** | **11** | **9 of 20** |
+
+The published 258 is the median of the **9 runs that attained the target**;
+11 never did. Worse, the companion cell publishes 283 from **2 surviving runs
+of 20**. Every butanol cell is clean, which is why the defect is invisible
+from the d=2 side — the same blind spot as finding 12's and G-4's.
+
+`n_within_0.1_failed` should be printed beside every median it qualifies, or
+the medians should be reported as censored.
+
+### 16.3 Finding 6 — the ridge rescues the *separate* side, not the joint side
+
+Separate-protocol RMSE, held out, `shared` mode, published (ridge off) against
+the rerun (today's defaults):
+
+| molecule | protocol | published | rerun | rescued by |
+|---|---|---|---|---|
+| butanol | fixed_slice | 2.3650 | **0.7103** | +1.655 |
+| butanol | relaxed_multistart_4 | 1.3215 | 1.0415 | +0.280 |
+| butanol | relaxed_in_basin_4 | 2.2624 | 1.0657 | +1.197 |
+| butanol | relaxed_singlestart | 3.1718 | **0.7438** | +2.428 |
+| butanol | relaxed_v1_warm_start_chain | 3.0645 | **0.7457** | +2.319 |
+| ccssco | fixed_slice | 4.2344 | 3.2508 | +0.984 |
+| ccssco | relaxed_multistart_4 | 2.6592 | 2.5387 | +0.121 |
+| ccssco | relaxed_in_basin_4 | 5.4345 | 2.9967 | +2.438 |
+| ccssco | relaxed_singlestart | 4.6093 | 4.7971 | −0.188 |
+| **ccssco** | **relaxed_v1_warm_start_chain** | **10.7810** | **3.8786** | **+6.902** |
+
+**"v1's chain is catastrophic (10.78)" becomes 3.88.** And the published
+claim that *"in `shared` mode the separate approach breaks outright"* fails
+outright itself: butanol's best separate protocol now reaches **0.7103
+against a GAFF2 bar of 0.7615**, so it beats default GAFF2. The near-degenerate
+1-D `shared` fits are exactly what the ridge exists to repair, so it helps the
+side that has more of them — which is the separate side.
+
+### 16.4 Findings 7 and 8 — six of twenty cells reverse sign
+
+Head-to-head on the **primary** (equal-reference-calls) axis, held out,
+published against the rerun:
+
+| molecule | mode | protocol | pub gap | pub win | new gap | new win |
+|---|---|---|---|---|---|---|
+| butanol | nominal | fixed_slice | +0.1036 | 95% | +0.2167 | 100% |
+| butanol | nominal | relaxed_multistart_4 | +0.1890 | 100% | +0.1287 | 100% |
+| butanol | nominal | relaxed_in_basin_4 | +0.3069 | 100% | +0.2104 | 100% |
+| butanol | nominal | relaxed_singlestart | +0.0197 | 75% | **−0.8925** | **8%** |
+| butanol | nominal | relaxed_v1_warm_start_chain | +0.0195 | 75% | **−0.8922** | **8%** |
+| butanol | shared | fixed_slice | +1.8347 | 100% | +0.2710 | 100% |
+| butanol | shared | relaxed_multistart_4 | +0.9321 | 100% | +0.6346 | 100% |
+| butanol | shared | relaxed_in_basin_4 | +1.8730 | 100% | +0.6588 | 100% |
+| butanol | shared | relaxed_singlestart | +2.6257 | 100% | **−0.8063** | **24%** |
+| butanol | shared | relaxed_v1_warm_start_chain | +2.5184 | 100% | **−0.8045** | **28%** |
+| ccssco | nominal | fixed_slice | +0.7483 | 100% | +1.0413 | 100% |
+| ccssco | nominal | relaxed_multistart_4 | +0.7020 | 100% | +0.1439 | 64% |
+| ccssco | nominal | relaxed_in_basin_4 | +0.8797 | 100% | +0.4160 | 84% |
+| ccssco | nominal | relaxed_singlestart | +0.9702 | 100% | +0.0050 | **52%** |
+| ccssco | nominal | relaxed_v1_warm_start_chain | +0.8578 | 100% | **−0.1109** | **24%** |
+| ccssco | shared | fixed_slice | +1.6636 | 100% | +0.8355 | 100% |
+| ccssco | shared | relaxed_multistart_4 | +0.7345 | 100% | +0.0649 | 60% |
+| ccssco | shared | relaxed_in_basin_4 | +3.5098 | 100% | +0.5230 | 88% |
+| ccssco | shared | relaxed_singlestart | +2.0233 | 100% | +0.8133 | 80% |
+| ccssco | shared | relaxed_v1_warm_start_chain | +8.1950 | 100% | **−0.1052** | **44%** |
+
+**Six of twenty cells reverse sign** — every `relaxed_singlestart` and every
+`relaxed_v1_warm_start_chain` cell on butanol, and both v1-chain cells on
+ccssco. The published win rates were 100% in **17 of 20** where only **8 of
+20** are now, and **four** cells land at 44-64%, which is a coin flip over 25
+draws.
+
+(I first wrote "five of twenty" here from reading my own printed table; the
+test that derives the count from the data caught it. Noted because it is the
+same class of error as the ones this section is about.)
+
+**The mechanism of the reversals is the cost model, and it is arithmetic.** At
+`grid_n_starts = 4` — the rebuilt grids' real value — one joint point costs
+four reference calls, so against a *single-start* separate scan that spends 48
+calls the joint side gets 12 points instead of 48. Twelve points cannot fit
+these models. The published `grid_n_starts = 1` gave the joint side 48 and it
+won. So the published "primary cost axis" verdict was a property of a cost
+model that does not describe the grids it was run on.
+
+**Where I do not reproduce the auditor**, stated plainly: they measured the
+two ccssco `relaxed_multistart_4` cells reversing to −0.2223 and −0.3016; I
+get **+0.1439 and +0.0649** — same side as published, but with win rates of
+64% and 60% instead of 100%. The difference is traceable to which relaxed
+scans are used (theirs were regenerated, mine are the project's committed
+ones), which is **finding F4's point**: the separate side's uncertainty is the
+dominant one and was never quoted. Both measurements support the auditor's
+stated verdict — **"unresolved", not "joint wins"** — and neither supports
+the published 100%.
+
+### 16.5 Finding 9 — one mechanism, two symptoms, and it is the same one as finding 2
+
+The claim is that ccssco's `E_MM` is computed from the winning start's own
+geometry while the start was selected for lowest `E_ref`, so `E_MM` makes its
+own branch choice. Measured across the **whole** grid with no chemistry — the
+non-driven hydroxyl rotamer `(3,4,5,13)` must anti-mirror for an achiral
+molecule:
+
+| geometry | mirror pairs breaking it by >10 deg |
+|---|---|
+| `geom_mm` (where `E_MM` is minimised) | **250 of 5824 (4.3%)** |
+| `geom_ref` (where `E_ref` is minimised) | 92 of 5824 (1.6%) |
+
+**2.7x more often on the surface `E_MM` is minimised on**, which is the branch
+choice being made independently. And this is **the same defect as audit
+finding 2** (§15.8), seen from the other side: there, ccssco's `e_mm` violated
+mirror symmetry by 0.5436 against `e_ref`'s 0.1249. One mechanism, two
+symptoms, two auditors — and it affects every ccssco RMSE in the project, not
+only §3.
+
+I did not reproduce the auditor's "~40% of sampled nodes" tie-break frequency;
+that needs their generator re-run on seeded nodes, and it measures how often
+the tie-break is *arbitrary* rather than how often the consequence *shows*.
+What is measured here is the consequence, grid-wide.
+
+### 16.6 What this leaves
+
+Nothing in §16 is a fix: these are re-measurements, and the sentences they
+contradict are in `SUMMARY.md` §1/§2/§3 and the item 3 and item 4 fragments,
+which the coordinator owns. The three statements that cannot survive as
+written are:
+
+1. **"`shared` mode dominates by +0.676 to +4.499"** — the rerun `shared`
+   cells span **−0.81 to +0.84**.
+2. **"in `shared` mode the separate approach breaks outright"** — butanol's
+   best separate protocol reaches 0.7103 and beats GAFF2's 0.7615.
+3. **"258 points to match the full-grid fit"** — a median over 9 of 20 runs,
+   with the failure count already in the data.
+
+And one recommendation: `n_within_0.1_failed` is computed and stored already.
+Printing it beside its median would have prevented finding 5 entirely.
