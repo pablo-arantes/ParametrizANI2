@@ -1,0 +1,36 @@
+{
+  "generated_by": "benchmarks/md_populations/forcefield.py via the audit remediation",
+  "what": "the auto-ridge table of SUMMARY section 0 / DESIGN section 3.8b, archived so every cell has data behind it (audit M 5.1)",
+  "molecules": {
+    "butane": {
+      "gaff2_baseline_rmse": 0.06925761867867741,
+      "nominal_export_rmse": 0.02669162239939097,
+      "shared_ridged_rmse": 0.016989521207409358,
+      "ridge_used": 1e-07,
+      "cancellation_ratio_ridged": 9.394982999911623,
+      "max_abs_pk_ridged": 10.964507396329758,
+      "shared_raw_rmse": 0.00915264529460745,
+      "cancellation_ratio_raw": 990.9813820712166
+    },
+    "butanol": {
+      "gaff2_baseline_rmse": 0.7615269946856278,
+      "nominal_export_rmse": 0.3566563641652953,
+      "shared_ridged_rmse": 0.2677413454061554,
+      "ridge_used": 0.0001,
+      "cancellation_ratio_ridged": 4.9438461162111755,
+      "max_abs_pk_ridged": 4.138270223514888,
+      "shared_raw_rmse": 0.2158395093951357,
+      "cancellation_ratio_raw": 1042.7284684003791
+    },
+    "ccssco": {
+      "gaff2_baseline_rmse": 2.6768904916791554,
+      "nominal_export_rmse": 1.7545853241996678,
+      "shared_ridged_rmse": 1.6885740163001008,
+      "ridge_used": 0.001,
+      "cancellation_ratio_ridged": 3.2288032616679776,
+      "max_abs_pk_ridged": 6.195199473546767,
+      "shared_raw_rmse": 1.500640061381903,
+      "cancellation_ratio_raw": 18.24287962813472
+    }
+  }
+}

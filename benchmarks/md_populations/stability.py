@@ -163,10 +163,52 @@ PUBLISHED_EQUILIBRATION_PS = 0.5
 DEFAULT_EQUILIBRATION_PS = 5.0
 
 
+#: What a **cold** target needs, measured.  The start-geometry transient is a
+#: fixed amount of *energy*, so the colder the target the more of it the
+#: thermostat has to remove and the longer that takes.  At a 1 K target on
+#: acetanilide 30 deg, mean kinetic temperature against a +-15% band of
+#: +-0.15 K (12 replicas, `reports/data/item9e_md_acetanilide30_1K.json`):
+#:
+#: ========= ========== ============== ==============
+#: eq        GAFF2      raw export     ridged export
+#: ========= ========== ============== ==============
+#: 0.5 ps    0.94 K     48.03 K        29.19 K
+#: 2 ps      0.95 K     11.52 K        7.25 K
+#: **5 ps**  0.99 K     **1.51 K**     **1.31 K**
+#: 10 ps     1.00 K     1.00 K         0.98 K
+#: ========= ========== ============== ==============
+#:
+#: Every fitted leg is **12/12 replicas out of band at 5 ps** and 0/12 at
+#: 10 ps, while GAFF2 -- which starts near its own minimum -- is inside at
+#: every length.  So :data:`DEFAULT_EQUILIBRATION_PS` is validated at 300 K
+#: and is **not** enough below ~100 K.  Audit M 5.6 is right that
+#: "thermostat-faithful" was only ever evaluated at 300 K, which is the least
+#: sensitive place to look.
+COLD_EQUILIBRATION_PS = 10.0
+
+#: Below this target, use :data:`COLD_EQUILIBRATION_PS`.
+COLD_TARGET_K = 100.0
+
+
+def recommended_equilibration_ps(temperature_K: float) -> float:
+    """The equilibration a target needs, from the measurement above.
+
+    5 ps at 100 K and above, 10 ps below.  Making it a function of the target
+    rather than one constant keeps a 300 K run cheap while not inviting the
+    1 K verdict that audit M 5.6 found -- where the published 0.5 ps protocol
+    reads 48 K at a 1 K target and even 5 ps reads 1.5 K.
+    """
+    return (
+        DEFAULT_EQUILIBRATION_PS
+        if float(temperature_K) >= COLD_TARGET_K
+        else COLD_EQUILIBRATION_PS
+    )
+
+
 def ladder_settings(
     temperature_K: float,
     production_ps: float,
-    equilibration_ps: float = DEFAULT_EQUILIBRATION_PS,
+    equilibration_ps: Optional[float] = None,
 ):
     """The one place the ladder's MD protocol is defined.
 
@@ -186,6 +228,8 @@ def ladder_settings(
     """
     from benchmarks.md_populations import engine
 
+    if equilibration_ps is None:
+        equilibration_ps = recommended_equilibration_ps(temperature_K)
     return engine.MDSettings(
         temperature_K=float(temperature_K),
         production_ps=float(production_ps),
@@ -199,7 +243,7 @@ def temperature_ladder(
     legs: Sequence[str], ffs, sysinfo, positions,
     temperatures: Sequence[float] = (1.0, 10.0, 30.0, 100.0, 200.0, 300.0),
     production_ps: float = 2.0,
-    equilibration_ps: float = DEFAULT_EQUILIBRATION_PS,
+    equilibration_ps: Optional[float] = None,
 ) -> Dict[str, Any]:
     from benchmarks.md_populations import engine
 
@@ -212,7 +256,9 @@ def temperature_ladder(
         ),
         "cap_K": LADDER_CAP_K,
         "production_ps": float(production_ps),
-        "equilibration_ps": float(equilibration_ps),
+        "equilibration_ps": (
+            None if equilibration_ps is None else float(equilibration_ps)
+        ),
         "legs": {},
     }
     for leg in legs:
@@ -253,7 +299,7 @@ def temperature_ladder(
 def sustained_replica(
     leg: str, ffs, sysinfo, positions, *,
     temperature_K: float = 300.0, production_ps: float = 10.0,
-    replica: int = 0, equilibration_ps: float = DEFAULT_EQUILIBRATION_PS,
+    replica: int = 0, equilibration_ps: Optional[float] = None,
 ) -> Dict[str, Any]:
     """One long Langevin replica, reported like a ladder row plus the angles.
 
@@ -289,7 +335,7 @@ def sustained_replica(
         "temperature_K": float(temperature_K),
         "production_ps": float(production_ps),
         "replica": int(replica),
-        "equilibration_ps": float(equilibration_ps),
+        "equilibration_ps": float(st.equilibration_ps),
         "settings": st.as_dict(),
         "ok": bool(traj.ok),
         "reason": traj.reason,

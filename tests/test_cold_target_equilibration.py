@@ -1,0 +1,166 @@
+"""Audit M 5.6: "thermostat-faithful" was only ever evaluated at 300 K.
+
+Which is the least sensitive place to look, and following the pointer showed
+**my own fix for finding 18 was incomplete**.
+
+`DEFAULT_EQUILIBRATION_PS = 5.0` removes the start-geometry transient at a
+300 K target. It does **not** at 1 K. The transient is a fixed amount of
+*energy* — strain at a geometry that is a stationary point of the reference
+surface but not of the exported potential — so the colder the target, the more
+of it the thermostat must remove relative to the target and the longer that
+takes.
+
+Measured on acetanilide 30 deg at a **1 K** target, 12 replicas, against a
+±15% band of ±0.15 K (`reports/data/item9e_md_acetanilide30_1K.json`):
+
+========= ========== ============== ============== ===============
+eq        GAFF2      raw export     ridged export  fitted out of band
+========= ========== ============== ============== ===============
+0.5 ps    0.94 K     48.03 K        29.19 K        12/12 and 12/12
+2 ps      0.95 K     11.52 K        7.25 K         12/12 and 12/12
+**5 ps**  0.99 K     **1.51 K**     **1.31 K**     **12/12 and 12/12**
+10 ps     1.00 K     1.00 K         0.98 K         **0/12 and 0/12**
+========= ========== ============== ============== ===============
+
+The 0.5 ps figures reproduce the auditor's (48.0 and 30.1) exactly. GAFF2 is
+inside the band at *every* length, because it starts near its own minimum —
+which is the mechanism, cleanly isolated.
+
+So the fix: the default equilibration is now a **function of the target**,
+5 ps at 100 K and above and 10 ps below, rather than one constant. That keeps
+a 300 K run cheap while not inviting the 1 K verdict.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import pytest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+
+ONE_K = os.path.join(REPO, "reports", "data", "item9e_md_acetanilide30_1K.json")
+BAND = 0.15
+
+
+def _sweep():
+    if not os.path.isfile(ONE_K):
+        pytest.skip(
+            "the 1 K sweep has not been measured; run md_extension.py with "
+            "--sustained-K 1 --sweep-replicas N"
+        )
+    with open(ONE_K) as fh:
+        payload = json.load(fh)
+    sweep = payload.get("equilibration_sweep")
+    if not sweep:
+        pytest.skip("no equilibration sweep in the 1 K run")
+    return {r["equilibration_ps"]: r["legs"] for r in sweep["rows"]}
+
+
+# --------------------------------------------------------------------------
+# the measurement
+# --------------------------------------------------------------------------
+
+
+def test_five_picoseconds_is_not_enough_at_one_kelvin():
+    """**My own finding-18 fix, shown to be incomplete.**
+
+    At 5 ps every fitted leg is still 12/12 replicas outside the band at a
+    1 K target. It takes 10 ps.
+    """
+    rows = _sweep()
+    assert 5.0 in rows and 10.0 in rows
+    for leg in ("fitted", "fitted_ridge"):
+        at5, at10 = rows[5.0][leg], rows[10.0][leg]
+        assert at5["n_outside_band"] == 12, (
+            f"{leg}: 5 ps should still be inadequate at 1 K; if it is not, "
+            "the target-aware default can be simplified away"
+        )
+        assert at10["n_outside_band"] == 0, f"{leg}: 10 ps must be enough"
+        assert at5["mean_K"] > 1.2
+        assert at10["mean_K"] == pytest.approx(1.0, abs=0.15)
+
+
+def test_the_published_protocol_reads_forty_eight_kelvin_at_a_one_kelvin_target():
+    """The 0.5 ps figures, reproducing the auditor's 48.0 and 30.1."""
+    rows = _sweep()
+    assert rows[0.5]["fitted"]["mean_K"] == pytest.approx(48.03, abs=1.5)
+    assert rows[0.5]["fitted_ridge"]["mean_K"] == pytest.approx(29.19, abs=1.5)
+    # ~30-48x the target, which is why 300 K hid it: there the same transient
+    # is a 10-15% effect
+    assert rows[0.5]["fitted"]["ratio_to_target"] > 30.0
+
+
+def test_gaff2_is_inside_the_band_at_every_equilibration_length():
+    """The mechanism, isolated: GAFF2 starts near its own minimum.
+
+    If GAFF2 were also out of band at 1 K, the effect would be the thermostat
+    rather than the start geometry, and the diagnosis would be wrong.
+    """
+    rows = _sweep()
+    for eq, legs in rows.items():
+        assert legs["gaff2"]["n_outside_band"] == 0, eq
+        assert legs["gaff2"]["mean_K"] == pytest.approx(1.0, abs=0.15), eq
+
+
+def test_the_transient_decays_monotonically_with_equilibration():
+    """It is a transient, not a bias: more equilibration always helps."""
+    rows = _sweep()
+    for leg in ("fitted", "fitted_ridge"):
+        means = [rows[eq][leg]["mean_K"] for eq in sorted(rows)]
+        assert all(
+            means[i + 1] <= means[i] + 1e-9 for i in range(len(means) - 1)
+        ), (leg, means)
+
+
+# --------------------------------------------------------------------------
+# the fix
+# --------------------------------------------------------------------------
+
+
+def test_the_default_equilibration_is_a_function_of_the_target():
+    """5 ps at 100 K and above, 10 ps below -- measured, not guessed."""
+    from benchmarks.md_populations import stability
+
+    assert stability.DEFAULT_EQUILIBRATION_PS == 5.0
+    assert stability.COLD_EQUILIBRATION_PS == 10.0
+    assert stability.COLD_TARGET_K == 100.0
+    assert stability.recommended_equilibration_ps(300.0) == 5.0
+    assert stability.recommended_equilibration_ps(100.0) == 5.0
+    assert stability.recommended_equilibration_ps(99.0) == 10.0
+    assert stability.recommended_equilibration_ps(1.0) == 10.0
+
+
+def test_the_settings_pick_it_up_and_an_explicit_value_still_wins():
+    """The knob must stay usable, including for reproducing old numbers."""
+    from benchmarks.md_populations import stability
+
+    assert stability.ladder_settings(300.0, 10.0).equilibration_ps == 5.0
+    assert stability.ladder_settings(1.0, 10.0).equilibration_ps == 10.0
+    # explicit beats the recommendation, which is how a published number is
+    # reproduced
+    assert stability.ladder_settings(
+        1.0, 10.0, stability.PUBLISHED_EQUILIBRATION_PS
+    ).equilibration_ps == 0.5
+
+
+def test_a_ladder_spanning_the_boundary_gets_different_equilibrations():
+    """The 1/100/300 K ladder now equilibrates its cold rung for longer.
+
+    This is the practical consequence: the ladder was reading the transient at
+    its 1 K rung and calling it a result, which is what M 5.6 objected to.
+    """
+    from benchmarks.md_populations import stability
+
+    lengths = {
+        T: stability.ladder_settings(T, 0.5).equilibration_ps
+        for T in (1.0, 100.0, 300.0)
+    }
+    assert lengths[1.0] == 10.0
+    assert lengths[100.0] == 5.0
+    assert lengths[300.0] == 5.0
+    assert lengths[1.0] > lengths[300.0]
