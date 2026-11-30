@@ -60,10 +60,18 @@ Raise it if your molecule has hydroxyls or methyls that are not being driven.
 
 ## "Reached a good surface" and "certified convergence" are different numbers
 
-On the 1-butanol 2-D ground truth the fit beats default GAFF2 at the hard
-minimum (`N = 22`) and lands within 0.1 kcal/mol of the full-grid fit at a
-median `N = 34` -- a 17x saving on 576 nodes. **Certifying** convergence by the
-window criterion takes a median `N = 234`, only a 2.5x saving.
+On the 1-butanol 2-D ground truth the fit beats default GAFF2 at a **median
+`N = 14.5`** over 20 runs (IQR 13-18) and lands within 0.1 kcal/mol of the
+full-grid fit at a median `N = 34` -- a 17x saving on 576 nodes. **Certifying**
+convergence by the window criterion takes a median `N = 234`, only a 2.5x
+saving.
+
+The `N = 22` this section used to quote was the old convergence study's
+value, and it was **censored from below**: that study fitted nothing until
+`N = 2*d*nmax = 20`, so it could not have reported a crossing earlier than the
+number it reported. Re-measured from `N = 4` the crossing is below `2*d*nmax`
+in 18 of 20 runs. The point counts here are also on the superseded
+pre-2026-11-24 grid; the conclusions carry over, the digits do not.
 
 This package reports both numbers and **never averages them into one
 headline**. The cause is model churn, not parameter noise, and the lever is

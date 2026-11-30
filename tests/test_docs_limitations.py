@@ -201,3 +201,73 @@ def test_no_markdown_table_on_the_page_is_ragged():
                     block = []
         if block and len({c for _, c in block}) > 1:
             raise AssertionError(f"docs/{name}: ragged table at end of file")
+
+
+def test_the_withdrawn_linearity_claim_is_not_stated_as_fact():
+    """Audit finding 4: a withdrawn claim was still published as confirmed.
+
+    `item3_linearity.md` section 7 prescribed four edits; only the `SUMMARY.md`
+    one was applied, so `docs/sampling.md` still asserted the point count
+    "grows **linearly** in `d`" and both pages still quoted `N = 22` as the
+    crossing point.
+
+    That number was **censored from below**: the study it came from fitted
+    nothing until `N = 2*d*nmax = 20`, so it could not have reported a
+    crossing any earlier than the value it reported — and the two numbers the
+    linearity rested on, 20 at `d=2` and 30 at `d=3`, *are* `2*d*nmax`.
+    Re-measured from `N = 4` the medians are 12 / 14.5 / 21, which is
+    **sublinear**.
+
+    Both pages may still mention `N = 22`, but only as history.
+    """
+    history = ("used to", "withdrawn", "censored", "old ")
+    for name in ("sampling.md", "limitations.md"):
+        path = os.path.join(DOCS, name)
+        if not os.path.isfile(path):
+            continue
+        with open(path) as fh:
+            for i, line in enumerate(fh, 1):
+                if "N = 22" in line or "grows **linearly**" in line:
+                    assert any(w in line for w in history), (
+                        f"docs/{name}:{i} states a withdrawn claim as fact: "
+                        f"{line.strip()!r}"
+                    )
+
+
+def test_the_measured_sublinear_scaling_is_documented():
+    """The replacement numbers, and the reason the old ones were wrong.
+
+    Prose is checked with whitespace collapsed: a phrase that happens to wrap
+    across two lines is still present, and a test that says otherwise tests
+    the line width rather than the content.
+    """
+    import re as _re
+
+    text = _re.sub(r"\s+", " ", _doc(os.path.join(DOCS, "sampling.md")))
+    assert "sublinear" in text
+    assert "14.5" in text and "21" in text and "12" in text
+    assert "1.75x" in text or "1.75" in text
+    assert "censored" in text
+    # and the guideline is described as a rule of thumb, not a crossing point
+    assert "rule of thumb" in text
+    assert "n_min_factor" in text or "n_min" in text
+
+
+def test_the_dry_run_guideline_is_not_what_the_engine_uses():
+    """The banner prints `2*d*nmax`; `n_min` is something else entirely.
+
+    Audit H-5: the engine contradicts its own banner inside the same run --
+    it prints `2*d*nmax = 20` as the "hard minimum" and then reports
+    `n_min (first fit) : 42`. The docs now say so; this pins the arithmetic.
+    """
+    from parametrizani2.driver import ActiveLoopSettings
+
+    settings = ActiveLoopSettings()
+    nmax, d = int(settings.nmax), 2
+    guideline = 2 * d * nmax
+    assert guideline == 20
+    # the real floor is a multiple of the free parameter count, not of nmax
+    assert settings.n_min_factor == 2.0
+    assert settings.n_min is None
+    text = _doc(os.path.join(DOCS, "sampling.md"))
+    assert "42" in text
