@@ -142,7 +142,32 @@ def minimization_probe(
 LADDER_CAP_K = 6000.0
 
 
-def ladder_settings(temperature_K: float, production_ps: float):
+#: The equilibration every published item 9 / 9b / 9c number was measured at.
+#: **The independent audit's blocking finding 18 is that it is too short**, and
+#: that every "runs N% too hot" verdict in this project is an artefact of it:
+#: the stored grid-node geometry is not a stationary point of the *exported*
+#: potential (section 7 item 9: re-minimising moves the driven angles 1-7 deg),
+#: so each fitted leg releases a start-geometry transient that 0.5 ps does not
+#: dissipate.  Measured by the auditor at a 1 K target, mean kinetic
+#: temperature per 5 ps window: the 30 deg ridged acetanilide export reads
+#: 91.33 K in 0-5 ps and 1.63, 0.94, 1.11 thereafter -- and 0.87 K from the
+#: start if the geometry is minimised first.  Kept as a named constant so that
+#: the old number is reproducible and the comparison is a one-line change.
+PUBLISHED_EQUILIBRATION_PS = 0.5
+
+#: What the audit shows is actually needed, on the same force fields, the same
+#: geometries and the same seeds: at 5 ps the acetanilide 30 deg ridged leg is
+#: +4.9 K against GAFF2 (paired t = +0.94) where at 0.5 ps it was +38.1 K
+#: (t = +7.02).  10 ps changes little further (+2.7 K, t = +0.35), so 5 ps is
+#: the cheapest adequate value rather than the largest tried.
+DEFAULT_EQUILIBRATION_PS = 5.0
+
+
+def ladder_settings(
+    temperature_K: float,
+    production_ps: float,
+    equilibration_ps: float = DEFAULT_EQUILIBRATION_PS,
+):
     """The one place the ladder's MD protocol is defined.
 
     Factored out of :func:`temperature_ladder` (behaviour unchanged) so that a
@@ -150,13 +175,21 @@ def ladder_settings(temperature_K: float, production_ps: float):
     re-typed copy of them.  The seed is :class:`MDSettings`' default and the
     replica index is 0 in both, so a sustained run at a target the ladder also
     visited reproduces the ladder's first ``production_ps`` exactly.
+
+    ``equilibration_ps`` **now defaults to 5.0, not to the 0.5 every published
+    item 9 number was measured at** (:data:`PUBLISHED_EQUILIBRATION_PS`).  The
+    audit showed 0.5 ps leaves a start-geometry transient that is read as
+    "this force field runs too hot": lengthening it alone, on the same force
+    fields and seeds, removes the effect.  Pass
+    ``equilibration_ps=PUBLISHED_EQUILIBRATION_PS`` to reproduce a published
+    number.
     """
     from benchmarks.md_populations import engine
 
     return engine.MDSettings(
         temperature_K=float(temperature_K),
         production_ps=float(production_ps),
-        equilibration_ps=0.5,
+        equilibration_ps=float(equilibration_ps),
         sample_interval_fs=20.0,
         abort_temperature_factor=LADDER_CAP_K / float(temperature_K),
     )
@@ -166,6 +199,7 @@ def temperature_ladder(
     legs: Sequence[str], ffs, sysinfo, positions,
     temperatures: Sequence[float] = (1.0, 10.0, 30.0, 100.0, 200.0, 300.0),
     production_ps: float = 2.0,
+    equilibration_ps: float = DEFAULT_EQUILIBRATION_PS,
 ) -> Dict[str, Any]:
     from benchmarks.md_populations import engine
 
@@ -178,6 +212,7 @@ def temperature_ladder(
         ),
         "cap_K": LADDER_CAP_K,
         "production_ps": float(production_ps),
+        "equilibration_ps": float(equilibration_ps),
         "legs": {},
     }
     for leg in legs:
@@ -186,7 +221,7 @@ def temperature_ladder(
         )
         rows = []
         for T in temperatures:
-            st = ladder_settings(T, production_ps)
+            st = ladder_settings(T, production_ps, equilibration_ps)
             traj = engine.run_replica(
                 calc, sysinfo.numbers, positions, sysinfo.dihedrals, st,
                 potential=leg, replica=0,
@@ -218,7 +253,7 @@ def temperature_ladder(
 def sustained_replica(
     leg: str, ffs, sysinfo, positions, *,
     temperature_K: float = 300.0, production_ps: float = 10.0,
-    replica: int = 0,
+    replica: int = 0, equilibration_ps: float = DEFAULT_EQUILIBRATION_PS,
 ) -> Dict[str, Any]:
     """One long Langevin replica, reported like a ladder row plus the angles.
 
@@ -240,7 +275,7 @@ def sustained_replica(
     calc, _ = engine.make_potential(
         leg, prmtop=ffs[leg].prmtop if leg in ffs else None
     )
-    st = ladder_settings(temperature_K, production_ps)
+    st = ladder_settings(temperature_K, production_ps, equilibration_ps)
     traj = engine.run_replica(
         calc, sysinfo.numbers, positions, sysinfo.dihedrals, st,
         potential=leg, replica=int(replica),
@@ -254,6 +289,7 @@ def sustained_replica(
         "temperature_K": float(temperature_K),
         "production_ps": float(production_ps),
         "replica": int(replica),
+        "equilibration_ps": float(equilibration_ps),
         "settings": st.as_dict(),
         "ok": bool(traj.ok),
         "reason": traj.reason,

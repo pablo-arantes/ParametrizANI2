@@ -1031,3 +1031,84 @@ def test_the_alias_is_confined_to_acetanilide():
             assert amp < 0.01          # aliasing step, negligible amplitude
         else:
             assert amp == 0.0, (mol, amp)   # alias-free step: exactly zero
+
+
+# --------------------------------------------------------------------------
+# what the independent audit found, pinned so it cannot regress unnoticed
+# --------------------------------------------------------------------------
+
+
+def test_the_md_exports_do_not_zero_the_benzene_ring():
+    """Audit finding 11, confirmed **not** to affect the MD legs of this item.
+
+    The auditor found that a ``shared`` export writes frcmod records for
+    quartets ``mm`` never zeroed, and that on guaiacol this flattens a benzene
+    ring (0.1801 kcal/mol export error, ring puckered to 57 deg).  acetanilide
+    has a benzene ring too, so the question is live here.
+
+    The MD legs are clean, and this test says why rather than hoping: they are
+    exported by ``forcefield._export``, which passes the **consistent
+    type-level instance list** and ``zero_scope="central_bond"``, so only
+    torsions on a driven central type bond are touched.  The ring quartets
+    (``ca-ca-ca-ca``, ``ca-ca-ca-ha``, ``ha-ca-ca-ha``) are not on one and
+    must therefore appear nowhere in the exported frcmods -- not as a fitted
+    record and not as an explicit zero.
+
+    The **CLI's own** export of the same molecule is a different story and is
+    pinned by the companion test below.
+    """
+    exported = os.path.join(REPO, "benchmarks", "md_populations", "exported")
+    if not os.path.isdir(exported):
+        pytest.skip("the exported frcmods are not in this checkout")
+    ring = ("ca-ca-ca-ca", "ca-ca-ca-ha", "ha-ca-ca-ha", "ha-ca-ca-ns")
+    checked = 0
+    for fname in sorted(os.listdir(exported)):
+        if not (fname.startswith("acetanilide") and fname.endswith(".frcmod")):
+            continue
+        checked += 1
+        with open(os.path.join(exported, fname)) as fh:
+            text = fh.read()
+        dihe = text.split("DIHE", 1)[1].split("IMPROPER", 1)[0]
+        for key in ring:
+            spaced = key.replace("-", " -").replace("ca -", "ca-")
+            assert key not in dihe.replace(" ", ""), (fname, key)
+            del spaced
+    assert checked >= 4, "no acetanilide export was examined"
+
+
+@pytest.mark.needs_ambertools
+def test_the_cli_export_does_zero_the_benzene_ring():
+    """Audit finding 11, **reproduced on acetanilide** through the documented path.
+
+    The auditor found it on guaiacol, a molecule the project had never seen.
+    It reproduces on acetanilide -- which *is* one of the project's committed
+    grid molecules -- through the headline ``fit`` command: the run's
+    ``updated.frcmod`` carries explicit ``0.0000`` records for
+    ``ca-ca-ca-ca``, ``ca-ca-ca-ha``, ``ha-ca-ca-ha`` and ``ha-ca-ca-ns``,
+    i.e. a **flat benzene ring**, because the CLI builds the MM engine with
+    the whole ``TorsionInventory`` while ``mm.py`` zeroes only the driven
+    central type bonds.
+
+    Skipped unless the (gitignored) ``fit`` run tree is present, since that is
+    what the file lives in; the point of the test is that a rerun of the
+    documented workflow must not silently start or stop doing this.
+    """
+    run = os.path.join(REPO, "work", "item7", "acetanilide24s8", "updated.frcmod")
+    if not os.path.isfile(run):
+        pytest.skip(
+            "no fit run tree here; rerun the fit command in "
+            "reports/changes/item9c_acetanilide_24deg.md section 1"
+        )
+    with open(run) as fh:
+        dihe = fh.read().split("DIHE", 1)[1].split("IMPROPER", 1)[0]
+    zeroed = set()
+    for line in dihe.splitlines():
+        if "PANI2 zeroed" not in line:
+            continue
+        zeroed.add(line[:11].replace(" ", ""))
+    for key in ("ca-ca-ca-ca", "ca-ca-ca-ha", "ha-ca-ca-ha"):
+        assert key in zeroed, (
+            f"{key} is no longer zeroed by the CLI export -- if this was "
+            "fixed, update the audit finding 11 record in "
+            "reports/changes/item9c_acetanilide_24deg.md"
+        )
