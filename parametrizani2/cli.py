@@ -1503,11 +1503,20 @@ def _ensure_benchmarks_importable() -> Optional[str]:
     try:
         import benchmarks.ground_truth  # noqa: F401
 
-        return os.path.dirname(
+        already = os.path.dirname(
             os.path.dirname(os.path.dirname(os.path.abspath(
                 sys.modules["benchmarks.ground_truth"].__file__ or "."
             )))
         )
+        # Validate before returning.  This branch used to return `already`
+        # unconditionally, which is wrong whenever the cached module's
+        # ``__file__`` is *relative*: ``abspath`` then resolves it against the
+        # current working directory, and a caller that has chdir-ed (a test, or
+        # a user running from elsewhere) gets a root three levels above the
+        # wrong place -- observed returning "/Users".  The fallback loop below
+        # already checks its candidates; this one must too.
+        if os.path.isdir(os.path.join(already, "benchmarks", "ground_truth")):
+            return already
     except Exception:  # noqa: BLE001
         pass
     for candidate in _benchmarks_candidates():
