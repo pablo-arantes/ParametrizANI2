@@ -1635,6 +1635,59 @@ def _load_ground_truth(name: str, root: Optional[str] = None):
 # ==========================================================================
 
 
+def _points_rekeyed_to(points, stored_order, wanted):
+    """Copies of ``points`` whose instance angles are keyed to ``wanted``.
+
+    ``SamplePoint.angles_instances`` maps **position in the instance list** to
+    a measured angle (DESIGN 5.2), and the position is relative to the list
+    the MM engine was built with.  Reducing the instance list therefore has to
+    re-key those columns; truncating the list alone makes the fit assign the
+    wrong angle to each parameter set, and ``build_fit_data`` refuses the
+    length mismatch rather than guessing.
+
+    Returns ``None`` -- never a partially-remapped point -- when the stored
+    order does not contain every wanted instance, or when the points carry no
+    instance angles to re-key.  The caller then keeps the stored list, and
+    ``update_frcmod``'s own check reports any unfaithful export.
+
+    Same operation as ``benchmarks/unseen/export_grid._remap_instances``,
+    which has done it for the grid exports since item 7; this is it done
+    without mutating the caller's points.
+    """
+    from copy import copy
+
+    if not stored_order or not wanted:
+        return None
+    pos = {}
+    for j, ins in enumerate(stored_order):
+        q = tuple(int(i) for i in getattr(ins, "indices", ins))
+        pos[q] = j
+        pos[tuple(reversed(q))] = j
+    picks = []
+    for ins in wanted:
+        q = tuple(int(i) for i in ins.indices)
+        j = pos.get(q)
+        if j is None:
+            return None
+        picks.append(j)
+    out = []
+    saw_any = False
+    for p in points:
+        old = dict(getattr(p, "angles_instances", None) or {})
+        if not old:
+            out.append(p)
+            continue
+        if any(src not in old for src in picks):
+            return None
+        saw_any = True
+        q = copy(p)
+        q.angles_instances = {
+            new: float(old[src]) for new, src in enumerate(picks)
+        }
+        out.append(q)
+    return out if saw_any else None
+
+
 def _final_fit(args, fs, specs, inventory, points, fit_instances=None):
     """The fit the parameters are exported from.
 
@@ -1655,7 +1708,66 @@ def _final_fit(args, fs, specs, inventory, points, fit_instances=None):
 
     notes: List[str] = []
     candidates: List[Tuple[str, List[Any]]] = []
-    if fit_instances:
+
+    # Audit finding 11, fix (A).  The correct `shared` instance list is every
+    # proper torsion on a driven central TYPE bond -- exactly the set mm.py
+    # zeroes and update_frcmod overwrites.  The benchmark harness has always
+    # used it and every published floor comes from it; the CLI fitted the
+    # whole inventory instead, so a fresh `fit` run wrote frcmod records for
+    # quartets mm.py never zeroed (2 on 1-butanol, 4 on CH3CH2SSCH2OH, 7 on
+    # acetanilide including every benzene-ring torsion type -- a flat ring).
+    # Reducing to the consistent set here makes the fit and the export
+    # describe the same torsions, and makes the CLI agree with the harness.
+    consistent: List[Any] = []
+    if inventory is not None and specs:
+        try:
+            topo = getattr(inventory, "topology", None)
+            atom_types = list(getattr(topo, "atom_types", None) or [])
+            if not atom_types:
+                raise ValueError(
+                    "the inventory carries no topology, so the driven central "
+                    "type bonds cannot be identified"
+                )
+            consistent = inventory.instances_on_driven_type_bonds(
+                [tuple(int(i) for i in s.indices) for s in specs], atom_types
+            )
+        except Exception as exc:  # noqa: BLE001
+            notes.append(
+                "could not reduce the instance list to the driven central "
+                f"type bonds ({exc}); using the stored list instead. That is "
+                "usually fine -- a grid's own stored list is already the "
+                "consistent set on every molecule measured -- and "
+                "update_frcmod's own check reports it at export time if it "
+                "is not (audit finding 11)"
+            )
+            consistent = []
+    if consistent:
+        # DESIGN 5.2: `SamplePoint.angles_instances` is keyed by POSITION in
+        # the instance list the MM engine was built with -- the whole
+        # inventory. Reducing the list therefore requires re-keying those
+        # columns, or the fit silently assigns the wrong measured angle to
+        # each parameter set. `build_fit_data` refuses the mismatch rather
+        # than guessing, which is how the first attempt at this fix was
+        # caught; this remaps instead.
+        stored_order = list(fit_instances) if fit_instances else list(
+            getattr(inventory, "instances", []) or []
+        )
+        remapped = _points_rekeyed_to(points, stored_order, consistent)
+        if remapped is not None:
+            candidates.append((
+                "every proper torsion on a driven central type bond (the set "
+                "mm.py zeroes; audit finding 11)", list(consistent),
+            ))
+            points = remapped
+        else:
+            notes.append(
+                "the stored instance angles could not be re-keyed to the "
+                "driven central type bonds, so the fit uses the stored list; "
+                "update_frcmod reports at export time if that list writes "
+                "torsions mm.py never zeroed (audit finding 11)"
+            )
+            consistent = []
+    if fit_instances and len(list(fit_instances)) != len(consistent):
         candidates.append(("the instance list stored with the points",
                            list(fit_instances)))
     inv = list(getattr(inventory, "instances", []) or [])

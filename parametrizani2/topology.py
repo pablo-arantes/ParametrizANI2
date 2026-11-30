@@ -1171,6 +1171,60 @@ class TorsionInventory:
     def quartets_on_type_bond(self, central_bond_key: str) -> List[str]:
         return list(self.type_bond_quartets.get(central_bond_key, ()))
 
+    def instances_on_driven_type_bonds(
+        self, dihedrals: Sequence[Sequence[int]], atom_types: Sequence[str]
+    ) -> List[TorsionInstance]:
+        """Every proper torsion whose GAFF energy ``E_MM`` actually removed.
+
+        That is: central **type** bond equal to a driven dihedral's.  This is
+        the correct ``shared``-mode instance list, because it is exactly the
+        set ``mm.py``'s default ``zeroing="atom_types"`` flattens and
+        ``update_frcmod`` zeroes or overwrites.  Driven torsions come first,
+        in the order they are driven.
+
+        **Why this is the reference configuration** (pre-audit item 5): the
+        argument is specification, not score.  A ``shared`` design matrix
+        built from a *larger* list has columns for torsions whose energy is
+        still in ``E_MM``; built from a *smaller* one it has no column for
+        torsions whose energy was taken out.  Either way the design matrix
+        and the zeroing describe different sets of torsions, and the fit is
+        misspecified whatever RMSE it reports.
+
+        Added to the package for audit finding 11.  The benchmark harness has
+        always used this set -- ``gtfit.instances_on_zeroed_type_bonds`` --
+        and every published floor comes from it, but the **CLI** fitted the
+        whole inventory, so a fresh ``fit`` run wrote frcmod records for
+        quartets ``mm.py`` never zeroed: 2 on 1-butanol, 4 on CH3CH2SSCH2OH
+        and 7 on acetanilide, the last including every benzene-ring torsion
+        type.  One definition, in the package, is the repair.
+        """
+        at = list(atom_types)
+        driven_bonds = {
+            canonical_bond_key(at[int(q[1])], at[int(q[2])]) for q in dihedrals
+        }
+        driven_idx = {tuple(int(i) for i in q) for q in dihedrals}
+        driven_idx |= {tuple(reversed(q)) for q in list(driven_idx)}
+        out: List[TorsionInstance] = []
+        for ins in self.instances:
+            q = tuple(int(i) for i in ins.indices)
+            if canonical_bond_key(at[q[1]], at[q[2]]) not in driven_bonds:
+                continue
+            out.append(
+                TorsionInstance(
+                    indices=q, quartet_key=ins.quartet_key,
+                    idivf=ins.idivf, is_driven=q in driven_idx,
+                )
+            )
+        order = {tuple(int(x) for x in d): i for i, d in enumerate(dihedrals)}
+        out.sort(
+            key=lambda ins: (
+                0 if tuple(ins.indices) in order else 1,
+                order.get(tuple(ins.indices), 0),
+                tuple(ins.indices),
+            )
+        )
+        return out
+
     def zero_targets(self, quartet_keys: Iterable[str]) -> List[str]:
         """Quartet keys that share a central **type** bond with any of ``quartet_keys``.
 
