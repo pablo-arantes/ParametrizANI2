@@ -228,12 +228,67 @@ highest-value item left.
 **This is the sixth instance in this report of a number being flattered by a
 weak instrument, and the largest.** The audit's one-line summary is fair and I
 adopt it: *the science is largely sound and the write-up is not yet
-publishable.* **21 findings block publication; 15 are now addressed and 6 are
-not.**
+publishable.* **21 findings block publication; all 21 are now measured or fixed.**
 
-**Genuinely untouched - five blocking findings**, all in the convergence and
-joint-vs-separate studies (§2 and §3 of this document), and every one of them
-would re-measure a published number:
+## §3 AND §2 ARE NOW RE-MEASURED, AND THE CENTRAL CLAIM DOES NOT SURVIVE AS WRITTEN
+
+Findings 5-9, measured with **this project's own harness** and its own
+committed relaxed scans. **The published cells were triply superseded, and the
+data file says so**: `geometry_strategy = rdkit-sequential` (the single-template
+grid), `grid_n_starts = 1` (finding 7's cost model), `e_mm_zeroing =
+atom_indices` (item 5's misspecification) - plus `ridge_auto` landing a day
+after the data was committed. Four configuration changes, three visible in the
+file itself.
+
+**Three statements in this document cannot survive as written:**
+
+| published | re-measured |
+|---|---|
+| "`shared` mode dominates by **+0.676 to +4.499**" | the rerun `shared` cells span **-0.81 to +0.84** |
+| "in `shared` mode the separate approach **breaks outright**" | butanol's best separate protocol reaches **0.7103** against a GAFF2 bar of **0.7615** - it beats the bar |
+| "**258 points** to match the full-grid fit" | a median over **9 of 20 runs that attained the target**; the companion cell publishes **283 from 2 of 20** |
+
+**Six of twenty cells reverse sign.** Published win rates were 100% in **17 of
+20**; only **8** still are, and four land at **44-64%**. The mechanism is
+arithmetic: at `grid_n_starts = 4` a joint point costs four reference calls, so
+against a single-start separate scan spending 48 the joint side gets **12
+points instead of 48** - and twelve cannot fit these models. The published
+`grid_n_starts = 1` gave it 48, and it won. **The primary-axis verdict was a
+property of a cost model that does not describe the grids it ran on.**
+
+**The ridge rescues the *separate* side**, which nobody had checked: ccssco's
+v1-chain protocol goes **10.7810 -> 3.8786**, so "v1's chain is catastrophic"
+becomes ordinary.
+
+**Finding 5 needed no new measurement at all.** `n_within_0.1_failed` was
+*already computed and stored* in this project's own `convergence_summary.json`,
+sitting beside the median that was published without it. Printing the two
+together would have prevented the finding entirely.
+
+**Finding 9 is finding 2 from the other side.** ccssco's non-driven rotamer must
+anti-mirror for an achiral molecule; it fails at **250 of 5,824 pairs on
+`geom_mm`** against **92 on `geom_ref`** - 2.7x, which *is* `E_MM` choosing its
+own branch. Finding 2 measured the consequence (0.5436 vs 0.1249). One
+mechanism, two symptoms, two auditors - and it touches **every ccssco RMSE**,
+not only §3.
+
+**Honest non-reproduction, stated rather than smoothed:** the auditor measured
+two ccssco cells reversing to -0.2223 and -0.3016; our rerun gives **+0.1439
+and +0.0649** - the published *side*, but at 64% and 60% win rates, not 100%.
+The difference traces to which relaxed scans are used. Both measurements
+support the auditor's verdict, **"unresolved"**; neither supports the published
+100%.
+
+**So the project's central scientific claim is now unresolved rather than
+established.** Fitting jointly on a sparse random sample may still be the right
+advice - `shared` mode's accuracy advantage on a *fixed* point budget is not in
+dispute - but **"the joint fit beats separate 1-D scans at equal cost" is not
+supported by any measurement this project currently owns.**
+
+---
+
+**Previously listed as untouched; all five are now measured** (the detail above
+supersedes the summaries below):
 
 * **5** - "258 points to match the full-grid fit" is a **survivor median**:
   **11 of 20 runs never reached it.**
