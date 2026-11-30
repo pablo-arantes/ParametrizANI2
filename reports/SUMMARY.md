@@ -707,7 +707,12 @@ is, not because the fit got worse.
 * **`d = 1` backward compatibility: exact.** 1.8e-15 worst case on the fitted
   coefficients, against a frozen baseline, the live installed v1, and an
   independent re-derivation, on four data sets.
-* **The force-field export is faithful to 6e-05 kcal/mol** — 800x inside the
+* **The force-field export is faithful to 1.27e-03 kcal/mol** — ~39x inside
+  the 0.05 target. *(An earlier version of this line said 6e-05 and "800x
+  inside", from auditor A: that was one configuration's best case quoted as
+  the general figure. Still comfortably inside the target, but 21x looser than
+  claimed.)* Superseding:
+* ~~The force-field export is faithful to 6e-05 kcal/mol — 800x inside the
   0.05 target. frcmod, type-level zeroing, `PN` signs, `IDIVF` and `tleap` all
   behave; `E_fit` and the exported AMBER energy differ by a pure constant
   (1e-11), as designed.
@@ -743,6 +748,24 @@ table in `CHANGES_PRE_AUDIT.md` §3. The three worth naming here:
    project. Their fixture lived under a gitignored path, `cached_only()`
    returned `None`, and the suite reported success. The *measurements* were
    real; the permanent guards were not. Fixed and committed as fixtures.
+
+**A live bug mutation testing found and the suite could not (auditor F, M11).**
+`conformers.angle_errors` dropped a periodic wrap. Every grid contains the
+`-180.0` node (producers step with a half-open `arange`), while the achieved
+angle is measured by `arctan2` into `(-180, 180]` - so a geometry a hair past
+that node reads as a **359.8 deg** error instead of **0.1**. `max_angle_error`
+feeds three acceptance gates (`gen_`/`ref_`/`mm_target_not_reached`), so
+**converged points at the seam were discarded as failed optimizations: silent
+data loss on one node of every axis of every grid.**
+
+Why the suite was blind to it is the point: **there are two implementations.**
+The benchmark twin in `benchmarks/conformer_bench/geometry.py` *is* pinned at
+the seam; the shipped `parametrizani2/conformers.py` had nothing. **The suite
+tested the copy, not the original.** That is the third defect in this project
+traceable to two definitions of one thing - after finding 11's instance lists
+and the floor's definition - and a test now ties the twins together so the
+tested one cannot drift from the one that ships. Neither function needed
+changing; what was missing was any statement that they have to be correct.
 
 **New permanent guards, both cheap and reference-free:** `E(-phi) = E(phi)` for
 an achiral molecule, and "the non-driven torsions must not be constant across a
