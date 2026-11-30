@@ -404,7 +404,18 @@ This is the most important correction in this section.
 | within 0.1 of the floor (sobol, shared) | 60 | 258 | **4.30** | 1.50 | 10.1 |
 
 Beating default GAFF costs a number of points that is **exactly** linear in `d`
-— it is `2*d*nmax`, on the nose. Matching the full-grid fit to 0.1 kcal/mol
+— it is `2*d*nmax`, on the nose.
+
+> **WITHDRAWN (audit finding 4).** This reads as a discovery; it is an
+> artefact. `2*d*nmax` is **the first N at which the study fitted anything**,
+> so the crossing was censored from below and could not have come out
+> otherwise. Re-measured from the genuine floor the medians are
+> **12 / 14.5 / 21**, i.e. **sublinear at 1.75x**, not linear. The guideline
+> itself is also not the engine's floor: `n_min_factor x n_free_params` is
+> **42** on the same run where the banner prints `2*d*nmax = 20` as a "hard
+> minimum".
+
+Matching the full-grid fit to 0.1 kcal/mol
 costs **4-6x more going from `d=2` to `d=3`**, which is clearly superlinear,
 though still far below the grid's 10.1x and nowhere near exponential. So the
 project's headline should be stated as: *linear in `d` to beat the default

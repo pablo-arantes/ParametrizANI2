@@ -445,9 +445,17 @@ redone on the rebuilt ones.*
 > one embedding's value. Residual reference error, measured on a seeded 10% of
 > each grid against three *independent* fresh starts: **< 1e-07 kcal/mol for
 > butane (d=1) and 1-butanol (d=2)**. For CH3CH2SSCH2OH (d=3) the mirror-symmetry
-> violation of an achiral molecule is **0.1248 kcal/mol RMS (max 4.055)**, so
-> the d=3 floor is **~0.12 kcal/mol** and **d=3 differences below that are not
-> resolved**. This figure is a property of how the grids were generated — not of
+> violation of an achiral molecule is **0.1248 kcal/mol RMS** on `E_ref` - but
+> the floors are RMSEs of `delta = E_ref - E_MM`, and **`E_MM` makes its own
+> branch choice**, so the violation of the *fitted* quantity is **0.5442**.
+> **The d=3 floor is therefore ~0.54 kcal/mol, not ~0.12**, and d=3 differences
+> below **0.54** are not resolved. (An earlier version of this block quoted
+> 0.12, i.e. the wrong surface, and was ~4.4x too permissive.) The two d=3
+> grids differ by orders of magnitude and must not share a figure: glycol's own
+> surfaces are clean to **0.0002**, and it had been given ccssco's number by
+> analogy, penalising it 600x. `do_not_resolve_below_kcal` is now floored at
+> **0.05** regardless, because the mirror test is a *detector* and is blind to
+> error that is itself mirror-symmetric. This figure is a property of how the grids were generated — not of
 > ANI-2x, and not of `parametrizani2`, whose own generator never had the defect.
 >
 > The grids committed before 2026-11-24 were built single-**template** and
