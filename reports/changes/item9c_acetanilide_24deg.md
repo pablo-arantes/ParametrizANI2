@@ -1774,3 +1774,98 @@ measured payoff attached.
 `reports/data/export_faithfulness.json`.
 
 Suite: **1102 passed, 2 skipped, 0 failed**.
+
+## 21. D 3: SUMMARY 2's provenance caveat misstates its own number
+
+`reports/SUMMARY.md:217-220` qualifies the crossing-point row with:
+
+> *measured on the **superseded** grids and with **reduced term sets** so
+> that fits can start below `2*d*nmax`*
+
+**Both halves are wrong**, and the committed data says so. (The "superseded
+grids" part is fine.)
+
+### 21.1 The headline numbers come from the full shipped term set
+
+SUMMARY quotes median **12** (IQR 10-13, min 8) at d=1 and **14.5** (IQR
+13-18, min 10) at d=2. Those are the **`gaff`** cells — periodicities
+{1,2,3,4,6}, which is exactly `FitSettings().periodicities` — in
+`reports/data/linearity_{butane,butanol}.json`:
+
+| cell | median | IQR | min | n_runs |
+|---|---|---|---|---|
+| butane `gaff`/`nominal`/sobol | **12.0** | 10.0-13.25 | **8** | 20 |
+| 1-butanol `gaff`/`nominal`/sobol | **14.5** | 13.0-18.0 | **10** | 20 |
+
+The IQR *and* the min match, so this identifies the cell rather than
+inferring it. **No reduced term set produced either headline number.**
+
+### 21.2 What actually lets fits start below `2*d*nmax` is `n_min = 4`
+
+The study set `n_min_used = 4` against a `published_n_min_2_d_nmax` of
+**10 / 20 / 30** (= `2*d*nmax` with nmax = 5). Production's default is
+`n_min = ceil(2.0 * n_free_params)` — about `4*d*nmax` — and `driver.py:2267`
+calls `2*d*nmax` "the parameter count itself", i.e. the hard minimum.
+
+So the study ran **2.5x to 7.5x below the hard minimum by explicit
+override**, and fitting is possible at all only because
+`term_search="greedy"` keeps a small subset: `driver.py:652` says
+`n_free_params` "is the **full** basis size, not the size of the subset the
+greedy search happens to keep". On 1-butanol `shared` the full basis is
+**71 columns** and fitting it under 5-fold CV would need **89 points** —
+against the 4 the study began at, a factor of 22.
+
+**Nothing about the term set was reduced; the starting point count was
+lowered.**
+
+### 21.3 The caveat is also backwards about which way reduction moves it
+
+`n123` = {1,2,3} is a genuinely reduced set, it is *not* what the headline
+used, and where it differs it is mostly **lower**:
+
+| | `gaff` (published) | `n123` (reduced) |
+|---|---|---|
+| d=2, `nominal`/sobol | 14.5 | **13.0** |
+| d=3, `nominal`/sobol | 21.0 | **20.5** |
+
+So reduced term sets were neither used nor needed to get below `2*d*nmax`.
+
+### 21.4 Suggested replacement, measured
+
+> *measured on the **superseded** grids, with `n_min = 4` — five times below
+> the `2*d*nmax` hard minimum — so that fitting can begin before the
+> parameter count is covered, which the greedy term search makes possible; it
+> has not been redone on the rebuilt grids.*
+
+(At d=2 specifically it is 20/4 = 5x; across the three it is 2.5x-7.5x.)
+
+### 21.5 Two neighbouring findings the same table settles
+
+**D 4 — the quoted d=2 median is the best of four cells, and the shipped
+design mode is worse.** SUMMARY's table names no cell, so 14.5 reads as "the"
+number:
+
+| 1-butanol `gaff` | sobol | grid-random |
+|---|---|---|
+| `nominal` | **14.5** (quoted) | 17.0 |
+| **`shared`** (shipped default) | **16.0** | 18.0 |
+
+At the same sampler the shipped mode is 1.5 points worse. Worth noting the
+d=1 row does **not** have this problem — three of its four cells give 12.0
+and the fourth gives 13.0 — so the criticism applies to the d=2 cell, not to
+the row as a whole.
+
+**D 5 — "not yet re-measured" at d=3 is false.** `gaff`/`nominal`/sobol gives
+median **21.0** (IQR 18.5-24.5, min 11, 20 runs, 0 never crossed) — the same
+config, sampler and run count as the two cells that *are* published. With it,
+the scaling statement has its third point: **12 / 14.5 / 21.0**, i.e. 1.21x
+then 1.45x, against 2x for linear.
+
+### 21.6 Result
+
+`tests/test_crossing_point_provenance.py`, 13 tests, 0.27 s. No new
+measurement was needed — the finding is entirely in committed data plus the
+code's own defaults, which is why the caveat could have been checked at any
+time.
+
+Suite: **1115 passed, 2 skipped, 0 failed**.
