@@ -109,6 +109,97 @@ It fits well and transfers poorly across stereoisomers.
 `phase_mode="symmetric"` (5 parameters, `PHASE in {0, 180}`) is the
 transferable option. **No automatic choice is made** between them.
 
+## A fit that reproduces the energies can still have unusable gradients
+
+**This is the most consequential item on the page, and it is the default
+design mode.** Read it before running dynamics with anything this package
+exports.
+
+`shared` design mode sums the torsion instances on a central bond into one
+column, and those sums are nearly collinear. Least squares is free to satisfy
+them with huge, nearly cancelling amplitudes: the energies come out right, the
+*derivatives* do not. Measured on the committed grids, exported frcmods
+parsed directly:
+
+| fit | `sum(abs PK)/IDIVF` | `max(abs PK)` | correction range | ratio |
+|---|---|---|---|---|
+| 1-butanol `shared` | 7123.86 | 1632.96 | 6.83 | **1043x** |
+| butane `shared` | 3114.86 | 1103.66 | 3.14 | **991x** |
+| CH3CH2SSCH2OH `shared` | 291.74 | 75.46 | 15.99 | 18.2x |
+| 1-butanol `nominal` | 4.26 | 1.54 | 6.57 | 0.6x |
+
+The 1-butanol `shared` export reproduces the reference surface to 0.2158
+kcal/mol **and destroys the molecule inside 20 fs** of Langevin dynamics — at
+a 300 K target and also at **1 K**, so it is neither a thermostat nor a
+timestep problem. It reaches 3.9e12 K at the 1 K target and strains a bond by
+19% under plain minimisation. An independent audit reproduced this with a
+different integrator: 12 of 12 replicas blow past a 6000 K cap for 1-butanol,
+butane and ethylene glycol.
+
+### The diagnostic, and what it is worth
+
+`FitResult.cancellation_ratio` is `sum|PK|/IDIVF` over the correction's range,
+with thresholds `cancellation_warn = 10` and `cancellation_severe = 100`; past
+the second the warning says *assume this force field is NOT INTEGRABLE and do
+not run dynamics with it*. It fires correctly on the three development
+molecules.
+
+**It is a heuristic, not a property of the force field, and two measurements
+say so.** Splitting every exported line into two lines that sum to it exactly
+leaves energies and gradients bit-identical (to 7e-11 kcal/mol) while the
+ratio goes 4.83 → 14.49 → 487.8 → 4835 — clean to SEVERE, same potential. It
+also moves with the conformer start count (9.42 at `n_starts = 4`, 4.06 at 8
+on the same molecule and step). And it has been measured **inside** the
+healthy band on an export that puckers a benzene ring 57 deg out of plane.
+Treat a bad ratio as strong evidence and a good one as weak evidence.
+
+### `ridge_auto`: on by default, and not free
+
+`FitSettings.ridge_auto` is **on**. When the unregularised fit is not
+integrable it walks a ladder of penalties and takes the smallest that brings
+the ratio under the threshold, which selects the minimum-norm member of a
+family the data cannot distinguish. What it costs depends entirely on the
+penalty selected:
+
+| molecule / grid | floor (ridge off) | shipped (ridge on) | penalty | cost |
+|---|---|---|---|---|
+| acetanilide, 30 deg | 0.7806 | 0.7875 | 1e-5 | **1.01x** |
+| acetanilide, 24 deg / 4 starts | 0.8484 | 1.0183 | 1e-4 | **1.20x** |
+| acetanilide, 24 deg / 8 starts | 0.5807 | 1.2155 | 1e-3 | **2.09x** |
+| guaiacol (audit) | 0.5087 | 1.2502 | — | **2.5x** |
+| 2-fluoroethanol (audit) | 0.1296 | 0.3699 | — | **2.9x** |
+
+So "the ridge costs almost no accuracy" holds only where the penalty lands at
+1e-5. **It can also fail outright**: on guaiacol at 3 of 6 point budgets it
+reports *"ridge_auto could not make this fit integrable: the cancellation
+ratio is 4035338 and no penalty on `ridge_ladder` brought it under 10"* — at
+INFO level — and ships `max|PK|` of 3.2e7 kcal/mol. Check `ridge_used` and the
+warnings in `run.json`, not just the RMSE.
+
+### What to do before trusting an export for dynamics
+
+1. **Read `cancellation_ratio` and `ridge_used`** from `run.json`, and the
+   warnings. A severe ratio means stop.
+2. **Evaluate the force at the geometry the fit was scored at.** One energy
+   call per leg, no thermostat, and it is the quantity that actually predicts
+   trouble: the exports that misbehave pull 15-17 kcal/mol/A at a node where
+   default GAFF2 pulls 0.06-0.13.
+3. **Minimise, and check the molecule is still the molecule** — every bond
+   within a few percent of its starting length, and rings still flat.
+4. **If you run MD, equilibrate properly.** A stored grid-node geometry is a
+   stationary point of the *reference* surface, not of the exported potential,
+   so every fitted leg starts with strain. With 0.5 ps of equilibration that
+   transient reads as a 30-40 K excess over GAFF2 with a paired `t` of +3.8 to
+   +7.0; at 5 ps, on the same force fields and seeds, the same legs are within
+   noise (+0.5 to +7.5 K, `|t| < 1`). The harness now defaults to 5 ps
+   (`stability.DEFAULT_EQUILIBRATION_PS`); 0.5 ps is kept as
+   `PUBLISHED_EQUILIBRATION_PS` only to reproduce older numbers.
+
+`nominal` mode has none of this pathology (ratios 0.55-0.75) because it has no
+instance-sum columns — but it fits the surface less well, and its own export
+has a separate multiplicity defect. There is no configuration that is best on
+every axis; this page exists so the trade is visible.
+
 ## The fitted constant is not exportable
 
 `E_fit - E_amber` is a constant **by construction**, so an absolute energy from

@@ -1450,17 +1450,105 @@ def _load_points(args: argparse.Namespace, *, need_geometries: bool = False):
     raise SystemExit(f"{PROG}: pass --store, --npz or --ground-truth")
 
 
+def _benchmarks_candidates() -> List[str]:
+    """Directories that might contain an importable ``benchmarks`` package.
+
+    In order: the parent of the installed ``parametrizani2`` package (which is
+    the repository root for ``pip install -e .``), the current working
+    directory, and then each of its parents.  The walk is what lets the
+    command work from a subdirectory of a checkout.
+    """
+    out: List[str] = []
+    pkg_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out.append(pkg_parent)
+    cwd = os.path.abspath(os.getcwd())
+    out.append(cwd)
+    parent = cwd
+    for _ in range(6):
+        nxt = os.path.dirname(parent)
+        if nxt == parent:
+            break
+        parent = nxt
+        out.append(parent)
+    seen: set = set()
+    unique: List[str] = []
+    for path in out:
+        if path not in seen:
+            seen.add(path)
+            unique.append(path)
+    return unique
+
+
+def _ensure_benchmarks_importable() -> Optional[str]:
+    """Make ``import benchmarks`` work, or return ``None``.
+
+    **Audit finding 14.**  A console script sets ``sys.path[0]`` to the
+    directory of the script itself, so neither the current working directory
+    nor the repository is importable -- and ``benchmarks/`` is a repository
+    directory, not part of the installed package.  The result was that
+    ``parametrizani2 ground-truth --list``, ``--info``, ``refit
+    --ground-truth`` and ``plot --ground-truth`` **all failed from a clean
+    checkout's own root**, which is a third of ``docs/quickstart.md``, while
+    telling the user to "run this from a repository checkout" -- which is
+    exactly where they were.
+
+    ``python -m parametrizani2`` happened to work because ``-m`` puts the
+    working directory on ``sys.path``.  Rather than document that asymmetry,
+    this resolves it: the repository root is found and prepended, so both
+    spellings behave the same.
+
+    Returns the directory that was made importable, or ``None`` when no
+    candidate holds ``benchmarks/ground_truth``.
+    """
+    try:
+        import benchmarks.ground_truth  # noqa: F401
+
+        return os.path.dirname(
+            os.path.dirname(os.path.dirname(os.path.abspath(
+                sys.modules["benchmarks.ground_truth"].__file__ or "."
+            )))
+        )
+    except Exception:  # noqa: BLE001
+        pass
+    for candidate in _benchmarks_candidates():
+        marker = os.path.join(candidate, "benchmarks", "ground_truth")
+        if not os.path.isdir(marker):
+            continue
+        if candidate not in sys.path:
+            sys.path.insert(0, candidate)
+        try:
+            import benchmarks.ground_truth  # noqa: F401
+
+            logger.debug("made benchmarks importable from %s", candidate)
+            return candidate
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+def _benchmarks_unavailable(exc: object) -> SystemExit:
+    """The honest version of the message audit finding 14 faulted."""
+    tried = "\n".join(f"    {p}" for p in _benchmarks_candidates())
+    return SystemExit(
+        f"{PROG}: the ground-truth grids live in benchmarks/ground_truth/, "
+        "which is part of the repository rather than the installed package, "
+        f"and it could not be imported ({exc}).\n"
+        "  Looked for a 'benchmarks/ground_truth' directory in:\n"
+        f"{tried}\n"
+        "  Run the command from a repository checkout, or point PYTHONPATH at "
+        "one:\n"
+        f"    PYTHONPATH=/path/to/ParametrizANI2 {PROG} ...\n"
+        "  (A checkout also ships the grids, so no download is needed.)"
+    )
+
+
 def _load_ground_truth(name: str, root: Optional[str] = None):
     """Import the benchmark loader, which lives outside the package."""
+    _ensure_benchmarks_importable()
     try:
         from benchmarks.ground_truth.loader import load_ground_truth
     except Exception as exc:  # noqa: BLE001
-        raise SystemExit(
-            f"{PROG}: the ground-truth grids live in benchmarks/ground_truth/, "
-            "which is part of the repository rather than the installed "
-            f"package, and it is not importable from here ({exc}).\n"
-            "  Run this from a checkout, or set PYTHONPATH to it."
-        ) from None
+        raise _benchmarks_unavailable(exc) from None
     try:
         return load_ground_truth(name, root=root)
     except FileNotFoundError as exc:
@@ -1765,13 +1853,11 @@ def _figures_for_fit(args, out, result, settings, specs, points, labels):
 
 def cmd_ground_truth(args: argparse.Namespace) -> int:
     if args.list:
+        _ensure_benchmarks_importable()
         try:
             from benchmarks.ground_truth.loader import available
         except Exception as exc:  # noqa: BLE001
-            raise SystemExit(
-                f"{PROG}: benchmarks/ground_truth/ is not importable from here "
-                f"({exc}); run from a repository checkout."
-            ) from None
+            raise _benchmarks_unavailable(exc) from None
         names = available(args.root)
         if not names:
             print("no ground-truth grids on disk; generate one with "
@@ -1797,14 +1883,11 @@ def cmd_ground_truth(args: argparse.Namespace) -> int:
         return 0
 
     name = args.generate
+    _ensure_benchmarks_importable()
     try:
         from benchmarks.ground_truth import generate as gen
     except Exception as exc:  # noqa: BLE001
-        raise SystemExit(
-            f"{PROG}: the grid generator lives in "
-            f"benchmarks/ground_truth/generate.py and is not importable from "
-            f"here ({exc}); run from a repository checkout."
-        ) from None
+        raise _benchmarks_unavailable(exc) from None
     argv = ["--molecule", name, "--workers", str(args.workers)]
     if args.root:
         argv += ["--out-dir", args.root]
