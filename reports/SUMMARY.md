@@ -80,6 +80,45 @@ first-class measurement, and every ladder/sustained/spread result now records
 its own `equilibration_ps`. 9 new tests, including one asserting that **GAFF2 is
 also unequilibrated at 0.5 ps** - the reason pairing did not save us.
 
+### CORRECTION: both reference noise floors quoted in this report are wrong
+
+Audit findings 2 and 3, and they invalidate several "resolved / not resolved"
+judgements made throughout this document - including ones stated with
+confidence.
+
+**1. The d=3 floor is quoted on the wrong surface: 0.38-0.54, not 0.12.**
+`0.1248` is **exact** - but it is the mirror violation of **`E_ref`**, whereas
+every floor in this report is an RMSE of `delta = E_ref - E_MM`. The violation
+of `delta` is **0.5439**, because **`E_MM` makes its own branch choice at 256 of
+5,832 nodes**, and the audited noise on the fitted surface is **0.38**. So
+against a d=3 floor of 1.5006 the reference noise is **25-36%, not 8%** - and
+every "do not resolve below ~0.12 at d=3" caveat in this report is roughly
+**4x too permissive**.
+
+**2. The `< 1e-07` floor for butane and butanol is not a noise floor at all.**
+That quantity is a **one-sided determinism check** (`stored - min(starts)`, with
+3 fresh starts against the grid's own 4) which, as the auditor puts it, can
+barely fail. The **spread between those same starts** is `1.47e-04` (butane) and
+**1.023 RMS / 2.069 max** (1-butanol). So the claim that butanol's floors are
+"limited by the fit basis, not by the reference" is **unsupported**: the
+reference spread (~1.0) is larger than the floor (0.2158) it was said not to
+limit.
+
+**3. Two downstream claims move with them.** The `sobol` d=3 advantage caveat is
+right in direction but belongs **to the molecule, not to `d`**: on ccssco the
+0.05-0.10 advantage is 4-8x below that grid's real 0.38 noise, while on glycol
+the same advantage is **300x above** its noise and *is* resolved. And the
+"within 0.1 kcal/mol of the full-grid fit" match criterion is 5.7% of the d=3
+floor and **below the project's own d=3 noise** - under a 10% *relative*
+tolerance the d=2 -> d=3 point-count ratio is **2.2x / 0.86x, not the "clearly
+superlinear 4-6x"** reported in §2.
+
+These are not yet re-measured; they are recorded as superseding the figures
+elsewhere in this document. Findings 1, 19 and 21 (floors scored against an
+`E_MM` no force field produces, row-order dependence - the same basis reaches
+**0.6591** on acetanilide against the published 0.7806 - and unregularised
+floors against a ridged shipped fitter) remain the largest scientific block.
+
 ### Two further blocking findings, now closed
 
 **Finding 10 - a 27.2x eV/Hartree swap survived all 928 tests.** `energy_scale`
