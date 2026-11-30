@@ -296,11 +296,41 @@ The difference traces to which relaxed scans are used. Both measurements
 support the auditor's verdict, **"unresolved"**; neither supports the published
 100%.
 
-**So the project's central scientific claim is now unresolved rather than
-established.** Fitting jointly on a sparse random sample may still be the right
-advice - `shared` mode's accuracy advantage on a *fixed* point budget is not in
-dispute - but **"the joint fit beats separate 1-D scans at equal cost" is not
-supported by any measurement this project currently owns.**
+### The verdict, measured per molecule - and it is NOT uniform
+
+An earlier draft of this section said flatly that the claim "is not supported
+by any measurement this project currently owns". **That was too strong**, and
+audit E F4 is why: every win rate compared **20 joint draws against ONE
+separate realization**, so the joint side carried an error bar and **the
+separate side never did**. Rebuilding the separate protocol from each committed
+ETKDG start gives it one, with no new chemistry:
+
+| molecule | mode | gap | separate sd | **gap / sd** |
+|---|---|---|---|---|
+| 1-butanol | nominal | +0.1287 | 0.1193 | **1.08** |
+| **1-butanol** | **shared** | **+0.6346** | 0.1187 | **5.35** |
+| ccssco | nominal | +0.1439 | 0.8662 | **0.17** |
+| ccssco | shared | +0.0649 | 1.2875 | **0.05** |
+
+The separate side's uncertainty is **2.5x to 27x** the figure that had been
+quoted (draw SD 0.047, jitter 0.028, bootstrap SE 0.0088). Against it:
+
+* **1-butanol's joint advantage is real** - 5.35 sd in `shared` mode, the
+  shipped default. That part of the claim stands.
+* **ccssco's is not resolved** - 0.05 and 0.17 sd.
+
+**A blanket "joint wins" and a blanket "unresolved" are both wrong**, and
+stating either is the same error in opposite directions. The honest claim is
+per molecule, and it survives on the d=2 case.
+
+**One further problem, found by this measurement and not in the audit:** the
+harness's `singlestart` variant selects `rule="first"` - start 0 - and on
+ccssco **start 0 is the worst of four** by more than 1.7 kcal/mol (3.906
+against 2.153 / 2.161 / 2.210, rank 4 of 4; rank 3 of 4 on butanol). So every
+published ccssco `singlestart` comparison runs against the worst of four
+equally legitimate starts, **which flatters the joint side**. `rule="first"` is
+an arbitrary choice presented as a protocol; median or best-of-four would both
+be defensible and either would move the cell.
 
 ---
 
