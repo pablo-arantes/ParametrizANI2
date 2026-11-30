@@ -1545,3 +1545,434 @@ functions were already correct; what was missing was any statement that they
 have to be.
 
 **All three of auditor F's surviving mutants are now closed.**
+
+## 19. M 3.1: DESIGN 3.8a's table has ten wrong cells, not six
+
+The audit reports six wrong cells in DESIGN 3.8a. I re-measured the whole
+table and the count is **ten** — and the audit checked four of the table's
+**five** numeric columns, leaving `cond` out. Both of DESIGN's thresholds are
+documented as "set from that table", so the table is load-bearing.
+
+New module `benchmarks/validation/cancellation_table.py` measures every row
+**three independent ways**, all of which agree on all six rows:
+
+1. re-running the published recipe (`forcefield.reference_fit` for `shared`,
+   `nominal_fit` for `nominal`) and reading `FitResult`;
+2. parsing the **exported frcmod on disk** and recomputing `sum|PK|/IDIVF`
+   and `max|PK|/IDIVF` as `fitting._cancellation_probe` defines them;
+3. the committed `md_populations_*_forces.json`, which records `sum_abs_pk`,
+   `energy_range_over_grid` and `cancellation_ratio` per variant.
+
+So the replacements below are properties of the **shipped force fields**, not
+of one re-run.
+
+### 19.1 The measured table
+
+| molecule | mode | cond | `sum|PK|/IDIVF` | `max|PK|` | corr. range | ratio |
+|---|---|---|---|---|---|---|
+| butane | `nominal` | 1.018 | 1.74 | 1.45 | 3.16 | 0.55 |
+| butane | `shared` | 9.17e5 | 3114.86 | 1103.66 | 3.14 | 991 |
+| 1-butanol | `nominal` | 1.034 | 4.26 | 1.54 | 6.56 | 0.65 |
+| 1-butanol | `shared` | 5.29e4 | 7123.86 | 1632.96 | 6.83 | 1043 |
+| ccssco | `nominal` | 1.059 | 11.24 | 2.58 | 15.04 | 0.75 |
+| ccssco | `shared` | 1.76e2 | 291.74 | 75.46 | 15.99 | 18.2 |
+
+### 19.2 The ten cells to change, for the coordinator
+
+DESIGN.md is coordinator-owned, so this fragment does not edit it.
+
+| row | column | DESIGN prints | should print |
+|---|---|---|---|
+| butane `nominal` | cond | 1.015 | **1.018** |
+| butane `nominal` | `sum|PK|` | 1.70 | **1.74** |
+| butane `nominal` | `max|PK|` | 1.50 | **1.45** |
+| butane `nominal` | corr. range | 3.13 | **3.16** |
+| butane `shared` | corr. range | 3.66 | **3.14** |
+| 1-butanol `nominal` | `sum|PK|` | 4.45 | **4.26** |
+| 1-butanol `nominal` | `max|PK|` | 1.51 | **1.54** |
+| 1-butanol `nominal` | corr. range | 6.80 | **6.56** |
+| 1-butanol `nominal` | ratio | 0.7 | **0.6** |
+| 1-butanol `shared` | corr. range | 7.10 | **6.83** |
+
+**The pattern is not random.** Both ccssco rows are correct in all five
+columns, and the two `shared` rows are correct except their correction
+ranges. What drifted is **the `nominal` rows and the `correction_range`
+column** — consistent with those having been computed at a different time
+from the `shared` amplitudes that sit beside them. Twenty of the thirty cells
+are right.
+
+### 19.3 Why my count differs from the audit's
+
+My rule is deliberately **generous to the document**, so ten is a *lower
+bound*: a cell is wrong only if it is neither the correctly **rounded** nor
+the correctly **truncated** rendering of the measured value, judged at the
+precision that cell itself prints. DESIGN mixes both conventions in one
+column (it prints `0.5` for 0.5511 — truncated — but `991` for 990.98 —
+rounded), so under this rule butane `nominal`'s `0.5` and 1-butanol
+`shared`'s `1043` both pass.
+
+Judging the ratio column at a fixed one decimal instead, as I did first,
+convicts `1043` of being wrong about 1042.7285 and gives eleven. Per-cell
+precision is the fair rule, and `test_the_rule_judges_each_cell_at_its_own_precision`
+pins that.
+
+### 19.4 Three things the re-measurement turned up that the audit did not
+
+**(a) The `cond` column has a wrong cell too.** butane `nominal` is 1.0185,
+printed as 1.015. `cond_warn = 1.0e3` is the other threshold said to be "set
+from that table", so this column is not decoration.
+
+**(b) `cond_warn` does not catch what `cancellation_warn` catches.** I
+assumed the two thresholds separated `nominal` from `shared` the same way and
+wrote a test asserting it; the test failed. ccssco's `shared` fit sits at
+cond **175.9**, comfortably *under* `cond_warn = 1e3`, while its cancellation
+ratio of 18.2 is caught. So the ill-conditioning threshold **misses one of
+the three `shared` fits** the amplitude threshold catches — which is the
+concrete justification for DESIGN's own claim that the cancellation ratio is
+"the better-targeted diagnostic". It is now pinned rather than asserted.
+
+**(c) A trap in the committed JSON that I walked into.** The ranges in
+`md_populations_*_forces.json` are stored per atom type *and* as a
+`__total__`. A recursive search for the first key named
+`energy_range_over_grid` finds the per-type record: for butane that is
+**2204.3770**, one type's own contribution, against a total of **3.1432** —
+a factor of 700. My first version of the harness did exactly that and printed
+2204.3770 as "the correction range also recorded as". The module now takes
+explicit paths only, and `test_butanes_per_type_range_is_not_the_total` pins
+the distinction so nobody repeats it.
+
+### 19.5 Result
+
+`tests/test_cancellation_table.py`, 20 tests, 0.05 s (they read the frcmods
+and the committed JSONs; the six full-grid refits live in the module and run
+on demand). Data: `reports/data/cancellation_table.json`.
+
+The guard runs in the direction that survives the fix: **no cell that is
+currently right may drift**, and **no new cell may start disagreeing**
+(a subset check, not equality, so it stays green after the coordinator
+corrects any subset of the ten rather than becoming a landmine).
+
+The corrected numbers **do not move either threshold** — the healthiest fits
+are still at 0.55-0.75 against `cancellation_warn = 10`, and the mildest
+`shared` case is still 18.2. This is a documentation fix, not a
+recalibration, and `test_the_thresholds_the_table_is_said_to_set_still_follow_from_it`
+checks that.
+
+Suite: **1088 passed, 2 skipped, 0 failed**.
+
+## 20. A P2: the export is faithful to 1.3e-03, not 6e-05 — and the fix exists
+
+`reports/SUMMARY.md:340` and `reports/validation.md:574,621,646,911` say the
+frcmod export is faithful to **6e-05 kcal/mol, 800x inside the 0.05 target**.
+Re-measured, **no shipped configuration reaches it.**
+
+New module `benchmarks/validation/export_faithfulness.py` isolates exactly
+the claimed quantity without needing `tleap` or OpenMM: the fitted series
+over the whole grid, minus the same series read back from the written
+frcmod, with the constant part removed (the export cannot represent the fit's
+`c0` and is not meant to).
+
+| configuration | `sum|PK|` | `max|PK|` | export error | margin |
+|---|---|---|---|---|
+| **1-butanol raw (reference config)** | 7123.86 | 1632.96 | **1.27e-03** | **39x** |
+| 1-butanol + auto ridge (ships) | 32.86 | 4.14 | 6.87e-04 | 73x |
+| 1-butanol `nominal` | 4.26 | 1.54 | 1.37e-04 | 366x |
+| butane raw | 3114.86 | 1103.66 | **1.31e-03** | 38x |
+| butane + auto ridge | 29.86 | 10.96 | 3.25e-04 | 154x |
+| ccssco raw | 291.74 | 75.46 | 3.17e-04 | 158x |
+| ccssco + auto ridge | 49.23 | 6.20 | 3.42e-04 | 146x |
+
+The closest any configuration comes to 6e-05 is **1.37e-04** — `nominal`,
+which is not the shipped mode — and that is still more than twice the claim.
+
+**This reproduces audit A independently**, by a different instrument: the
+audit built a prmtop with `tleap` and evaluated it in OpenMM, this evaluates
+the written parameters directly. 1.27e-03 / 1.31e-03 / 3.17e-04 against the
+audit's 1.27e-03 / 1.32e-03 / 3.1e-04, agreeing to ~1%. That agreement is
+what justifies the audit's conclusion that the **whole** error is text
+precision and nothing in the `tleap` path.
+
+**For what should replace the sentence:** the export is faithful to
+**1.3e-03 kcal/mol**, ~**39x** inside the 0.05 target. The conclusion ("the
+export works") stands; only the number and the margin are wrong.
+
+### 20.1 For the configuration that ships, the audit's mechanism is the wrong one
+
+The audit attributes the error to phase rounding on a huge amplitude ("a
+1e-4-deg phase rounding on a 1633 kcal/mol amplitude is already ~3e-3").
+Splitting the two roundings shows that is true of the **raw** fits and false
+of the **ridged** ones:
+
+| configuration | `PK` rounding only | `PHASE` rounding only | both |
+|---|---|---|---|
+| 1-butanol raw | 3.17e-04 | **1.09e-03** | 1.27e-03 |
+| butane raw | 1.75e-04 | **1.26e-03** | 1.31e-03 |
+| **1-butanol + ridge (ships)** | **6.85e-04** | 5.27e-06 | 6.87e-04 |
+| **butane + ridge** | **3.25e-04** | 5.38e-06 | 3.25e-04 |
+| **ccssco + ridge** | **3.41e-04** | 1.27e-05 | 3.42e-04 |
+
+Every ridged fit is dominated by **`PK`** rounding by two orders of
+magnitude. Since `ridge_auto` is what production applies (DESIGN 3.8b),
+**widening `PHASE` alone would leave the shipped path where it is**; widening
+`PK` is what helps.
+
+### 20.2 The error barely depends on the amplitude, which is why 6e-05 was never reachable
+
+1-butanol + ridge has `max|PK| = 4.14` and a **larger** PK-rounding error
+(6.85e-04) than 1-butanol raw at `max|PK| = 1632.96` (3.17e-04) — amplitudes
+395x smaller, error twice as big. Rounding is **absolute**: each term
+contributes up to half a quantum whatever its size, and in the raw fit the
+large terms' roundings partly cancel. Every measured error sits within a
+factor of 3 of `n_terms x 5e-5`.
+
+So 6e-05 is not a property of the export *path* at all. At a 1e-4 quantum it
+needs about **one term** — consistent with the audit's "a property of one
+sparse small-amplitude fit", and it means no amount of better fitting would
+have reached it.
+
+### 20.3 The claim is achievable, and the project already wrote the code
+
+`fitting.frcmod_dihe_lines` writes `{pk:>13.7f}` and `{phase:>13.6f}`, and
+its docstring says why: "more digits than a hand-made frcmod so that a text
+round trip costs ~1e-7 kcal/mol rather than ~1e-5". The path that writes the
+shipped exports, `topology.format_dihe_line`, defaults to
+`DEFAULT_PK_DECIMALS = DEFAULT_PHASE_DECIMALS = 4`.
+
+Non-constant export error against PK decimals:
+
+| configuration | 4 (ships) | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|
+| 1-butanol raw | 1.27e-03 | 1.11e-03 | 1.38e-04 | **8.08e-06** | 5.37e-07 |
+| 1-butanol + ridge | 6.87e-04 | 4.01e-05 | 2.66e-06 | **2.89e-07** | 3.32e-08 |
+| butane raw | 1.31e-03 | 1.28e-03 | 7.66e-05 | **1.63e-05** | 6.80e-07 |
+| butane + ridge | 3.25e-04 | 2.29e-05 | 2.76e-06 | **2.52e-07** | 9.13e-09 |
+| ccssco raw | 3.17e-04 | 8.66e-05 | 6.96e-06 | **1.24e-06** | 1.53e-07 |
+| ccssco + ridge | 3.42e-04 | 3.43e-05 | 4.54e-06 | **3.91e-07** | 4.22e-08 |
+
+**At 7 decimals every configuration beats the published 6e-05**, the
+reference config by 7x (8.08e-06), and the gain is ~160x. (4 to 5 decimals
+barely moves the raw rows because their phase term dominates and the sweep
+holds phase at `max(4, d-1)`.)
+
+**And it is format-safe.** `_right_field` widens its column rather than
+truncating, and its docstring anticipates exactly this case ("`IDIVF=4` next
+to `PK=10.000000` at 6 decimals in 9 columns") because everything after the
+11-character type field is free-format.
+`test_a_wider_pk_field_still_round_trips` writes a real frcmod at 7 decimals
+and reads it back to 5e-08, so the recommendation rests on a round trip and
+not on reading the formatter.
+
+**I did not make the change.** Raising `DEFAULT_PK_DECIMALS` alters the text
+of every future export while the committed frcmods stay at 4 decimals, and
+AMBER compatibility beyond our own parser wants a `tleap` round trip I cannot
+run here. It is a one-line shipping decision for the coordinator, now with a
+measured payoff attached.
+
+### 20.4 Result
+
+`tests/test_export_faithfulness.py`, 14 tests, 0.12 s. Data:
+`reports/data/export_faithfulness.json`.
+
+Suite: **1102 passed, 2 skipped, 0 failed**.
+
+## 21. D 3: SUMMARY 2's provenance caveat misstates its own number
+
+`reports/SUMMARY.md:217-220` qualifies the crossing-point row with:
+
+> *measured on the **superseded** grids and with **reduced term sets** so
+> that fits can start below `2*d*nmax`*
+
+**Both halves are wrong**, and the committed data says so. (The "superseded
+grids" part is fine.)
+
+### 21.1 The headline numbers come from the full shipped term set
+
+SUMMARY quotes median **12** (IQR 10-13, min 8) at d=1 and **14.5** (IQR
+13-18, min 10) at d=2. Those are the **`gaff`** cells — periodicities
+{1,2,3,4,6}, which is exactly `FitSettings().periodicities` — in
+`reports/data/linearity_{butane,butanol}.json`:
+
+| cell | median | IQR | min | n_runs |
+|---|---|---|---|---|
+| butane `gaff`/`nominal`/sobol | **12.0** | 10.0-13.25 | **8** | 20 |
+| 1-butanol `gaff`/`nominal`/sobol | **14.5** | 13.0-18.0 | **10** | 20 |
+
+The IQR *and* the min match, so this identifies the cell rather than
+inferring it. **No reduced term set produced either headline number.**
+
+### 21.2 What actually lets fits start below `2*d*nmax` is `n_min = 4`
+
+The study set `n_min_used = 4` against a `published_n_min_2_d_nmax` of
+**10 / 20 / 30** (= `2*d*nmax` with nmax = 5). Production's default is
+`n_min = ceil(2.0 * n_free_params)` — about `4*d*nmax` — and `driver.py:2267`
+calls `2*d*nmax` "the parameter count itself", i.e. the hard minimum.
+
+So the study ran **2.5x to 7.5x below the hard minimum by explicit
+override**, and fitting is possible at all only because
+`term_search="greedy"` keeps a small subset: `driver.py:652` says
+`n_free_params` "is the **full** basis size, not the size of the subset the
+greedy search happens to keep". On 1-butanol `shared` the full basis is
+**71 columns** and fitting it under 5-fold CV would need **89 points** —
+against the 4 the study began at, a factor of 22.
+
+**Nothing about the term set was reduced; the starting point count was
+lowered.**
+
+### 21.3 The caveat is also backwards about which way reduction moves it
+
+`n123` = {1,2,3} is a genuinely reduced set, it is *not* what the headline
+used, and where it differs it is mostly **lower**:
+
+| | `gaff` (published) | `n123` (reduced) |
+|---|---|---|
+| d=2, `nominal`/sobol | 14.5 | **13.0** |
+| d=3, `nominal`/sobol | 21.0 | **20.5** |
+
+So reduced term sets were neither used nor needed to get below `2*d*nmax`.
+
+### 21.4 Suggested replacement, measured
+
+> *measured on the **superseded** grids, with `n_min = 4` — five times below
+> the `2*d*nmax` hard minimum — so that fitting can begin before the
+> parameter count is covered, which the greedy term search makes possible; it
+> has not been redone on the rebuilt grids.*
+
+(At d=2 specifically it is 20/4 = 5x; across the three it is 2.5x-7.5x.)
+
+### 21.5 Two neighbouring findings the same table settles
+
+**D 4 — the quoted d=2 median is the best of four cells, and the shipped
+design mode is worse.** SUMMARY's table names no cell, so 14.5 reads as "the"
+number:
+
+| 1-butanol `gaff` | sobol | grid-random |
+|---|---|---|
+| `nominal` | **14.5** (quoted) | 17.0 |
+| **`shared`** (shipped default) | **16.0** | 18.0 |
+
+At the same sampler the shipped mode is 1.5 points worse. Worth noting the
+d=1 row does **not** have this problem — three of its four cells give 12.0
+and the fourth gives 13.0 — so the criticism applies to the d=2 cell, not to
+the row as a whole.
+
+**D 5 — "not yet re-measured" at d=3 is false.** `gaff`/`nominal`/sobol gives
+median **21.0** (IQR 18.5-24.5, min 11, 20 runs, 0 never crossed) — the same
+config, sampler and run count as the two cells that *are* published. With it,
+the scaling statement has its third point: **12 / 14.5 / 21.0**, i.e. 1.21x
+then 1.45x, against 2x for linear.
+
+### 21.6 Result
+
+`tests/test_crossing_point_provenance.py`, 13 tests, 0.27 s. No new
+measurement was needed — the finding is entirely in committed data plus the
+code's own defaults, which is why the caveat could have been checked at any
+time.
+
+Suite: **1115 passed, 2 skipped, 0 failed**.
+
+## 22. H-5 to H-12: the CLI's own guidance was wrong in eight ways
+
+Eight "should fix" items about the command line and the pages describing it.
+Four needed code, four needed `docs/` pages (which this branch owns; the
+`reports/` pages remain the coordinator's).
+
+| | problem | fix |
+|---|---|---|
+| H-5 | the dry-run banner labelled thesis rules of thumb "hard minimum / beats GAFF / reliable" | banner relabelled, measured medians printed beside it |
+| H-6a | `--reference bogus` passed `--dry-run`, failed only after antechamber + parmchk2 + tleap | `_early_backend_check` runs pre-chemistry |
+| H-6b | `--dry-run` said nothing about a ring pair | already closed by `_early_ring_refusal` (audit G-6) |
+| H-7 | `methods.md` claimed it "cannot drift", and `cond_warn` was `1e8` against `1000.0` | claim withdrawn, row corrected |
+| H-8 | `ridge_auto` changes what ships and was in no `docs/` page | new "Regularisation and amplitude health" section |
+| H-9 | quickstart promised GROMACS/OpenMM topologies the default does not write | tree corrected |
+| H-10 | the `convergence` figure was unreachable from any documented command | producer named |
+| H-11 | the figure table said `parameters`; the token is `params`, and `--which` was unvalidated | validation + alias, doc corrected |
+| H-12 | three places named reference backends, all three disagreeing | `--help` generated from `SUPPORTED_BACKENDS` |
+
+### 22.1 H-6a was the expensive one
+
+`docs/quickstart.md` and `docs/installation.md` promise that "a configuration
+error costs a **second** rather than an hour". `--reference` was a free string
+with no argparse `choices`, so `--reference totally_bogus_backend --dry-run`
+exited **0** with `stage reference ok`, and the real run exited 1 only after
+antechamber, parmchk2 and tleap had all run.
+
+`reference.normalize_backend` already raises with the supported list; nothing
+called it early. `_early_backend_check` now does, beside
+`_early_ring_refusal`. Verified end to end: exit 1, the message names the
+offending string and all 14 supported backends, and neither antechamber nor
+tleap appears in the output.
+
+### 22.2 H-12: one source instead of three synchronised by hand
+
+The three lists named three different sets — `fit --help` had 8,
+`methods.md` named 4 the help lacked, and the runtime error revealed **14**
+including `gfn2xtb` and `torchani`, which appeared in neither.
+
+Rather than re-synchronise three hand-written lists, `--help` is now
+**generated** from `reference.SUPPORTED_BACKENDS`, which removes a source.
+`methods.md` is still prose, so `test_methods_md_lists_every_supported_backend`
+pins it against the same dict — an unchecked list is how these drifted in the
+first place. Same for the import-failure fallback string.
+
+### 22.3 H-5: the banner contradicted the engine two lines below itself
+
+It printed `2*d*nmax = 20 ... (hard minimum ...)` and then, in the same run,
+`n_min (first fit) : 42` — the engine refusing to fit at the number just
+labelled the hard minimum. And "`4*d*nmax` beats GAFF" prints 40 on a
+molecule this project measured at a median of **14.5**.
+
+The guidelines are now labelled "thesis rules of thumb, not measured here"
+and followed by this project's own measurement at that `d`:
+
+```
+  guidelines 2*d*nmax = 10, 4*d*nmax = 20, 6*d*nmax = 30   (thesis rules of thumb, not measured here)
+  measured   beat default GAFF2 at a median of 12 points at d=1 (reports/SUMMARY.md section 2)
+```
+
+The printed medians come from `MEASURED_CROSSING_MEDIAN = {1: 12.0, 2: 14.5,
+3: 21.0}`, pinned by `test_the_printed_medians_are_the_measured_ones` against
+the `gaff`/`nominal`/sobol cells of `reports/data/linearity_*.json` — the same
+cells section 21 identifies — so the banner cannot become a fourth
+independent set of numbers.
+
+### 22.4 H-11: the doc's wrong token produced advice about a flag already supplied
+
+`--which parameters` exited 1 with *"nothing to plot ... add
+`--ground-truth`"* — while `--ground-truth` was supplied. The token is
+`params`; the **file** it writes is `parameters.png`, which is how the page
+went wrong. Now `--which` validates and names the real tokens, `parameters`
+is accepted as an alias, and the page says `params`.
+`test_the_figure_names_are_the_tokens_the_dispatch_tests` derives the token
+set from the `wanted("...")` call sites, so the list cannot drift from the
+dispatch.
+
+### 22.5 H-8: documented, including the part that is not fixed
+
+`ridge_auto` is **on**, changes the shipped parameters, and "ridge" appeared
+nowhere in `docs/`. `docs/methods.md` now has a Regularisation section
+covering `ridge`, `ridge_auto`, `ridge_ladder`, `cancellation_warn`,
+`cancellation_severe`, `instance_keying_tol_deg`, `verify_instance_keying`,
+`term_priority` and `v1_max_terms`, all with their real defaults.
+
+It also states the part I did **not** fix: there is no `--ridge` or
+`--ridge-auto` flag, so the log line's own advice ("set `ridge_auto=False` to
+disable") is reachable only from the Python API. Adding CLI flags that change
+the shipped fit is a decision for the coordinator, so the gap is recorded
+rather than quietly closed, and `test_there_really_is_no_ridge_cli_flag` pins
+the claim so the doc cannot go stale in the other direction.
+
+### 22.6 My own test caught my own mistake
+
+The new methods.md table used `sum|PK|/IDIVF` in a cell, and a pipe inside
+backticks splits a Markdown cell — the table went 4 columns against 6.
+`test_no_markdown_table_on_the_page_is_ragged`, which I added earlier in this
+branch for exactly this bug, failed on it immediately. Fixed by following
+limitations.md's house style, `sum(abs PK)/IDIVF`, which keeps pipes out of
+table cells entirely.
+
+### 22.7 Result
+
+`tests/test_cli_backend_names.py`, 17 tests, 3.7 s (three of them drive the
+real CLI as a subprocess).
+
+Suite: **1132 passed, 2 skipped, 0 failed**.

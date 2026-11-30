@@ -1,0 +1,213 @@
+{
+  "margin_claimed": 833.3333333333334,
+  "margin_for_reference_config": 39.39028495845397,
+  "published_claim": 6e-05,
+  "reference_config_error": 0.0012693485221733328,
+  "rows": [
+    {
+      "attribution": {
+        "both": 0.0012693485221733328,
+        "phase_only": 0.0010884950671778723,
+        "pk_only": 0.00031697553728488655
+      },
+      "builder": "reference_fit",
+      "constant_offset": 0.00045743254683669774,
+      "decimal_sweep": {
+        "4": 0.0012693485221733328,
+        "5": 0.0011084746257507857,
+        "6": 0.00013802046662034526,
+        "7": 8.079515036267063e-06,
+        "8": 5.374556337756076e-07
+      },
+      "design_mode": "shared",
+      "frcmod": "butanol_fitted.frcmod",
+      "label": "butanol raw (reference config)",
+      "max_abs_pk": 1632.9585992746433,
+      "max_pk_written": 1632.9586,
+      "molecule": "butanol",
+      "n_nodes": 576,
+      "n_terms": 26,
+      "nonconstant_error": 0.0012693485221733328,
+      "offset_spread": 0.0025131548318313435,
+      "pk_decimals": 4,
+      "rmse": 0.2158395093951357,
+      "sum_abs_pk": 7123.855437356905
+    },
+    {
+      "attribution": {
+        "both": 0.0006866810660913646,
+        "phase_only": 5.269377721001729e-06,
+        "pk_only": 0.0006853223263604145
+      },
+      "builder": "ridged_fit",
+      "constant_offset": -0.000504454237904338,
+      "decimal_sweep": {
+        "4": 0.0006866810660913646,
+        "5": 4.008259897594593e-05,
+        "6": 2.661509852705832e-06,
+        "7": 2.894859515310976e-07,
+        "8": 3.316788248990892e-08
+      },
+      "design_mode": "shared",
+      "frcmod": "butanol_fitted_ridge.frcmod",
+      "label": "butanol + auto ridge (ships)",
+      "max_abs_pk": 4.138270223514888,
+      "max_pk_written": 4.1383,
+      "molecule": "butanol",
+      "n_nodes": 576,
+      "n_terms": 26,
+      "nonconstant_error": 0.0006866810660913646,
+      "offset_spread": 0.0011883491426516457,
+      "pk_decimals": 4,
+      "rmse": 0.2677413454061554,
+      "sum_abs_pk": 32.86272818097957
+    },
+    {
+      "attribution": {
+        "both": 0.00013660859783181325,
+        "phase_only": 2.502672635947618e-06,
+        "pk_only": 0.00013557420113728333
+      },
+      "builder": "nominal_fit",
+      "constant_offset": -6.124821132734939e-05,
+      "decimal_sweep": {
+        "4": 0.00013660859783181325,
+        "5": 1.1200752287167535e-05,
+        "6": 1.5544857060024853e-06,
+        "7": 1.3564004094565596e-07,
+        "8": 1.5549550708380638e-08
+      },
+      "design_mode": "nominal",
+      "frcmod": "butanol_fitted_nominal.frcmod",
+      "label": "butanol nominal",
+      "max_abs_pk": 1.5437208896953447,
+      "max_pk_written": 1.5437,
+      "molecule": "butanol",
+      "n_nodes": 576,
+      "n_terms": 13,
+      "nonconstant_error": 0.00013660859783181325,
+      "offset_spread": 0.0002408477076976112,
+      "pk_decimals": 4,
+      "rmse": 0.3566563641652953,
+      "sum_abs_pk": 4.264739621322532
+    },
+    {
+      "attribution": {
+        "both": 0.0013087294530325583,
+        "phase_only": 0.001263993564255846,
+        "pk_only": 0.00017542405632613937
+      },
+      "builder": "reference_fit",
+      "constant_offset": -0.0001153074306583019,
+      "decimal_sweep": {
+        "4": 0.0013087294530325583,
+        "5": 0.0012788180057315105,
+        "6": 7.664243023302536e-05,
+        "7": 1.6331270065469045e-05,
+        "8": 6.800359591983984e-07
+      },
+      "design_mode": "shared",
+      "frcmod": "butane_fitted.frcmod",
+      "label": "butane raw",
+      "max_abs_pk": 1103.6638461069765,
+      "max_pk_written": 1103.6638,
+      "molecule": "butane",
+      "n_nodes": 36,
+      "n_terms": 9,
+      "nonconstant_error": 0.0013087294530325583,
+      "offset_spread": 0.0026152571044804063,
+      "pk_decimals": 4,
+      "rmse": 0.00915264529460745,
+      "sum_abs_pk": 3114.8610607085616
+    },
+    {
+      "attribution": {
+        "both": 0.0003254562997680763,
+        "phase_only": 5.381276401866191e-06,
+        "pk_only": 0.000324648851035805
+      },
+      "builder": "ridged_fit",
+      "constant_offset": -0.0004636412023246963,
+      "decimal_sweep": {
+        "4": 0.0003254562997680763,
+        "5": 2.2898621334693165e-05,
+        "6": 2.7578586411102097e-06,
+        "7": 2.5162468730854926e-07,
+        "8": 9.12706552311546e-09
+      },
+      "design_mode": "shared",
+      "frcmod": "butane_fitted_ridge.frcmod",
+      "label": "butane + auto ridge",
+      "max_abs_pk": 10.964507396329758,
+      "max_pk_written": 10.9645,
+      "molecule": "butane",
+      "n_nodes": 36,
+      "n_terms": 9,
+      "nonconstant_error": 0.0003254562997680763,
+      "offset_spread": 0.000474268216606788,
+      "pk_decimals": 4,
+      "rmse": 0.016989521207409358,
+      "sum_abs_pk": 29.863770916867082
+    },
+    {
+      "attribution": {
+        "both": 0.0003166464366140965,
+        "phase_only": 6.03018152503468e-05,
+        "pk_only": 0.0002724138001357727
+      },
+      "builder": "reference_fit",
+      "constant_offset": -0.00024033536210575697,
+      "decimal_sweep": {
+        "4": 0.0003166464366140965,
+        "5": 8.658167404378952e-05,
+        "6": 6.962038014389008e-06,
+        "7": 1.236423803686118e-06,
+        "8": 1.5318015095952942e-07
+      },
+      "design_mode": "shared",
+      "frcmod": "ccssco_fitted.frcmod",
+      "label": "ccssco raw",
+      "max_abs_pk": 75.46332362408998,
+      "max_pk_written": 75.4633,
+      "molecule": "ccssco",
+      "n_nodes": 5832,
+      "n_terms": 20,
+      "nonconstant_error": 0.0003166464366140965,
+      "offset_spread": 0.0005967760326370808,
+      "pk_decimals": 4,
+      "rmse": 1.500640061381903,
+      "sum_abs_pk": 291.73587707407546
+    },
+    {
+      "attribution": {
+        "both": 0.0003423427049396658,
+        "phase_only": 1.2688663931244375e-05,
+        "pk_only": 0.0003414372135360011
+      },
+      "builder": "ridged_fit",
+      "constant_offset": 0.0002263191584292364,
+      "decimal_sweep": {
+        "4": 0.0003423427049396658,
+        "5": 3.434047183913683e-05,
+        "6": 4.5365247305526765e-06,
+        "7": 3.9147196587559985e-07,
+        "8": 4.218523099748751e-08
+      },
+      "design_mode": "shared",
+      "frcmod": "ccssco_fitted_ridge.frcmod",
+      "label": "ccssco + auto ridge",
+      "max_abs_pk": 6.195199473546767,
+      "max_pk_written": 6.1952,
+      "molecule": "ccssco",
+      "n_nodes": 5832,
+      "n_terms": 20,
+      "nonconstant_error": 0.0003423427049396658,
+      "offset_spread": 0.0006150444752108797,
+      "pk_decimals": 4,
+      "rmse": 1.6885740163001008,
+      "sum_abs_pk": 49.23175991643554
+    }
+  ],
+  "target": 0.05,
+  "worst_nonconstant_error": 0.0013087294530325583
+}

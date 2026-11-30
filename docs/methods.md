@@ -1,9 +1,14 @@
 # Methods and settings
 
-Every scientific knob, its default, and why. The defaults in this page are read
-from the dataclasses that own them -- `FitSettings`, `SamplingSettings`,
-`ActiveLoopSettings`, `ConvergenceSettings` -- so `parametrizani2 info
---defaults` and `--help` cannot drift from the code.
+Every scientific knob, its default, and why. The knobs come from the
+dataclasses that own them -- `FitSettings`, `SamplingSettings`,
+`ActiveLoopSettings`, `ConvergenceSettings` -- but **this page is
+hand-written Markdown and can drift from them.** It has:
+`cond_warn` stood at `1e8` here long after the code moved to `1000.0`, five
+orders of magnitude on the knob that decides whether an ill-conditioned fit
+is flagged (audit H-7). `parametrizani2 info --defaults` reads the
+dataclasses at runtime and is the authority; where the two disagree, the
+command is right and this page is stale.
 
 ---
 
@@ -160,12 +165,38 @@ key the folds on point identity; see `reports/changes/item8_defaults.md`.
 | knob | default | why |
 |---|---|---|
 | `rcond` | `1e-10` | on the **column-scaled** matrix, and **never `None`**: the NumPy default depends on the matrix shape and the machine epsilon, which makes rank decisions irreproducible |
-| `cond_warn` | `1e8` | warn on a formally full-rank but ill-conditioned matrix |
+| `cond_warn` | `1000.0` | warn on a formally full-rank but ill-conditioned matrix. Was `1e8`, three orders of magnitude too loose to fire on the case it existed for; `1e3` is where a 0.1% perturbation of the data moves coefficients by 100% (DESIGN 3.8a) |
 | `on_rank_deficient` | `warn` | or `raise` |
 | zero-column guard | `1e-12 x largest norm` | without it, column scaling promotes an aliased column of norm ~1e-15 to unit norm and hands rounding noise a large coefficient |
 
 `scipy.linalg.qr` with pivoting diagnoses *which* columns are dependent, and
 their labels appear in `FitResult.dependent_columns`.
+
+## Regularisation and amplitude health
+
+These change the parameters that ship and were undocumented until audit H-8.
+
+| knob | default | why |
+|---|---|---|
+| `ridge` | `0.0` | explicit L2 penalty on the **column-scaled** matrix. `0.0` is a true least-squares fit |
+| `ridge_auto` | `True` | **on.** When the unregularised fit's `cancellation_ratio` exceeds `cancellation_warn`, the smallest penalty on `ridge_ladder` that brings it under is selected and reported in `FitResult.ridge_used`. This is the project's answer to "the reference force field is not integrable" (DESIGN 3.8b) |
+| `ridge_ladder` | `1e-8 ... 1.0` (9 steps) | the penalties tried, smallest first |
+| `cancellation_warn` | `10.0` | warn when `sum(abs PK)/IDIVF` divided by the range of the correction those terms produce exceeds this. Leaves a ~14x margin over the healthiest fits (0.55-0.75) while catching the mildest `shared` case (18.2) |
+| `cancellation_severe` | `100.0` | above this the warning says plainly to assume the force field is **not integrable** and not to run dynamics with it |
+| `instance_keying_tol_deg` | `1.0` | how far a stored per-instance angle may sit from the instance it is keyed to before the mismatch is an error (DESIGN 5.2) |
+| `verify_instance_keying` | `raise` | or `warn`. A silent mis-keying is a wrong fit, so this refuses by default |
+| `term_priority` | `None` | optional order the greedy search tries periodicities in; `None` uses the basis order |
+| `v1_max_terms` | `6` | cap on terms per quartet in the `v1` basis |
+
+**`ridge_auto` is not free**, and `docs/limitations.md` has the measured cost
+per molecule. Read `cancellation_ratio` and `ridge_used` from `run.json`
+before trusting a force field for dynamics.
+
+**There is no `--ridge` or `--ridge-auto` CLI flag.** The automatic selection
+runs on every `shared` fit and the log line says *"set `ridge_auto=False` to
+disable"*, which is reachable only from the Python API
+(`FitSettings(ridge_auto=False)`), not from the command line. That gap is
+audit H-8 and is not yet closed.
 
 ## Periodic de-duplication
 
@@ -198,8 +229,16 @@ Backends, unchanged from v1:
 | `ani2xr`, `ani2dr`, `ani2xr_snn`, `ani_mbis` | the 2x-dataset ANI models | B97-3c |
 | `wb97m_d3` | AIMNet2 | wB97M-D3 |
 | `b97_3c` | AIMNet2 | B97-3c |
+| `aimnet2` | AIMNet2, same files as `wb97m_d3` | wB97M-D3 |
 | `mace` | MACE-OFF (medium) | DFT (SPICE) |
-| `xtb` | GFN2-xTB | GFN2-xTB |
+| `xtb`, `gfn2xtb` | GFN2-xTB | GFN2-xTB |
+| `torchani` | the TorchANI family name; resolves to the default ANI model | see above |
+
+`parametrizani2 fit --help` generates its `--reference` list from
+`reference.SUPPORTED_BACKENDS`, so the help and the code cannot disagree. This
+table is hand-written and `tests/test_cli_backend_names.py` pins it against
+the same dict -- audit H-12 found these three sources naming three different
+sets.
 
 !!! danger "Non-convergence is a hard failure"
     A diverging SHAKE iteration inside `FixInternals` **does not raise**: ASE

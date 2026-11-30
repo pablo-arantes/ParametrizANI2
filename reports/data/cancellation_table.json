@@ -1,0 +1,398 @@
+{
+  "columns": [
+    "cond",
+    "sum_abs_pk",
+    "max_abs_pk",
+    "correction_range",
+    "cancellation_ratio"
+  ],
+  "n_design_cells_wrong": 10,
+  "rows": [
+    {
+      "cond": 1.018470752841085,
+      "design_says": [
+        "1.015",
+        "1.70",
+        "1.50",
+        "3.13",
+        "0.5"
+      ],
+      "design_should_say": [
+        "1.018",
+        "1.74",
+        "1.45",
+        "3.16",
+        "0.6"
+      ],
+      "design_wrong": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "fit": {
+        "cancellation_ratio": 0.551109753219802,
+        "correction_range": 3.161017471618834,
+        "max_abs_pk": 1.4485922327662053,
+        "sum_abs_pk": 1.7420675587073382
+      },
+      "frcmod": {
+        "max_abs_pk": 1.4486,
+        "n_terms": 7,
+        "path": "benchmarks/md_populations/exported/butane_fitted_nominal.frcmod",
+        "sum_abs_pk": 1.7421000000000002
+      },
+      "frcmod_agrees": {
+        "max_abs_pk": true,
+        "sum_abs_pk": true
+      },
+      "mode": "nominal",
+      "molecule": "butane",
+      "published": [
+        {
+          "path": "cancellation/fitted_nominal/__total__",
+          "source": "reports/data/md_populations_butane_forces.json",
+          "values": {
+            "cancellation_ratio": 0.5511097532188668,
+            "correction_range": 3.161017471624198,
+            "sum_abs_pk": 1.7420675587073382
+          }
+        }
+      ],
+      "published_agrees": {
+        "reports/data/md_populations_butane_forces.json": {
+          "cancellation_ratio": true,
+          "correction_range": true,
+          "sum_abs_pk": true
+        }
+      },
+      "rmse": 0.02669162239939097
+    },
+    {
+      "cond": 916926.608195523,
+      "design_says": [
+        "9.17e5",
+        "3114.86",
+        "1103.66",
+        "3.66",
+        "991"
+      ],
+      "design_should_say": [
+        "9.17e+05",
+        "3114.86",
+        "1103.66",
+        "3.14",
+        "991"
+      ],
+      "design_wrong": [
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "fit": {
+        "cancellation_ratio": 990.9813820712166,
+        "correction_range": 3.1432084568514256,
+        "max_abs_pk": 1103.6638461069765,
+        "sum_abs_pk": 3114.8610607085616
+      },
+      "frcmod": {
+        "max_abs_pk": 1103.6638,
+        "n_terms": 9,
+        "path": "benchmarks/md_populations/exported/butane_fitted.frcmod",
+        "sum_abs_pk": 3114.861
+      },
+      "frcmod_agrees": {
+        "max_abs_pk": true,
+        "sum_abs_pk": true
+      },
+      "mode": "shared",
+      "molecule": "butane",
+      "published": [
+        {
+          "path": "cancellation/fitted/__total__",
+          "source": "reports/data/md_populations_butane_forces.json",
+          "values": {
+            "cancellation_ratio": 990.9813820689225,
+            "correction_range": 3.1432084568587015,
+            "sum_abs_pk": 3114.861060708561
+          }
+        }
+      ],
+      "published_agrees": {
+        "reports/data/md_populations_butane_forces.json": {
+          "cancellation_ratio": true,
+          "correction_range": true,
+          "sum_abs_pk": true
+        }
+      },
+      "rmse": 0.00915264529460745
+    },
+    {
+      "cond": 1.0344997214967664,
+      "design_says": [
+        "1.034",
+        "4.45",
+        "1.51",
+        "6.80",
+        "0.7"
+      ],
+      "design_should_say": [
+        "1.034",
+        "4.26",
+        "1.54",
+        "6.56",
+        "0.6"
+      ],
+      "design_wrong": [
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "fit": {
+        "cancellation_ratio": 0.6496211968467451,
+        "correction_range": 6.564963769691531,
+        "max_abs_pk": 1.5437208896953447,
+        "sum_abs_pk": 4.264739621322532
+      },
+      "frcmod": {
+        "max_abs_pk": 1.5437,
+        "n_terms": 13,
+        "path": "benchmarks/md_populations/exported/butanol_fitted_nominal.frcmod",
+        "sum_abs_pk": 4.2648
+      },
+      "frcmod_agrees": {
+        "max_abs_pk": true,
+        "sum_abs_pk": true
+      },
+      "mode": "nominal",
+      "molecule": "butanol",
+      "published": [
+        {
+          "path": "cancellation/fitted_nominal/__total__",
+          "source": "reports/data/md_populations_butanol_forces.json",
+          "values": {
+            "cancellation_ratio": 0.6496211968467007,
+            "correction_range": 6.564963769691979,
+            "sum_abs_pk": 4.264739621322532
+          }
+        }
+      ],
+      "published_agrees": {
+        "reports/data/md_populations_butanol_forces.json": {
+          "cancellation_ratio": true,
+          "correction_range": true,
+          "sum_abs_pk": true
+        }
+      },
+      "rmse": 0.3566563641652953
+    },
+    {
+      "cond": 52906.37163842872,
+      "design_says": [
+        "5.29e4",
+        "7123.86",
+        "1632.96",
+        "7.10",
+        "1043"
+      ],
+      "design_should_say": [
+        "5.29e+04",
+        "7123.86",
+        "1632.96",
+        "6.83",
+        "1043"
+      ],
+      "design_wrong": [
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "fit": {
+        "cancellation_ratio": 1042.7284684003791,
+        "correction_range": 6.831937223585555,
+        "max_abs_pk": 1632.9585992746433,
+        "sum_abs_pk": 7123.855437356905
+      },
+      "frcmod": {
+        "max_abs_pk": 1632.9586,
+        "n_terms": 26,
+        "path": "benchmarks/md_populations/exported/butanol_fitted.frcmod",
+        "sum_abs_pk": 7123.8554
+      },
+      "frcmod_agrees": {
+        "max_abs_pk": true,
+        "sum_abs_pk": true
+      },
+      "mode": "shared",
+      "molecule": "butanol",
+      "published": [
+        {
+          "path": "cancellation/fitted/__total__",
+          "source": "reports/data/md_populations_butanol_forces.json",
+          "values": {
+            "cancellation_ratio": 1042.7284684048211,
+            "correction_range": 6.8319372235564515,
+            "sum_abs_pk": 7123.855437356904
+          }
+        },
+        {
+          "path": "force_fields/fitted/diagnostics/fit",
+          "source": "reports/data/item9b_md_butanol.json",
+          "values": {
+            "correction_range": 6.831937223585555
+          }
+        }
+      ],
+      "published_agrees": {
+        "reports/data/item9b_md_butanol.json": {
+          "correction_range": true
+        },
+        "reports/data/md_populations_butanol_forces.json": {
+          "cancellation_ratio": true,
+          "correction_range": true,
+          "sum_abs_pk": true
+        }
+      },
+      "rmse": 0.2158395093951357
+    },
+    {
+      "cond": 1.0592630083079184,
+      "design_says": [
+        "1.059",
+        "11.24",
+        "2.58",
+        "15.04",
+        "0.7"
+      ],
+      "design_should_say": [
+        "1.059",
+        "11.24",
+        "2.58",
+        "15.04",
+        "0.7"
+      ],
+      "design_wrong": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fit": {
+        "cancellation_ratio": 0.7473054095341017,
+        "correction_range": 15.037961922585964,
+        "max_abs_pk": 2.5842267098609626,
+        "sum_abs_pk": 11.237950293116333
+      },
+      "frcmod": {
+        "max_abs_pk": 2.5842,
+        "n_terms": 13,
+        "path": "benchmarks/md_populations/exported/ccssco_fitted_nominal.frcmod",
+        "sum_abs_pk": 11.237699999999998
+      },
+      "frcmod_agrees": {
+        "max_abs_pk": true,
+        "sum_abs_pk": true
+      },
+      "mode": "nominal",
+      "molecule": "ccssco",
+      "published": [
+        {
+          "path": "cancellation/fitted_nominal/__total__",
+          "source": "reports/data/md_populations_ccssco_forces.json",
+          "values": {
+            "cancellation_ratio": 0.7473054095313104,
+            "correction_range": 15.037961922642133,
+            "sum_abs_pk": 11.23795029311633
+          }
+        }
+      ],
+      "published_agrees": {
+        "reports/data/md_populations_ccssco_forces.json": {
+          "cancellation_ratio": true,
+          "correction_range": true,
+          "sum_abs_pk": true
+        }
+      },
+      "rmse": 1.7545853241996678
+    },
+    {
+      "cond": 175.9482813279488,
+      "design_says": [
+        "1.76e2",
+        "291.74",
+        "75.46",
+        "15.99",
+        "18.2"
+      ],
+      "design_should_say": [
+        "1.76e+02",
+        "291.74",
+        "75.46",
+        "15.99",
+        "18.2"
+      ],
+      "design_wrong": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fit": {
+        "cancellation_ratio": 18.24287962813472,
+        "correction_range": 15.991766816470772,
+        "max_abs_pk": 75.46332362408998,
+        "sum_abs_pk": 291.73587707407546
+      },
+      "frcmod": {
+        "max_abs_pk": 75.4633,
+        "n_terms": 20,
+        "path": "benchmarks/md_populations/exported/ccssco_fitted.frcmod",
+        "sum_abs_pk": 291.73600000000005
+      },
+      "frcmod_agrees": {
+        "max_abs_pk": true,
+        "sum_abs_pk": true
+      },
+      "mode": "shared",
+      "molecule": "ccssco",
+      "published": [
+        {
+          "path": "cancellation/fitted/__total__",
+          "source": "reports/data/md_populations_ccssco_forces.json",
+          "values": {
+            "cancellation_ratio": 18.242879628095423,
+            "correction_range": 15.99176681650522,
+            "sum_abs_pk": 291.73587707407546
+          }
+        },
+        {
+          "path": "force_fields/fitted/diagnostics/fit",
+          "source": "reports/data/item9b_md_ccssco.json",
+          "values": {
+            "correction_range": 15.991766816470772
+          }
+        }
+      ],
+      "published_agrees": {
+        "reports/data/item9b_md_ccssco.json": {
+          "correction_range": true
+        },
+        "reports/data/md_populations_ccssco_forces.json": {
+          "cancellation_ratio": true,
+          "correction_range": true,
+          "sum_abs_pk": true
+        }
+      },
+      "rmse": 1.500640061381903
+    }
+  ]
+}
