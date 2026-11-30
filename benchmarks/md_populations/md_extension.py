@@ -97,19 +97,58 @@ SUSTAINED_PS = 10.0
 
 #: Resolution limits that bound what a difference on these molecules can mean.
 #: Both are measured elsewhere in the project and are quoted, not re-derived.
+#: **Corrected for audit finding 2.**  These were quoted on ``e_ref``, but the
+#: quantity the fit minimises is ``delta = e_ref - e_mm``, and ``e_mm`` is a
+#: *separate* restrained GAFF2 minimisation that makes its own branch choice
+#: (``driver.PointComputer`` hands it ``positions``, not ``geom_ref``, and the
+#: start was selected for lowest ``e_ref``).  Where ``e_mm`` is mirror-clean
+#: the two agree; on ccssco it is not, and the floor is **4.4x** what was
+#: quoted.  Measured per surface in ``reports/data/mirror_by_surface.json``:
+#:
+#: =============== ======= ======= =======
+#: molecule        e_ref   e_mm    delta
+#: =============== ======= ======= =======
+#: butane          0.0000  0.0002  0.0002
+#: butanol         0.0076  0.0013  0.0078
+#: **ccssco**      0.1249  0.5436  **0.5442**
+#: acetanilide     0.4873  0.0006  0.4872
+#: acetanilide24   1.0071  0.0006  1.0071
+#: acetanilide24s8 0.4015  0.0055  0.4016
+#: **glycol**      0.0001  0.0002  **0.0002**
+#: =============== ======= ======= =======
+#:
+#: Two of these entries were wrong, in opposite directions: ccssco's was 4.4x
+#: too small, and glycol's had ccssco's number assigned to it by analogy when
+#: glycol is in fact the cleanest grid in the project.
+#:
+#: A caveat that applies to every row: the mirror test is a **detector**, so a
+#: small violation bounds one class of reference error (an inconsistent branch
+#: choice between mirror-image targets) and says nothing about error that is
+#: itself mirror-symmetric.  ``do_not_resolve_below_kcal`` is therefore not
+#: allowed below 0.05 however clean the mirror test is.
 NOISE_FLOORS: Dict[str, Dict[str, Any]] = {
     "ccssco": {
-        "reference_noise_kcal": 0.1248,
-        "source": "mirror-symmetry violation of the shipped d=3 grid "
-                  "(0.1248 RMS, max 4.055); n_starts=4 is unvalidated at d=3",
-        "do_not_resolve_below_kcal": 0.12,
+        "reference_noise_kcal": 0.5442,
+        "source": "mirror-symmetry violation of the FITTED quantity "
+                  "delta = e_ref - e_mm on the shipped d=3 grid (0.5442 RMS, "
+                  "max 4.776, 276 of 5832 entries above 0.05). e_ref alone "
+                  "violates by only 0.1249 -- the figure this entry used to "
+                  "quote -- but e_mm violates by 0.5436 because it is a "
+                  "separate restrained minimisation making its own branch "
+                  "choice. Not prunable: 113 entries carry 90% of the "
+                  "variance. n_starts=4 is unvalidated at d=3",
+        "do_not_resolve_below_kcal": 0.54,
     },
     "glycol": {
-        "reference_noise_kcal": 0.1248,
-        "source": "the d=3 reference noise floor measured on ccssco; glycol "
-                  "is the project's second d=3 grid and was generated at the "
-                  "same n_starts=4",
-        "do_not_resolve_below_kcal": 0.12,
+        "reference_noise_kcal": 0.0002,
+        "source": "measured on glycol itself, not inherited from ccssco: all "
+                  "three surfaces are mirror-clean (e_ref 0.0001, e_mm "
+                  "0.0002, delta 0.0002), which makes it the cleanest grid in "
+                  "the project. This entry previously carried ccssco's 0.1248 "
+                  "by analogy, which penalised glycol by 600x. The floor "
+                  "below is kept at 0.05 regardless: the mirror test cannot "
+                  "see reference error that is itself mirror-symmetric",
+        "do_not_resolve_below_kcal": 0.05,
     },
     "acetanilide": {
         "reference_noise_kcal": 0.4805,

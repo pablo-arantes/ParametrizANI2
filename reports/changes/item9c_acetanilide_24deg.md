@@ -961,3 +961,58 @@ cheaply and without a thermostat. It is not thermal fidelity and must not be
 reported as it. The ordering of exports this item found — 24/8 gentlest at the
 node — survives as a statement about node forces; a test pins the ordering and
 its mechanism.
+
+### 15.8 Audit finding 2, and two of my own numbers that were wrong
+
+**The reference noise floor was quoted on the wrong surface, and this item
+inherited the error.** The published floors are RMSEs of `delta - correction`
+where `delta = e_ref - e_mm` is the quantity the fit minimises; the noise
+floor was quoted on `e_ref` alone. Reproduced independently (my measurement
+against the auditor's, mirror-symmetry RMS in kcal/mol):
+
+| surface | mine | auditor |
+|---|---|---|
+| `e_ref` | 0.1249 | 0.1248 |
+| `e_mm` | 0.5436 | 0.5432 |
+| **`delta` — what is fitted** | **0.5442** | **0.5439** |
+
+So the **d=3 floor on the fitted quantity is 0.54, not 0.12** — 4.4x the
+quoted figure, against a published d=3 floor of 1.5006. The cause is that
+`e_mm` is a *separate* restrained GAFF2 minimisation making its own branch
+choice: `driver.PointComputer` hands it `positions`, not `geom_ref`, and the
+multi-start winner was chosen for lowest `e_ref`. It is not prunable — 276
+entries above 0.05, 113 needed for 90% of the variance.
+
+Measured across every grid (`reports/data/mirror_by_surface.json`):
+
+| molecule | `e_ref` | `e_mm` | `delta` |
+|---|---|---|---|
+| butane | 0.0000 | 0.0002 | 0.0002 |
+| butanol | 0.0076 | 0.0013 | 0.0078 |
+| **ccssco** | 0.1249 | **0.5436** | **0.5442** |
+| acetanilide | 0.4873 | 0.0006 | 0.4872 |
+| acetanilide24 | 1.0071 | 0.0006 | 1.0071 |
+| acetanilide24s8 | 0.4015 | 0.0055 | 0.4016 |
+| **glycol** | 0.0001 | 0.0002 | **0.0002** |
+
+**Two `NOISE_FLOORS` entries this item wrote were wrong, in opposite
+directions**, and both are corrected:
+
+* **ccssco** quoted 0.1248 — `e_ref`'s violation — where the fitted quantity
+  is **0.5442**. It was 4.4x too small.
+* **glycol** was given ccssco's 0.1248 *by analogy* ("the d=3 reference noise
+  floor measured on ccssco"). Glycol's own surfaces are clean to 0.0002, so
+  that penalised it by **600x**. The analogy was the error: the two d=3 grids
+  differ by orders of magnitude in reference quality, and assigning them one
+  shared number hid that.
+
+The acetanilide rows are unaffected — their `e_mm` is mirror-clean, so `delta`
+and `e_ref` agree to 1e-4, and every acetanilide number in this fragment
+stands.
+
+**A caveat now enforced in code.** The mirror test is a *detector*: a small
+violation bounds one class of reference error (an inconsistent branch choice
+between mirror-image targets) and says nothing about error that is itself
+mirror-symmetric. So `do_not_resolve_below_kcal` is floored at 0.05 however
+clean the mirror test comes back — glycol's 0.0002 must not become a
+resolution claim. A test enforces that for every entry.

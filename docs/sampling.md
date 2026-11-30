@@ -12,8 +12,26 @@ thesis is not redistributed with this package.
 A relaxed grid scan of `d` torsions at step `h` costs `(360/h)**d` constrained
 reference optimizations. At 10 deg that is 36 for `d = 1`, 1,296 for `d = 2`
 and **46,656** for `d = 3`. The point of sparse sampling is that the number of
-points needed to determine `2 * d * nmax` parameters grows **linearly** in `d`,
-while the grid grows exponentially.
+points needed grows far more slowly than the grid does.
+
+!!! warning "\"Linear in `d`\" was withdrawn — the measured scaling is sublinear"
+    This page used to say the point count "grows **linearly** in `d`". That
+    claim rested on two numbers, 20 at `d = 2` and 30 at `d = 3`, which are
+    identically `2*d*nmax` — and `2*d*nmax` is also the first `N` at which the
+    convergence study fitted anything, so the crossing point was **censored
+    from below** and could not have been observed any earlier than the value
+    reported. Two such numbers cannot demonstrate linearity.
+
+    Re-measured from the genuine floor of `N = 4`, over 20 independent runs
+    per configuration, the fit beats default GAFF2 at a median of **12
+    (`d=1`), 14.5 (`d=2`) and 21 (`d=3`)** — **sublinear, 1.75x from `d=1` to
+    `d=3`** — and below `2*d*nmax` in 18/20 runs at `d=2` and 17/20 at `d=3`.
+    At `d=1` the median 12 is *above* its `2*d*nmax` of 10.
+
+    The guideline `2*d*nmax` is still printed by `--dry-run` as a rule of
+    thumb. It is not a measured crossing point, and the engine does not use it
+    as one: `n_min` is `n_min_factor * n_free_params`, which on the `d = 2`
+    headline run is 42, not 20.
 
 ## The modes
 
@@ -134,7 +152,7 @@ the digits, are what carries over):
 
 | question | answer |
 |---|---|
-| when does the fit beat default GAFF2? | at the **hard minimum**, `N = 22` |
+| when does the fit beat default GAFF2? | median `N = 14.5` over 20 runs (IQR 13-18, range 10-23). The `N = 22` this table used to give was the old study's **censored** value -- it fitted nothing below `2*d*nmax = 20` |
 | when is it within 0.1 kcal/mol of the full-grid fit? | median `N = 34` (`grid-random`) or `28` (`sobol`) -- a **17-21x** saving on 576 nodes |
 | when does the convergence criterion fire? | median `N = 234` -- only a **2.5x** saving |
 
