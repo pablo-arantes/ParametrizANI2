@@ -696,11 +696,30 @@ because the item specified 30.
    is **deliberately not** the default, so no run's point count moves during
    the audit for unrelated reasons. Factors below 1.25 are refused.
 
-7. **At d=3 the `shared` fit never comes within 0.1 kcal/mol of its own floor
-   at any budget tested** — best 1.6485 against a floor of 1.5006, up to
-   N = 480. So **+0.148 of the held-out stop's +0.274 gap is unreachable**,
-   which is a worse fact than a premature stop: it is a ceiling, not a
-   schedule. This is new and unexplained.
+7. ~~**At d=3 the `shared` fit never comes within 0.1 kcal/mol of its own floor
+   at any budget tested** … a ceiling, not a schedule.~~ **RETRACTED (audit
+   finding 20): it is a schedule, and the probe stopped at 8% of the grid.**
+   Measured gap to floor on the committed 5,832-node grid:
+
+   | N | 240 | 360 | **480** | 720 | 2000 | 4000 | **5832** |
+   |---|---|---|---|---|---|---|---|
+   | gap | +0.1839 | +0.1460 | **+0.0861** | +0.0521 | +0.0177 | +0.0017 | **+0.0000** |
+
+   The gap closes **monotonically to exactly 0.0000** at the full grid; the
+   published probe stopped at **N = 480**. Two halves, one of which is
+   sampler-independent: the closure to zero is a property of the fit (at the
+   full grid the subset fit **is** the floor), while the budget at which 0.1 is
+   first crossed depends on the draw — uniform subsets cross at N = 480 itself,
+   where the probe reported 1.6485 and uniform draws give 1.5868. So "never at
+   any budget tested" was not true even at the probe's own stopping point.
+
+   **This was the third finding of one shape, and the shape is the lesson: an
+   instrument's limit mistaken for a result.** The 0.5 ps equilibration (§-1),
+   the row-order lottery (the floor correction above) and this probe were all
+   read as properties of the method. Three coincidences would be bad luck;
+   three of one shape is a habit — and the fix was identical every time:
+   **state where you stopped.** That is the most transferable thing to carry
+   out of this audit, because it predicts where the next error will be.
 8. **The `nominal`-converges / `shared`-ships gap is CLOSED**, and DESIGN 5.2's
    reasoning was half right. Its *premise* is correct — a `shared` correction is
    a function of all instance angles, which are outputs of relaxation — so
