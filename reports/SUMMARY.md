@@ -139,13 +139,38 @@ Note the shape: 0.002-0.007 on the three development molecules but **0.055 and
 0.122 on the two the project had never seen** - so the quantity is least
 trustworthy exactly where it was used to support a new claim.
 
-**2. It is a lottery.** `_fold_indices` partitions by row *position*, so the
-fold split and the selected model move with the stored row order. This project
-*disclosed* the effect but quoted its magnitude from 1-butanol, where the
-spread is **0.0152**, and generalised. On acetanilide a 10-permutation probe
-already spans **0.4241**. **The generalisation was the error, not the butanol
-measurement** - and it is the same mistake as the glycol noise floor, a number
-carried across molecules by analogy.
+**2. It is a lottery, and on all five grids some row order beats the published
+value.** `_fold_indices` partitions by row *position*, so the fold split and the
+selected model move with the stored row order. 50 random orders per molecule:
+
+| molecule | published | median | spread | sd | percentile |
+|---|---|---|---|---|---|
+| acetanilide | 0.7806 | 0.8368 | **0.4379** | 0.0963 | **12%** |
+| butane | 0.0092 | 0.0186 | 0.0163 | 0.0047 | 14% |
+| 1-butanol | 0.2158 | 0.2251 | 0.0443 | 0.0072 | 14% |
+| ccssco | 1.5006 | 1.4989 | 0.0103 | 0.0028 | 78% |
+| glycol | 0.6545 | 0.6533 | 0.0152 | 0.0054 | 76% |
+
+**A number that reordering the same points gets below is not a floor** - true
+without exception on all five. The published value is a 12th-14th percentile
+draw (lower is better, so *favourable*) on butane, butanol and acetanilide and
+76th-78th on ccssco and glycol; the stored order was never chosen, so this is
+not cherry-picking, but it does mean the published floors **flatter the method
+on three of five** and the direction is not systematic.
+
+**The disclosure was right and its reading was wrong.** acetanilide's lottery
+median, **0.8368**, is *exactly* the draw-order value this project already
+published beside the C-order 0.7806 (item 7 finding 15). Both numbers were in
+hand; what was missing was reading them as **two draws from a distribution**
+rather than two orderings. The magnitude was then wrong twice over:
+acetanilide's spread is ~10x butanol's, and the disclosed 0.0152 understates
+even butanol (0.0443 over 50 draws). Same mistake as the glycol noise floor - a
+number carried across molecules by analogy.
+
+**Usable consequence:** acetanilide's row-order sd is 0.0963 and its spread
+0.4379, so **any acetanilide difference below ~0.1 kcal/mol is inside its own
+instrument's noise** - including the +0.1215 gap to the real basis minimum
+above.
 
 **3. It is unregularised, while the shipped fitter is ridged** (finding 21), so
 **no published "gap to floor" describes the shipped configuration**: part of
