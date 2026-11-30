@@ -172,7 +172,7 @@ instances on the two driven central bonds:
     free parameters   47
     rank / cond       47 / 4.5e+04
     training RMSE     0.2660 kcal/mol (relative energies)
-    CV RMSE           0.2485 kcal/mol
+    CV RMSE           0.2832 kcal/mol
     fitted constant   -146583.7268 kcal/mol -- NOT exportable (DESIGN 3.3)
 ```
 

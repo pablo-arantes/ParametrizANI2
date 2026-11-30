@@ -7,8 +7,23 @@ training RMSE, which is exactly why they are on their own page.
 
 ## Two fitted torsions in the same ring are REFUSED
 
-This is not a missing feature. It is a refusal, and the CLI, the Python API and
-the notebook all enforce it.
+This is not a missing feature. It is a refusal, and **where each layer
+enforces it matters**, because an independent audit found this sentence
+claiming three enforcement points and the CLI having none (finding G-6):
+`cli._check_ring_refusal` read `DihedralSpec.in_ring`, and nothing ever
+derived it, so `fit --smiles "OC1CCCCC1" --dihedrals "1,2,3,4;2,3,4,5"`
+exited 0 in silence. As of now:
+
+| layer | when it refuses |
+|---|---|
+| CLI, from the input structure | **at `--dry-run`, before any chemistry** |
+| CLI, from the prepared topology | after antechamber/parmchk2/tleap, from the bond graph |
+| Python API (`conformers.check_ring_policy`) | when the generator is constructed, as `RingPolicyError` |
+
+The first is best-effort — it needs RDKit and a structure RDKit can read, and
+stays silent otherwise — so the second is the authoritative one. "Is the
+**central bond** in a ring" is the criterion in both, not "all four atoms are
+in a ring": one endocyclic torsion per ring is supported and is *not* refused.
 
 Four independent lines of evidence:
 
@@ -199,6 +214,21 @@ warnings in `run.json`, not just the RMSE.
 instance-sum columns — but it fits the surface less well, and its own export
 has a separate multiplicity defect. There is no configuration that is best on
 every axis; this page exists so the trade is visible.
+
+### The term search selects on an unpenalised estimator
+
+`rmse_cv` is now scored at the penalty the final fit used, so it is
+comparable with `rmse_train` — before that fix the two described different
+models, visibly, as a held-out score *better* than the training score
+(1-butanol reported 0.2660 train against 0.2485 CV, which cannot happen for
+one model). The unpenalised value is kept as `rmse_cv_unridged`.
+
+**What is still true:** the greedy term search scores candidates with **no**
+penalty, because scoring them under one would change every selected term set
+and therefore every published model. So the model that ships is chosen by an
+estimator that is not the model that ships. The gap is visible — compare
+`rmse_cv` with `rmse_cv_unridged` in `run.json`; on 1-butanol it is 0.2832
+against 0.2485 — and it is not yet closed.
 
 ## The fitted constant is not exportable
 
