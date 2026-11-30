@@ -1,0 +1,203 @@
+"""Audit finding 13: `docs/` never mentioned the ridge, the diagnostic, or MD.
+
+The auditor's reproduction was a five-word grep:
+
+    for w in ridge cancellation gradient dynamics integrable; do
+        grep -rl "$w" docs/
+    done
+
+It found nothing but `cond_warn`.  The project's central result — that the
+**default** design mode can export a force field which reproduces the
+reference energies to 0.2158 kcal/mol and destroys the molecule inside 20 fs
+of dynamics, at 300 K *and* at 1 K — was documented nowhere a user would read,
+while being on by default.  `docs/limitations.md`, whose stated purpose is
+"read this before you trust a number", did not mention it.
+
+These tests are the inverse of that grep, plus checks that every number the
+new section quotes is recomputed from the artefact it describes rather than
+retyped — so a regenerated export or a changed ridge ladder fails here instead
+of silently contradicting the page.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import pytest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+
+DOCS = os.path.join(REPO, "docs")
+LIMITATIONS = os.path.join(DOCS, "limitations.md")
+EXPORTED = os.path.join(REPO, "benchmarks", "md_populations", "exported")
+DATA = os.path.join(REPO, "reports", "data")
+
+
+def _doc(path=LIMITATIONS):
+    if not os.path.isfile(path):
+        pytest.skip(f"{os.path.relpath(path, REPO)} is not in this checkout")
+    with open(path) as fh:
+        return fh.read()
+
+
+def test_the_five_words_the_audit_grepped_for_are_now_in_the_docs():
+    """The literal inverse of the auditor's reproduction command."""
+    words = ("ridge", "cancellation", "gradient", "dynamics", "integrable")
+    found = {w: [] for w in words}
+    for name in sorted(os.listdir(DOCS)):
+        if not name.endswith(".md"):
+            continue
+        with open(os.path.join(DOCS, name)) as fh:
+            text = fh.read()
+        for w in words:
+            if w in text:
+                found[w].append(name)
+    missing = [w for w, files in found.items() if not files]
+    assert not missing, f"docs/ never mentions {missing} (audit finding 13)"
+
+
+def test_the_substance_is_on_the_limitations_page_not_just_the_words():
+    """Naming the knobs is the minimum; the page must name them where it matters."""
+    text = _doc()
+    for token in (
+        "cancellation_ratio",
+        "cancellation_warn",
+        "cancellation_severe",
+        "ridge_auto",
+        "ridge_used",
+    ):
+        assert token in text, f"{token} is not documented"
+    # the headline consequence, in numbers
+    assert "3.9e12" in text or "3.9e+12" in text
+    assert "20 fs" in text
+    assert "1 K" in text
+
+
+def test_the_documented_cancellation_table_matches_the_committed_frcmods():
+    """Recomputed from the exports it describes, not retyped from a report."""
+    pytest.importorskip("rdkit")
+    from parametrizani2.topology import read_frcmod
+
+    if not os.path.isdir(EXPORTED):
+        pytest.skip("the exported frcmods are not in this checkout")
+    text = _doc()
+    expected = {
+        "butanol_fitted": (7123.86, 1632.96),
+        "butane_fitted": (3114.86, 1103.66),
+        "ccssco_fitted": (291.74, 75.46),
+        "butanol_fitted_nominal": (4.26, 1.54),
+    }
+    checked = 0
+    for stem, (sum_pk, max_pk) in expected.items():
+        path = os.path.join(EXPORTED, f"{stem}.frcmod")
+        if not os.path.isfile(path):
+            continue
+        pks = [
+            abs(float(t.pk)) / max(1, int(t.idivf))
+            for ps in read_frcmod(path).values()
+            for t in ps.terms
+        ]
+        # the page prints 2 decimals, so 0.005 is the right tolerance
+        assert sum(pks) == pytest.approx(sum_pk, abs=0.006), stem
+        assert max(pks) == pytest.approx(max_pk, abs=0.006), stem
+        assert f"{sum_pk:.2f}" in text, f"{stem}'s sum is not on the page"
+        checked += 1
+    assert checked >= 3, "too few exports available to check the table"
+
+
+def test_the_documented_ridge_costs_match_the_committed_runs():
+    """Finding 12: "almost no accuracy" holds only at the smallest penalty.
+
+    1.01x at `ridge = 1e-5`, 1.20x at 1e-4 and **2.09x** at 1e-3, on one
+    molecule at three grids — which is the same effect the auditor measured as
+    2.5x on guaiacol and 2.9x on 2-fluoroethanol, on a third and fourth
+    molecule.  Recomputed here from the committed MD JSONs.
+    """
+    text = _doc()
+    rows = {
+        "item9c_md_acetanilide30_replicas": (0.7806, 0.7875, 1e-5),
+        "item9c_md_acetanilide24": (0.8484, 1.0183, 1e-4),
+        "item9c_md_acetanilide24s8": (0.5807, 1.2155, 1e-3),
+    }
+    checked = 0
+    for stem, (raw, ridged, lam) in rows.items():
+        path = os.path.join(DATA, f"{stem}.json")
+        if not os.path.isfile(path):
+            continue
+        with open(path) as fh:
+            ff = json.load(fh)["force_fields"]
+        assert ff["fitted"]["fit_rmse"] == pytest.approx(raw, abs=2e-3), stem
+        assert ff["fitted_ridge"]["fit_rmse"] == pytest.approx(ridged, abs=2e-3), stem
+        assert ff["fitted_ridge"]["diagnostics"]["fit"][
+            "ridge_used"
+        ] == pytest.approx(lam, rel=1e-6), stem
+        assert f"{ridged:.4f}" in text, f"{stem}'s ridged RMSE is not documented"
+        checked += 1
+    assert checked >= 2
+    # the cost rising with the penalty is the point of the table
+    assert "1.01x" in text and "2.09x" in text
+    # and the failure mode, not just the cost
+    assert "could not make this fit integrable" in text
+
+
+def test_the_page_says_the_diagnostic_is_a_heuristic():
+    """Audit M 3.2: the ratio is not a property of the force field.
+
+    Splitting an exported line in two leaves the potential bit-identical while
+    the ratio goes 4.83 -> 4835.  A page that presented it as "the physically
+    meaningful diagnostic" without that caveat would be overselling it.
+    """
+    text = _doc()
+    assert "4835" in text or "4,835" in text
+    assert "heuristic" in text
+    assert "bit-identical" in text
+
+
+def test_the_page_tells_the_reader_what_to_do_about_it():
+    """A limitation with no remedy is a complaint.
+
+    The four cheap checks: the diagnostic, the force at the fitted geometry, a
+    minimisation, and the equilibration length — the last because a 0.5 ps
+    protocol invents a 30-40 K excess that is gone by 5 ps (audit finding 18).
+    """
+    text = _doc()
+    assert "DEFAULT_EQUILIBRATION_PS" in text
+    assert "PUBLISHED_EQUILIBRATION_PS" in text
+    assert "0.5 ps" in text and "5 ps" in text
+    assert "kcal/mol/A" in text
+    # the named constants really exist, with the documented values
+    from benchmarks.md_populations import stability
+
+    assert stability.DEFAULT_EQUILIBRATION_PS == 5.0
+    assert stability.PUBLISHED_EQUILIBRATION_PS == 0.5
+
+
+def test_no_markdown_table_on_the_page_is_ragged():
+    """A pipe inside backticks splits a cell, and it silently had.
+
+    `sum|PK|/IDIVF` as a table header produced a 10-column header over
+    6-column rows. Cheap to check, invisible to read.
+    """
+    for name in sorted(os.listdir(DOCS)):
+        if not name.endswith(".md"):
+            continue
+        block = []
+        with open(os.path.join(DOCS, name)) as fh:
+            for i, line in enumerate(fh, 1):
+                line = line.rstrip("\n")
+                if line.startswith("|"):
+                    block.append((i, line.count("|")))
+                else:
+                    if block and len({c for _, c in block}) > 1:
+                        raise AssertionError(
+                            f"docs/{name}: ragged table ending at line "
+                            f"{block[-1][0]} (column counts "
+                            f"{sorted({c for _, c in block})})"
+                        )
+                    block = []
+        if block and len({c for _, c in block}) > 1:
+            raise AssertionError(f"docs/{name}: ragged table at end of file")
