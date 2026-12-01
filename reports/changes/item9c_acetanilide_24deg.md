@@ -1972,7 +1972,13 @@ table cells entirely.
 
 ### 22.7 Result
 
-`tests/test_cli_backend_names.py`, 17 tests, 3.7 s (three of them drive the
+`tests/test_cli_backend_names.py`, 17 tests, 3.5 s (three of them drive the
 real CLI as a subprocess).
 
 Suite: **1132 passed, 2 skipped, 0 failed**.
+
+**One more self-inflicted problem, caught by running the suite twice.** The
+three subprocess tests drove `fit`, whose `--out` defaults to `./pani2_fit`,
+so every suite run left a directory in the repo working tree. `_run` now
+writes under a `TemporaryDirectory`. Worth recording because the failure mode
+is a test that passes while dirtying the tree, which nothing would flag.
