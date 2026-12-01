@@ -573,13 +573,38 @@ They are different numbers and must never be quoted interchangeably.
 | | d=1 (butane) | d=2 (1-butanol) | d=3 (CH3CH2SSCH2OH) |
 |---|---|---|---|
 | full relaxed grid, for scale | 36 | 576 | 5,832 |
-| **points to beat default GAFF2** | median **12** (IQR 10–13, min 8) | median **14.5** (IQR 13–18, min 10) | not yet re-measured |
+| **points to beat default GAFF2** | median **12** (IQR 10–13, min 8) | median **14.5** (IQR 13–18, min 10) | median **21.0** (IQR 18.5–24.5, min 11) |
 | **points to match the full-grid fit** | — | 60 (`shared`) | 258 (`shared`) |
 
-*The crossing-point row is measured on the **superseded** grids and with
-reduced term sets so that fits can start below `2*d*nmax`; it has not been
-redone on the rebuilt grids. The match-the-floor row is from Phase 3, also on
-the superseded grids.*
+*The crossing-point row is measured on the **superseded** grids, with
+`n_min = 4` — 2.5x to 7.5x below the `2*d*nmax` "hard minimum" — so that
+fitting can begin before the parameter count is covered, which the greedy term
+search makes possible; it has not been redone on the rebuilt grids. The
+match-the-floor row is from Phase 3, also on the superseded grids.*
+
+> **Correction (audit D 3/D 4/D 5).** The caveat here used to read "with
+> reduced term sets so that fits can start below `2*d*nmax`", and both halves
+> were wrong. **Every cell in the row is the full shipped term set** —
+> periodicities {1,2,3,4,6}, exactly `FitSettings().periodicities`. What lets
+> fitting start below `2*d*nmax` is the `n_min = 4` override, not a smaller
+> basis. The caveat was also backwards about direction: where a genuinely
+> reduced set (`n123`) differs it is **lower**, 13.0 at d=2 against 14.5 and
+> 20.5 at d=3 against 21.0. And the d=3 cell was **not** unmeasured — 21.0 had
+> been sitting in `reports/data/linearity_ccssco.json` from the same study, the
+> same sampler and the same 20 runs as the two cells that were published.
+>
+> **Each cell is `nominal` + Sobol, and at d=2 that is the best of the four
+> design-mode/sampler cells while the shipped mode is worse:**
+>
+> | 1-butanol, `gaff` | Sobol | grid-random |
+> |---|---|---|
+> | `nominal` | **14.5** (quoted) | 17.0 |
+> | **`shared`** (shipped default) | 16.0 | 18.0 |
+>
+> At the same sampler the shipped mode is 1.5 points worse. The d=1 row does
+> not have this problem — three of its four cells give 12.0 — so this is a
+> criticism of the d=2 cell, not of the row.
+> Pinned by `tests/test_crossing_point_provenance.py`.
 
 ### "Linear in d" — withdrawn
 
@@ -590,7 +615,9 @@ and 30 at d=3" is **withdrawn on two independent grounds**:
    a fit was attempted. The study could not have reported a smaller number.
    Measured from the genuine floor, the d=1 -> d=2 ratio is **1.21, not 2.0** —
    and d=1 crosses *above* `2*d*nmax` (12 vs 10) while d=2 crosses *below* it
-   (14.5 vs 20).
+   (14.5 vs 20). With the d=3 cell recovered the statement has its third
+   point: **12 / 14.5 / 21.0**, i.e. **1.21x then 1.45x**, against 2x for
+   linear. Still sublinear, and now on three points rather than two.
 2. **"N to beat GAFF2" cannot carry a scaling law at all**, because the GAFF2
    bar is a *different threshold at each d*: 0.069 / 0.762 / 2.677 kcal/mol.
    (The bar is not vacuous: a zero-correction control, `E_MM` alone, beats GAFF2
@@ -792,8 +819,9 @@ being present and complete); the `e_ref` start selector had no scorer; **every
 parallel run died** on an unpicklable worker factory, including the
 quickstart's own `--workers 4` example; there was **no entry point**; and three
 documented CLI spellings had no counterpart. Also found: no documented way to
-build a grid for a new molecule, and **the CLI's ring refusal is dead code**
-(`in_ring` is never derived). Agent F had flagged that no point had ever been
+build a grid for a new molecule, and ~~**the CLI's ring refusal is dead code**
+(`in_ring` is never derived)~~ — **retracted:** the audit found the refusal
+**alive**; `docs/limitations.md` is right and this line was stale. Agent F had flagged that no point had ever been
 computed through the CLI; this is what that was hiding.
 
 **`n_starts = 4` is not enough on a drug-like fragment, and the project's

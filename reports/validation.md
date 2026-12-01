@@ -582,7 +582,7 @@ restricted to the scan lines, which I did not run.
 
 ---
 
-## 3. End-to-end check — **the export passes at 6e-05; the re-minimization does not, and cannot**
+## 3. End-to-end check — **the export passes at 1.3e-03; the re-minimization does not, and cannot**
 
 ### Method
 
@@ -629,10 +629,15 @@ Data: `reports/data/end_to_end.json`, `end_to_end_ccssco.json`,
   is -146590.86 kcal/mol for butanol (dominated by the absolute `E_MM` offset),
   and the comparison is only meaningful on relative energies — as the design
   says.
-* **The export path is faithful to 6e-05 kcal/mol**, i.e. **800x inside** the
+* **The export path is faithful to 1.27e-03 kcal/mol** in the reference
+  configuration (worst shipped case 1.31e-03), i.e. **~39x inside** the
   0.05 kcal/mol target, on both molecules. Writing the frcmod, zeroing at the
-  type level, running `tleap` and rebuilding the prmtop introduces essentially
-  nothing. The `PN`-sign convention, the `IDIVF` bookkeeping and the explicit
+  type level, running `tleap` and rebuilding the prmtop introduces little.
+  **Correction:** this line read "6e-05 ... 800x inside" until the audit.
+  No shipped configuration reaches 6e-05; the closest anything comes is
+  1.37e-04, in `nominal` mode, which is not what ships. The conclusion -- the
+  export works -- stands; the margin is 21x smaller than claimed. See
+  `benchmarks/validation/export_faithfulness.py`. The `PN`-sign convention, the `IDIVF` bookkeeping and the explicit
   specific zero lines all work.
 * **The <= 0.05 kcal/mol target is NOT met for a re-minimized energy, and it
   cannot be.** 0.371 / 0.687 kcal/mol. This is not a defect: the fit is trained
@@ -654,8 +659,8 @@ candidate causes:
 
 1. **relaxation differences — dominant.** I measure 0.371 (butanol) and 0.687
    (ccssco) from this cause alone. v1's 0.30 sits squarely in that range.
-2. **sibling-quartet zeroing — not a cause.** The export is faithful to 6e-05
-   with the correct bookkeeping, and v1's own zeroing is self-consistent with
+2. **sibling-quartet zeroing — not a cause.** The export is faithful to
+   1.3e-03 with the correct bookkeeping, and v1's own zeroing is self-consistent with
    how it computed `E_MM`.
 3. **restraint contamination — a real secondary cause, 0.096 / 0.351.** v1
    reports the total potential including the `k=1000` penalty on both runs.
@@ -919,8 +924,9 @@ with position constraints effectively off.
    installed v1, and an independent re-derivation, on four data sets. The
    phase-convention equivalence is confirmed and its single point of failure
    pinned by a test.
-2. **The frcmod export path is faithful to 6e-05 kcal/mol** on both molecules —
-   800x inside the 0.05 kcal/mol target. `PN` signs, `IDIVF`, explicit specific
+2. **The frcmod export path is faithful to 1.27e-03 kcal/mol** on both
+   molecules — ~39x inside the 0.05 kcal/mol target (not the 6e-05 / 800x
+   this line claimed before the audit). `PN` signs, `IDIVF`, explicit specific
    zero lines, type-level zeroing and `tleap` all behave. `E_fit - E_amber` is
    constant to 1e-11, exactly as DESIGN 3.3 says.
 3. **The DESIGN 6.1 zeroing invariant holds**, per torsion term, on all three

@@ -206,3 +206,69 @@ $PY benchmarks/ground_truth/rebuild_multistart.py --molecule ccssco \
       --workers 10 --n-starts 4 --base-seed 1000 --promote
 ```
 Per-item commands are at the end of each fragment in `reports/changes/`.
+
+---
+
+## 5. Post-audit remediation: numbers changed (coordinator-owned files)
+
+Recovered from the worktree of an agent an API error terminated mid-sentence;
+three of its commits had never been merged. Every value below was verified
+against committed data before transcription, not taken from the agent's
+summary.
+
+### `DESIGN.md` 3.8a - the cancellation table, ten of thirty cells
+
+The audit said six wrong cells; measuring the whole table gives **ten**,
+because the audit checked four of the table's five numeric columns and left
+`cond` out. Both of DESIGN's thresholds are documented as "set from that
+table". Corrected numbers move **neither** threshold, so this is a
+documentation fix, not a recalibration.
+
+| row | column | old | new | exact |
+|---|---|---|---|---|
+| butane `nominal` | cond | 1.015 | **1.018** | 1.018470752841085 |
+| butane `nominal` | `sum|PK|` | 1.70 | **1.74** | 1.7420675587073382 |
+| butane `nominal` | `max|PK|` | 1.50 | **1.45** | 1.4485922327662053 |
+| butane `nominal` | corr. range | 3.13 | **3.16** | 3.161017471618834 |
+| butane `shared` | corr. range | 3.66 | **3.14** | 3.1432084568514256 |
+| 1-butanol `nominal` | `sum|PK|` | 4.45 | **4.26** | 4.264739621322532 |
+| 1-butanol `nominal` | `max|PK|` | 1.51 | **1.54** | 1.5437208896953447 |
+| 1-butanol `nominal` | corr. range | 6.80 | **6.56** | 6.564963769691531 |
+| 1-butanol `nominal` | ratio | 0.7 | **0.65** | 0.6496211968467451 |
+| 1-butanol `shared` | corr. range | 7.10 | **6.83** | 6.831937223585555 |
+
+Reason: the `nominal` rows and the `correction_range` column drifted,
+consistent with their having been computed at a different time from the
+`shared` amplitudes beside them. Both `ccssco` rows were right in all five
+columns. Twenty of thirty cells were right.
+
+Also in 3.8a, from the same measurement:
+
+| claim | old | new | reason |
+|---|---|---|---|
+| row count in the lead-in | "all **five** fits" | "all **six** fits" | the table has six rows (3 molecules x 2 modes) |
+| `cancellation_warn` margin | "14x over the healthiest fits (0.7)" | "**13x** over the healthiest fits (**0.55-0.75**)" | followed the wrong cells; the tightest real margin is 10/0.7473 = 13.4x |
+| ratio column precision | mixed 1 dp (0.5, 0.7, 0.7) | 2 dp (0.55, 0.65, 0.75) | DESIGN mixed rounded and truncated conventions in one column, which is what made the wrong-cell count ambiguous (six, ten or eleven depending on the rule) |
+
+I verified the one cell whose conviction depended on the rule. Fragment 19.2
+reported 1-butanol `nominal`'s ratio as a measured "0.65", which at one
+decimal *rounds to* the 0.7 DESIGN printed and so would have been forgiven.
+The exact value is **0.6496**, which rounds and truncates alike to 0.6, so the
+cell is genuinely wrong. The fragment's "0.65" was its own 2 dp rendering.
+
+### `reports/SUMMARY.md` 2 - the crossing-point row
+
+| claim | old | new | reason |
+|---|---|---|---|
+| d=3 crossing cell | "not yet re-measured" | median **21.0** (IQR 18.5-24.5, min 11, 20 runs, 0 never crossed) | **false when written.** The number was in `reports/data/linearity_ccssco.json` from the same study, same config, same sampler and same run count as the two cells that were published |
+| scaling statement | two points, "1.21, not 2.0" | three points, **12 / 14.5 / 21.0** = **1.21x then 1.45x** against 2x for linear | the d=3 cell completes it; still sublinear |
+| provenance caveat | "with reduced term sets so that fits can start below `2*d*nmax`" | "with `n_min = 4`, 2.5x to 7.5x below the `2*d*nmax` hard minimum" | **both halves wrong.** Every cell is the full shipped term set, periodicities {1,2,3,4,6}, exactly `FitSettings().periodicities`; `n_min_used = 4` is recorded in all three linearity JSONs. The caveat was also backwards about direction: the genuinely reduced `n123` set gives **lower** counts where it differs (13.0 vs 14.5 at d=2, 20.5 vs 21.0 at d=3), so reduction was neither used nor needed |
+| d=2 cell, newly disclosed | (unnamed cell) | `nominal`/Sobol **14.5** is the best of four; shipped `shared`/Sobol is **16.0**, and grid-random gives 17.0 / 18.0 | the table named no cell, so 14.5 read as "the" number while the shipped design mode is 1.5 points worse at the same sampler. The d=1 row is not affected: three of its four cells give 12.0 |
+
+### Not changed, with the measurement attached
+
+The frcmod export claim was already corrected to **1.27e-03 kcal/mol** (~39x
+inside the 0.05 target) from the retracted 6e-05 / "800x inside". The
+re-measurement adds two things and raises one shipping decision, recorded in
+DESIGN 3.8h rather than acted on.
+

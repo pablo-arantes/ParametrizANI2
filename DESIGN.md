@@ -366,16 +366,34 @@ of ~120 deg in the tetrahedral limit, and two hydrogens at `phi +- 120` sum to
 On 1-butanol's C3-C4 bond the nine torsions hold those offsets to 1.17-3.85 deg
 sd.
 
-Measured, all five fits on the three grid molecules:
+Measured, all six fits on the three grid molecules:
 
 | molecule | mode | cond | `sum|PK|` | `max|PK|` | corr. range | **ratio** |
 |---|---|---|---|---|---|---|
-| butane | `nominal` | 1.015 | 1.70 | 1.50 | 3.13 | **0.5** |
-| butane | `shared` | 9.17e5 | 3114.86 | 1103.66 | 3.66 | **991** |
-| 1-butanol | `nominal` | 1.034 | 4.45 | 1.51 | 6.80 | **0.7** |
-| 1-butanol | `shared` | 5.29e4 | 7123.86 | 1632.96 | 7.10 | **1043** |
-| ccssco | `nominal` | 1.059 | 11.24 | 2.58 | 15.04 | **0.7** |
+| butane | `nominal` | 1.018 | 1.74 | 1.45 | 3.16 | **0.55** |
+| butane | `shared` | 9.17e5 | 3114.86 | 1103.66 | 3.14 | **991** |
+| 1-butanol | `nominal` | 1.034 | 4.26 | 1.54 | 6.56 | **0.65** |
+| 1-butanol | `shared` | 5.29e4 | 7123.86 | 1632.96 | 6.83 | **1043** |
+| ccssco | `nominal` | 1.059 | 11.24 | 2.58 | 15.04 | **0.75** |
 | ccssco | `shared` | 1.76e2 | 291.74 | 75.46 | 15.99 | **18.2** |
+
+*Provenance, added after the audit found this table wrong. Every row is
+measured three independent ways that agree on all six: re-running the
+published recipe and reading `FitResult`; parsing the exported frcmod on disk
+and recomputing `sum|PK|/IDIVF` as `fitting._cancellation_probe` defines it;
+and the committed `md_populations_*_forces.json`. So these are properties of
+the shipped force fields, not of one re-run.* **Ten of these thirty cells
+were wrong as first written** - the `nominal` rows and the `correction_range`
+column, consistent with their having been computed at a different time from
+the `shared` amplitudes beside them. `tests/test_cancellation_table.py` pins
+them; data in `reports/data/cancellation_table.json`.
+
+!!! warning "Reading the forces JSON: `__total__`, never the first match"
+    `md_populations_*_forces.json` stores each range **per atom type and**
+    as a `__total__`. A recursive search for the first key named
+    `energy_range_over_grid` finds a per-type record: for butane that is
+    **2204.38**, one type's own contribution, against a total of **3.14** - a
+    factor of 700. Use explicit paths.
 
 The 1-butanol `shared` fit is the project's reference configuration. It reaches
 0.2158 kcal/mol against ANI-2x, survives export at 0.2381 - and its force field
@@ -389,10 +407,17 @@ destroys the molecule within 20 fs of dynamics at both 300 K and 1 K.
 * **`cancellation_warn = 10.0`** and **`cancellation_severe = 100.0`** on
   `sum|PK|/IDIVF` divided by the range of the correction those terms produce.
   This is the better-targeted diagnostic because it speaks to the **exported
-  `PK` values** rather than to the design matrix. 10.0 leaves a 14x margin over
-  the healthiest fits (0.7) while catching the mildest `shared` case (18.2);
-  above 100 the warning states plainly that the force field should be assumed
-  **not integrable**.
+  `PK` values** rather than to the design matrix. 10.0 leaves a 13x margin over
+  the healthiest fits (0.55-0.75) while catching the mildest `shared` case
+  (18.2); above 100 the warning states plainly that the force field should be
+  assumed **not integrable**.
+
+**"Better-targeted" is now measured, not asserted.** The two thresholds do
+*not* separate `nominal` from `shared` the same way: ccssco `shared` sits at
+cond **175.9**, comfortably *under* `cond_warn = 1e3`, while its cancellation
+ratio of 18.2 is caught. So the conditioning threshold misses **one of the
+three `shared` fits** the amplitude threshold catches. A test asserting the
+two agreed was written first and failed.
 
 `FitResult` now carries `sum_abs_pk`, `max_abs_pk`, `correction_range` and
 `cancellation_ratio`, so callers and tests assert on numbers rather than on
@@ -815,6 +840,78 @@ lower `cancellation_warn`, which costs ~0.005 kcal/mol. One residual: at a 1 K
 target the ridge leg runs at mean 5.9 K against GAFF2's 1.07 K, so its
 gradients are slightly rougher than GAFF2's even though it is stable. Nothing
 has been tested in MD at `d = 3` or on the unseen molecules.
+
+### 3.8h OPEN DECISION: the export writes 4 decimals, and 7 is format-safe
+
+The frcmod export is faithful to **1.27e-03 kcal/mol** in the reference
+configuration, ~39x inside the 0.05 target. It was published as 6e-05 and
+"800x inside"; **no shipped configuration reaches that**, and the closest
+anything comes is 1.37e-04 in `nominal` mode, which is not what ships. The
+conclusion stands and the margin was overstated 21x.
+
+The whole remaining error is text precision, and **the project already wrote
+the code for a 160x improvement but does not use it on the shipping path:**
+
+| writer | PK decimals | PHASE decimals | used by |
+|---|---|---|---|
+| `fitting.frcmod_dihe_lines` | **7** | **6** | not the shipped export; its docstring says it writes extra digits "so that a text round trip costs ~1e-7 rather than ~1e-5" |
+| `topology.format_dihe_line` | **4** (`DEFAULT_PK_DECIMALS`) | **4** | **every shipped export** |
+
+This is **the fourth defect in this project traceable to two definitions of
+one thing**, after finding 11's instance lists, the floor's definition, and
+M11's dropped periodic wrap. Here the two copies do not even disagree by
+accident: one carries a docstring asserting a guarantee the other does not
+provide.
+
+Two things the re-measurement corrects about the mechanism:
+
+* **For the configuration that ships, phase rounding is not the cause.** The
+  audit attributed the error to PHASE rounding on a huge amplitude, which
+  holds for the raw fits (butanol raw: 1.09e-03 phase against 3.17e-04 PK)
+  and **fails for every ridged one** (butanol+ridge: 6.85e-04 PK against
+  5.27e-06 phase). Since `ridge_auto` is what production applies, widening
+  PHASE alone would leave the shipped path where it is. **Widening PK is what
+  helps.**
+* **The error barely depends on amplitude.** butanol+ridge has
+  `max|PK| = 4.14` and a *larger* PK-rounding error than butanol raw at
+  `max|PK| = 1632.96` -- amplitudes 395x smaller, error twice as big --
+  because rounding is absolute and the raw fit's large roundings partly
+  cancel. Every error sits within 3x of `n_terms * 5e-5`, so 6e-05 needed
+  about one term at a 1e-4 quantum and was never a property of the export
+  path.
+
+**The stated blocker is now removed.** The measurement was left open because
+"AMBER compatibility beyond our own parser wants a `tleap` round trip I cannot
+run here" -- but `tleap` *is* present, in this project's own env
+(`$CONDA_PREFIX/bin/tleap`); it is simply not on `PATH` unless the env is
+activated. Driving the real shipping writer at 7/6 decimals and handing the
+result to the real `tleap`:
+
+| check | result |
+|---|---|
+| `tleap` exit status | **0**, `Errors = 0; Warnings = 0; Notes = 0` |
+| DIHE records recovered from the prmtop | **26 / 26** |
+| worst \|PK written - PK in prmtop\| | **4.6e-08** kcal/mol |
+| worst \|PHASE written - PHASE in prmtop\| | **1.5e-04** deg |
+
+So the wider field is **format-safe for AMBER's own reader**, not just for
+ours: `_right_field` widens rather than truncating, and nothing downstream
+objects.
+
+**The decision is not mine to take, and it is not taken.** Changing
+`DEFAULT_PK_DECIMALS` from 4 to 7 would improve the reference configuration
+~160x, to **8.08e-06**, and bring every configuration inside the originally
+published 6e-05. But it alters the text of **every future export** while the
+committed frcmods stay at 4 decimals, which is a reproducibility seam across
+`benchmarks/md_populations/exported/`. An attempt to flip it in this session
+was refused by the permission system, correctly -- it is a shipping decision
+about artifact format. It is recorded here with its payoff and its risk
+measured, so that applying it is a one-line change and not a research task.
+
+*Harness: `benchmarks/validation/export_faithfulness.py`, which isolates the
+claimed quantity with no `tleap` or OpenMM and reproduces the audit's
+prmtop-based numbers to ~1% by a different instrument. Data:
+`reports/data/export_faithfulness.json`.*
 
 ### 3.9 The sampling grid step decides which periodicities are identifiable
 
