@@ -412,6 +412,27 @@ destroys the molecule within 20 fs of dynamics at both 300 K and 1 K.
   (18.2); above 100 the warning states plainly that the force field should be
   assumed **not integrable**.
 
+!!! danger "The audit refuted what this ratio *means*, and 3.8a has not answered it"
+    Everything below compares the ratio to `cond_warn`. That comparison still
+    holds. **What does not hold is the claim that the ratio is "the physically
+    meaningful diagnostic."** Splitting each exported `DIHE` line into two
+    lines that sum to it leaves the potential **bit-identical to 7e-11** while
+    driving the ratio from 4.83 to **4,835** - from healthy, clean through
+    `cancellation_severe`, to "assume NOT INTEGRABLE" - so the ratio is a
+    property of *how the series is written*, not of the force field. It also
+    moves with `n_starts` and with the geometry set, has a **false negative on
+    this project's own declared failure** (acetanilide ridged, 9.63, no
+    warning), three false positives, and does not predict force magnitude
+    (ccssco raw: 204 kcal/mol/A at a ratio of 18.2).
+
+    It separates **non-integrable from fine**, not **faithful from
+    unfaithful**. Read it as a smoke alarm, not a measurement. The
+    `cond_warn` comparison added below was written *after* the audit and
+    strengthens 3.8a's confidence in a diagnostic the audit had already
+    shown to be gameable; that was the coordinator's error and this box is
+    the correction. Audit item 4 of "What I would not yet tell a referee"
+    is **open**.
+
 **"Better-targeted" is now measured, not asserted.** The two thresholds do
 *not* separate `nominal` from `shared` the same way: ccssco `shared` sits at
 cond **175.9**, comfortably *under* `cond_warn = 1e3`, while its cancellation
