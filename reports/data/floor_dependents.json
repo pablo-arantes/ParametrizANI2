@@ -1,0 +1,132 @@
+{
+  "generated_by": "benchmarks/validation/floor_dependents.py",
+  "floor_definition": "basis minimum (term_search='none'), gtfit.FLOOR_SETTINGS_OVERRIDES",
+  "grids": {
+    "acetanilide": {
+      "molecule": "acetanilide",
+      "floor_shared": 0.6590750123917541,
+      "floor_nominal": 1.6125240497029278,
+      "gaff2_baseline": 1.910350855963304,
+      "reflection_repair": {
+        "molecule": "acetanilide",
+        "tol_kcal": 0.05,
+        "before": {
+          "gaff2_baseline_rmse": 1.910350855963304,
+          "shared_consistent_rmse": 0.6590750123917541,
+          "nominal_rmse": 1.6125240497029278
+        },
+        "after": {
+          "gaff2_baseline_rmse": 1.8524182749441696,
+          "shared_consistent_rmse": 0.6689828649292365,
+          "nominal_rmse": 1.5842937452617056
+        },
+        "n_pairs_repaired": 2,
+        "delta": {
+          "gaff2_baseline_rmse": -0.057932581019134455,
+          "shared_consistent_rmse": 0.009907852537482387,
+          "nominal_rmse": -0.02823030444122221
+        },
+        "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
+      },
+      "repaired_minus_floor": 0.009907852537482387,
+      "mirror_pairs": {
+        "tol_kcal": 0.05,
+        "n_pairs": 70,
+        "n_discordant_pairs": 2,
+        "n_defective_nodes": 2,
+        "floor_without_defective_gaff": 0.6539187414808679,
+        "floor_without_defective_gaff_unridged": 0.6539187414808679,
+        "floor_without_defective_gaff_ridged": 0.9429762991216282,
+        "floor_without_defective_alias_free": 0.8354155838977743,
+        "floor_without_defective_alias_free_unridged": 0.8354155838977743,
+        "floor_without_defective_alias_free_ridged": 1.0831587238677354
+      },
+      "drop_defective_minus_floor": -0.005156270910886218,
+      "drop_defective_relative": -0.007823496284852825
+    },
+    "acetanilide24": {
+      "molecule": "acetanilide24",
+      "floor_shared": 0.7979058341486208,
+      "floor_nominal": 1.7351697629974654,
+      "gaff2_baseline": 2.7501357419029353,
+      "reflection_repair": {
+        "molecule": "acetanilide24",
+        "tol_kcal": 0.05,
+        "before": {
+          "gaff2_baseline_rmse": 2.7501357419029353,
+          "shared_consistent_rmse": 0.7979058341486208,
+          "nominal_rmse": 1.7351697629974654
+        },
+        "after": {
+          "gaff2_baseline_rmse": 2.6165538723245434,
+          "shared_consistent_rmse": 0.5195479240778378,
+          "nominal_rmse": 1.563644605173355
+        },
+        "n_pairs_repaired": 5,
+        "delta": {
+          "gaff2_baseline_rmse": -0.1335818695783919,
+          "shared_consistent_rmse": -0.27835791007078303,
+          "nominal_rmse": -0.17152515782411037
+        },
+        "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
+      },
+      "repaired_minus_floor": -0.27835791007078303,
+      "mirror_pairs": {
+        "tol_kcal": 0.05,
+        "n_pairs": 112,
+        "n_discordant_pairs": 5,
+        "n_defective_nodes": 5,
+        "floor_without_defective_gaff": 0.5112588500812528,
+        "floor_without_defective_gaff_unridged": 0.5112588500812528,
+        "floor_without_defective_gaff_ridged": 1.1849218142778117,
+        "floor_without_defective_alias_free": 0.5112588500812528,
+        "floor_without_defective_alias_free_unridged": 0.5112588500812528,
+        "floor_without_defective_alias_free_ridged": 1.1849218142778117
+      },
+      "drop_defective_minus_floor": -0.286646984067368,
+      "drop_defective_relative": -0.3592491391834792
+    },
+    "acetanilide24s8": {
+      "molecule": "acetanilide24s8",
+      "floor_shared": 0.5354520370889037,
+      "floor_nominal": 1.5760218965361052,
+      "gaff2_baseline": 2.6293539551041527,
+      "reflection_repair": {
+        "molecule": "acetanilide24s8",
+        "tol_kcal": 0.05,
+        "before": {
+          "gaff2_baseline_rmse": 2.6293539551041527,
+          "shared_consistent_rmse": 0.5354520370889037,
+          "nominal_rmse": 1.5760218965361052
+        },
+        "after": {
+          "gaff2_baseline_rmse": 2.6164363708095637,
+          "shared_consistent_rmse": 0.5142322646565913,
+          "nominal_rmse": 1.5634041524748923
+        },
+        "n_pairs_repaired": 2,
+        "delta": {
+          "gaff2_baseline_rmse": -0.012917584294589002,
+          "shared_consistent_rmse": -0.021219772432312323,
+          "nominal_rmse": -0.012617744061212965
+        },
+        "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
+      },
+      "repaired_minus_floor": -0.021219772432312323,
+      "mirror_pairs": {
+        "tol_kcal": 0.05,
+        "n_pairs": 112,
+        "n_discordant_pairs": 2,
+        "n_defective_nodes": 2,
+        "floor_without_defective_gaff": 0.5097307882959973,
+        "floor_without_defective_gaff_unridged": 0.5097307882959973,
+        "floor_without_defective_gaff_ridged": 1.186228518152401,
+        "floor_without_defective_alias_free": 0.5097307882959973,
+        "floor_without_defective_alias_free_unridged": 0.5097307882959973,
+        "floor_without_defective_alias_free_ridged": 1.186228518152401
+      },
+      "drop_defective_minus_floor": -0.02572124879290638,
+      "drop_defective_relative": -0.04803651309787763
+    }
+  }
+}

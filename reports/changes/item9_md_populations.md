@@ -1,5 +1,18 @@
 # Item 9 — MD populations, 1-butanol, gas phase
 
+> **A note on what "the floor" means in this fragment (added 2026-12-06).**
+> Every RMSE here is the **unregularised fit at the production greedy term
+> search** — 0.2158 for butanol, 0.0092 butane, 1.5006 ccssco — because this
+> item *exports those fits and runs dynamics with them*, and the frcmods in
+> `benchmarks/md_populations/exported/` are exactly them.
+> `md_populations/forcefield.reference_fit` now pins `term_search="greedy"` so
+> they keep reproducing. The published **floor** is a different object since
+> that date: the basis minimum, 0.2085 / 0.0042 / 1.4986 (DESIGN 3.2a), which
+> is *not* exportable — its coefficient vector is what an `rcond` of 6e4 makes
+> meaningless, which is this fragment's whole subject. So where the text below
+> says "floor" of an exported fit, read "unregularised greedy fit"; nothing
+> measured here moves.
+
 **Lead finding, stated first because it is the bad news: the force field the
 project currently treats as its reference cannot run molecular dynamics at
 all.** The consistent `shared` fit reaches a full-grid RMSE of **0.2158
@@ -461,9 +474,10 @@ be claimed to mean.
 
 | report | quantity | old | new | reason |
 |---|---|---|---|---|
-| `CHANGES_PRE_AUDIT.md` section 2 | floor, butane consistent/`shared` | 0.0092 | **0.0092, unchanged** | the number is right; the parameter set achieving it has a 991x cancellation ratio, a 21.78 kcal/mol/A force error, and cannot be minimised |
-| `CHANGES_PRE_AUDIT.md` section 2 | floor, butanol consistent/`shared` | 0.2158 | **0.2158, unchanged** | same: 1,043x, 17.77 kcal/mol/A, not integrable at any temperature |
-| `CHANGES_PRE_AUDIT.md` section 2 | floor, ccssco consistent/`shared` | 1.5006 | **1.5006, unchanged** | 18x; integrable but runs 4x too hot |
+| `CHANGES_PRE_AUDIT.md` section 2 | unregularised greedy fit, butane consistent/`shared` | 0.0092 | **0.0092, unchanged** | the number is right; the parameter set achieving it has a 991x cancellation ratio, a 21.78 kcal/mol/A force error, and cannot be minimised |
+| `CHANGES_PRE_AUDIT.md` section 2 | unregularised greedy fit, butanol consistent/`shared` | 0.2158 | **0.2158, unchanged** | same: 1,043x, 17.77 kcal/mol/A, not integrable at any temperature |
+| `CHANGES_PRE_AUDIT.md` section 2 | unregularised greedy fit, ccssco consistent/`shared` | 1.5006 | **1.5006, unchanged** | 18x; integrable but runs 4x too hot |
+| `CHANGES_PRE_AUDIT.md` §"Floor definition" | the **floor** these were quoted as | 0.0092 / 0.2158 / 1.5006 | **0.0042 / 0.2085 / 1.4986** | the floor is the basis minimum since 2026-12-06; these exported fits are not it, and this fragment is the reason a floor fit must not be exported |
 | `CHANGES_PRE_AUDIT.md` section 4 | item 9 status | NOT DONE | **DONE**, with a negative primary result | this fragment |
 
 The honest summary of the `shared` floors is therefore: **they are correct

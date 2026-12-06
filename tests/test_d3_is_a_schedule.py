@@ -11,36 +11,50 @@ subset fit judged on its own subset flatters itself):
 ====== ========== ============= ==========
      N  RMSE best  gap to floor within 0.1
 ====== ========== ============= ==========
-   240     1.6846       +0.1839 no
-   360     1.6467       +0.1460 no
-   480     1.5868       **+0.0861** **yes**
-   600     1.5665       +0.0659 yes
-   720     1.5528       +0.0521 yes
-  1000     1.5398       +0.0392 yes
-  2000     1.5184       +0.0177 yes
-  4000     1.5024       +0.0017 yes
-  5832     1.5006       **+0.0000** yes
+   240     1.6794       +0.1808 no
+   360     1.6066       +0.1080 no
+   480     1.6086       +0.1100 no
+   600     1.5725       **+0.0740** **yes**
+   720     1.5544       +0.0558 yes
+  1000     1.5344       +0.0358 yes
+  2000     1.5117       +0.0131 yes
+  4000     1.5010       +0.0025 yes
+  5832     1.4986       **+0.0000** yes
 ====== ========== ============= ==========
 
-**It is a schedule.** The gap closes **monotonically** to exactly 0.0000 at
-the full grid. The published probe stopped at **N = 480, which is 8% of this
-grid**, and reported its own stopping point as a property of the method — the
-same error as reading a 0.5 ps equilibration transient as a force-field defect
-(finding 18).
+**RE-MEASURED 2026-12-06 at the corrected floor definition, and two of the
+numbers moved against the finding.** The floor is now the basis minimum
+(`term_search="none"`, DESIGN 3.2a), and this curve has always been measured
+*like-for-like with the floor* — that is what `ridge=False` is for, and the
+same argument applies to the term search — so both the subset fits and the
+bound changed. What that cost:
 
-**And "never at any budget tested" is not literally true**: under uniform
-random subsets the crossing happens *at N = 480 itself*. That part is
-sampler-dependent — the published probe used the active loop's own trajectory
-and got 1.6485 where uniform draws give 1.5868 — so the honest split is:
+* **the floor is 1.4986, not 1.5006**, so every gap below is larger;
+* **the crossing moved 480 -> 600.** At N = 480 the gap is now +0.1100, so
+  "never within 0.1 at any budget tested" **is** literally true at the budget
+  the probe stopped at, where before it was not. The probe's own 1.6485 is
+  still beaten (1.6086), so the probe was still pessimistic about its own
+  stopping point — but by less, and not across the threshold;
+* **"monotonically" no longer holds exactly.** One step rises: N = 480 by
+  **+0.0020** over N = 360. `rmse_best` is a best-of-3 statistic, so a rise
+  that small is draw noise, and the curve still closes by **0.1808** from end
+  to end;
+* **the full-basis estimator is worse at small N**, which is why 480 moved:
+  51 columns on 480 points overfits where the greedy subset did not. That is
+  evidence *for* `term_search="greedy"` as the production default and is why
+  the floor change was confined to the benchmark harness.
 
-* the **monotone closure to zero** is a property of the fit and is not
-  sampler-dependent;
-* the **budget at which 0.1 is first crossed** depends on how the subset is
-  drawn, and 480 is the uniform-draw answer.
+**It is still a schedule, and that is the finding.** The gap closes from
++0.1808 to exactly 0.0000 at the full grid. The published probe stopped at
+**N = 480, which is 8% of this grid**, and reported its own stopping point as
+a property of the method — the same error as reading a 0.5 ps equilibration
+transient as a force-field defect (finding 18). What is *retracted from the
+retraction* is the sharper version: "never at any budget tested" was called
+not literally true, and at the corrected definition it is.
 
 The auditor's independent curve has the same shape (+0.134 → +0.002 across
-480 → 5832 against my +0.0861 → +0.0000), slightly higher throughout,
-consistent with a different draw.
+480 → 5832 against my +0.1100 → +0.0000), and mine is no longer much lower at
+480, which is consistent: the auditor's curve was also a full-basis one.
 """
 
 from __future__ import annotations
@@ -68,14 +82,21 @@ def _curve():
         return json.load(fh)
 
 
-def test_the_gap_closes_monotonically_to_zero():
+def test_the_gap_closes_to_zero():
     """**The finding.** Not a ceiling: a schedule, ending at exactly 0.0000.
 
     This is the sampler-independent half of the result and the one the
     published claim contradicts.
+
+    It used to assert ``gap_closes_monotonically is True``.  At the corrected
+    floor definition that is **false**, by one step of +0.0020 at N = 480, so
+    asserting it would assert something untrue.  What replaces it is the thing
+    the finding actually rests on -- that the curve closes by two orders of
+    magnitude and reaches exactly zero at the full grid -- plus the measured
+    size of the exception, so that a *real* ceiling (a rise of the same order
+    as the gap itself, or several of them) still fails here.
     """
     data = _curve()
-    assert data["gap_closes_monotonically"] is True
     rows = data["rows"]
     assert rows[0]["gap_best"] > 0.15, "the curve must start well above 0.1"
     assert rows[-1]["N"] == data["n_grid_nodes"] == 5832
@@ -83,6 +104,18 @@ def test_the_gap_closes_monotonically_to_zero():
         "at the full grid the fit IS its own floor; a non-zero gap there "
         "would mean the two are not the same quantity"
     )
+    assert data["total_closure"] > 0.15
+    rises = data["non_monotone_steps"]
+    assert len(rises) <= 1, (
+        f"the curve rises at {[r['N'] for r in rises]}; more than one rise is "
+        "a shape this finding does not claim"
+    )
+    assert data["largest_non_monotone_rise"] < 0.005, (
+        f"a rise of {data['largest_non_monotone_rise']:+.4f} is too large to "
+        "be a best-of-3 draw artefact, and would mean the gap does not close"
+    )
+    # and the rise is a tiny fraction of the closure it interrupts
+    assert data["largest_non_monotone_rise"] < 0.05 * data["total_closure"]
     assert data["verdict"] == "a schedule, not a ceiling"
 
 
@@ -103,18 +136,28 @@ def test_the_published_probe_stopped_at_eight_percent_of_the_grid():
     assert data["largest_budget_measured"] == data["n_grid_nodes"]
 
 
-def test_the_curve_crosses_the_threshold_under_uniform_draws():
-    """"Never at any budget tested" is not literally true.
+def test_the_curve_crosses_the_threshold_well_inside_the_grid():
+    """At N = 600, which is 10% of the grid -- the probe stopped at 8%.
 
-    Sampler-dependent, and labelled as such: the published probe used the
-    active loop's trajectory and reported 1.6485 at N = 480 where uniform
-    draws give 1.5868.
+    **This test previously asserted the crossing was at N = 480 itself**, with
+    `rmse_best` pinned at 1.5868, and said "never at any budget tested is not
+    literally true".  At the corrected floor definition (DESIGN 3.2a) both
+    numbers moved against that: the subset fits are full-basis too, 51 columns
+    on 480 points overfits, and N = 480 now gives 1.6086 for a gap of +0.1100.
+    So the crossing is at 600 and "never at any budget tested" **is** literally
+    true at the budget the probe stopped at.
+
+    What survives, and is what the finding needs: the probe's own 1.6485 at
+    N = 480 is still beaten by a uniform draw, so the probe was still
+    pessimistic about its own stopping point; and the crossing happens at 10%
+    of the grid, which is nowhere near "any budget".
     """
     data = _curve()
     assert data["first_budget_within_0.1"] is not None
-    assert data["first_budget_within_0.1"] <= 600
+    assert data["first_budget_within_0.1"] == 600
+    assert data["first_budget_within_0.1"] < 0.15 * data["n_grid_nodes"]
     rows = {r["N"]: r for r in data["rows"]}
-    assert rows[480]["rmse_best"] == pytest.approx(1.5868, abs=0.02)
+    assert rows[480]["rmse_best"] == pytest.approx(1.6086, abs=0.02)
     assert rows[480]["rmse_best"] < 1.6485, (
         "the published 1.6485 at N=480 should be beatable by a different "
         "subset draw; if it is not, the sampler is not the explanation"
@@ -122,11 +165,14 @@ def test_the_curve_crosses_the_threshold_under_uniform_draws():
 
 
 def test_the_shape_agrees_with_the_auditors_independent_curve():
-    """Same curve, different draw: mine is lower throughout, as expected.
+    """Same curve, different draw, and now the same estimator.
 
     Asserted as the shape rather than the digits, because the subset draw
-    differs; what has to agree is that both close monotonically and that both
-    are far below the published "ceiling" by the full grid.
+    differs; what has to agree is that both close to the floor and that both
+    are far below the published "ceiling" by the full grid.  At the corrected
+    definition my N = 480 gap is +0.1100 against the auditor's +0.134 — much
+    closer than the +0.0861 it was, which is the expected consequence of both
+    curves now forcing the full basis.
     """
     data = _curve()
     rows = {r["N"]: r["gap_best"] for r in data["rows"]}
@@ -141,13 +187,17 @@ def test_the_shape_agrees_with_the_auditors_independent_curve():
 
 
 def test_the_floor_it_is_measured_against_is_the_published_one():
-    """Like-for-like: the gap is to ccssco's own published 1.5006.
+    """Like-for-like: the gap is to ccssco's own published floor, 1.4986.
 
     A learning curve against a differently-configured floor would be the
-    scoring mismatch finding 21 is about, so this pins the target.
+    scoring mismatch finding 21 is about, so this pins the target.  **The
+    pinned value was 1.5006** and is now the basis minimum (DESIGN 3.2a); the
+    assertion is otherwise unchanged, and it is also what forces the subset
+    fits to move with it, since both sides read
+    `gtfit.FLOOR_SETTINGS_OVERRIDES`.
     """
     data = _curve()
-    assert data["floor"] == pytest.approx(1.5006, abs=5e-4)
+    assert data["floor"] == pytest.approx(1.4986, abs=5e-4)
     assert data["ridge"] is False, (
         "the published floor is unregularised, so the curve must be too or "
         "the comparison inherits finding 21"

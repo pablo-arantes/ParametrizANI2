@@ -1,5 +1,30 @@
 # Item 9c — acetanilide at an alias-free 24 deg step: does it fix the MD?
 
+> ## FLOOR DEFINITION — every floor in this fragment moved on 2026-12-06
+>
+> The published floor is now the **basis minimum** (`term_search="none"`,
+> unregularized, on every usable node) rather than the greedy term search at
+> the stored row order, because the latter was one draw of a row-order lottery
+> and was beaten by some reordering on all five grids. DESIGN 3.2a has the
+> definition and the argument; `CHANGES_PRE_AUDIT.md` §"Floor definition" has
+> every number old → new. For the three acetanilide grids:
+>
+> | consistent `shared` floor | as published | **corrected** |
+> |---|---|---|
+> | acetanilide, 30 deg / 4 starts | 0.7806 | **0.6591** |
+> | acetanilide24, 24 deg / 4 starts | 0.8484 | **0.7979** |
+> | acetanilide24s8, 24 deg / 8 starts | 0.5807 | **0.5355** |
+>
+> The `nominal` floors likewise: 1.6264 → **1.6125**, 1.7688 → **1.7352**,
+> 1.5821 → **1.5760**. Every comparison in this fragment is a *paired* one on
+> the same grid, so **no conclusion here changes direction** — but the
+> sensitivities whose *both sides* are floors were re-measured rather than
+> rescaled, and one of them weakened by a factor of nine (§15.11's companion:
+> the reflection repair makes the 30 deg floor worse by +0.0099, not +0.0882).
+> Exported fits and MD legs are untouched: those are the greedy fits, which is
+> what `md_populations/forcefield.reference_fit` now pins explicitly, and a
+> floor fit must never be exported.
+
 > ## RETRACTION — the MD half of this item does not stand (§15)
 >
 > **The independent audit's blocking finding 18 is correct, and I have now
@@ -198,13 +223,20 @@ deg MD is better" the inference would be unsound. Two things rescue it:
 
 | | 30 deg | 24 deg |
 |---|---|---|
-| consistent `shared` floor, gaff basis (ridge off) | 0.7806 | 0.8484 |
-| same, defective nodes dropped (ridge off) | 0.8235 (**+0.04**) | **0.5362 (−0.31)** |
+| consistent `shared` floor, gaff basis (ridge off) | **0.6591** | **0.7979** |
+| same, defective nodes dropped (ridge off) | **0.6539 (−0.8%)** | **0.5113 (−36%)** |
 
-Dropping 2 of 144 nodes moves the 30 deg floor by less than 0.06, which is
-what licensed item 8's use of that grid. Dropping 5 of 225 moves this one by
-**37%**. So **no absolute claim below ~1 kcal/mol is supportable on the 24 deg
-grid**, and its floor (0.8484) should be read as "0.54 of basis error plus a
+> **Re-measured at the corrected floor definition (2026-12-06, DESIGN 3.2a,
+> `benchmarks/validation/floor_dependents.py`).** The published pair was
+> 0.7806 / 0.8235 (**+0.04**) and 0.8484 / 0.5362 (**−0.31**). Both sides of
+> both arrows are floors, so both moved. The 30 deg sign flips from +5% to
+> −0.8%, which makes the conclusion *stronger*: the number barely moves in
+> either direction.
+
+Dropping 2 of 144 nodes moves the 30 deg floor by **0.8%**, which is what
+licensed item 8's use of that grid. Dropping 5 of 225 moves this one by
+**36%**. So **no absolute claim below ~1 kcal/mol is supportable on the 24 deg
+grid**, and its floor (0.7979) should be read as "0.51 of basis error plus a
 reference tail", not as a basis limit. Paired comparisons on the same grid
 remain usable, as before.
 
@@ -355,8 +387,9 @@ future verdict is read off a single run.
 | mirror violation RMS / max | 0.4805 / 3.121 | 1.0049 / 9.756 | **no** |
 | defective nodes | 2/144 | 5/225 | **no** |
 | GAFF2 baseline RMSE | 1.9104 | 2.7501 | — (different grid) |
-| `shared` floor, ridge off | 0.7806 | 0.8484 | no |
-| …without the defective nodes | 0.8235 | **0.5362** | **yes** |
+| `shared` floor, ridge off | 0.6591 | 0.7979 | no |
+| …without the defective nodes | 0.6539 | **0.5113** | **yes** |
+| *(as published, superseded greedy definition)* | *0.7806 / 0.8235* | *0.8484 / 0.5362* | |
 | CV RMSE of the exported fit | 1.0778 | **0.9792** | **yes** |
 | raw cancellation ratio | 11.68 | 18.39 | **no** |
 | ridged cancellation ratio | 9.63 | 9.42 | ~ |
@@ -392,9 +425,10 @@ future verdict is read off a single run.
    not better. Nothing was tuned to hide this and the failing number is pinned
    by a test.
 2. **The 24 deg floor is reference-limited.** Dropping the defective nodes
-   moves it by 37% against 5% at 30 deg, so the grid supports paired
+   moves it by **36%** against **0.8%** at 30 deg, so the grid supports paired
    comparisons but no absolute claim below ~1 kcal/mol. Its `NOISE_FLOORS`
-   entry says `do_not_resolve_below_kcal = 1.0`.
+   entry says `do_not_resolve_below_kcal = 1.0`. *(Published as 37% against
+   +5%, against the superseded greedy floors.)*
 3. **The raw `shared` export is worse in every way**: RMSE 0.7806 → 0.8484,
    cancellation 11.7 → 18.4, max PK 68.1 → 143.4, sustained 352.0 → 418.9 K,
    worst instantaneous 820 → 2142 K, 11/48 → 32/48 replicas outside the band.
@@ -617,9 +651,9 @@ basin-of-attraction wall, not a sampling-density shortfall.
 | mirror RMS (limit 0.178) | 1.0049 **FAIL** | **0.4006 FAIL**, below the 30 deg grid's 0.4805 |
 | mirror max / defective nodes | 9.756 / 5 | **4.126 / 2** |
 | GAFF2 baseline RMSE | 2.7501 | 2.6294 |
-| `nominal` floor | 1.7688 | 1.5821 |
-| consistent `shared` floor (ridge off) | 0.8484 | **0.5807** — the best on this molecule |
-| …without the defective nodes | 0.5362 (**−0.31**) | 0.5325 (**−0.05**) |
+| `nominal` floor | **1.7352** | **1.5760** |
+| consistent `shared` floor (ridge off) | **0.7979** | **0.5355** — the best on this molecule |
+| …without the defective nodes | **0.5113 (−0.29)** | **0.5097 (−0.03)** |
 | aliased content | 0.0000 | 0.0000 |
 
 **The last row is the one that restores the grid's usefulness.** The 4-start
@@ -748,9 +782,13 @@ committed frcmods.
 
 | grid | pairs | GAFF2 baseline | `shared` floor | `nominal` floor |
 |---|---|---|---|---|
-| acetanilide, 30 deg | 2 | 1.9104 → 1.8524 | 0.7806 → **0.8688** | 1.6264 → 1.6011 |
-| acetanilide24, 24/4 | 5 | 2.7501 → **2.6166** | 0.8484 → **0.5716** | 1.7688 → 1.5713 |
-| acetanilide24s8, 24/8 | 2 | 2.6294 → 2.6164 | 0.5807 → **0.5593** | 1.5821 → 1.5710 |
+| acetanilide, 30 deg | 2 | 1.9104 → 1.8524 | 0.6591 → **0.6690** | 1.6125 → 1.5843 |
+| acetanilide24, 24/4 | 5 | 2.7501 → **2.6166** | 0.7979 → **0.5195** | 1.7352 → 1.5636 |
+| acetanilide24s8, 24/8 | 2 | 2.6294 → 2.6164 | 0.5355 → **0.5142** | 1.5760 → 1.5634 |
+
+*(Re-measured at the corrected floor definition; both sides of every arrow are
+floors. Published: `0.7806 → 0.8688`, `0.8484 → 0.5716`, `0.5807 → 0.5593` and
+`1.6264 → 1.6011`, `1.7688 → 1.5713`, `1.5821 → 1.5710`.)*
 | glycol (clean) | 0 | ±0.0000 | ±0.0000 | ±0.0000 |
 
 Two readings, and the second is the uncomfortable one.
@@ -761,7 +799,9 @@ Two readings, and the second is the uncomfortable one.
    2.6294). A reflection recovers what 545 s of extra ANI optimizations
    bought. For any **achiral** molecule that is the better trade, and it is
    the recommendation this item ends on.
-2. **Correcting the 30 deg reference makes its floor worse**, 0.7806 →
+2. **Correcting the 30 deg reference makes its floor worse — but by +0.0099,
+   not the +0.0882 published** (see the floor-definition banner at the top).
+   As published, 0.7806 →
    **0.8688**. The two defective nodes sat where an additive basis wanted
    them, so the published 0.7806 was flattered by its own reference error —
    same direction as the node-dropping sensitivity (0.8235) and larger,
@@ -1127,36 +1167,58 @@ is the published floor itself):
 
 | N | RMSE best | gap to floor | within 0.1 |
 |---|---|---|---|
-| 240 | 1.6846 | +0.1839 | no |
-| 360 | 1.6467 | +0.1460 | no |
-| **480** | 1.5868 | **+0.0861** | **yes** |
-| 600 | 1.5665 | +0.0659 | yes |
-| 720 | 1.5528 | +0.0521 | yes |
-| 1000 | 1.5398 | +0.0392 | yes |
-| 2000 | 1.5184 | +0.0177 | yes |
-| 4000 | 1.5024 | +0.0017 | yes |
-| **5832** | 1.5006 | **+0.0000** | yes |
+| 240 | 1.6794 | +0.1808 | no |
+| 360 | 1.6066 | +0.1080 | no |
+| 480 | 1.6086 | +0.1100 | no |
+| **600** | 1.5725 | **+0.0740** | **yes** |
+| 720 | 1.5544 | +0.0558 | yes |
+| 1000 | 1.5344 | +0.0358 | yes |
+| 2000 | 1.5117 | +0.0131 | yes |
+| 4000 | 1.5010 | +0.0025 | yes |
+| **5832** | 1.4986 | **+0.0000** | yes |
 
-**Verdict, one line: it is a schedule, not a ceiling — the gap closes
-monotonically to exactly 0.0000 at the full grid, and the published probe
+> **RE-MEASURED 2026-12-06 and two numbers moved against this finding.** The
+> floor is now the basis minimum (**1.4986**, not 1.5006; DESIGN 3.2a) and
+> this curve is like-for-like with the floor by design — that is what
+> "ridge off, so the target is the published floor itself" means, and the same
+> argument applies to the term search — so the subset fits are full-basis too.
+> The crossing moved **480 -> 600** and the closure is **no longer strictly
+> monotone** (+0.0020 at N = 480). Details in the two bullets below, which are
+> rewritten.
+
+**Verdict, one line: it is still a schedule, not a ceiling — the gap closes
+from +0.1808 to exactly 0.0000 at the full grid, and the published probe
 stopped at N = 480, which is 8% of this grid.**
 
 Two halves, because only one of them is sampler-independent:
 
-* **The monotone closure to zero is a property of the fit.** At the full grid
-  the subset fit *is* the floor, which it must be — the two are the same
+* **The closure to zero is a property of the fit.** At the full grid the
+  subset fit *is* the floor, which it must be — the two are the same
   quantity. Nothing about the sampler can change that, and it is what refutes
-  "a ceiling".
-* **The budget at which 0.1 is first crossed depends on the draw.** Under
-  uniform random subsets it is **N = 480, the probe's own stopping point**;
-  the published probe used the active loop's trajectory and reported 1.6485
-  there where uniform draws give 1.5868. So "never at any budget tested" is
-  not literally true either, but that part is a statement about subset
-  selection, not about the method.
+  "a ceiling". It is not strictly monotone any more: one step rises, N = 480
+  by +0.0020 over N = 360, which is 1.1% of the 0.1808 total closure and is
+  draw noise in a best-of-3 statistic — but it is measured and stated rather
+  than smoothed.
+* **The budget at which 0.1 is first crossed depends on the draw, and it is
+  no longer the probe's own stopping point.** It is **N = 600**, 10% of the
+  grid; at N = 480 the gap is +0.1100. So **"never within 0.1 at any budget
+  tested" IS literally true at the budget the probe stopped at**, where this
+  document previously said it was not. The probe's 1.6485 at N = 480 is still
+  beaten by a uniform draw (1.6086), so the probe was still pessimistic about
+  its own stopping point — by 0.040 instead of 0.062, and no longer across the
+  threshold.
 
 The auditor's independent curve has the same shape (+0.134 → +0.002 across
-480 → 5832 against my +0.0861 → +0.0000), slightly higher throughout,
-consistent with a different draw.
+480 → 5832 against my +0.1100 → +0.0000) and is now close to mine at N = 480
+rather than 0.05 above it, which is the expected consequence of both curves
+forcing the full basis.
+
+**One thing worth taking the other way.** The full basis is a *worse
+estimator* at small N — 51 columns on 480 points overfits where the greedy
+subset did not — which is exactly why 480 moved. That is positive evidence for
+keeping `term_search="greedy"` as the **production** default while the
+benchmark floor forces the full basis, and it is why the floor change was
+confined to `gtfit.FLOOR_SETTINGS_OVERRIDES`.
 
 **Why this matters beyond the one claim:** a probe's stopping point was
 reported as a property of the method. That is the same error as reading a

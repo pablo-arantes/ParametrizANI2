@@ -67,11 +67,22 @@ gtfit.consistent_full_grid_fit(
 
 | molecule | d | grid | GAFF2 | floor `nominal` | floor `shared` |
 |---|---|---|---|---|---|
-| `butane` | 1 | 36 nodes, 10 deg | 0.0693 | 0.0267 | **0.0092** |
-| `butanol` | 2 | 576 nodes, 15 deg | 0.7615 | 0.3567 | **0.2158** |
-| `ccssco` | 3 | 5,832 nodes, 20 deg | 2.6769 | 1.7546 | **1.5006** |
+| `butane` | 1 | 36 nodes, 10 deg | 0.0693 | **0.0267** | **0.0042** |
+| `butanol` | 2 | 576 nodes, 15 deg | 0.7615 | **0.3550** | **0.2085** |
+| `ccssco` | 3 | 5,832 nodes, 20 deg | 2.6769 | **1.7536** | **1.4986** |
 
-All three reproduce `CHANGES_PRE_AUDIT` section 2 exactly, and
+> **CORRECTED 2026-12-06.** This table read `0.0267 / 0.0092`,
+> `0.3567 / 0.2158` and `1.7546 / 1.5006`: the greedy term search at the
+> stored row order. The floor is now the **basis minimum**
+> (`term_search="none"`; DESIGN 3.2a), which is a bound rather than a draw.
+> **Every gap in this fragment is therefore larger than published**, by
+> `shared` 0.0050 / 0.0074 / 0.0021 and `nominal` 0.0000 / 0.0017 / 0.0010.
+> `CHANGES_PRE_AUDIT.md` §"Floor definition" restates each one. The stopping
+> measurements themselves were **not** re-run — the RMSEs are unchanged and
+> only the bound moved, so the restatement is exact arithmetic — and
+> `reports/data/heldout_*.json` still carries the old bound, labelled.
+
+All three reproduce `CHANGES_PRE_AUDIT` exactly, and
 `tests/test_validation_heldout.py` pins them — including the fact that the
 driver's new `shared` path gives the same number as the report-side helper,
 so the loop is not converging on a model the reports never measured.
@@ -272,11 +283,18 @@ Both gaps have to be read against two things the rule does not control:
   `n_starts = 4` is validated at `d = 2` and explicitly not at `d = 3`), so
   the `nominal` gap of +0.120 is **at the noise and not resolved**;
 * out to N = 480 with no stopping rule at all, the best full-grid RMSE any
-  run reaches is **1.801 `nominal`** (floor 1.7546, so +0.046) and
-  **1.6485 `shared`** (floor 1.5006, so **+0.148**). The `shared` fit
+  run reaches is **1.801 `nominal`** (floor 1.7536, so +0.047) and
+  **1.6485 `shared`** (floor 1.4986, so **+0.150**). The `shared` fit
   **never** comes within 0.1 of its floor at any N tested. So of the stop's
-  +0.274, about +0.148 is unreachable at any budget, and the rule's own
+  +0.276, about +0.150 is unreachable at any budget, and the rule's own
   contribution is ~+0.126 — again at the noise floor.
+
+  > **"Unreachable at any budget" was wrong and is retracted** (audit finding
+  > 20): the probe stopped at N = 480, which is 8% of the grid. Measured to
+  > the full grid the gap closes **+0.1808 -> +0.0000** and crosses 0.1 at
+  > **N = 600**. It is a schedule, not a ceiling. What survives is that
+  > *within the budget this probe tested* it does not get there — which is a
+  > statement about the probe. `tests/test_d3_is_a_schedule.py`.
 
   That probe is run with `tol = 0`, a 100,000-refit window (so nothing can
   fire) and a *growing* 1/6 reserve, i.e. 400 training points at N = 480
@@ -437,10 +455,11 @@ labelled compromise: it clears item 3's floor by 3.2x and reproduces the
 behaviour on by default, during the pre-audit, would change every run's
 point count for reasons unrelated to the audit — and has to be passed.
 
-Caveat on the `d = 1` row: butanol's floor is 0.2158 and ccssco's 1.5006,
-but butane's `shared` floor is **0.0092**, so "within 0.1 of the floor" is
-11x the floor itself at `d = 1` and the tolerance is vacuous there. The
-`d = 1` numbers in that table measure nothing.
+Caveat on the `d = 1` row: butanol's floor is 0.2085 and ccssco's 1.4986,
+but butane's `shared` floor is **0.0042**, so "within 0.1 of the floor" is
+**24x** the floor itself at `d = 1` and the tolerance is vacuous there — more
+vacuous than the 11x published against the old floor, not less. The `d = 1`
+numbers in that table measure nothing.
 
 ---
 
@@ -589,7 +608,7 @@ at any N up to 480, and the rest is at the `d = 3` reference noise floor.
 | DESIGN 5 | hard minimum / budget guidance | `2*d*nmax`, then `30*d*nmax` cap | **`4.0 x n_free_params`**, refused below 1.25x | per-parameter form respects item 3's CV floor; labelled a compromise for coverage |
 | — | held-out stop N, `d = 1`/`2`/`3` (`shared`) | not measured | 31 / 202 / 223 | new |
 | — | gap to the `shared` floor at the stop | not measured | +0.015 / +0.071 / +0.274 | new |
-| — | best `shared` RMSE reachable at `d = 3`, N <= 480 | not measured | **1.6485** against a 1.5006 floor | new; the `shared` fit never gets within 0.1 of its floor at `d = 3` |
+| — | best `shared` RMSE reachable at `d = 3`, N <= 480 | not measured | **1.6485** against a 1.4986 floor | new; the `shared` fit never gets within 0.1 of its floor at `d = 3` **within this probe's budget** — retracted as a property of the method, see audit finding 20 |
 | — | held-out RMSE bias as an estimator of full-grid RMSE | not measured | −0.43 at `h = 2–5`, **−0.02 / +0.08 at `h = 20–30`** | new; the measured reason `min_heldout = 30` |
 
 ### 7.1 What got worse or did not survive

@@ -3,7 +3,7 @@
   "molecule": "ccssco",
   "d": 3,
   "n_grid_nodes": 5832,
-  "floor": 1.500640061381903,
+  "floor": 1.4985531817592488,
   "ridge": false,
   "seeds": [
     0,
@@ -17,87 +17,95 @@
     {
       "N": 240,
       "n_seeds": 3,
-      "rmse_mean": 1.72270925614366,
-      "rmse_best": 1.6845758770463475,
-      "gap_mean": 0.22206919476175702,
-      "gap_best": 0.1839358156644444,
+      "rmse_mean": 1.7476553247869078,
+      "rmse_best": 1.6793638575624057,
+      "gap_mean": 0.24910214302765898,
+      "gap_best": 0.1808106758031569,
       "within_0.1_of_floor": false
     },
     {
       "N": 360,
       "n_seeds": 3,
-      "rmse_mean": 1.6518387657204776,
-      "rmse_best": 1.6466634050312527,
-      "gap_mean": 0.15119870433857452,
-      "gap_best": 0.14602334364934966,
+      "rmse_mean": 1.6441232813231048,
+      "rmse_best": 1.6065955267489422,
+      "gap_mean": 0.14557009956385603,
+      "gap_best": 0.10804234498969345,
       "within_0.1_of_floor": false
     },
     {
       "N": 480,
       "n_seeds": 3,
-      "rmse_mean": 1.6148584355665314,
-      "rmse_best": 1.586789258081349,
-      "gap_mean": 0.11421837418462832,
-      "gap_best": 0.08614919669944587,
-      "within_0.1_of_floor": true
+      "rmse_mean": 1.6283525470020834,
+      "rmse_best": 1.6085994150923957,
+      "gap_mean": 0.12979936524283464,
+      "gap_best": 0.11004623333314689,
+      "within_0.1_of_floor": false
     },
     {
       "N": 600,
       "n_seeds": 3,
-      "rmse_mean": 1.5871584684280122,
-      "rmse_best": 1.5665284008609512,
-      "gap_mean": 0.08651840704610914,
-      "gap_best": 0.06588833947904815,
+      "rmse_mean": 1.582092399358998,
+      "rmse_best": 1.5725435604453115,
+      "gap_mean": 0.08353921759974914,
+      "gap_best": 0.07399037868606273,
       "within_0.1_of_floor": true
     },
     {
       "N": 720,
       "n_seeds": 3,
-      "rmse_mean": 1.5753738983046803,
-      "rmse_best": 1.5527707123543757,
-      "gap_mean": 0.07473383692277724,
-      "gap_best": 0.0521306509724726,
+      "rmse_mean": 1.5867969579302958,
+      "rmse_best": 1.554378354292838,
+      "gap_mean": 0.08824377617104706,
+      "gap_best": 0.05582517253358921,
       "within_0.1_of_floor": true
     },
     {
       "N": 1000,
       "n_seeds": 3,
-      "rmse_mean": 1.550952323723644,
-      "rmse_best": 1.539842974556445,
-      "gap_mean": 0.05031226234174091,
-      "gap_best": 0.03920291317454194,
+      "rmse_mean": 1.5510966436075455,
+      "rmse_best": 1.534372247151734,
+      "gap_mean": 0.052543461848296724,
+      "gap_best": 0.03581906539248525,
       "within_0.1_of_floor": true
     },
     {
       "N": 2000,
       "n_seeds": 3,
-      "rmse_mean": 1.5221391086699299,
-      "rmse_best": 1.5183797892931343,
-      "gap_mean": 0.021499047288026762,
-      "gap_best": 0.01773972791123124,
+      "rmse_mean": 1.5194661218581194,
+      "rmse_best": 1.5116955868314195,
+      "gap_mean": 0.02091294009887057,
+      "gap_best": 0.013142405072170682,
       "within_0.1_of_floor": true
     },
     {
       "N": 4000,
       "n_seeds": 3,
-      "rmse_mean": 1.5062348051336665,
-      "rmse_best": 1.502378896431473,
-      "gap_mean": 0.005594743751763387,
-      "gap_best": 0.0017388350495699534,
+      "rmse_mean": 1.5025565244990589,
+      "rmse_best": 1.5010076663615817,
+      "gap_mean": 0.004003342739810067,
+      "gap_best": 0.002454484602332885,
       "within_0.1_of_floor": true
     },
     {
       "N": 5832,
       "n_seeds": 1,
-      "rmse_mean": 1.500640061381903,
-      "rmse_best": 1.500640061381903,
+      "rmse_mean": 1.4985531817592488,
+      "rmse_best": 1.4985531817592488,
       "gap_mean": 0.0,
       "gap_best": 0.0,
       "within_0.1_of_floor": true
     }
   ],
-  "first_budget_within_0.1": 480,
-  "gap_closes_monotonically": true,
+  "first_budget_within_0.1": 600,
+  "gap_closes_monotonically": false,
+  "non_monotone_steps": [
+    {
+      "N": 480,
+      "rise": 0.0020038883434534416
+    }
+  ],
+  "largest_non_monotone_rise": 0.0020038883434534416,
+  "total_closure": 0.1808106758031569,
   "verdict": "a schedule, not a ceiling",
   "note": "Each subset fit is scored on the WHOLE grid, which is what 'within 0.1 of its floor' has to mean -- a subset fit judged on its own subset flatters itself. The published probe stopped at N = 480, which is 8% of this grid; the largest budget here is the whole grid, so there is no budget left for the curve to hide behind."
 }

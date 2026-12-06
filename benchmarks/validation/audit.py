@@ -134,18 +134,47 @@ def angle_source_audit(name: str) -> Dict[str, Any]:
 
 
 def cv_tol_floors(name: str, tols=CV_TOLS) -> Dict[str, Any]:
-    """What loosening ``cv_tol`` costs the best achievable surface."""
+    """What loosening ``cv_tol`` costs the full-grid **greedy** fit.
+
+    ``term_search="greedy"`` is explicit here, and has to be.  ``cv_tol`` is
+    the threshold the term search accepts a candidate by, so it can only move a
+    number that *has* a term search in it.  Since 2026-12-06 the published
+    floor is the basis minimum (``term_search="none"``,
+    ``gtfit.FLOOR_SETTINGS_OVERRIDES``), which has no model selection and is
+    therefore **identical at every ``cv_tol`` to six decimals** -- measured on
+    butanol, ccssco, acetanilide and glycol at 1e-4, 0.01 and 0.05.
+
+    So "what loosening ``cv_tol`` costs the best achievable surface", which is
+    what this function used to say it measured, is **zero by construction**.
+    What it measures, and what every published number from it describes, is how
+    much further from that bound the shipped greedy fit lands: on the full grid
+    +0.0543 (glycol) and +0.3560 (acetanilide) at ``0.01``, and +0.177
+    (butanol) / +0.182 (ccssco) at ``0.05``.  Same evidence, correctly named --
+    and now a gap to something achievable, which it was not before.  The
+    ``floor`` key keeps its name because it is still the best this
+    *configuration* reaches on the whole grid; ``term_search`` is recorded
+    beside it so the configuration is never in doubt.
+    """
     gt = load_ground_truth(name)
     out: Dict[str, Any] = {
         "molecule": name,
         "d": gt.d,
         "gaff2": float(gt.gaff2_baseline_rmse()),
+        "term_search": "greedy",
+        "note": (
+            "floor = the full-grid fit of the GREEDY term search at this "
+            "cv_tol, not the basis minimum. A model-selection tolerance "
+            "cannot move the basis minimum, which is what the published floor "
+            "now is (DESIGN 3.2a)."
+        ),
         "by_tol": {},
     }
     for t in tols:
         rec: Dict[str, Any] = {}
         for dm in ("nominal", "shared"):
-            res, rmse = full_grid_fit(gt, dm, "mm", cv_tol=t)
+            res, rmse = full_grid_fit(
+                gt, dm, "mm", cv_tol=t, term_search="greedy"
+            )
             rec[dm] = {
                 "floor": float(rmse),
                 "n_terms": int(sum(
