@@ -227,22 +227,36 @@ def reference_fit(name: str = "butanol"):
 
     Exactly the recipe pre-audit item 9 specifies, kept in one place so the
     MD scripts and the tests cannot drift apart.
+
+    ``term_search="greedy"`` is explicit, and must stay explicit.  Item 9
+    **exports this fit and runs dynamics with it**, so it has to be the fit
+    whose frcmod is in ``benchmarks/md_populations/exported/`` and whose
+    trajectories are in ``reports/data/item9*.json`` -- that is the production
+    term search, unregularised.  Since 2026-12-06 ``gtfit``'s default is the
+    basis minimum (``term_search="none"``, DESIGN 3.2a), which would give
+    0.2085 here instead of 0.2158 and silently make every item 9 number
+    incomparable with its own report.  It would also be incoherent: DESIGN
+    3.2a's argument is that a *floor* fit's coefficient vector is meaningless
+    because the full basis is ill-conditioned, so a floor fit is precisely the
+    thing never to export.
     """
     from benchmarks.validation.gtfit import consistent_full_grid_fit
 
     gt, sysinfo = _load(name)
-    res, rmse = consistent_full_grid_fit(gt, sysinfo)
+    res, rmse = consistent_full_grid_fit(gt, sysinfo, term_search="greedy")
     return gt, sysinfo, res, float(rmse)
 
 
 def ridged_fit(name: str = "butanol"):
     """The ``shared`` fit WITH the production ridge: ``(gt, sysinfo, res, rmse)``.
 
-    ``reference_fit`` deliberately measures the *floor*, i.e. with the penalty
-    off, because a floor regularised toward zero is not a floor.  This is the
-    force field production actually ships (``FitSettings.ridge_auto``), and the
-    one whose stability item 9 could not confirm because the unregularised
-    export is not integrable.
+    ``reference_fit`` deliberately measures the **unregularised** fit, because
+    a surface regularised toward zero is not the best the fit can do.  This is
+    the force field production actually ships (``FitSettings.ridge_auto``), and
+    the one whose stability item 9 could not confirm because the unregularised
+    export is not integrable.  Both are at the production term search; neither
+    is the published floor, which is the basis minimum (DESIGN 3.2a) and is
+    not exportable.
     """
     from benchmarks.validation.gtfit import consistent_full_grid_fit
     from parametrizani2.types import FitSettings
@@ -256,11 +270,15 @@ def ridged_fit(name: str = "butanol"):
 
 
 def nominal_fit(name: str = "butanol"):
-    """The same grid in ``nominal`` design mode: ``(gt, sysinfo, result, rmse)``."""
+    """The same grid in ``nominal`` design mode: ``(gt, sysinfo, result, rmse)``.
+
+    ``term_search="greedy"`` for the same reason as :func:`reference_fit`: this
+    is the comparison leg of an **exported** force field, not a bound.
+    """
     from benchmarks.validation.gtfit import full_grid_fit
 
     gt, sysinfo = _load(name)
-    res, rmse = full_grid_fit(gt, design_mode="nominal")
+    res, rmse = full_grid_fit(gt, design_mode="nominal", term_search="greedy")
     return gt, sysinfo, res, float(rmse)
 
 

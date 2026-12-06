@@ -79,9 +79,19 @@ DEV = ("butane", "butanol", "ccssco")
 UNSEEN = ("acetanilide", "glycol")
 ALL = DEV + UNSEEN
 
-#: the fully consistent ``shared`` floors published in
-#: ``reports/CHANGES_PRE_AUDIT.md`` section 2, which this script re-derives
-REFERENCE_FLOORS = {"butane": 0.0092, "butanol": 0.2158, "ccssco": 1.5006}
+#: The fully consistent ``shared`` floors published in
+#: ``reports/CHANGES_PRE_AUDIT.md``, which this script re-derives.
+#:
+#: **Updated 2026-12-06** from ``{0.0092, 0.2158, 1.5006}``.  The floor is now
+#: the basis minimum (``term_search="none"``; DESIGN 3.2a), and
+#: :meth:`_FitScope.floors` reads ``gtfit``'s default, so a re-run of this
+#: script re-derives the new values.  The **stored**
+#: ``reports/data/item8_defaults.json`` predates the change and has not been
+#: regenerated -- it is a 10-seed, 5-molecule, 2-mode sweep -- so its
+#: ``floors`` fields are greedy-definition numbers and
+#: ``tests/test_item8_defaults.py`` checks them against
+#: ``RECORDED_FLOORS`` there rather than against this dict.
+REFERENCE_FLOORS = {"butane": 0.0042, "butanol": 0.2085, "ccssco": 1.4986}
 
 #: the d=3 reference noise floor (mirror-symmetry violation of the ccssco
 #: grid, 0.1248 kcal/mol RMS).  A d=3 difference below this is not resolved.

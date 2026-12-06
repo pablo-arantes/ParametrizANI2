@@ -145,10 +145,17 @@ def learning_curve(
     crossing = next(
         (r["N"] for r in rows if r["within_0.1_of_floor"]), None
     )
-    monotone = all(
-        rows[i + 1]["gap_best"] <= rows[i]["gap_best"] + 1e-9
+    # Where the curve goes UP instead of down.  ``rmse_best`` is a best-of-k
+    # statistic over a handful of draws, so a single small rise is draw noise
+    # rather than a ceiling; recording the steps makes the distinction a
+    # measurement instead of a judgement.
+    rises = [
+        {"N": rows[i + 1]["N"],
+         "rise": float(rows[i + 1]["gap_best"] - rows[i]["gap_best"])}
         for i in range(len(rows) - 1)
-    )
+        if rows[i + 1]["gap_best"] > rows[i]["gap_best"] + 1e-9
+    ]
+    monotone = not rises
     return {
         "molecule": name,
         "d": int(gt.d),
@@ -162,6 +169,13 @@ def learning_curve(
         "rows": rows,
         "first_budget_within_0.1": crossing,
         "gap_closes_monotonically": monotone,
+        "non_monotone_steps": rises,
+        "largest_non_monotone_rise": (
+            max(r["rise"] for r in rises) if rises else 0.0
+        ),
+        "total_closure": (
+            float(rows[0]["gap_best"] - rows[-1]["gap_best"]) if rows else None
+        ),
         "verdict": (
             "a schedule, not a ceiling" if crossing else
             "no budget measured came within 0.1 of the floor"
@@ -204,7 +218,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f'{row["N"]:6d} {row["rmse_best"]:10.4f} {row["gap_best"]:+13.4f} '
               f'{str(row["within_0.1_of_floor"]):>11s}')
     print()
-    print(f"gap closes monotonically : {res['gap_closes_monotonically']}")
+    print(f"gap closes monotonically : {res['gap_closes_monotonically']}"
+          + ("" if res["gap_closes_monotonically"] else
+             f"  (largest rise {res['largest_non_monotone_rise']:+.4f}, at N = "
+             + ", ".join(str(r["N"]) for r in res["non_monotone_steps"]) + ")"))
+    print(f"total closure            : {res['total_closure']:+.4f} kcal/mol")
     print(f"first budget within 0.1  : {res['first_budget_within_0.1']}")
     print(f"VERDICT                  : {res['verdict']}")
     if args.json:

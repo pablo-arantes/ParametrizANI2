@@ -8,8 +8,13 @@ silent change to a dataclass is caught by the suite rather than by an auditor;
 **the reference floors reproduce** -- the fully consistent `shared`
 configuration of pre-audit item 5 is the yardstick every number in item 8 is
 measured against, and `gtfit.consistent_full_grid_fit` must still give butane
-0.0092 (checked live, it is instant) and the butanol/ccssco values recorded in
-the study JSON;
+**0.0042** (checked live, it is instant) and the butanol/ccssco values recorded
+in the study JSON. *(The live floors were 0.0092 / 0.2158 / 1.5006 until
+2026-12-06, when the definition became the basis minimum -- DESIGN 3.2a. The
+stored `item8_defaults.json` sweep predates that and has not been regenerated,
+so it is checked against `RECORDED_FLOORS`, the definition it was measured
+with. The two dicts are asserted to stand in the right relation, so a
+regeneration cannot silently compare one to the other.)*
 
 **the measured comparisons say what the fragment claims** -- read from
 `reports/data/item8_defaults.json`, so the assertions cannot drift from the
@@ -31,8 +36,13 @@ if REPO not in sys.path:
 STUDY = os.path.join(REPO, "reports", "data", "item8_defaults.json")
 ROW_ORDER = os.path.join(REPO, "reports", "data", "item8_defaults_row_order.json")
 
-#: the fully consistent `shared` floors, CHANGES_PRE_AUDIT.md section 2
-REFERENCE_FLOORS = {"butane": 0.0092, "butanol": 0.2158, "ccssco": 1.5006}
+#: the fully consistent `shared` floors, CHANGES_PRE_AUDIT.md -- the basis
+#: minimum since 2026-12-06 (was `{0.0092, 0.2158, 1.5006}`)
+REFERENCE_FLOORS = {"butane": 0.0042, "butanol": 0.2085, "ccssco": 1.4986}
+
+#: the floors `reports/data/item8_defaults.json` was measured against: the
+#: greedy term search at the stored row order, i.e. the superseded definition
+RECORDED_FLOORS = {"butane": 0.0092, "butanol": 0.2158, "ccssco": 1.5006}
 
 
 def _study():
@@ -96,7 +106,12 @@ def test_grid_random_is_still_available_and_documented():
 
 
 def test_the_butane_reference_floor_reproduces_live():
-    """Instant, and it validates the whole scoring configuration."""
+    """Instant, and it validates the whole scoring configuration.
+
+    **Pinned value updated 0.0092 -> 0.0042 (2026-12-06)**: the floor is the
+    basis minimum now, 31 columns of the full basis instead of the 19 the
+    greedy search kept.  Nothing about butane moved.
+    """
     pytest.importorskip("rdkit")
     gt_dir = os.path.join(REPO, "benchmarks", "ground_truth")
     if not os.path.isfile(os.path.join(gt_dir, "butane_emm_typelevel.npz")):
@@ -113,16 +128,25 @@ def test_the_butane_reference_floor_reproduces_live():
     assert rmse == pytest.approx(REFERENCE_FLOORS["butane"], abs=5e-4)
 
 
-@pytest.mark.parametrize("name", sorted(REFERENCE_FLOORS))
+@pytest.mark.parametrize("name", sorted(RECORDED_FLOORS))
 def test_the_study_reproduced_every_published_floor(name):
+    """At the definition the study was run with, which is the greedy one.
+
+    `reference_floor_reproduced` is the study's own check that its scoring
+    configuration matched the published floor *at the time it ran*, so it is
+    read against `RECORDED_FLOORS`.  The relation between the two definitions
+    is asserted as well: the superseded greedy value must sit above the basis
+    minimum that replaced it, which is the whole point of the replacement.
+    """
     studies = _study()["studies"]
     if name not in studies:
         pytest.skip(f"{name} is not in the recorded study")
     res = studies[name]
     assert res["reference_floor_reproduced"] is True
     assert res["floors"]["shared"]["rmse"] == pytest.approx(
-        REFERENCE_FLOORS[name], abs=5e-4
+        RECORDED_FLOORS[name], abs=5e-4
     )
+    assert RECORDED_FLOORS[name] > REFERENCE_FLOORS[name], name
     # and the floor is the consistent configuration, not the index-level one
     assert res["zeroing"] == "atom_types"
 

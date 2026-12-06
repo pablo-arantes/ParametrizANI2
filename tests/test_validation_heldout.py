@@ -34,9 +34,21 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRIDS = os.path.join(REPO, "benchmarks", "ground_truth")
 DATA = os.path.join(REPO, "reports", "data")
 
-#: the reference floors (CHANGES_PRE_AUDIT section 2): type-level zeroing
-#: plus the type-level instance list, geometries attached
-REFERENCE_FLOORS = {"butane": 0.0092, "butanol": 0.2158, "ccssco": 1.5006}
+#: The reference floors (CHANGES_PRE_AUDIT, section 2 and section "Floor
+#: definition"): type-level zeroing plus the type-level instance list,
+#: geometries attached, **and since 2026-12-06 the basis minimum**
+#: (``term_search="none"``; DESIGN 3.2a).  Updated from
+#: ``{0.0092, 0.2158, 1.5006}`` -- the greedy search at the stored row order --
+#: because the definition changed, not because a measurement moved.
+REFERENCE_FLOORS = {"butane": 0.0042, "butanol": 0.2085, "ccssco": 1.4986}
+
+#: What ``reports/data/heldout_*.json`` was measured against.  Those sweeps
+#: predate the definition change and have **not** been regenerated (they cost
+#: minutes each and nothing in them depends on the floor except the ``floor``
+#: and ``gap_at_stop`` fields, whose restatement is pure arithmetic and is in
+#: ``CHANGES_PRE_AUDIT.md``).  Kept separate rather than conflated, so that a
+#: regeneration is noticed instead of silently comparing two definitions.
+RECORDED_FLOORS = {"butane": 0.0092, "butanol": 0.2158, "ccssco": 1.5006}
 
 
 def _case(name, geoms=True):
@@ -56,7 +68,8 @@ def _case(name, geoms=True):
     return gt, sysinfo
 
 
-def _shared_fitter(gt, sysinfo, cv_tol=None, ridge_auto=False):
+def _shared_fitter(gt, sysinfo, cv_tol=None, ridge_auto=False,
+                   term_search="none"):
     """The driver-side shared fitter.
 
     ``cv_tol=None`` keeps ``FitSettings``'s shipped default, which is what
@@ -72,6 +85,13 @@ def _shared_fitter(gt, sysinfo, cv_tol=None, ridge_auto=False):
     floor regularized toward zero is not a floor.  Comparing the driver with
     ``gtfit`` therefore has to disable it on both sides, or the comparison
     measures the penalty rather than the agreement of the two code paths.
+
+    ``term_search="none"`` is the same argument, one field further
+    (2026-12-06).  The published floor is now the basis minimum (DESIGN 3.2a),
+    so a driver left at ``greedy`` would differ from ``gtfit``'s default by the
+    *model selection* and the comparison would measure that instead of the two
+    code paths agreeing.  Pass ``term_search="greedy"`` to compare the shipped
+    configuration instead.
     """
     from dataclasses import replace
 
@@ -83,7 +103,7 @@ def _shared_fitter(gt, sysinfo, cv_tol=None, ridge_auto=False):
     specs = gtfit.specs_from_grid(gt)
     base = replace(
         FitSettings(), design_mode="shared", angle_source="mm",
-        ridge_auto=bool(ridge_auto),
+        ridge_auto=bool(ridge_auto), term_search=str(term_search),
     )
     if cv_tol is not None:
         base = replace(base, cv_tol=float(cv_tol))
@@ -321,8 +341,15 @@ def test_the_recorded_heldout_measurement_says_what_the_report_says(name):
     with open(path) as fh:
         res = json.load(fh)
     assert res["molecule"] == name
+    # the recorded sweep predates the floor definition change, so it is
+    # checked against the definition it was measured with -- and the two are
+    # asserted to stand in the right relation, so a regeneration is noticed
     assert res["floor_shared"] == pytest.approx(
-        REFERENCE_FLOORS[name], abs=5e-4
+        RECORDED_FLOORS[name], abs=5e-4
+    )
+    assert RECORDED_FLOORS[name] > REFERENCE_FLOORS[name], (
+        f"{name}: the superseded greedy floor must be above the basis "
+        "minimum that replaced it; if it is not, the bound is not one"
     )
     arm = res["arms"]["heldout/shared"]
     assert arm["n_runs"] >= (8 if name == "ccssco" else 20)
