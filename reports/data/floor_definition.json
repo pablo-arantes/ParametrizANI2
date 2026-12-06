@@ -1,0 +1,2193 @@
+{
+  "generated_by": "benchmarks/validation/floor_definition.py",
+  "permutations": 10,
+  "seed": 20261206,
+  "rcond_sweep": [
+    1e-14,
+    1e-12,
+    1e-10,
+    1e-08,
+    1e-06
+  ],
+  "molecules": {
+    "acetanilide": {
+      "molecule": "acetanilide",
+      "shared": {
+        "n_points": 144,
+        "d": 2,
+        "floor": {
+          "rmse": 0.6590750123917541,
+          "n_columns": 61,
+          "rank": 61,
+          "rank_deficient": false,
+          "cond": 19439.589309225645,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.6590750123917541,
+          "n_columns": 61,
+          "rank": 61,
+          "rank_deficient": false,
+          "cond": 19439.589309225645,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.780622753477404,
+          "n_columns": 33,
+          "rank": 33,
+          "rank_deficient": false,
+          "cond": 455.6648057992408,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.12154774108564981,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.6590750123916674,
+            "median": 0.6590750123917282,
+            "max": 0.6590750123917527,
+            "spread": 8.526512829121202e-14,
+            "sd": 3.3112307355347e-14,
+            "max_abs_deviation_from_stored_order": 8.670841822322473e-14
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.7289341671487569,
+            "median": 0.8356431546981554,
+            "max": 1.1328176966287733,
+            "spread": 0.4038835294800164,
+            "sd": 0.1366998235225427,
+            "stored_order_percentile": 20.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.6590750123917541,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.6590750123917541,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.6590750123917541,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.6590750123917541,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.6590750123917541,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.6590750123917541,
+            "median": 0.6590750123917541,
+            "max": 0.6590750123917541,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 5.144141597299176e-05
+        }
+      },
+      "nominal": {
+        "n_points": 144,
+        "d": 2,
+        "floor": {
+          "rmse": 1.6125240497029278,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 2.3735340833090954,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.6125240497029278,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 2.3735340833090954,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.6264251904727676,
+          "n_columns": 13,
+          "rank": 13,
+          "rank_deficient": false,
+          "cond": 2.0523280181539754,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.013901140769839726,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.6125240497029278,
+            "median": 1.6125240497029278,
+            "max": 1.6125240497029285,
+            "spread": 6.661338147750939e-16,
+            "sd": 2.454795470863432e-16,
+            "max_abs_deviation_from_stored_order": 6.661338147750939e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.6172823415735884,
+            "median": 1.6264251904727676,
+            "max": 1.6264251904727678,
+            "spread": 0.009142848899179379,
+            "sd": 0.0028912226824169152,
+            "stored_order_percentile": 90.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.6125240497029278,
+            "median": 1.6125240497029278,
+            "max": 1.6125240497029278,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.42131267759417895
+        }
+      },
+      "nominal_typelevel": {
+        "n_points": 144,
+        "d": 2,
+        "floor": {
+          "rmse": 1.6125240497029278,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 2.3735340833090954,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.6125240497029278,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 2.3735340833090954,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.6264251904727676,
+          "n_columns": 13,
+          "rank": 13,
+          "rank_deficient": false,
+          "cond": 2.0523280181539754,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.013901140769839726,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.6125240497029278,
+            "median": 1.6125240497029278,
+            "max": 1.6125240497029285,
+            "spread": 6.661338147750939e-16,
+            "sd": 2.454795470863432e-16,
+            "max_abs_deviation_from_stored_order": 6.661338147750939e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.6172823415735884,
+            "median": 1.6264251904727676,
+            "max": 1.6264251904727678,
+            "spread": 0.009142848899179379,
+            "sd": 0.0028912226824169152,
+            "stored_order_percentile": 90.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.6125240497029278,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.6125240497029278,
+            "median": 1.6125240497029278,
+            "max": 1.6125240497029278,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.42131267759417895
+        }
+      },
+      "flags": [],
+      "note": "floor = gtfit's harness default, which is now the basis minimum (term_search='none', ridge off) on every usable node. basis_minimum = the same thing with term_search forced explicitly, so that default_is_the_basis_minimum checks the default rather than assuming it. greedy_stored_order = the SUPERSEDED definition, the greedy term search at the stored row order. row_order = both definitions over the same random permutations of the stored order. rcond = the floor refitted with the solver's rank-truncation threshold swept, which is the stability the ill-conditioned full basis puts in question."
+    },
+    "acetanilide24": {
+      "molecule": "acetanilide24",
+      "shared": {
+        "n_points": 225,
+        "d": 2,
+        "floor": {
+          "rmse": 0.7979058341486208,
+          "n_columns": 61,
+          "rank": 61,
+          "rank_deficient": false,
+          "cond": 13694.731173030897,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.7979058341486208,
+          "n_columns": 61,
+          "rank": 61,
+          "rank_deficient": false,
+          "cond": 13694.731173030897,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.8483859763415308,
+          "n_columns": 35,
+          "rank": 35,
+          "rank_deficient": false,
+          "cond": 452.0403937745647,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.05048014219290997,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.7979058341486086,
+            "median": 0.7979058341486158,
+            "max": 0.7979058341486258,
+            "spread": 1.7208456881689926e-14,
+            "sd": 5.777665285608834e-15,
+            "max_abs_deviation_from_stored_order": 1.2212453270876722e-14
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.8447673731885106,
+            "median": 0.9554340223683335,
+            "max": 1.046606387358671,
+            "spread": 0.20183901417016048,
+            "sd": 0.10046389080760959,
+            "stored_order_percentile": 20.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.7979058341486208,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.7979058341486208,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.7979058341486208,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.7979058341486208,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.7979058341486208,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.7979058341486208,
+            "median": 0.7979058341486208,
+            "max": 0.7979058341486208,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 7.302078349440732e-05
+        }
+      },
+      "nominal": {
+        "n_points": 225,
+        "d": 2,
+        "floor": {
+          "rmse": 1.7351697629974654,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0367577555217644,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.7351697629974654,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0367577555217644,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.7687958328397537,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.02991596352843,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.03362606984228833,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.7351697629974652,
+            "median": 1.7351697629974654,
+            "max": 1.7351697629974658,
+            "spread": 6.661338147750939e-16,
+            "sd": 3.3917873657517345e-16,
+            "max_abs_deviation_from_stored_order": 4.440892098500626e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.7401331797157962,
+            "median": 1.7497655548326283,
+            "max": 1.7687958328397542,
+            "spread": 0.028662653123957993,
+            "sd": 0.011051964937886264,
+            "stored_order_percentile": 80.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.7351697629974654,
+            "median": 1.7351697629974654,
+            "max": 1.7351697629974654,
+            "spread": 0.0,
+            "sd": 2.482534153247273e-16
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9645454733027143
+        }
+      },
+      "nominal_typelevel": {
+        "n_points": 225,
+        "d": 2,
+        "floor": {
+          "rmse": 1.7351697629974654,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0367577555217644,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.7351697629974654,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0367577555217644,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.7687958328397537,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.02991596352843,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.03362606984228833,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.7351697629974652,
+            "median": 1.7351697629974654,
+            "max": 1.7351697629974658,
+            "spread": 6.661338147750939e-16,
+            "sd": 3.3917873657517345e-16,
+            "max_abs_deviation_from_stored_order": 4.440892098500626e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.7401331797157962,
+            "median": 1.7497655548326283,
+            "max": 1.7687958328397542,
+            "spread": 0.028662653123957993,
+            "sd": 0.011051964937886264,
+            "stored_order_percentile": 80.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.7351697629974654,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.7351697629974654,
+            "median": 1.7351697629974654,
+            "max": 1.7351697629974654,
+            "spread": 0.0,
+            "sd": 2.482534153247273e-16
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9645454733027143
+        }
+      },
+      "flags": [],
+      "note": "floor = gtfit's harness default, which is now the basis minimum (term_search='none', ridge off) on every usable node. basis_minimum = the same thing with term_search forced explicitly, so that default_is_the_basis_minimum checks the default rather than assuming it. greedy_stored_order = the SUPERSEDED definition, the greedy term search at the stored row order. row_order = both definitions over the same random permutations of the stored order. rcond = the floor refitted with the solver's rank-truncation threshold swept, which is the stability the ill-conditioned full basis puts in question."
+    },
+    "acetanilide24s8": {
+      "molecule": "acetanilide24s8",
+      "shared": {
+        "n_points": 225,
+        "d": 2,
+        "floor": {
+          "rmse": 0.5354520370889037,
+          "n_columns": 61,
+          "rank": 61,
+          "rank_deficient": false,
+          "cond": 13601.840078349454,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.5354520370889037,
+          "n_columns": 61,
+          "rank": 61,
+          "rank_deficient": false,
+          "cond": 13601.840078349454,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.5807326371724261,
+          "n_columns": 39,
+          "rank": 39,
+          "rank_deficient": false,
+          "cond": 367.96850966571094,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.045280600083522415,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.5354520370888955,
+            "median": 0.5354520370889058,
+            "max": 0.5354520370889111,
+            "spread": 1.554312234475219e-14,
+            "sd": 5.142835125475704e-15,
+            "max_abs_deviation_from_stored_order": 8.104628079763643e-15
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.557121320054164,
+            "median": 0.565542156591966,
+            "max": 0.6014368368583238,
+            "spread": 0.044315516804159794,
+            "sd": 0.017896310400083867,
+            "stored_order_percentile": 60.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.5354520370889037,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.5354520370889037,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.5354520370889037,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.5354520370889037,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.5354520370889037,
+              "rank": 61,
+              "n_columns": 61,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.5354520370889037,
+            "median": 0.5354520370889037,
+            "max": 0.5354520370889037,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 7.351946459006943e-05
+        }
+      },
+      "nominal": {
+        "n_points": 225,
+        "d": 2,
+        "floor": {
+          "rmse": 1.5760218965361052,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0367495579925714,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.5760218965361052,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0367495579925714,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.5820874649624603,
+          "n_columns": 13,
+          "rank": 13,
+          "rank_deficient": false,
+          "cond": 1.0299763094811178,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0060655684263550835,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.576021896536105,
+            "median": 1.5760218965361057,
+            "max": 1.576021896536106,
+            "spread": 8.881784197001252e-16,
+            "sd": 2.668644028324481e-16,
+            "max_abs_deviation_from_stored_order": 6.661338147750939e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.58208746496246,
+            "median": 1.5820874649624603,
+            "max": 1.5820874649624608,
+            "spread": 6.661338147750939e-16,
+            "sd": 2.454795470863432e-16,
+            "stored_order_percentile": 70.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.5760218965361052,
+            "median": 1.5760218965361052,
+            "max": 1.5760218965361052,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9645530999176614
+        }
+      },
+      "nominal_typelevel": {
+        "n_points": 225,
+        "d": 2,
+        "floor": {
+          "rmse": 1.5760218965361052,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0367495579925714,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.5760218965361052,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0367495579925714,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.5820874649624603,
+          "n_columns": 13,
+          "rank": 13,
+          "rank_deficient": false,
+          "cond": 1.0299763094811178,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0060655684263550835,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.576021896536105,
+            "median": 1.5760218965361057,
+            "max": 1.576021896536106,
+            "spread": 8.881784197001252e-16,
+            "sd": 2.668644028324481e-16,
+            "max_abs_deviation_from_stored_order": 6.661338147750939e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.58208746496246,
+            "median": 1.5820874649624603,
+            "max": 1.5820874649624608,
+            "spread": 6.661338147750939e-16,
+            "sd": 2.454795470863432e-16,
+            "stored_order_percentile": 70.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.5760218965361052,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.5760218965361052,
+            "median": 1.5760218965361052,
+            "max": 1.5760218965361052,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9645530999176614
+        }
+      },
+      "flags": [],
+      "note": "floor = gtfit's harness default, which is now the basis minimum (term_search='none', ridge off) on every usable node. basis_minimum = the same thing with term_search forced explicitly, so that default_is_the_basis_minimum checks the default rather than assuming it. greedy_stored_order = the SUPERSEDED definition, the greedy term search at the stored row order. row_order = both definitions over the same random permutations of the stored order. rcond = the floor refitted with the solver's rank-truncation threshold swept, which is the stability the ill-conditioned full basis puts in question."
+    },
+    "butane": {
+      "molecule": "butane",
+      "shared": {
+        "n_points": 36,
+        "d": 1,
+        "floor": {
+          "rmse": 0.0041950298910432135,
+          "n_columns": 31,
+          "rank": 31,
+          "rank_deficient": false,
+          "cond": 4339051.979942906,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.0041950298910432135,
+          "n_columns": 31,
+          "rank": 31,
+          "rank_deficient": false,
+          "cond": 4339051.979942906,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.00915264529460745,
+          "n_columns": 19,
+          "rank": 19,
+          "rank_deficient": false,
+          "cond": 916926.608195523,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.004957615403564237,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.004195029889824581,
+            "median": 0.004195029890696364,
+            "max": 0.004195029891301637,
+            "spread": 1.477056324472592e-12,
+            "sd": 5.122196696128369e-13,
+            "max_abs_deviation_from_stored_order": 1.2186328335328511e-12
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.007251954363418524,
+            "median": 0.017803927404409066,
+            "max": 0.019549036781134486,
+            "spread": 0.012297082417715962,
+            "sd": 0.004710373853603495,
+            "stored_order_percentile": 20.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.0041950298910432135,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.0041950298910432135,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.0041950298910432135,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.0041950298910432135,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.006758945988002675,
+              "rank": 29,
+              "n_columns": 31,
+              "rank_deficient": true
+            }
+          ],
+          "full_rank": {
+            "n": 4,
+            "min": 0.0041950298910432135,
+            "median": 0.0041950298910432135,
+            "max": 0.0041950298910432135,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": 1e-06,
+          "reciprocal_cond": 2.3046508883103037e-07
+        }
+      },
+      "nominal": {
+        "n_points": 36,
+        "d": 1,
+        "floor": {
+          "rmse": 0.0170668349052746,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.0149362958079704,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.0170668349052746,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.0149362958079704,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.0170668349052746,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.0149362958079704,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.017066834905274428,
+            "median": 0.017066834905274508,
+            "max": 0.017066834905274567,
+            "spread": 1.3877787807814457e-16,
+            "sd": 4.750032029264285e-17,
+            "max_abs_deviation_from_stored_order": 1.734723475976807e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.017066834905274428,
+            "median": 0.017066834905274508,
+            "max": 0.017066834905274567,
+            "spread": 1.3877787807814457e-16,
+            "sd": 4.750032029264285e-17,
+            "stored_order_percentile": 100.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.0170668349052746,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.0170668349052746,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.0170668349052746,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.0170668349052746,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.0170668349052746,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.0170668349052746,
+            "median": 0.0170668349052746,
+            "max": 0.0170668349052746,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9852835139804711
+        }
+      },
+      "nominal_typelevel": {
+        "n_points": 36,
+        "d": 1,
+        "floor": {
+          "rmse": 0.02669162239939097,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.018470752841085,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.02669162239939097,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.018470752841085,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.02669162239939097,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.018470752841085,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.02669162239939077,
+            "median": 0.026691622399390942,
+            "max": 0.02669162239939099,
+            "spread": 2.220446049250313e-16,
+            "sd": 6.717559717492146e-17,
+            "max_abs_deviation_from_stored_order": 2.0122792321330962e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.02669162239939077,
+            "median": 0.026691622399390942,
+            "max": 0.02669162239939099,
+            "spread": 2.220446049250313e-16,
+            "sd": 6.717559717492146e-17,
+            "stored_order_percentile": 80.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.02669162239939097,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.02669162239939097,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.02669162239939097,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.02669162239939097,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.02669162239939097,
+              "rank": 11,
+              "n_columns": 11,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.02669162239939097,
+            "median": 0.02669162239939097,
+            "max": 0.02669162239939097,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9818642285116586
+        }
+      },
+      "flags": [
+        "shared: 31 columns on 36 nodes -- the bound is close to interpolation and so weak as a bound, even though it is still a bound"
+      ],
+      "note": "floor = gtfit's harness default, which is now the basis minimum (term_search='none', ridge off) on every usable node. basis_minimum = the same thing with term_search forced explicitly, so that default_is_the_basis_minimum checks the default rather than assuming it. greedy_stored_order = the SUPERSEDED definition, the greedy term search at the stored row order. row_order = both definitions over the same random permutations of the stored order. rcond = the floor refitted with the solver's rank-truncation threshold swept, which is the stability the ill-conditioned full basis puts in question."
+    },
+    "butanol": {
+      "molecule": "butanol",
+      "shared": {
+        "n_points": 576,
+        "d": 2,
+        "floor": {
+          "rmse": 0.20848411962364335,
+          "n_columns": 71,
+          "rank": 71,
+          "rank_deficient": false,
+          "cond": 60100.83852265595,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.20848411962364335,
+          "n_columns": 71,
+          "rank": 71,
+          "rank_deficient": false,
+          "cond": 60100.83852265595,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.2158395093951357,
+          "n_columns": 53,
+          "rank": 53,
+          "rank_deficient": false,
+          "cond": 52906.37163842872,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.007355389771492332,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.20848411962358443,
+            "median": 0.20848411962365587,
+            "max": 0.20848411962373822,
+            "spread": 1.537936444861998e-13,
+            "sd": 4.978597700012493e-14,
+            "max_abs_deviation_from_stored_order": 9.486855745421963e-14
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.21366415046346077,
+            "median": 0.22251031535356802,
+            "max": 0.2279819278449048,
+            "spread": 0.014317777381444047,
+            "sd": 0.004952273930689635,
+            "stored_order_percentile": 20.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.20848411962364335,
+              "rank": 71,
+              "n_columns": 71,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.20848411962364335,
+              "rank": 71,
+              "n_columns": 71,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.20848411962364335,
+              "rank": 71,
+              "n_columns": 71,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.20848411962364335,
+              "rank": 71,
+              "n_columns": 71,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.20848411962364335,
+              "rank": 71,
+              "n_columns": 71,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.20848411962364335,
+            "median": 0.20848411962364335,
+            "max": 0.20848411962364335,
+            "spread": 0.0,
+            "sd": 3.1031676915590914e-17
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 1.663870296290516e-05
+        }
+      },
+      "nominal": {
+        "n_points": 576,
+        "d": 2,
+        "floor": {
+          "rmse": 0.29787326150517174,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.036377709077779,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.29787326150517174,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.036377709077779,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.29969165625897304,
+          "n_columns": 15,
+          "rank": 15,
+          "rank_deficient": false,
+          "cond": 1.0342577889603881,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0018183947538013001,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.2978732615051716,
+            "median": 0.2978732615051717,
+            "max": 0.29787326150517174,
+            "spread": 1.1102230246251565e-16,
+            "sd": 4.1375569220787883e-17,
+            "max_abs_deviation_from_stored_order": 1.1102230246251565e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.2980934977892817,
+            "median": 0.29809349778928174,
+            "max": 0.29969165625897304,
+            "spread": 0.0015981584696913576,
+            "sd": 0.0006738427768151497,
+            "stored_order_percentile": 100.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.29787326150517174,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.29787326150517174,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.29787326150517174,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.29787326150517174,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.29787326150517174,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.29787326150517174,
+            "median": 0.29787326150517174,
+            "max": 0.29787326150517174,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9648991783988197
+        }
+      },
+      "nominal_typelevel": {
+        "n_points": 576,
+        "d": 2,
+        "floor": {
+          "rmse": 0.3550127950633313,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0374764786157693,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.3550127950633313,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0374764786157693,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.3566563641652953,
+          "n_columns": 17,
+          "rank": 17,
+          "rank_deficient": false,
+          "cond": 1.0344997214967664,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0016435691019640042,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.3550127950633312,
+            "median": 0.3550127950633313,
+            "max": 0.35501279506333133,
+            "spread": 1.1102230246251565e-16,
+            "sd": 8.479468414379336e-17,
+            "max_abs_deviation_from_stored_order": 5.551115123125783e-17
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.3550131694496965,
+            "median": 0.35724059558765087,
+            "max": 0.35818877568570934,
+            "spread": 0.003175606236012818,
+            "sd": 0.0015115393877082836,
+            "stored_order_percentile": 50.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.3550127950633313,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.3550127950633313,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.3550127950633313,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.3550127950633313,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.3550127950633313,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.3550127950633313,
+            "median": 0.3550127950633313,
+            "max": 0.3550127950633313,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9638772739544211
+        }
+      },
+      "flags": [],
+      "note": "floor = gtfit's harness default, which is now the basis minimum (term_search='none', ridge off) on every usable node. basis_minimum = the same thing with term_search forced explicitly, so that default_is_the_basis_minimum checks the default rather than assuming it. greedy_stored_order = the SUPERSEDED definition, the greedy term search at the stored row order. row_order = both definitions over the same random permutations of the stored order. rcond = the floor refitted with the solver's rank-truncation threshold swept, which is the stability the ill-conditioned full basis puts in question."
+    },
+    "ccssco": {
+      "molecule": "ccssco",
+      "shared": {
+        "n_points": 5832,
+        "d": 3,
+        "floor": {
+          "rmse": 1.4985531817592488,
+          "n_columns": 51,
+          "rank": 51,
+          "rank_deficient": false,
+          "cond": 192.34749095705513,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.4985531817592488,
+          "n_columns": 51,
+          "rank": 51,
+          "rank_deficient": false,
+          "cond": 192.34749095705513,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.500640061381903,
+          "n_columns": 41,
+          "rank": 41,
+          "rank_deficient": false,
+          "cond": 175.9482813279488,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.002086879622654303,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.4985531817592468,
+            "median": 1.4985531817592483,
+            "max": 1.4985531817592503,
+            "spread": 3.552713678800501e-15,
+            "sd": 9.391433956765797e-16,
+            "max_abs_deviation_from_stored_order": 1.9984014443252818e-15
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.4988548926933702,
+            "median": 1.498854892693371,
+            "max": 1.5091453934803052,
+            "spread": 0.010290500786934942,
+            "sd": 0.003215514085009925,
+            "stored_order_percentile": 70.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.4985531817592488,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.4985531817592488,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.4985531817592488,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.4985531817592488,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.4985531817592488,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.4985531817592488,
+            "median": 1.4985531817592488,
+            "max": 1.4985531817592488,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.005198924067188727
+        }
+      },
+      "nominal": {
+        "n_points": 5832,
+        "d": 3,
+        "floor": {
+          "rmse": 1.7536155289465125,
+          "n_columns": 31,
+          "rank": 31,
+          "rank_deficient": false,
+          "cond": 1.0664699379285996,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.7536155289465125,
+          "n_columns": 31,
+          "rank": 31,
+          "rank_deficient": false,
+          "cond": 1.0664699379285996,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.7545907482053495,
+          "n_columns": 23,
+          "rank": 23,
+          "rank_deficient": false,
+          "cond": 1.059264093193932,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0009752192588370345,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.7536155289465125,
+            "median": 1.7536155289465125,
+            "max": 1.7536155289465125,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.754137886241444,
+            "median": 1.7545907482053498,
+            "max": 1.7555976485598537,
+            "spread": 0.0014597623184096076,
+            "sd": 0.00040301070747340715,
+            "stored_order_percentile": 40.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.7536155289465125,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.7536155289465125,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.7536155289465125,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.7536155289465125,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.7536155289465125,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.7536155289465125,
+            "median": 1.7536155289465125,
+            "max": 1.7536155289465125,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.9376729380129515
+        }
+      },
+      "nominal_typelevel": {
+        "n_points": 5832,
+        "d": 3,
+        "floor": {
+          "rmse": 1.753609444333916,
+          "n_columns": 31,
+          "rank": 31,
+          "rank_deficient": false,
+          "cond": 1.0664745219007545,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 1.753609444333916,
+          "n_columns": 31,
+          "rank": 31,
+          "rank_deficient": false,
+          "cond": 1.0664745219007545,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 1.7545853241996678,
+          "n_columns": 23,
+          "rank": 23,
+          "rank_deficient": false,
+          "cond": 1.0592630083079184,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0009758798657517609,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 1.7536094443339159,
+            "median": 1.7536094443339159,
+            "max": 1.753609444333916,
+            "spread": 2.220446049250313e-16,
+            "sd": 1.0467283057891834e-16,
+            "max_abs_deviation_from_stored_order": 2.220446049250313e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 1.754131953020124,
+            "median": 1.7545853241996678,
+            "max": 1.7555924166464718,
+            "spread": 0.0014604636263477744,
+            "sd": 0.0004031126626310235,
+            "stored_order_percentile": 70.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 1.753609444333916,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 1.753609444333916,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 1.753609444333916,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 1.753609444333916,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 1.753609444333916,
+              "rank": 31,
+              "n_columns": 31,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 1.753609444333916,
+            "median": 1.753609444333916,
+            "max": 1.753609444333916,
+            "spread": 0.0,
+            "sd": 2.482534153247273e-16
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.937668907661968
+        }
+      },
+      "flags": [],
+      "note": "floor = gtfit's harness default, which is now the basis minimum (term_search='none', ridge off) on every usable node. basis_minimum = the same thing with term_search forced explicitly, so that default_is_the_basis_minimum checks the default rather than assuming it. greedy_stored_order = the SUPERSEDED definition, the greedy term search at the stored row order. row_order = both definitions over the same random permutations of the stored order. rcond = the floor refitted with the solver's rank-truncation threshold swept, which is the stability the ill-conditioned full basis puts in question."
+    },
+    "glycol": {
+      "molecule": "glycol",
+      "shared": {
+        "n_points": 1728,
+        "d": 3,
+        "floor": {
+          "rmse": 0.5991252758152918,
+          "n_columns": 51,
+          "rank": 51,
+          "rank_deficient": false,
+          "cond": 117911.85751129228,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.5991252758152918,
+          "n_columns": 51,
+          "rank": 51,
+          "rank_deficient": false,
+          "cond": 117911.85751129228,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.6544713206854649,
+          "n_columns": 23,
+          "rank": 23,
+          "rank_deficient": false,
+          "cond": 64781.65321354119,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.05534604487017303,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.5991252758152081,
+            "median": 0.5991252758154104,
+            "max": 0.599125275815555,
+            "spread": 3.468336728928989e-13,
+            "sd": 1.1761508706469098e-13,
+            "max_abs_deviation_from_stored_order": 2.631228568361621e-13
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.6428147189145397,
+            "median": 0.6438224638867309,
+            "max": 0.6572339198118754,
+            "spread": 0.014419200897335727,
+            "sd": 0.00591531543122315,
+            "stored_order_percentile": 80.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.5991252758152918,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.5991252758152918,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.5991252758152918,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.5991252758152918,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.5991252758152918,
+              "rank": 51,
+              "n_columns": 51,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.5991252758152918,
+            "median": 0.5991252758152918,
+            "max": 0.5991252758152918,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 8.480911259533259e-06
+        }
+      },
+      "nominal": {
+        "n_points": 1728,
+        "d": 3,
+        "floor": {
+          "rmse": 0.6954596839219385,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.3469116816316988,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.6954596839219385,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.3469116816316988,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.6966180468878931,
+          "n_columns": 15,
+          "rank": 15,
+          "rank_deficient": false,
+          "cond": 1.0161712523501052,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.001158362965954618,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.6954596839219385,
+            "median": 0.6954596839219385,
+            "max": 0.6954596839219386,
+            "spread": 1.1102230246251565e-16,
+            "sd": 7.401486830834377e-17,
+            "max_abs_deviation_from_stored_order": 1.1102230246251565e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.6959681849633947,
+            "median": 0.6966180468878931,
+            "max": 0.6980518310372532,
+            "spread": 0.0020836460738584694,
+            "sd": 0.0007248456990566668,
+            "stored_order_percentile": 70.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.6954596839219385,
+            "median": 0.6954596839219385,
+            "max": 0.6954596839219385,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.7424391767012986
+        }
+      },
+      "nominal_typelevel": {
+        "n_points": 1728,
+        "d": 3,
+        "floor": {
+          "rmse": 0.6954596839219385,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.3469116816316988,
+          "ridge_used": 0.0
+        },
+        "basis_minimum": {
+          "rmse": 0.6954596839219385,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.3469116816316988,
+          "ridge_used": 0.0
+        },
+        "default_is_the_basis_minimum": true,
+        "greedy_stored_order": {
+          "rmse": 0.6966180468878931,
+          "n_columns": 15,
+          "rank": 15,
+          "rank_deficient": false,
+          "cond": 1.0161712523501052,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.001158362965954618,
+        "row_order": {
+          "basis_minimum": {
+            "n": 10,
+            "min": 0.6954596839219385,
+            "median": 0.6954596839219385,
+            "max": 0.6954596839219386,
+            "spread": 1.1102230246251565e-16,
+            "sd": 7.401486830834377e-17,
+            "max_abs_deviation_from_stored_order": 1.1102230246251565e-16
+          },
+          "greedy": {
+            "n": 10,
+            "min": 0.6959681849633947,
+            "median": 0.6966180468878931,
+            "max": 0.6980518310372532,
+            "spread": 0.0020836460738584694,
+            "sd": 0.0007248456990566668,
+            "stored_order_percentile": 70.0
+          },
+          "greedy_orders_below_the_bound": 0
+        },
+        "rcond": {
+          "sweep": [
+            {
+              "rcond": 1e-14,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-12,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-10,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-08,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            },
+            {
+              "rcond": 1e-06,
+              "rmse": 0.6954596839219385,
+              "rank": 21,
+              "n_columns": 21,
+              "rank_deficient": false
+            }
+          ],
+          "full_rank": {
+            "n": 5,
+            "min": 0.6954596839219385,
+            "median": 0.6954596839219385,
+            "max": 0.6954596839219385,
+            "spread": 0.0,
+            "sd": 0.0
+          },
+          "spread_full_rank": 0.0,
+          "spread_full_rank_as_fraction_of_floor": 0.0,
+          "truncates_at_rcond": null,
+          "reciprocal_cond": 0.7424391767012986
+        }
+      },
+      "flags": [],
+      "note": "floor = gtfit's harness default, which is now the basis minimum (term_search='none', ridge off) on every usable node. basis_minimum = the same thing with term_search forced explicitly, so that default_is_the_basis_minimum checks the default rather than assuming it. greedy_stored_order = the SUPERSEDED definition, the greedy term search at the stored row order. row_order = both definitions over the same random permutations of the stored order. rcond = the floor refitted with the solver's rank-truncation threshold swept, which is the stability the ill-conditioned full basis puts in question."
+    }
+  }
+}

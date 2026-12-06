@@ -44,7 +44,36 @@ __all__ = [
     "measure_instance_angles",
     "points_with_instances",
     "angle_blocks_for",
+    "permute_grid",
 ]
+
+
+def permute_grid(gt, order):
+    """A shallow copy of ``gt`` with its node rows in ``order``.
+
+    Permuting the rows of the *grid* is the cleanest way to permute the rows of
+    the design matrix, because every downstream index -- the instance angle
+    table, the geometries, the mask -- is derived from the same leading axis.
+    Used to measure whether a floor depends on the order its points happen to
+    be stored in (``benchmarks/validation/floor_definition.py``).
+    """
+    from copy import copy
+
+    order = np.asarray(order)
+
+    def _rows(mapping):
+        return {
+            k: (v[order]
+                if isinstance(v, np.ndarray) and v.shape[:1] == order.shape
+                else v)
+            for k, v in mapping.items()
+        }
+
+    shuffled = copy(gt)
+    shuffled.arrays = _rows(gt.arrays)
+    if getattr(gt, "geometries", None):
+        shuffled.geometries = _rows(gt.geometries)
+    return shuffled
 
 
 def specs_from_grid(gt) -> List[DihedralSpec]:
@@ -118,43 +147,63 @@ def angle_blocks(
     return {k: np.column_stack(v) for k, v in blocks2.items()}
 
 
-#: The published full-grid "floor" is a **benchmark** quantity.  It is
-#: deliberately measured WITHOUT the automatic ridge penalty that the
-#: production path applies, for two reasons.  First, a floor regularized
-#: toward zero is no longer a floor.  Second, the distinction is the whole
-#: point of the finding: the unregularized shared fit reaches 0.2158 kcal/mol
-#: on 1-butanol and its exported force field destroys the molecule in 20 fs,
-#: so "best achievable energy fit" and "force field you can run" are different
-#: objects and should be reported separately.  Production (``fitting.fit`` /
-#: ``FitSettings.ridge_auto``) defaults the penalty ON; this harness defaults
-#: it OFF.
+#: The published full-grid "floor" is a **benchmark** quantity, and it is the
+#: **minimum of the basis**: the unregularized least-squares fit with every
+#: periodicity of the basis present, on every usable node.  Two settings make
+#: it that, and each is doing a job:
 #:
-#: **It is NOT "the best energy fit the basis can achieve on every node", and
-#: this comment used to say that it was** (audit findings 19 and 21).  Three
-#: corrections, all measured in ``benchmarks/validation/floor_lottery.py``:
+#: * ``term_search="none"`` -- no model selection.  The full basis contains
+#:   every term set the search could have chosen, so its ordinary-least-squares
+#:   residual is **a lower bound on the residual of every one of them**.  That
+#:   is what makes the number a bound instead of a sample.
+#: * ``ridge_auto=False, ridge=0.0`` -- no penalty.  A residual minimised
+#:   subject to a penalty on the coefficients is not the minimum of the
+#:   residual.
 #:
-#: 1. It is the result of a **greedy term search**, not of the basis.  Forcing
-#:    the full basis (``term_search="none"``) is the real least-squares
-#:    minimum and is lower everywhere -- by 0.002-0.007 on the development
-#:    molecules but by **0.0553 on glycol and 0.1215 on acetanilide**, i.e.
-#:    the quantity is least trustworthy exactly where it was used to support a
-#:    new claim.
-#: 2. It **depends on the row order of the training matrix**.
-#:    ``fitting._fold_indices`` permutes row *positions* with a fixed
-#:    ``random_state``, so the fold partition and therefore the selected model
-#:    move with the order the rows happen to be in.  The project disclosed
-#:    this on butanol, where the spread is 0.0152 kcal/mol, and generalised
-#:    from it; on acetanilide the spread over random orders is an order of
-#:    magnitude larger.  A published difference smaller than that spread is
-#:    not resolved against it.
-#: 3. Because of (1) and (2) together, a "gap to the floor" is a gap to one
-#:    arbitrarily selected model, not to an achievable bound -- and since the
-#:    floor is unregularized while the shipped fitter is not, it is a gap the
-#:    shipped configuration cannot close at any N.
+#: Production (``fitting.fit`` / ``FitSettings``) keeps ``term_search="greedy"``
+#: and ``ridge_auto=True``; this harness overrides both.  The two objects are
+#: different on purpose: the unregularized shared fit reaches 0.2085 kcal/mol
+#: on 1-butanol and its exported force field destroys the molecule in 20 fs, so
+#: "best achievable energy fit" and "force field you can run" must be reported
+#: separately, and a gap between them is a real cost rather than a defect in
+#: the measurement.
 #:
-#: Read it as "the unregularized greedy-search fit at this grid's stored row
-#: order", which is what it is.
-FLOOR_SETTINGS_OVERRIDES = {"ridge_auto": False, "ridge": 0.0}
+#: **Why the definition changed** (audit finding 1, the half about the floor
+#: itself).  Until 2026-12-06 this dict left ``term_search`` at its production
+#: default, so the published floor was the *greedy search at whichever row
+#: order the grid happened to be stored in*.  That is not a floor:
+#:
+#: 1. The greedy search's residual is above the basis minimum everywhere --
+#:    by 0.002-0.007 on the development molecules but by 0.0553 on glycol and
+#:    0.1215 on acetanilide, i.e. it was least trustworthy exactly where it was
+#:    used to support a new claim.
+#: 2. ``fitting._fold_indices`` partitions by row *position* with a fixed
+#:    ``random_state``, so the fold split -- and therefore which model the
+#:    greedy search selects -- moves with the stored row order.  Over 10 random
+#:    orders the greedy residual spans 0.0163 (butane) to 0.3044 (acetanilide),
+#:    and on all five grids some order gets *below* the published value.
+#:
+#: Both go away here, and for the same reason: an OLS solution is invariant
+#: under a permutation of its rows, and there is no search left to perturb.
+#: Measured, not asserted: ``benchmarks/validation/floor_definition.py``
+#: permutes the stored row order and shows the basis minimum fixed to ~1e-12
+#: while the greedy value moves (``reports/data/floor_definition.json``,
+#: ``tests/test_floor_is_the_basis_minimum.py``).  The superseded quantity is
+#: still measured, as ``greedy_stored_order``, so the change can be audited.
+#:
+#: **The basis minimum is ill-conditioned, and that is not a reason to
+#: distrust it.**  The full basis is collinear (``cond`` 1.9e4 on acetanilide,
+#: 4.3e6 on butane; see DESIGN 3.9) so the coefficient *vector* is unstable.
+#: But a floor is a **residual**, not a parameter set: every solution of a
+#: near-singular system in the same solution set gives the same residual, which
+#: is why the number is reproducible to 1e-12 under both row permutation and a
+#: 1e-14..1e-6 ``rcond`` sweep while the coefficients are not reproducible at
+#: all.  Do not export it.
+FLOOR_SETTINGS_OVERRIDES = {
+    "term_search": "none",
+    "ridge_auto": False,
+    "ridge": 0.0,
+}
 
 
 def _floor_settings(settings, overrides):

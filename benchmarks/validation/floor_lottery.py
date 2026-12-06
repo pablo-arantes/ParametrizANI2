@@ -3,10 +3,20 @@
 
     python benchmarks/validation/floor_lottery.py --molecule all --permutations 50
 
-**Audit findings 19 and 21.**  Every "gap to the floor" in this project is a
-gap to ``gtfit.consistent_full_grid_fit``, which ``gtfit.py`` documents as
+**This script measures the SUPERSEDED floor definition, on purpose.**  Since
+2026-12-06 ``gtfit.FLOOR_SETTINGS_OVERRIDES`` carries ``term_search="none"``,
+so ``consistent_full_grid_fit`` now returns the basis minimum and the defect
+below is fixed rather than merely disclosed -- see
+``benchmarks/validation/floor_definition.py``, which measures the *current*
+floor and its invariance.  Everything here therefore passes
+``term_search="greedy"`` **explicitly**: the ``published`` column keeps naming
+the number the reports carried before the change, so the correction can be
+audited instead of taken on trust, and so the findings below stay reproducible.
+
+**Audit findings 19 and 21.**  Every "gap to the floor" in this project was a
+gap to ``gtfit.consistent_full_grid_fit``, which ``gtfit.py`` documented as
 "the best energy fit the basis can achieve on every node".  The auditor
-showed it is neither a minimum nor a stable number:
+showed it was neither a minimum nor a stable number:
 
 1. **It is not the minimum of its own basis.**  The published value comes from
    a *greedy term search*; forcing the full basis (``term_search="none"``) is
@@ -29,8 +39,9 @@ This script measures all four quantities per molecule so the numbers are
 reproducible rather than quoted:
 
 * ``published`` -- the greedy search at the stored row order, i.e. the number
-  in the reports;
-* ``full_basis`` -- ``term_search="none"``, the real minimum of the basis;
+  the reports carried before 2026-12-06;
+* ``full_basis`` -- ``term_search="none"``, the real minimum of the basis,
+  which is what ``consistent_full_grid_fit`` now returns by default;
 * ``permuted`` -- the greedy search over ``--permutations`` random row orders,
   reported as min / median / max / spread;
 * ``ridged`` -- the same greedy search with the production ridge on, which is
@@ -92,29 +103,12 @@ def _system(name: str):
 
 
 def _permuted_floor(gt, sysinfo, order: np.ndarray) -> float:
-    """The greedy floor with the grid's rows in ``order``.
-
-    Permuting the rows of the *grid* is the cleanest way to permute the rows of
-    the design matrix, because every downstream index (the instance table, the
-    geometries, the mask) is derived from the same arrays.
-    """
-    from copy import copy
-
+    """The greedy floor with the grid's rows in ``order``."""
     from benchmarks.validation import gtfit
 
-    shuffled = copy(gt)
-    shuffled.arrays = {
-        k: (v[order] if isinstance(v, np.ndarray) and v.shape[:1] == order.shape
-            else v)
-        for k, v in gt.arrays.items()
-    }
-    if getattr(gt, "geometries", None):
-        shuffled.geometries = {
-            k: (v[order] if isinstance(v, np.ndarray)
-                and v.shape[:1] == order.shape else v)
-            for k, v in gt.geometries.items()
-        }
-    _res, rmse = gtfit.consistent_full_grid_fit(shuffled, sysinfo)
+    _res, rmse = gtfit.consistent_full_grid_fit(
+        gtfit.permute_grid(gt, order), sysinfo, term_search="greedy"
+    )
     return float(rmse)
 
 
@@ -136,7 +130,11 @@ def floors_for(name: str, permutations: int = 50, seed: int = 20261130
     }
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        res, published = gtfit.consistent_full_grid_fit(gt, sysinfo)
+        # term_search is explicit on BOTH calls: the floor default is now
+        # "none", and the point of this script is the contrast.
+        res, published = gtfit.consistent_full_grid_fit(
+            gt, sysinfo, term_search="greedy"
+        )
         out["published"] = float(published)
         out["published_n_params"] = int(res.n_params)
 
