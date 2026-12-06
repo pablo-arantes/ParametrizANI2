@@ -50,9 +50,11 @@ and `tests/test_cli_fits_the_consistent_list.py`.
 GAFF energy was still in `E_MM` -- it was fitting energy it had no business
 fitting, and flattening a benzene ring to do it. A worse score from a
 correctly specified model is the right trade. **The published floors did not
-move**: `refit --ground-truth` still gives butanol 0.2660 / 0.2832 and ccssco
-1.6886 / 1.6990, because a grid's own stored instance list was already the
-consistent set. Only fresh `fit` runs were affected.
+move for this reason**: `refit --ground-truth` still gives butanol 0.2660 /
+0.2832 and ccssco 1.6886 / 1.6990, because a grid's own stored instance list
+was already the consistent set. Only fresh `fit` runs were affected. (The
+floors *did* move later, for an unrelated reason — the definition change of
+2026-12-06; see the next CLOSED section.)
 
 *Scope: this closes the structural claim -- which quartets get written over.
 0.1801 and 56.97 deg are not re-measured on guaiacol, which would need a fresh
@@ -106,7 +108,9 @@ every fitted leg looked hot.
   arithmetic (re-derived and rank-verified by the auditor, exact at
   15/20/24/30/36/40/45/60 deg), the alias being confined to acetanilide across
   all 27 frcmods, the n=6 collapse 16.5308 -> 1.0376, every grid-quality
-  number, the reflection repair including 0.7806 -> 0.8688, and the committed
+  number, the reflection repair (0.7806 -> 0.8688 as published; **0.6591 ->
+  0.6690 at the corrected floor definition**, same sign, 9x smaller), and the
+  committed
   `e_ref` surface to RMS **2.5e-07**.
 * **The export *ordering*** - the artefact ranks exactly with the force each
   export exerts at the stored node geometry (24/4 raw 16.87 kcal/mol/A ->
@@ -150,7 +154,7 @@ confidence.
 every floor in this report is an RMSE of `delta = E_ref - E_MM`. The violation
 of `delta` is **0.5439**, because **`E_MM` makes its own branch choice at 256 of
 5,832 nodes**, and the audited noise on the fitted surface is **0.38**. So
-against a d=3 floor of 1.5006 the reference noise is **25-36%, not 8%** - and
+against a d=3 floor of 1.4986 the reference noise is **25-36%, not 8%** - and
 every "do not resolve below ~0.12 at d=3" caveat in this report is roughly
 **4x too permissive**.
 
@@ -160,7 +164,7 @@ That quantity is a **one-sided determinism check** (`stored - min(starts)`, with
 barely fail. The **spread between those same starts** is `1.47e-04` (butane) and
 **1.023 RMS / 2.069 max** (1-butanol). So the claim that butanol's floors are
 "limited by the fit basis, not by the reference" is **unsupported**: the
-reference spread (~1.0) is larger than the floor (0.2158) it was said not to
+reference spread (~1.0) is larger than the floor (0.2085) it was said not to
 limit.
 
 **3. Two downstream claims move with them.** The `sobol` d=3 advantage caveat is
@@ -173,30 +177,87 @@ tolerance the d=2 -> d=3 point-count ratio is **2.2x / 0.86x, not the "clearly
 superlinear 4-6x"** reported in §2.
 
 These are not yet re-measured; they are recorded as superseding the figures
-elsewhere in this document. Findings 1, 19 and 21 (floors scored against an
-`E_MM` no force field produces, row-order dependence - the same basis reaches
-**0.6591** on acetanilide against the published 0.7806 - and unregularised
-floors against a ridged shipped fitter) remain the largest scientific block.
+elsewhere in this document. **Findings 19 and 21 and the floor half of finding
+1 are now closed** (next section): the floor is the basis minimum, so
+acetanilide's 0.6591 *is* the published number rather than a correction to it,
+the row-order dependence no longer reaches a published floor, and the
+unregularised-vs-ridged comparison is labelled as what it is. What remains of
+finding 1 is the larger half and is **open**: the three development grids'
+floors are still scored against an `E_MM` computed at a re-minimised geometry
+the grids do not ship (A-P1), which on butane the auditor measured as **5.4x
+the floor it measures** — against the floor as it then stood, 0.0092, so it is
+larger still against the corrected 0.0042, and it has **not** been re-measured
+here. That is now the largest scientific block on its own.
 
-### CORRECTION: "the floor" is neither a minimum nor a stable number
+### CLOSED (2026-12-06): "the floor" was neither a minimum nor a stable number; it is now the basis minimum
 
-Audit findings 19 and 21, measured. **Nearly every headline number in this
-report is a floor or a gap to one**, so this qualifies all of them.
+Audit findings 19 and 21 and the floor half of finding 1, measured and then
+**fixed**. **Nearly every headline number in this report is a floor or a gap to
+one**, so this moved all of them. The defect is kept below, in full, because the
+fix has to be auditable against it; the new definition is in DESIGN 3.2a and
+every number it moves is logged in `CHANGES_PRE_AUDIT.md` §"Floor definition".
 
-**1. It is not a minimum.** The published floors are the *greedy-search* fit,
-not the best the basis can do:
+**THE CHANGE.** `gtfit.FLOOR_SETTINGS_OVERRIDES` now carries
+`term_search="none"`, so the published floor is the **minimum of the basis**:
+unregularized least squares with every periodicity present, on every usable
+node. Every term set the greedy search could have selected is a subset of that
+basis, so its residual cannot be below it — the number is a bound by
+construction, not a draw. Floors went **down** on all five, so every "gap to
+its floor" in this report went **up**; that is the correct direction and is not
+softened anywhere.
 
-| molecule | published | full basis (the real minimum) | above by |
+| molecule | was published | **is now the floor** | floors dropped by |
 |---|---|---|---|
-| butane | 0.0092 | 0.0042 | +0.0050 |
-| 1-butanol | 0.2158 | 0.2085 | +0.0074 |
-| ccssco | 1.5006 | 1.4986 | +0.0021 |
-| **acetanilide** | 0.7806 | **0.6591** | **+0.1215** |
-| **glycol** | 0.6545 | **0.5991** | **+0.0553** |
+| butane | 0.0092 | **0.0042** | -0.0050 |
+| 1-butanol | 0.2158 | **0.2085** | -0.0074 |
+| ccssco | 1.5006 | **1.4986** | -0.0021 |
+| **acetanilide** | 0.7806 | **0.6591** | **-0.1215** |
+| **glycol** | 0.6545 | **0.5991** | **-0.0553** |
 
-Note the shape: 0.002-0.007 on the three development molecules but **0.055 and
-0.122 on the two the project had never seen** - so the quantity is least
-trustworthy exactly where it was used to support a new claim.
+Note the shape of what was wrong: 0.002-0.007 on the three development
+molecules but **0.055 and 0.122 on the two the project had never seen** — the
+quantity was least trustworthy exactly where it was used to support a new
+claim.
+
+**The lottery is gone, measured rather than argued.** Over 10 permutations of
+each grid's stored row order, in each of the three published design modes (150
+permuted fits), the basis minimum moves by **3.6e-15 to 1.5e-12** kcal/mol —
+solver noise — where the greedy value it replaced moves by up to **0.4039**.
+And **no row order, in any of the 150, put the greedy value below the bound**,
+where the old definition was beaten by some row order on all five grids.
+`benchmarks/validation/floor_definition.py` ->
+`reports/data/floor_definition.json`; `tests/test_floor_is_the_basis_minimum.py`
+measures the invariance live on butane and acetanilide as well as pinning the
+sweep.
+
+**Conditioning, which got worse and is disclosed rather than waved away.**
+Forcing the full basis raises `cond` on all five (acetanilide 4.6e2 ->
+**1.9e4**, butane 9.2e5 -> **4.3e6**), so four of five are now above
+`cond_warn = 1e3`. The coefficient *vector* of a floor fit is therefore
+meaningless and must never be exported — §0 is what happens when it is. The
+*residual* is a different object: it is the distance from `y` to the column
+space, so it does not depend on which member of a near-degenerate solution set
+the solver returns, and that is measured too — bit-identical (spread exactly
+0.0) across every `rcond` from 1e-14 to 1e-6 that keeps the solve at full rank,
+on all five molecules and all three design modes. The one place the sweep moves
+a floor is butane at `rcond = 1e-6`, which is *above* its `1/cond = 2.3e-7`:
+the solver drops two directions, reports rank 29 of 31, and the floor rises to
+0.0068. That is truncated-SVD regularization — a different and higher bound —
+not instability. **No molecule's floor is withheld on stability grounds.** The
+one caveat that is real: butane's bound uses **31 columns on 36 nodes**, close
+enough to interpolation that the bound is weak, which is flagged by the
+measurement script and disclosed in the §4 table.
+
+---
+
+**The defect, as measured before the fix.** Everything from here to the end of
+this section describes the superseded quantity. It is still measured, by
+`benchmarks/validation/floor_lottery.py`, which now passes
+`term_search="greedy"` explicitly so that the correction can be audited
+instead of taken on trust.
+
+**1. It was not a minimum.** The published floors were the *greedy-search* fit,
+not the best the basis can do — the first two columns of the table above.
 
 **2. It is a lottery, and on all five grids some row order beats the published
 value.** `_fold_indices` partitions by row *position*, so the fold split and the
@@ -233,12 +294,22 @@ above.
 
 **3. It is unregularised, while the shipped fitter is ridged** (finding 21), so
 **no published "gap to floor" describes the shipped configuration**: part of
-every such gap is a penalty the floor never paid.
+every such gap is a penalty the floor never paid. **This one still stands and
+is deliberate**, and it is now labelled instead of implied: the floor is a
+bound on the *energy fit*, the shipped configuration is a force field you can
+integrate, and the two are different objects. `docs/limitations.md` carries
+both columns, and the acetanilide 30 deg shipped fit sits **1.19x** its floor
+(0.7875 against 0.6591) where the old table reported 1.01x against a number
+that was not a floor.
 
-`gtfit.py`'s own definition has been corrected - it read "the best energy fit
-the basis can achieve on every node" and now says what the number is: *the
-unregularized greedy-search fit at this grid's stored row order*. A floor
-measured three different ways is in `benchmarks/validation/floor_lottery.py`.
+`gtfit.py`'s own definition has been **replaced**, not just relabelled. It read
+"the best energy fit the basis can achieve on every node", which it was not;
+it was then corrected to describe what it was, *the unregularized greedy-search
+fit at this grid's stored row order*; and it is now the thing the original
+sentence claimed — the basis minimum, which really is the best the basis can
+achieve on every node. Both quantities are still measured, side by side, in
+`benchmarks/validation/floor_definition.py` (the bound, and its invariance) and
+`benchmarks/validation/floor_lottery.py` (the superseded draw).
 
 **Finding 1 does not reach the item 7/9c grids.** The three development grids'
 type-level `E_MM` sidecars record `started_from: geom_mm` - a re-minimisation
@@ -409,7 +480,12 @@ Found by the MD check (item 9) and it reframes everything below. The
 configuration this project treats as its reference — the fully consistent
 `shared` fit — reaches a full-grid RMSE of **0.2158 kcal/mol** against ANI-2x
 where default GAFF2 reaches 0.7615, and that accuracy **survives export**
-(0.2381 on the rebuilt prmtop). **And the exported force field destroys
+(0.2381 on the rebuilt prmtop). *(0.2158 is the fit at production's greedy
+term search, which is the fit whose frcmod was exported and run; the floor
+proper — the basis minimum, §4 — is 0.2085 and is a worse offender still, at
+`cond` 6.0e4 against the greedy fit's 5.3e4. Nothing here changes: the point
+of §0 is that a floor fit's coefficients must never be exported, and forcing
+the full basis makes that more true, not less.)* **And the exported force field destroys
 1-butanol within the first 20 fs of Langevin dynamics — at 300 K and also at
 1 K**, so it is neither a thermostat nor a timestep problem.
 
@@ -526,7 +602,7 @@ left standing.
 
 **RESOLVED by adding starts.** `n_starts = 8` at 24 deg (545 s) closes the
 confound: mirror violation **1.0049 -> 0.4006** (below the 30 deg grid's
-0.4805, defective nodes 5 -> 2), `shared` floor **0.8484 -> 0.5807** and
+0.4805, defective nodes 5 -> 2), `shared` floor **0.7979 -> 0.5355** and
 basis-limited again, cancellation **9.42 -> 4.06** (clearing the threshold for
 the first time), and over 48 replicas the ridged leg reaches **292.2 +- 13.1 K,
 0/48 outside the band** - better than GAFF2's 1/48 - with the **unregularised**
@@ -544,19 +620,32 @@ exactly why it was the only MD failure.
 
 **The repair is priced, and it substitutes for doubling the starts**: repairing
 the 4-start grid lands within **0.05 kcal/mol** of the 8-start grid on both the
-floor and the GAFF2 baseline, for arithmetic instead of 545 s. But correcting
-the 30 deg reference makes its `shared` floor **worse** (0.7806 -> 0.8688):
-its two defective nodes sat where an additive basis wanted them, so **the
-published 0.7806 was flattered by its own reference error** - the fifth such
-instance in this project. GAFF2 and `nominal` both improve under the same
-correction, so the surface did become more self-consistent; it is the `shared`
-basis that loses its lucky nodes.
+floor and the GAFF2 baseline (0.5195 against 0.5355, and 2.6166 against
+2.6294), for arithmetic instead of 545 s. Correcting the 30 deg reference still
+makes its `shared` floor **worse** — but **by nine times less than published**,
+and this is the clearest casualty of the floor correction:
+
+| the 30 deg `shared` floor under reflection repair | was | is now |
+|---|---|---|
+| floor | 0.7806 | **0.6591** |
+| floor after repairing the 2 discordant nodes | 0.8688 | **0.6690** |
+| the repair costs | **+0.0882** | **+0.0099** |
+
+The sign survives, so "the published floor was flattered by its own reference
+error" is still true and is still the fifth such instance in this project — but
+the two lucky nodes were flattering the **greedy subset** far more than they
+flatter the full basis, and at +0.0099 the effect is no longer material against
+anything. GAFF2 and `nominal` both improve under the same correction, so the
+surface did become more self-consistent; it is the `shared` basis that loses
+its lucky nodes. Re-measured by
+`benchmarks/validation/floor_dependents.py`.
 
 Three things 24 deg at the shipped 4 starts does **not** fix: the grid got *worse* (mirror violation
 0.4805 -> 1.0049, so aliasing and branch error stay confounded); the `shared`
 near-degeneracy is untouched, with amplitudes merely *moving* to `n = 1`
 (`PK = 143.4` raw), so **the ridge is still load-bearing**; and the 24 deg
-floor is reference-limited (-37% on dropping 5 of 225 nodes). Full detail in
+floor is reference-limited (-36% on dropping 5 of 225 nodes, 0.7979 ->
+0.5113, against -0.8% at 30 deg). Full detail in
 DESIGN 3.8c.
 
 ### 1a. The physics question is nonetheless answered, and favourably
@@ -744,30 +833,53 @@ redone on the rebuilt ones.*
 Floors and baselines on the rebuilt grids (fully consistent `shared`
 configuration: type-level zeroing + type-level instance list).
 
-> **Two qualifications, both material.** (a) These are **energy-surface**
-> numbers; the `shared` export is not integrable (§0). (b) **They are the
-> optimistic end of a distribution.** `fitting._fold_indices` assigns CV folds
-> by **row position**, so the selected model depends on the row order of the
-> training matrix, not just the set of points. Over 10 permutations: butane
-> **0.0146 +- 0.0058** (quoted 0.0092), butanol **0.2247 +- 0.0054** (quoted
-> 0.2158), ccssco 1.4992 +- 0.0007, acetanilide **0.8805 +- 0.1050** (quoted
-> 0.7806), glycol 0.6499 +- 0.0059. Keying folds on point identity is the fix
-> and is **not implemented**, because it would move every floor in `reports/`.
+> **Two qualifications. The second one used to be wrong and is now fixed.**
+> (a) These are **energy-surface** numbers; the `shared` export is not
+> integrable (§0). (b) ~~**They are the optimistic end of a distribution.**~~
+> **Corrected 2026-12-06: the floor is now the basis minimum, so it is not a
+> draw from any distribution** — and the old caveat was wrong as well as
+> unnecessary, because the stored row order was at the *pessimistic* end on
+> two of the five (ccssco and glycol, 70th and 80th percentile over 10
+> orders). The floor is `term_search="none"`: unregularized least squares with
+> every periodicity present, which is a lower bound on every term set the
+> greedy search could pick. It does not move with the row order — spread
+> 3.6e-15 to 1.5e-12 kcal/mol over 10 permutations, against 1e-2 for the
+> number it replaced — and no row order, out of 150 permuted fits, put the
+> greedy value below it. Fold keying on row position is still a defect of the
+> *shipped greedy fitter* (§10's `cv_tol` item); it no longer qualifies a
+> published floor. See `benchmarks/validation/floor_definition.py` and DESIGN
+> 3.2a.
 
 | | butane | 1-butanol | ccssco | acetanilide | glycol |
 |---|---|---|---|---|---|
 | `d` | 1 | 2 | 3 | 2 | 3 |
 | default GAFF2 | 0.0693 | 0.7615 | 2.6769 | 1.9104 | 1.1635 |
-| **full-grid fit (the floor)** | **0.0092** | **0.2158** | **1.5006** | **0.7806** | **0.6545** |
-| improvement delivered | 0.060 | 0.546 | 1.176 | **1.130** | **0.509** |
+| **full-grid fit (the floor)** | **0.0042** | **0.2085** | **1.4986** | **0.6591** | **0.5991** |
+| improvement delivered | 0.065 | 0.553 | 1.178 | **1.251** | **0.564** |
+| *superseded floor (greedy, stored row order)* | *0.0092* | *0.2158* | *1.5006* | *0.7806* | *0.6545* |
+| basis columns / nodes | 31 / 36 | 71 / 576 | 51 / 5832 | 61 / 144 | 51 / 1728 |
+| `cond` of the bound | **4.3e6** | 6.0e4 | 1.9e2 | **1.9e4** | 1.2e5 |
 
 The last two columns are the **unseen** molecules (§7a). Note the two `d = 3`
-points differ by more than 2x (1.176 vs 0.509), so `d` alone does not predict
+points differ by more than 2x (1.178 vs 0.564), so `d` alone does not predict
 how much the method buys.
 
-**At d=3 that improvement is 25% smaller than published** (1.576 -> 1.176),
+**At d=3 that improvement is 25% smaller than published** (1.576 -> 1.178),
 because the contaminated reference had made *default GAFF2* look worse than it
 is, not because the fit got worse.
+
+**Two things to read off the last two rows.** (i) The bound is
+ill-conditioned, worse than the greedy fit it replaced, on all five. That does
+not make it untrustworthy — a floor is a **residual**, not a parameter set, and
+the residual is bit-identical across every `rcond` from 1e-14 to 1e-6 that
+keeps the solve at full rank — but the *coefficients* of a floor fit are
+meaningless and must never be exported (§0 is what happens when they are). The
+argument and its measurement are in DESIGN 3.2a. (ii) **butane's bound uses 31
+columns on 36 nodes**, so it is close to an interpolation and therefore a weak
+bound; it is a valid one, but "0.0050 above its floor" at `d = 1` carries much
+less than the same sentence at `d = 3`. These are the only two caveats the five
+numbers carry, and no molecule's floor is withheld: all five residuals are
+stable to the solver's last bit.
 
 ---
 
@@ -894,11 +1006,19 @@ because the item specified 30.
    | | fires | stop N, median [IQR] | gap to its floor |
    |---|---|---|---|
    | d=3, specified rule | **0/8** | — | — |
-   | d=3, held-out (`nominal`) | **8/8** | 216 [213–225] | +0.120 |
-   | d=3, held-out (`shared`) | **8/8** | 223 [210–230] | +0.274 |
-   | d=2, specified rule | 14/20 | 234 [192–326] | +0.009 |
-   | d=2, held-out (`nominal`) | **20/20** | 197 [196–198] | +0.014 |
+   | d=3, held-out (`nominal`) | **8/8** | 216 [213–225] | +0.121 |
+   | d=3, held-out (`shared`) | **8/8** | 223 [210–230] | +0.276 |
+   | d=2, specified rule | 14/20 | 234 [192–326] | +0.010 |
+   | d=2, held-out (`nominal`) | **20/20** | 197 [196–198] | +0.016 |
    | d=1, held-out, shipped settings | **0/20** | cannot fire on a 36-node grid | — |
+
+   *Every gap in that column is **larger** than the version published before
+   2026-12-06, by exactly the amount the floor dropped: the stopping RMSEs are
+   unchanged and only the bound they are measured against moved (`nominal`
+   +0.0010 at d=3 and +0.0016 at d=2, `shared` +0.0021 at d=3). A tighter
+   bound makes every gap worse, which is the correct direction and is not
+   softened here. `reports/CHANGES_PRE_AUDIT.md` §"Floor definition" has the
+   arithmetic.*
 
    It watches *prediction* rather than model churn, which is the mechanism
    claim and it is verified: stop-N moves **under 3%** between `cv_tol = 1e-4`
@@ -910,8 +1030,10 @@ because the item specified 30.
    `N_min = max_heldout/fraction + window*batch` (196 at d=2, 204 at d=3), and
    at d=2 **6 of 8 runs stop exactly at `N_min`** — adaptivity is demonstrated
    only at d=3. It **cannot fire at all at d=1** on a 36-node grid with shipped
-   settings. And the d=3 gap of +0.120 sits *at* the ~0.1248 kcal/mol d=3
-   reference noise floor, so it is not resolved.
+   settings. And the d=3 gap of +0.121 sits *at* the ~0.1248 kcal/mol d=3
+   reference noise floor, so it is not resolved — and is in any case well below
+   the **0.38-0.54** that figure was corrected to above, so it is not resolved
+   by a wider margin than this paragraph claims.
 
    **I previously told you the specified rule "fires at d=2, having missed by
    0.0003".** That described **one seed on one grid**. Measured properly on the
@@ -933,17 +1055,31 @@ because the item specified 30.
    finding 20): it is a schedule, and the probe stopped at 8% of the grid.**
    Measured gap to floor on the committed 5,832-node grid:
 
-   | N | 240 | 360 | **480** | 720 | 2000 | 4000 | **5832** |
-   |---|---|---|---|---|---|---|---|
-   | gap | +0.1839 | +0.1460 | **+0.0861** | +0.0521 | +0.0177 | +0.0017 | **+0.0000** |
+   | N | 240 | 360 | 480 | **600** | 720 | 2000 | 4000 | **5832** |
+   |---|---|---|---|---|---|---|---|---|
+   | gap | +0.1808 | +0.1080 | +0.1100 | **+0.0740** | +0.0558 | +0.0131 | +0.0025 | **+0.0000** |
 
-   The gap closes **monotonically to exactly 0.0000** at the full grid; the
-   published probe stopped at **N = 480**. Two halves, one of which is
-   sampler-independent: the closure to zero is a property of the fit (at the
-   full grid the subset fit **is** the floor), while the budget at which 0.1 is
-   first crossed depends on the draw — uniform subsets cross at N = 480 itself,
-   where the probe reported 1.6485 and uniform draws give 1.5868. So "never at
-   any budget tested" was not true even at the probe's own stopping point.
+   The gap closes **to exactly 0.0000** at the full grid; the published probe
+   stopped at **N = 480**, which is 8% of it. The closure to zero is a property
+   of the fit and is sampler-independent (at the full grid the subset fit
+   **is** the floor), while the budget at which 0.1 is first crossed depends on
+   the draw: **N = 600**, 10% of the grid. So the retraction stands — the
+   "ceiling" is a schedule — and 0.1808 -> 0.0000 is the whole of it.
+
+   > **Re-measured 2026-12-06 at the corrected floor definition, and the
+   > sharper half of this retraction did not survive.** This curve is
+   > like-for-like with the floor by design, so forcing the full basis moved
+   > the subset fits as well as the bound. Two consequences, both against me:
+   > the crossing moved **480 -> 600**, so *"never within 0.1 at any budget
+   > tested" is literally true at the budget the probe stopped at* — where I
+   > had said it was not; and the closure is **no longer strictly monotone**,
+   > rising +0.0020 at N = 480, which on a best-of-3 statistic is draw noise
+   > but is not nothing. The probe's own 1.6485 at N = 480 is still beaten
+   > (1.6086), so the probe was still pessimistic — by less. A third thing is
+   > worth keeping: the full basis is a **worse estimator at small N** (51
+   > columns on 480 points), which is positive evidence for keeping
+   > `term_search="greedy"` in production and is why the floor change was
+   > confined to the benchmark harness.
 
    **This was the third finding of one shape, and the shape is the lesson: an
    instrument's limit mistaken for a result.** The 0.5 ps equilibration (§-1),
@@ -997,11 +1133,22 @@ because the item specified 30.
    **`cv_tol` stays at `1e-4`, overturning DESIGN 5.1's recommendation of 0.01
    — which I had pushed for.** 0.01 looks free in the sparse regime but is
    worse on **held-out** nodes in **26 of 28 cells** and costs **+0.054**
-   (glycol) and **+0.356** (acetanilide) on the achievable floor, discarding
-   35-73% of the selected terms. So the terms `1e-4` admits do **generalise**,
-   which answers the "physically indefensible" objection I raised: `cv_tol`
-   thresholds *cross-validated improvement*, not physical accuracy. The
-   published "0.05 costs 0.10-0.22 in shared mode" is confirmed.
+   (glycol) and **+0.356** (acetanilide) on the full-grid `shared` fit,
+   discarding 35-73% of the selected terms. So the terms `1e-4` admits do
+   **generalise**, which answers the "physically indefensible" objection I
+   raised: `cv_tol` thresholds *cross-validated improvement*, not physical
+   accuracy. The published "0.05 costs 0.10-0.22 in shared mode" is confirmed
+   (+0.177 butanol, +0.182 ccssco as a full-grid effect).
+
+   > **This claim was published as a cost "on the achievable floor" and that
+   > label was wrong**; the numbers are right and reproduce exactly. A
+   > `cv_tol` is a *model-selection* tolerance, and the floor — now the basis
+   > minimum — has no model selection, so `cv_tol` cannot move it at all:
+   > measured identically to six decimals at `1e-4`, `0.01` and `0.05` on all
+   > four molecules. What the measurement actually shows is the **gap to the
+   > floor widening**: +0.0543 (glycol) and +0.3560 (acetanilide) further from
+   > the bound at `0.01`. Same evidence, same conclusion, correctly named — and
+   > it is now a gap to something achievable, which it was not before.
 11. **The MD population check ran and split in two**: the ensemble question is
    answered favourably (§1a, JS divergence 0.1718 -> 0.0226 bits) but **on
    exact Boltzmann populations, not on trajectories**, because the exported

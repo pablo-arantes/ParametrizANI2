@@ -263,7 +263,34 @@ Full-grid consistent `shared` fit, same points, 10 random row permutations:
 | acetanilide | 0.7806 | 0.8805 | 0.1050 | **0.3044** | 21-35 |
 | glycol | 0.6545 | 0.6499 | 0.0059 | 0.0148 | 19-29 |
 
-Three consequences, all unfavourable:
+> ### FIXED for the floors, 2026-12-06 (audit finding 1)
+>
+> **The three consequences below are superseded, and the first one was also
+> wrong.** The published floor is now the **basis minimum**
+> (`gtfit.FLOOR_SETTINGS_OVERRIDES` carries `term_search="none"`; DESIGN
+> 3.2a), which has no model selection for the positional CV folds to perturb.
+> Measured over 10 row permutations of each grid in each of three design
+> modes, it moves by **3.6e-15 to 1.5e-12** kcal/mol, against the 0.0018 to
+> 0.3044 in the table above. So there is no distribution left to quote, and
+> the floors are butane **0.0042**, butanol **0.2085**, ccssco **1.4986**,
+> acetanilide **0.6591**, glycol **0.5991**.
+>
+> **"The optimistic end of a distribution" was wrong as a generalisation.**
+> Over 10 orders the stored order sits at the 20th percentile on butane,
+> butanol and acetanilide — favourable, as claimed — but at the **70th on
+> ccssco and the 80th on glycol**, i.e. *pessimistic* on two of the five. The
+> direction was never systematic and the caveat should not have been written
+> as if it were. It is removed rather than rewritten, because with a bound
+> there is nothing for it to warn about.
+>
+> **What is NOT fixed: the shipped fitter.** `fitting._fold_indices` still
+> partitions by row position and production still selects terms greedily, so
+> every number in this fragment that is a *greedy* fit — which is all of them
+> except the floors — still carries the effect. Keying folds on point identity
+> is a separate item and is still not done.
+
+Three consequences, all unfavourable *(as assessed at the time; see the box
+above)*:
 
 1. **Two of the three published reference floors sit at the optimistic end of
    their own distribution.** Butane's 0.0092 against a typical 0.0146 +-
@@ -278,20 +305,26 @@ Three consequences, all unfavourable:
 3. **The instability is largest exactly where the data is thinnest** (butane 36
    points, acetanilide 144), which is the regime the method is *for*.
 
-**Recommended fix, deliberately not implemented: key the CV folds on point
-identity** (the `(target)` tuple or `point_id`) rather than on row position.
-That would make the selected model a function of the training *set*, removing
-the instability at `cv_tol = 1e-4` without paying the 0.05-0.36 kcal/mol the
-looser tolerance costs. It is not done here because it changes the fitted model
-on every molecule and would move every published floor in `reports/` -- a
-decision for the owner, not a side effect of item 8.
+**Recommended fix for the *fitter*, still not implemented: key the CV folds on
+point identity** (the `(target)` tuple or `point_id`) rather than on row
+position. That would make the selected model a function of the training *set*,
+removing the instability at `cv_tol = 1e-4` without paying the 0.05-0.36
+kcal/mol the looser tolerance costs. It is not done here because it changes the
+fitted model on every molecule -- a decision for the owner, not a side effect of
+item 8. *(It no longer "would move every published floor in `reports/`": the
+floors are now independent of the fold split. That was the stated reason for
+not doing it, and it has gone away.)*
 
 ## What got worse, or did not survive
 
 1. **"`cv_tol = 0.01` is the recommendation" (DESIGN 5.1, `sampling.md`) does
-   not survive.** It costs +0.054 and +0.356 kcal/mol on the two unseen
-   molecules' achievable floor and is worse out of sample in 26 of 28 cells.
-   The shipped `1e-4` stays.
+   not survive.** It lands +0.054 and +0.356 kcal/mol *further from* the two
+   unseen molecules' achievable floor on the full grid, and is worse out of
+   sample in 26 of 28 cells. The shipped `1e-4` stays. *(Published as a cost
+   "on the achievable floor"; a model-selection tolerance cannot move a bound
+   that has no model selection — the floor is identical to six decimals at
+   `1e-4`, `0.01` and `0.05`. The numbers are unchanged, the label is
+   corrected.)*
 2. **"The `sobol` advantage grows with `d`" does not survive** as a scaling
    law: the largest advantage of the five molecules is at `d = 2`
    (acetanilide, -0.48) and the smallest `d = 2` value (butanol, -0.038) is

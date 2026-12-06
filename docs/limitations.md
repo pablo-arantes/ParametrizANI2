@@ -184,13 +184,24 @@ the ratio under the threshold, which selects the minimum-norm member of a
 family the data cannot distinguish. What it costs depends entirely on the
 penalty selected:
 
-| molecule / grid | floor (ridge off) | shipped (ridge on) | penalty | cost |
-|---|---|---|---|---|
-| acetanilide, 30 deg | 0.7806 | 0.7875 | 1e-5 | **1.01x** |
-| acetanilide, 24 deg / 4 starts | 0.8484 | 1.0183 | 1e-4 | **1.20x** |
-| acetanilide, 24 deg / 8 starts | 0.5807 | 1.2155 | 1e-3 | **2.09x** |
-| guaiacol (audit) | 0.5087 | 1.2502 | — | **2.5x** |
-| 2-fluoroethanol (audit) | 0.1296 | 0.3699 | — | **2.9x** |
+| molecule / grid | unregularised (ridge off) | shipped (ridge on) | penalty | cost | *the floor* | shipped / floor |
+|---|---|---|---|---|---|---|
+| acetanilide, 30 deg | 0.7806 | 0.7875 | 1e-5 | **1.01x** | *0.6591* | *1.19x* |
+| acetanilide, 24 deg / 4 starts | 0.8484 | 1.0183 | 1e-4 | **1.20x** | *0.7979* | *1.28x* |
+| acetanilide, 24 deg / 8 starts | 0.5807 | 1.2155 | 1e-3 | **2.09x** | *0.5355* | *2.27x* |
+| guaiacol (audit) | 0.5087 | 1.2502 | — | **2.5x** | — | — |
+| 2-fluoroethanol (audit) | 0.1296 | 0.3699 | — | **2.9x** | — | — |
+
+**The first column used to be labelled "floor (ridge off)" and that was
+wrong** (corrected 2026-12-06). It is the *unregularised fit at the production
+greedy term search*, which is the right thing to put next to the ridged fit —
+same model selection on both sides, so the "cost" column isolates the penalty.
+The published floor is a different object: the basis minimum (`term_search =
+"none"`), added as the last two columns. Read the **cost** column for what the
+ridge costs and the **shipped / floor** column for how far the shipped force
+field sits from the best its basis can do. The guaiacol and 2-fluoroethanol
+rows are the auditor's runs on grids this repository does not carry, so no
+floor is quoted for them.
 
 So "the ridge costs almost no accuracy" holds only where the penalty lands at
 1e-5. **It can also fail outright**: on guaiacol at 3 of 6 point budgets it

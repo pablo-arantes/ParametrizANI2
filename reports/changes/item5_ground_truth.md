@@ -326,6 +326,15 @@ convention, so the headline does not depend on this choice:
 | type zeroing, index instance list, `shared` | 0.3647 | 0.2734 | 25% |
 | **type zeroing + type instance list (consistent), `shared`** | 0.2971 | **0.2158** | **27%** |
 
+> **Every number in this section is the superseded floor definition** — the
+> greedy term search at the stored row order. The floor became the **basis
+> minimum** on 2026-12-06 (DESIGN 3.2a), under which the reference
+> configuration (last row) reads **0.2085** for butanol and the production
+> `nominal` row reads **0.3550**. The *conclusion* of this section is about
+> the grid rebuild and is unaffected: the improvement is 16-31% whichever
+> definition both columns use, which is exactly the point being made.
+> `CHANGES_PRE_AUDIT.md` §"Floor definition" has every floor old -> new.
+
 **The rebuild improves the floor by 16–31% under every one of the five
 conventions**, which is the point: the headline does not depend on the zeroing
 question at all.
@@ -353,6 +362,10 @@ verified *geometrically* (item 6's check) instead of being taken on trust.
 | type zeroing, `nominal` | 0.0257 | 0.0267 |
 | type zeroing, index instance list, `shared` | 0.0135 | 0.0112 |
 | type zeroing + type instance list, `shared` | 0.0183 | 0.0092 |
+
+*(Same caveat: superseded definition. The reference configuration's butane
+floor is **0.0042** at the basis minimum, on 31 of 36 nodes' worth of columns —
+see DESIGN 3.2a for why that makes it a weak though valid bound.)*
 
 ### Parameters of the full-grid fit
 

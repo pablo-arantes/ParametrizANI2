@@ -153,9 +153,12 @@ long a run takes** -- see
 
 Pre-audit item 8 tested `0.01` and `0.05` against it on five molecules, two of
 them never used in development, and **kept `1e-4`**: a looser tolerance is
-worse on *held-out* nodes in 26 of 28 cells and costs up to +0.36 kcal/mol on
-the achievable floor, so the terms `1e-4` admits generalise rather than fit
-noise. What a looser tolerance does buy is a *reproducible* selected model,
+worse on *held-out* nodes in 26 of 28 cells and lands up to +0.36 kcal/mol
+further from the achievable floor on the full grid, so the terms `1e-4` admits
+generalise rather than fit noise. (That was published as a cost "on the
+achievable floor"; a model-selection tolerance cannot move the floor, which is
+the basis minimum and has no model selection. The number is unchanged, the
+label is corrected -- `reports/SUMMARY.md` §10.) What a looser tolerance does buy is a *reproducible* selected model,
 because at `1e-4` the greedy search is sensitive to the row order of the
 training matrix (the CV folds are positional). The cheaper fix for that is to
 key the folds on point identity; see `reports/changes/item8_defaults.md`.

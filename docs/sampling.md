@@ -196,7 +196,7 @@ ethylene glycol d=3) -- in both design modes with 10 seeds each:
 |---|---|
 | sparse regime, `shared` mode, unseen molecules | -0.013 to +0.037 kcal/mol, **no resolved adverse point**: it looks free |
 | **held-out** nodes at the largest `N` | **`1e-4` is better in 26 of 28 cells** (13 of 14 in `shared` mode) |
-| the achievable floor (full-grid consistent `shared` fit) | **+0.054 (glycol), +0.356 (acetanilide)**, +0.039 to +0.075 elsewhere, discarding 35-73% of the selected terms |
+| distance from the achievable floor (full-grid consistent `shared` fit) | **+0.054 (glycol), +0.356 (acetanilide)**, +0.039 to +0.075 elsewhere, discarding 35-73% of the selected terms |
 | model churn | term switches fall 0-40%, mostly in `nominal` mode |
 
 So the terms a `1e-4` tolerance admits **generalise** -- they improve
@@ -209,10 +209,18 @@ full-grid effect (+0.177 butanol, +0.182 ccssco).
 The real driver of churn turns out not to be the tolerance at all:
 `fitting._fold_indices` assigns CV folds by **row position**, so the selected
 model depends on the order of the training rows and not only on the set of
-points. The same 576 butanol points reordered give floors spanning 0.0152
-kcal/mol and selected models of 39 to 53 columns. Keying the folds on point
-identity would remove that without the accuracy cost of a looser tolerance;
-see `reports/changes/item8_defaults.md`.
+points. The same 576 butanol points reordered give fits spanning 0.0443
+kcal/mol over 50 orders and selected models of 39 to 53 columns. Keying the
+folds on point identity would remove that without the accuracy cost of a
+looser tolerance; see `reports/changes/item8_defaults.md`.
+
+!!! note "This no longer reaches the published floors"
+    It used to: the published floor was the greedy fit at the stored row
+    order, so it inherited the whole effect. Since 2026-12-06 the floor is the
+    **basis minimum** (`term_search="none"`), which has no model selection to
+    perturb and is invariant to within 1e-12 kcal/mol over random row orders.
+    What is described above is a property of the **shipped** fitter, which
+    still selects terms greedily on positional folds. See `DESIGN.md` 3.2a.
 
 Either tolerance is one flag away:
 

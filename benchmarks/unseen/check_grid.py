@@ -304,6 +304,21 @@ def mirror_pairs(name: str, root: str = UNSEEN_DIR, tol: float = 0.05
             # un-suffixed field (identical by construction), and the
             # production-ridge variant is available as ``_ridged`` for anyone
             # who wants it -- though it is not comparable with any floor.
+            #
+            # THE SAME TRAP FIRED AGAIN, 2026-12-06.  ``FLOOR_SETTINGS_OVERRIDES``
+            # now also carries ``term_search="none"`` (the floor is the basis
+            # minimum, DESIGN 3.2a), so recomputing these fields gives
+            # acetanilide 0.6539 / 0.8354 where ``reports/data/
+            # unseen_grid_checks.json`` stores 0.8235 / 0.9571.  That file is
+            # NOT regenerable here -- it also reads the item 7 ``fit`` stores
+            # for the branch-gap distribution and ``work/item7/`` is not
+            # committed -- so its ``floors`` and ``floor_without_defective_*``
+            # fields are **pre-change greedy measurements**.  Do not compare
+            # them with a number measured today.  The current-definition values
+            # are in ``reports/data/floor_dependents.json``
+            # (``benchmarks/validation/floor_dependents.py``), and the stored
+            # file's ``shared_consistent_full_basis`` field already *is* the
+            # new floor, so the two agree where they overlap.
             for suffix, extra in (
                 ("", dict(gtfit.FLOOR_SETTINGS_OVERRIDES)),
                 ("_unridged", dict(gtfit.FLOOR_SETTINGS_OVERRIDES)),

@@ -61,7 +61,7 @@ or that silently did the wrong thing.
 | 12 | `benchmarks/validation/systems.py:get_system` and `tests/test_ground_truth_quality.py` are both keyed to `generate.GRIDS`, and two of those tests require every grid in `benchmarks/ground_truth/` to have a superseded **single-start** twin | the new grids live in `benchmarks/ground_truth/unseen/`, which `loader.available()` does not scan, and `tests/test_unseen_grids.py` applies the same guards explicitly. A grid dropped next to the shipped three would have failed a test for a reason unrelated to its quality |
 | 13 | **the CLI's ring refusal cannot fire.** `cli._check_ring_refusal` tests `DihedralSpec.in_ring`, which `fit` never sets and `resolve_dihedral_specs` never derives -- it is passed through from the input and defaults to `False` | verified: two endocyclic torsions on cyclohexane pass `_check_ring_refusal` untouched. The refusal *does* happen, from `conformers.check_ring_policy` (`RingPolicyError`) -- but only when the generator is constructed, i.e. **after** antechamber, parmchk2 and tleap have run. Not fixed; the real guard works, the documented one is dead code |
 | 14 | the row order of a store is the **draw** order, and `tests/test_ground_truth_quality.py` asserts C order for a grid | the export sorts into C order. Harmless in itself -- but see finding 15, which it uncovered |
-| 15 | **the fitted model depends on the row order of the training matrix, not just on the set of points.** `fitting._fold_indices` permutes row *positions* with a fixed `random_state`, so which point lands in which CV fold depends on the order | the identical 144 acetanilide points gave full-grid floors of **0.8368** (draw order) and **0.7806** (C order), selecting 27 and 33 columns. Quantified across all five molecules in item 8, where it turns out to qualify two *published* floors (butane's 0.0092 is 0.0146 +- 0.0058 over 10 row permutations, butanol's 0.2158 is 0.2247 +- 0.0054); not "fixed", because positional k-fold is a legitimate design -- but a published floor is reproducible only together with its row order |
+| 15 | **the fitted model depends on the row order of the training matrix, not just on the set of points.** `fitting._fold_indices` permutes row *positions* with a fixed `random_state`, so which point lands in which CV fold depends on the order | the identical 144 acetanilide points gave full-grid fits of **0.8368** (draw order) and **0.7806** (C order), selecting 27 and 33 columns. Quantified across all five molecules in item 8, where it qualified two *published* floors (butane's 0.0092 is 0.0146 +- 0.0058 over 10 row permutations, butanol's 0.2158 is 0.2247 +- 0.0054). **FIXED for the floors on 2026-12-06** (audit finding 1): the published floor is now the basis minimum, which has no model selection to perturb and is invariant to 1e-12 over row orders -- butane 0.0042, butanol 0.2085, acetanilide 0.6591. Still **not fixed for the shipped fitter**, which selects terms greedily on positional folds; keying the folds on point identity is a separate item |
 
 Suite effect of the fixes: **743 passed / 1 skipped -> 759 / 2** at the
 blocking-fix commit, then 770 / 2 with the grid guards, and **829 / 2** after
@@ -153,10 +153,20 @@ target list.
 
 No, for one measured reason: **the floor is basis-limited, not
 reference-limited.** Dropping the 2 defective nodes moves the consistent
-`shared` floor from 0.7806 to 0.8235 kcal/mol (and the alias-free one from
-1.1436 to 0.9571) -- i.e. by less than 0.06, against a floor of 0.78. The
-residual is dominated by what an additive basis cannot represent, not by the
-two bad nodes. So:
+`shared` floor from **0.6591 to 0.6539** kcal/mol (and the alias-free one from
+0.8671 to 0.8354) -- i.e. by **0.8%**, against a floor of 0.66. The residual is
+dominated by what an additive basis cannot represent, not by the two bad nodes.
+
+> **Re-measured at the corrected floor definition (2026-12-06).** This read
+> *"from 0.7806 to 0.8235 ... by less than 0.06"* at the superseded greedy
+> definition, where dropping the nodes made the floor *worse* by 5%. At the
+> basis minimum it makes it very slightly *better*, by 0.8%, so the conclusion
+> is unchanged and sharper: the number barely moves either way. Compare the
+> 24 deg grid, where dropping 5 of 225 nodes moves the floor by **-36%** and
+> the floor really is reference-limited.
+> `benchmarks/validation/floor_dependents.py` has both.
+
+So:
 
 * **item 8's paired comparisons are usable**: a reference defect shared by
   every arm inflates all RMSEs and largely cancels in a difference measured on
@@ -219,7 +229,9 @@ identifiable axis -- the minimum-norm direction -- but the `shared`-mode `n = 6`
 amplitudes are large (nearly cancelling sums over 8 instances, the pathology
 `CHANGES_PRE_AUDIT.md` section 0 describes), so 5 deg of residual phase still
 leaves **0.46-0.72 kcal/mol per parameter set and 2.45 kcal/mol in total**
-free to be wrong. That is three times the floor it was fitted against.
+free to be wrong. That is **3.7 times the floor** it was fitted against
+(2.454 against 0.6591; it was quoted as "three times" against the superseded
+0.7806).
 
 Meanwhile the `gaff` basis *looks* better than the alias-free one on this grid
 (0.7806 against 1.1436) -- and it partly is, because the `n = 6` **cosine** is
@@ -238,12 +250,18 @@ would answer.
 | configuration | basis | RMSE | columns | cond |
 |---|---|---|---|---|
 | default GAFF2 (the bar) | - | **1.1635** | - | - |
-| `nominal` full-grid fit | gaff | 0.6966 | 15 | 1.02 |
-| `nominal` full-grid fit | {1,2,3,4} | 0.6981 | 13 | 1.01 |
-| **consistent `shared` full-grid fit** | gaff | **0.6545** | 23 | 6.5e4 |
-| **consistent `shared` full-grid fit** | {1,2,3,4} | **0.6559** | 21 | 6.5e4 |
-| `shared`, full basis forced | gaff | 0.5991 | 51 | 1.2e5 |
-| `shared`, full basis forced | {1,2,3,4} | 0.6271 | 41 | 1.0e5 |
+| `nominal` full-grid fit, greedy | gaff | 0.6966 | 15 | 1.02 |
+| `nominal` full-grid fit, greedy | {1,2,3,4} | 0.6981 | 13 | 1.01 |
+| **`nominal` FLOOR** (`--term-search none`) | gaff | **0.6955** | 21 | 1.35 |
+| consistent `shared` full-grid fit, greedy | gaff | 0.6545 | 23 | 6.5e4 |
+| consistent `shared` full-grid fit, greedy | {1,2,3,4} | 0.6559 | 21 | 6.5e4 |
+| **consistent `shared` FLOOR** (`--term-search none`) | gaff | **0.5991** | 51 | 1.2e5 |
+| consistent `shared`, full basis | {1,2,3,4} | 0.6271 | 41 | 1.0e5 |
+
+> **The published floors are the two rows marked FLOOR** (corrected
+> 2026-12-06): 0.5991 `shared` and 0.6955 `nominal`, not the greedy rows above
+> them. DESIGN 3.2a has the definition; the greedy rows are kept because every
+> number published before that date is one of them.
 
 Three things to note.
 
@@ -251,8 +269,9 @@ Three things to note.
    one `n = 6` term the search keeps has PK 0.031, leaving 0.0012 kcal/mol
    unconstrained. So glycol is a *clean* d=3 test bed for item 8 in a way
    acetanilide is not, and the two unseen molecules bracket the question.
-2. **`nominal` and `shared` nearly coincide** (0.6966 against 0.6545), unlike
-   butanol (0.3567 against 0.2158). That is what the additive model predicts
+2. **`nominal` and `shared` nearly coincide** (0.6955 against 0.5991 at the
+   floor; 0.6966 against 0.6545 at the greedy search), unlike butanol (0.3550
+   against 0.2085 at the floor). That is what the additive model predicts
    for a molecule where the driven torsions' own type quartets already cover
    most instances -- and it means the DESIGN 5.2 gap between the model the
    loop converges on and the model that ships is **molecule-dependent**, not a
@@ -264,9 +283,10 @@ Three things to note.
    `CHANGES_PRE_AUDIT.md` section 0 identifies as dangerous. The fit is
    reported as healthy.
 
-The method's improvement over default GAFF2 is **0.509 kcal/mol** at d=3 on
-this molecule, against 1.176 on ccssco. Two d=3 data points now exist and they
-differ by more than a factor of two.
+The method's improvement over default GAFF2 is **0.564 kcal/mol** at d=3 on
+this molecule, against 1.178 on ccssco (published as 0.509 and 1.176 against
+the superseded greedy floors). Two d=3 data points now exist and they differ by
+more than a factor of two.
 
 ## Floors and baselines, acetanilide
 
@@ -275,30 +295,43 @@ All from `gtfit`, scored against ANI-2x on all 144 nodes, mean-centred.
 | configuration | basis | RMSE | columns | cond |
 |---|---|---|---|---|
 | default GAFF2 (the bar) | - | **1.9104** | - | - |
-| `nominal` full-grid fit | gaff | 1.6264 | 13 | 2.05 |
-| `nominal` full-grid fit | {1,2,3,4} | 1.6816 | 11 | 1.03 |
-| **consistent `shared` full-grid fit** | gaff | **0.7806** | 33 | 456 |
-| **consistent `shared` full-grid fit** | {1,2,3,4} | **1.1436** | 17 | 332 |
-| `shared`, full basis forced (`--term-search none`) | gaff | 0.6591 | 61 | 1.9e4 |
-| `shared`, full basis forced | {1,2,3,4} | 0.8671 | 49 | 1.3e4 |
+| `nominal` full-grid fit, greedy | gaff | 1.6264 | 13 | 2.05 |
+| `nominal` full-grid fit, greedy | {1,2,3,4} | 1.6816 | 11 | 1.03 |
+| **`nominal` FLOOR** (`--term-search none`) | gaff | **1.6125** | 21 | 2.37 |
+| consistent `shared` full-grid fit, greedy | gaff | 0.7806 | 33 | 456 |
+| consistent `shared` full-grid fit, greedy | {1,2,3,4} | 1.1436 | 17 | 332 |
+| **consistent `shared` FLOOR** (`--term-search none`) | gaff | **0.6591** | 61 | 1.9e4 |
+| consistent `shared`, full basis | {1,2,3,4} | 0.8671 | 49 | 1.3e4 |
 
-!!! warning "Quote the acetanilide floor as a distribution, not as 0.7806"
-    Item 8 measured the same full-grid fit over 10 random row permutations of
-    these same 144 points: **0.8805 +- 0.1050, spread 0.3044**, with the
-    selected model ranging from 21 to 35 columns. With 144 points, a
-    `shared` design of condition number 456 and the two defective nodes above,
-    acetanilide's full-grid fit is genuinely unstable, and 0.7806 is the
-    favourable end of its own distribution. The `shared`-beats-`nominal` and
-    `shared`-beats-GAFF2 conclusions survive that spread comfortably; the
-    third decimal does not.
+!!! warning "CORRECTED 2026-12-06 — the acetanilide floor is 0.6591, and it is not a distribution"
+    This box used to read *"Quote the acetanilide floor as a distribution, not
+    as 0.7806"*, and gave 0.8805 +- 0.1050 over 10 row permutations with the
+    selected model ranging 21-35 columns. That was an accurate description of
+    the quantity being published and the right warning to give about it. The
+    quantity has since been replaced: the floor is the **basis minimum**
+    (`term_search="none"`), which has no model selection for the positional CV
+    folds to perturb, so it is **0.6591 and does not move with the row
+    order** — 8.5e-14 kcal/mol over 10 permutations, against the 0.3044 spread
+    of the number it replaced. See DESIGN 3.2a and
+    `benchmarks/validation/floor_definition.py`.
+
+    Two things carry over. The `shared`-beats-`nominal` and
+    `shared`-beats-GAFF2 conclusions survive, and by more than before (0.6591
+    against 1.6125 and 1.9104). And **the fit's coefficients are still
+    unstable** — `cond` rises from 456 to 1.9e4 when the full basis is forced,
+    40x, because a 30 deg grid cannot identify the `n = 6` phase at all. A
+    floor is a residual, not a parameter set: the residual is bit-identical
+    across every `rcond` from 1e-14 to 1e-6, and the coefficients must never be
+    exported.
 
 Two things worth stating about the `nominal` numbers. First, `nominal` barely
-beats default GAFF2 here (1.63 against 1.91): on a molecule whose two driven
+beats default GAFF2 here (1.61 against 1.91): on a molecule whose two driven
 central bonds carry 8 torsion instances between them, fitting only the two
 driven quartets leaves most of the energy unrepresentable -- which is DESIGN
 3.4's argument, on a new molecule. Second, the `shared` improvement over
-default GAFF2 is **1.13 kcal/mol**, a fourth independent data point for the
-method's central claim, on a molecule nobody tuned anything against.
+default GAFF2 is **1.251 kcal/mol** (published as 1.13 against the superseded
+greedy floor), a fourth independent data point for the method's central claim,
+on a molecule nobody tuned anything against.
 
 ## Reproduction
 
