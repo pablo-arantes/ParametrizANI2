@@ -272,3 +272,25 @@ inside the 0.05 target) from the retracted 6e-05 / "800x inside". The
 re-measurement adds two things and raises one shipping decision, recorded in
 DESIGN 3.8h rather than acted on.
 
+
+### Audit findings 2 and 3 — verified on the molecule they were raised on
+
+Finding 11's fix (A) was proved on acetanilide (7 undriven quartets → 0). The
+auditor's figures came from guaiacol, so closing it there was a fix believed
+rather than checked. Measured on the auditor's own `ligand.mol2` and recorded
+driven pair:
+
+| quantity | old (whole inventory) | new (consistent set) |
+|---|---|---|
+| guaiacol inventory instances fitted | 31 | **4** |
+| quartets exported | 11 | **2** |
+| exported-but-never-zeroed quartets | **9** (auditor's count, reproduced exactly) | **0** |
+| of those, on aromatic ring bonds | 8, incl. `ca-ca-ca-ca` | **0** |
+| undriven central bonds | `c3-os`, `ca-ca` | **none** |
+
+Not re-measured: 0.1801 kcal/mol and 56.97 deg, which need a fresh guaiacol
+grid and fit. The mechanism behind both is the `ca-ca-ca-ca` record, which is
+no longer written.
+
+Guard: `tests/test_guaiacol_export_zeroing.py`, 4 tests, 0.07 s, no AmberTools
+needed (the auditor's inputs are committed under `audit/G_runs/`).

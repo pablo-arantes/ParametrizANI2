@@ -16,6 +16,48 @@ doi:10.1021/acs.jcim.5c01957).
 
 ---
 
+## -2. CLOSED: the export no longer writes torsions nothing zeroed
+
+The audit's two most serious findings -- the export unfaithful by **0.1801
+kcal/mol** on an aromatic molecule and the exported force field **puckering
+benzene 57 deg out of plane** -- had one cause. `shared` wrote a frcmod `DIHE`
+record for **every** inventory quartet, a frcmod record *replaces* the
+`gaff2.dat` value, and `mm.py` removes the GAFF energy only on the **driven**
+central type bonds. Anything in the first set and not the second was fitted
+against an `E_MM` that still held its torsion and exported without it.
+
+**Fixed, by fitting the set `mm.py` actually zeroes** --
+`TorsionInventory.instances_on_driven_type_bonds`, which the benchmark harness
+had used all along while the CLI used the whole inventory. Narrowing the
+*export* instead would have made `E_fit != E_exported`, so the fit was
+narrowed, not the export.
+
+| molecule | undriven quartets before | after |
+|---|---|---|
+| acetanilide (this project's own) | **7**, 5 of them ring | **0** |
+| guaiacol (the auditor's molecule) | **9**, incl. `ca-ca-ca-ca` | **0** |
+
+Guaiacol reproduces the auditor's count of 9 exactly, on the auditor's own
+`ligand.mol2` and driven pair, and goes to 0. **After the fix no aromatic ring
+bond gets a fitted record at all**, so the ring keeps its GAFF2 surface --
+`ca-ca-ca-ca` at phases of 90 and 270 deg was what made the planar ring a
+point of maximum torque. Pinned by `tests/test_guaiacol_export_zeroing.py`
+and `tests/test_cli_fits_the_consistent_list.py`.
+
+**The cost, which is real and in the honest direction.** On the acetanilide
+24 deg / 8-start store the training RMSE goes **0.7281 -> 1.1969** and CV
+**0.8945 -> 1.4720**, because the old fit had seven extra parameter sets whose
+GAFF energy was still in `E_MM` -- it was fitting energy it had no business
+fitting, and flattening a benzene ring to do it. A worse score from a
+correctly specified model is the right trade. **The published floors did not
+move**: `refit --ground-truth` still gives butanol 0.2660 / 0.2832 and ccssco
+1.6886 / 1.6990, because a grid's own stored instance list was already the
+consistent set. Only fresh `fit` runs were affected.
+
+*Scope: this closes the structural claim -- which quartets get written over.
+0.1801 and 56.97 deg are not re-measured on guaiacol, which would need a fresh
+grid and fit there.*
+
 ## -1. RETRACTION: every "runs N% too hot" verdict in this report is an equilibration artefact
 
 **An external audit (`audit/AUDIT_REPORT.md`, finding 18, blocks publication)
