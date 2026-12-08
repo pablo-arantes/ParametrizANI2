@@ -6,10 +6,10 @@
     "correction_range",
     "cancellation_ratio"
   ],
-  "n_design_cells_wrong": 10,
+  "n_design_cells_wrong": 21,
   "rows": [
     {
-      "cond": 1.018470752841085,
+      "cond": 1.0133389176140066,
       "design_says": [
         "1.015",
         "1.70",
@@ -18,11 +18,11 @@
         "0.5"
       ],
       "design_should_say": [
-        "1.018",
-        "1.74",
-        "1.45",
-        "3.16",
-        "0.6"
+        "1.013",
+        "1.69",
+        "1.49",
+        "3.15",
+        "0.5"
       ],
       "design_wrong": [
         true,
@@ -32,16 +32,16 @@
         false
       ],
       "fit": {
-        "cancellation_ratio": 0.551109753219802,
-        "correction_range": 3.161017471618834,
-        "max_abs_pk": 1.4485922327662053,
-        "sum_abs_pk": 1.7420675587073382
+        "cancellation_ratio": 0.5366494925566301,
+        "correction_range": 3.1472713538241806,
+        "max_abs_pk": 1.4853187744456577,
+        "sum_abs_pk": 1.6889815749677648
       },
       "frcmod": {
-        "max_abs_pk": 1.4486,
-        "n_terms": 7,
+        "max_abs_pk": 1.4853,
+        "n_terms": 6,
         "path": "benchmarks/md_populations/exported/butane_fitted_nominal.frcmod",
-        "sum_abs_pk": 1.7421000000000002
+        "sum_abs_pk": 1.689
       },
       "frcmod_agrees": {
         "max_abs_pk": true,
@@ -54,9 +54,9 @@
           "path": "cancellation/fitted_nominal/__total__",
           "source": "reports/data/md_populations_butane_forces.json",
           "values": {
-            "cancellation_ratio": 0.5511097532188668,
-            "correction_range": 3.161017471624198,
-            "sum_abs_pk": 1.7420675587073382
+            "cancellation_ratio": 0.5366494925602548,
+            "correction_range": 3.1472713538029224,
+            "sum_abs_pk": 1.6889815749677648
           }
         }
       ],
@@ -67,10 +67,10 @@
           "sum_abs_pk": true
         }
       },
-      "rmse": 0.02669162239939097
+      "rmse": 0.017284473137993354
     },
     {
-      "cond": 916926.608195523,
+      "cond": 1165.134793169453,
       "design_says": [
         "9.17e5",
         "3114.86",
@@ -79,30 +79,30 @@
         "991"
       ],
       "design_should_say": [
-        "9.17e+05",
-        "3114.86",
-        "1103.66",
-        "3.14",
-        "991"
+        "1.17e+03",
+        "26.29",
+        "17.51",
+        "3.16",
+        "8"
       ],
       "design_wrong": [
-        false,
-        false,
-        false,
         true,
-        false
+        true,
+        true,
+        true,
+        true
       ],
       "fit": {
-        "cancellation_ratio": 990.9813820712166,
-        "correction_range": 3.1432084568514256,
-        "max_abs_pk": 1103.6638461069765,
-        "sum_abs_pk": 3114.8610607085616
+        "cancellation_ratio": 8.328946380984858,
+        "correction_range": 3.1566839613224147,
+        "max_abs_pk": 17.511490670170392,
+        "sum_abs_pk": 26.29185145556927
       },
       "frcmod": {
-        "max_abs_pk": 1103.6638,
-        "n_terms": 9,
+        "max_abs_pk": 17.5115,
+        "n_terms": 5,
         "path": "benchmarks/md_populations/exported/butane_fitted.frcmod",
-        "sum_abs_pk": 3114.861
+        "sum_abs_pk": 26.291800000000002
       },
       "frcmod_agrees": {
         "max_abs_pk": true,
@@ -115,9 +115,9 @@
           "path": "cancellation/fitted/__total__",
           "source": "reports/data/md_populations_butane_forces.json",
           "values": {
-            "cancellation_ratio": 990.9813820689225,
-            "correction_range": 3.1432084568587015,
-            "sum_abs_pk": 3114.861060708561
+            "cancellation_ratio": 8.328946380971995,
+            "correction_range": 3.156683961327289,
+            "sum_abs_pk": 26.29185145556927
           }
         }
       ],
@@ -128,10 +128,10 @@
           "sum_abs_pk": true
         }
       },
-      "rmse": 0.00915264529460745
+      "rmse": 0.015393557917603825
     },
     {
-      "cond": 1.0344997214967664,
+      "cond": 1.033388566759245,
       "design_says": [
         "1.034",
         "4.45",
@@ -140,30 +140,30 @@
         "0.7"
       ],
       "design_should_say": [
-        "1.034",
-        "4.26",
-        "1.54",
-        "6.56",
+        "1.033",
+        "4.28",
+        "1.53",
+        "6.62",
         "0.6"
       ],
       "design_wrong": [
-        false,
+        true,
         true,
         true,
         true,
         true
       ],
       "fit": {
-        "cancellation_ratio": 0.6496211968467451,
-        "correction_range": 6.564963769691531,
-        "max_abs_pk": 1.5437208896953447,
-        "sum_abs_pk": 4.264739621322532
+        "cancellation_ratio": 0.6465617094380613,
+        "correction_range": 6.624556086113444,
+        "max_abs_pk": 1.5255563708198294,
+        "sum_abs_pk": 4.283184307305821
       },
       "frcmod": {
-        "max_abs_pk": 1.5437,
-        "n_terms": 13,
+        "max_abs_pk": 1.5256,
+        "n_terms": 11,
         "path": "benchmarks/md_populations/exported/butanol_fitted_nominal.frcmod",
-        "sum_abs_pk": 4.2648
+        "sum_abs_pk": 4.2833
       },
       "frcmod_agrees": {
         "max_abs_pk": true,
@@ -176,9 +176,9 @@
           "path": "cancellation/fitted_nominal/__total__",
           "source": "reports/data/md_populations_butanol_forces.json",
           "values": {
-            "cancellation_ratio": 0.6496211968467007,
-            "correction_range": 6.564963769691979,
-            "sum_abs_pk": 4.264739621322532
+            "cancellation_ratio": 0.6465617094403484,
+            "correction_range": 6.624556086090012,
+            "sum_abs_pk": 4.283184307305822
           }
         }
       ],
@@ -189,10 +189,10 @@
           "sum_abs_pk": true
         }
       },
-      "rmse": 0.3566563641652953
+      "rmse": 0.3219793324535866
     },
     {
-      "cond": 52906.37163842872,
+      "cond": 32516.566532112804,
       "design_says": [
         "5.29e4",
         "7123.86",
@@ -201,30 +201,30 @@
         "1043"
       ],
       "design_should_say": [
-        "5.29e+04",
-        "7123.86",
-        "1632.96",
-        "6.83",
-        "1043"
+        "3.25e+04",
+        "3864.79",
+        "951.30",
+        "6.92",
+        "559"
       ],
       "design_wrong": [
-        false,
-        false,
-        false,
         true,
-        false
+        true,
+        true,
+        true,
+        true
       ],
       "fit": {
-        "cancellation_ratio": 1042.7284684003791,
-        "correction_range": 6.831937223585555,
-        "max_abs_pk": 1632.9585992746433,
-        "sum_abs_pk": 7123.855437356905
+        "cancellation_ratio": 558.6820605535678,
+        "correction_range": 6.917699670419097,
+        "max_abs_pk": 951.3028275458576,
+        "sum_abs_pk": 3864.794706160478
       },
       "frcmod": {
-        "max_abs_pk": 1632.9586,
-        "n_terms": 26,
+        "max_abs_pk": 951.3028,
+        "n_terms": 22,
         "path": "benchmarks/md_populations/exported/butanol_fitted.frcmod",
-        "sum_abs_pk": 7123.8554
+        "sum_abs_pk": 3864.7947
       },
       "frcmod_agrees": {
         "max_abs_pk": true,
@@ -237,9 +237,9 @@
           "path": "cancellation/fitted/__total__",
           "source": "reports/data/md_populations_butanol_forces.json",
           "values": {
-            "cancellation_ratio": 1042.7284684048211,
-            "correction_range": 6.8319372235564515,
-            "sum_abs_pk": 7123.855437356904
+            "cancellation_ratio": 558.68206054872,
+            "correction_range": 6.917699670479124,
+            "sum_abs_pk": 3864.794706160478
           }
         },
         {
@@ -252,7 +252,7 @@
       ],
       "published_agrees": {
         "reports/data/item9b_md_butanol.json": {
-          "correction_range": true
+          "correction_range": false
         },
         "reports/data/md_populations_butanol_forces.json": {
           "cancellation_ratio": true,
@@ -260,10 +260,10 @@
           "sum_abs_pk": true
         }
       },
-      "rmse": 0.2158395093951357
+      "rmse": 0.21822859498304897
     },
     {
-      "cond": 1.0592630083079184,
+      "cond": 1.0592640896985905,
       "design_says": [
         "1.059",
         "11.24",
@@ -286,16 +286,16 @@
         false
       ],
       "fit": {
-        "cancellation_ratio": 0.7473054095341017,
-        "correction_range": 15.037961922585964,
-        "max_abs_pk": 2.5842267098609626,
-        "sum_abs_pk": 11.237950293116333
+        "cancellation_ratio": 0.7473047885615808,
+        "correction_range": 15.037831569556147,
+        "max_abs_pk": 2.5842364043768633,
+        "sum_abs_pk": 11.23784354151182
       },
       "frcmod": {
         "max_abs_pk": 2.5842,
         "n_terms": 13,
         "path": "benchmarks/md_populations/exported/ccssco_fitted_nominal.frcmod",
-        "sum_abs_pk": 11.237699999999998
+        "sum_abs_pk": 11.237599999999999
       },
       "frcmod_agrees": {
         "max_abs_pk": true,
@@ -308,9 +308,9 @@
           "path": "cancellation/fitted_nominal/__total__",
           "source": "reports/data/md_populations_ccssco_forces.json",
           "values": {
-            "cancellation_ratio": 0.7473054095313104,
-            "correction_range": 15.037961922642133,
-            "sum_abs_pk": 11.23795029311633
+            "cancellation_ratio": 0.7473047885696759,
+            "correction_range": 15.037831569393251,
+            "sum_abs_pk": 11.23784354151182
           }
         }
       ],
@@ -321,7 +321,7 @@
           "sum_abs_pk": true
         }
       },
-      "rmse": 1.7545853241996678
+      "rmse": 1.7545908356504294
     },
     {
       "cond": 175.9482813279488,
@@ -334,29 +334,29 @@
       ],
       "design_should_say": [
         "1.76e+02",
-        "291.74",
-        "75.46",
+        "291.73",
+        "75.47",
         "15.99",
         "18.2"
       ],
       "design_wrong": [
         false,
-        false,
-        false,
+        true,
+        true,
         false,
         false
       ],
       "fit": {
-        "cancellation_ratio": 18.24287962813472,
-        "correction_range": 15.991766816470772,
-        "max_abs_pk": 75.46332362408998,
-        "sum_abs_pk": 291.73587707407546
+        "cancellation_ratio": 18.242892331617583,
+        "correction_range": 15.991626545088366,
+        "max_abs_pk": 75.47021321172299,
+        "sum_abs_pk": 291.7335212694847
       },
       "frcmod": {
-        "max_abs_pk": 75.4633,
+        "max_abs_pk": 75.4702,
         "n_terms": 20,
         "path": "benchmarks/md_populations/exported/ccssco_fitted.frcmod",
-        "sum_abs_pk": 291.73600000000005
+        "sum_abs_pk": 291.73370000000006
       },
       "frcmod_agrees": {
         "max_abs_pk": true,
@@ -369,9 +369,9 @@
           "path": "cancellation/fitted/__total__",
           "source": "reports/data/md_populations_ccssco_forces.json",
           "values": {
-            "cancellation_ratio": 18.242879628095423,
-            "correction_range": 15.99176681650522,
-            "sum_abs_pk": 291.73587707407546
+            "cancellation_ratio": 18.242892331411504,
+            "correction_range": 15.991626545269014,
+            "sum_abs_pk": 291.73352126948475
           }
         },
         {
@@ -384,7 +384,7 @@
       ],
       "published_agrees": {
         "reports/data/item9b_md_ccssco.json": {
-          "correction_range": true
+          "correction_range": false
         },
         "reports/data/md_populations_ccssco_forces.json": {
           "cancellation_ratio": true,
@@ -392,7 +392,7 @@
           "sum_abs_pk": true
         }
       },
-      "rmse": 1.500640061381903
+      "rmse": 1.5006454442526098
     }
   ]
 }

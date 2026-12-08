@@ -11,10 +11,13 @@
 >    whole surface. The bias (mean-centred RMS) was **0.005 / 0.472 / 2.144**
 >    kcal/mol for butane / butanol / ccssco — at d=2 and d=3 **larger than the
 >    full-grid-fit floors measured against it**. The grids have been rebuilt
->    multi-start; current floors are **0.0042 / 0.2085 / 1.4986** and GAFF2
+>    multi-start; current floors are **0.0039 / 0.2024 / 1.4986** and GAFF2
 >    baselines **0.0693 / 0.7615 / 2.6769**. *(Those floors were published as
 >    0.0092 / 0.2158 / 1.5006 until 2026-12-06, when the definition was
->    corrected to the basis minimum — see `SUMMARY.md` and DESIGN 3.2a. Every
+>    corrected to the basis minimum, and as 0.0042 / 0.2085 / 1.4986 until
+>    2026-12-08, when the type-level `E_MM` sidecar became a single point at
+>    `geom_mm` — see `SUMMARY.md`, DESIGN 3.2a and
+>    `reports/changes/ap1_sidecar.md`. Every
 >    "floor" and every "above its own floor" below is the **superseded greedy
 >    definition at the stored row order**, on top of being measured on the
 >    superseded grids; both make the numbers here historical. The `nominal`

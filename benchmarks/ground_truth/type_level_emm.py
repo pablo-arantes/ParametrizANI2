@@ -24,24 +24,42 @@ on request (``load_ground_truth(name, zeroing="type")``), so every floor can
 be reported both ways and the one-variable-at-a-time attribution of the
 multi-start rebuild survives intact.
 
-Starting geometry
------------------
-The generator's output geometry -- the one both minimizations started from --
-is **not** stored in the grids (only ``geom_ref`` and ``geom_mm`` are), and
-reproducing it would mean re-running the multi-start reference optimizations.
-So the type-level minimization starts from ``geom_mm``, the converged
-index-level restrained minimum at the same target.  The two systems differ
-only in 9 methyl torsion terms on a non-driven bond, so the type-level minimum
-is the one adjacent to it; starting there rather than at the original
-geometry is a second-order difference, and it is recorded in the sidecar's
-metadata rather than glossed over.
+Where ``E_MM`` is evaluated -- audit finding A-P1
+------------------------------------------------
+``--emm-at geom_mm`` (the default since 2026-12-08) takes a **single point** of
+the type-level-zeroed system at ``geom_mm``: the geometry the design matrix
+measures its angles on.  ``E_MM`` and the angles then describe the same
+geometry, which is the property A-P1 asked for, and the sidecar becomes exactly
+reproducible from committed files.
 
-No ANI-2x: this is OpenMM restrained minimizations only, which is why 6,444
-nodes take minutes.
+``--emm-at reminimise`` is the **superseded** definition, kept only so the two
+can be diffed.  It re-minimized the type-level system starting from ``geom_mm``
+and **did not ship the geometry it reached**, while the design matrix went on
+measuring its angles on ``geom_mm``.  The gap between those two geometries is
+the whole of A-P1: ``audit/findings_A.md`` section 4.3 reports it as a
+target-error sd of 0.0494 on butane and 0.1260 on butanol, and
+``reports/changes/ap1_mm_mode_butane.md`` section 5 /
+``reports/changes/ap1_mm_mode_butanol.md`` section 5 measured what removing it
+is worth: a *tighter* floor on both grids at no strain cost.  The superseded
+definition's own docstring called the displacement "second-order"; it is 12x
+butane's floor and 0.6x butanol's, so it was not.
+
+``mm_mode`` is **not** this lever and did not move: production ``mm.py`` in
+``relaxed`` mode already measures its angles on the geometry it minimized to
+(DESIGN 11.1, ``tests/test_mm_mode_default_is_unchanged.py``).  This script is
+benchmark-scoped and changes no production default.
+
+No ANI-2x.  At ``--emm-at geom_mm`` every node is one single point, so all
+6,444 nodes take seconds; ``reminimise`` is OpenMM restrained minimizations and
+takes minutes.
 
 Usage
 -----
     python benchmarks/ground_truth/type_level_emm.py --molecule all --workers 8
+
+    # the superseded surface, written somewhere harmless so it can be diffed
+    python benchmarks/ground_truth/type_level_emm.py --molecule all \
+        --emm-at reminimise --npz-dir /tmp/pre_ap1 --out /tmp/pre_ap1.json
 """
 
 from __future__ import annotations
@@ -82,6 +100,13 @@ FORCE_CONSTANT_KJ = 1000.0
 TOLERANCE_KJ_NM = 0.001
 MAX_ITERATIONS = 1_000_000
 ANGLE_TOL_DEG = 10.0
+
+#: Where the type-level ``E_MM`` is evaluated.  ``geom_mm`` is a single point at
+#: the geometry the design matrix uses and is the published definition (A-P1);
+#: ``reminimise`` is the superseded one, kept so the two can be diffed.  See the
+#: module docstring.
+EMM_AT_CHOICES = ("geom_mm", "reminimise")
+EMM_AT_DEFAULT = "geom_mm"
 
 
 def zero_target_keys(name: str) -> Tuple[List[str], List[str]]:
@@ -175,16 +200,48 @@ class _Minimizer:
         )
         return float(total - pen), float(pen), pos
 
+    def single_point(self, target: Sequence[float], positions: np.ndarray):
+        """The same zeroed system's energy **at** ``positions``, unminimized.
+
+        Identical bookkeeping to :meth:`minimize` -- ``total - penalty``, so the
+        restraint is not part of ``E_MM`` (``mm.py`` deviation 1) -- but with no
+        minimization, so the geometry that comes back is the one that went in.
+        That is what makes the sidecar agree with the design matrix (A-P1).
+        """
+        unit = self.unit
+        for i, quad in enumerate(self.dihedrals):
+            self.restraint.setTorsionParameters(
+                i, *[int(a) for a in quad], [float(math.radians(float(target[i])))]
+            )
+        self.restraint.updateParametersInContext(self.sim.context)
+        pos = np.asarray(positions, dtype=float)
+        self.sim.context.setPositions(pos * 0.1 * unit.nanometer)
+        total = (
+            self.sim.context.getState(getEnergy=True)
+            .getPotentialEnergy()
+            .value_in_unit(unit.kilocalorie_per_mole)
+        )
+        pen = (
+            self.sim.context.getState(getEnergy=True, groups={RESTRAINT_GROUP})
+            .getPotentialEnergy()
+            .value_in_unit(unit.kilocalorie_per_mole)
+        )
+        return float(total - pen), float(pen), pos
+
 
 _WORKER: Optional[_Minimizer] = None
+_WORKER_EMM_AT: str = EMM_AT_DEFAULT
 
 
-def _init_worker(name: str, variant: str = "default") -> None:
-    global _WORKER
+def _init_worker(
+    name: str, variant: str = "default", emm_at: str = EMM_AT_DEFAULT
+) -> None:
+    global _WORKER, _WORKER_EMM_AT
     for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ.setdefault(var, "1")
     logging.basicConfig(level=logging.ERROR)
     _WORKER = _Minimizer(name, variant=variant)
+    _WORKER_EMM_AT = str(emm_at)
 
 
 def _node(task):
@@ -195,7 +252,10 @@ def _node(task):
     if positions is None or not np.all(np.isfinite(positions)):
         return i, None, None, None, None, "no_geometry"
     try:
-        e, pen, pos = _WORKER.minimize(target, positions)
+        if _WORKER_EMM_AT == "geom_mm":
+            e, pen, pos = _WORKER.single_point(target, positions)
+        else:
+            e, pen, pos = _WORKER.minimize(target, positions)
     except Exception as exc:  # noqa: BLE001 - recorded, never swallowed
         return i, None, None, None, None, f"{type(exc).__name__}: {exc}"
     angles = measure_dihedrals(pos, list(_WORKER.dihedrals))
@@ -207,6 +267,9 @@ def _node(task):
     if not math.isfinite(e):
         reason = "non-finite MM energy"
     elif err > ANGLE_TOL_DEG:
+        # at ``geom_mm`` this is the *grid's* own restrained minimum missing its
+        # target, not a failure of this script -- the grid's ``ok`` flag already
+        # carries it, and the loader ANDs the two
         reason = f"restrained minimum sits {err:.2f} deg from the target"
     return i, e, pen, list(angles), list(inst), reason
 
@@ -216,11 +279,21 @@ def build(
     workers: int = 8,
     limit: Optional[int] = None,
     variant: str = "default",
+    emm_at: str = EMM_AT_DEFAULT,
+    npz_dir: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Compute and write the type-level sidecar for one grid."""
+    """Compute and write the type-level sidecar for one grid.
+
+    ``emm_at`` selects the definition (see :data:`EMM_AT_CHOICES` and the module
+    docstring); ``npz_dir`` overrides where the sidecar is written, which is how
+    the superseded surface is regenerated without touching a committed file.
+    """
     from benchmarks.ground_truth.loader import _resolve_root
 
-    out_root = _resolve_root(None, variant)
+    if str(emm_at) not in EMM_AT_CHOICES:
+        raise ValueError(f"emm_at must be one of {EMM_AT_CHOICES}, got {emm_at!r}")
+    out_root = npz_dir or _resolve_root(None, variant)
+    os.makedirs(out_root, exist_ok=True)
     gt = load_ground_truth(name, variant=variant, with_geometries=True)
     n = gt.n_points if limit is None else min(int(limit), gt.n_points)
     targets = np.asarray(gt.arrays["target"], dtype=float)
@@ -262,14 +335,14 @@ def build(
         with pctx.Pool(
             processes=int(workers),
             initializer=_init_worker,
-            initargs=(name, variant),
+            initargs=(name, variant, emm_at),
         ) as pool:
             for j, row in enumerate(pool.imap_unordered(_node, tasks, chunksize=16), 1):
                 rows.append(row)
                 if j % max(1, n // 10) == 0:
                     logger.info("  %s: %d/%d", name, j, n)
     else:
-        _init_worker(name, variant)
+        _init_worker(name, variant, emm_at)
         rows = [_node(t) for t in tasks]
 
     for i, e, p, a, s, reason in rows:
@@ -303,9 +376,28 @@ def build(
         "driven_quartet_keys": driven,
         "zero_target_quartet_keys": zero_keys,
         "n_zeroed_terms": int(n_zeroed),
-        "started_from": "geom_mm (the index-level restrained minimum at the "
-                        "same target); the generator's own output geometry is "
-                        "not stored in the grids",
+        "emm_at": str(emm_at),
+        "emm_at_definition": (
+            "single point of the type-level-zeroed system AT geom_mm, the "
+            "geometry the design matrix measures its angles on, so E_MM and "
+            "the angles describe one geometry and the surface is exactly "
+            "reproducible from committed files (audit A-P1, fixed 2026-12-08)"
+            if str(emm_at) == "geom_mm"
+            else "SUPERSEDED: restrained re-minimisation of the type-level "
+            "system started from geom_mm, whose reached geometry was NOT "
+            "shipped while the design matrix kept measuring angles on "
+            "geom_mm.  That gap is audit finding A-P1; kept only so the two "
+            "definitions can be diffed"
+        ),
+        "started_from": (
+            "geom_mm (the index-level restrained minimum at the same target); "
+            "no minimisation is performed, so the geometry E_MM is evaluated "
+            "at IS geom_mm and angles_mm/angles_instances_mm are geom_mm's own"
+            if str(emm_at) == "geom_mm"
+            else "geom_mm (the index-level restrained minimum at the same "
+            "target); the generator's own output geometry is not stored in "
+            "the grids"
+        ),
         "instances": [list(map(int, q)) for q in gt.meta["instances"]],
         "instance_keys": list(gt.meta.get("instance_keys", [])),
         "instance_level": "atom_index",
@@ -376,6 +468,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "singlestart (the superseded grids, for the comparison table)",
     )
     ap.add_argument(
+        "--emm-at",
+        default=EMM_AT_DEFAULT,
+        choices=list(EMM_AT_CHOICES),
+        help="where the type-level E_MM is evaluated: geom_mm (default -- a "
+        "single point at the geometry the design matrix uses; audit A-P1) or "
+        "reminimise (the superseded definition, for diffing only)",
+    )
+    ap.add_argument(
+        "--npz-dir",
+        default=None,
+        help="write the sidecar NPZ here instead of beside the grid; use it "
+        "with --emm-at reminimise so a committed sidecar is never overwritten",
+    )
+    ap.add_argument(
         "--out",
         default=os.path.join(
             REPO, "reports", "data", "ground_truth_type_level_emm.json"
@@ -386,7 +492,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     names = sorted(GRIDS) if args.molecule == "all" else [args.molecule]
     results = {
-        n: build(n, workers=args.workers, limit=args.limit, variant=args.variant)
+        n: build(
+            n,
+            workers=args.workers,
+            limit=args.limit,
+            variant=args.variant,
+            emm_at=args.emm_at,
+            npz_dir=args.npz_dir,
+        )
         for n in names
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)

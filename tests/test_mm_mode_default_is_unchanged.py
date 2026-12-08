@@ -9,10 +9,24 @@ test that says, in its own name, that it is pinning one.
 
 The second half of the file guards the measurement record itself.  A fragment
 under ``reports/changes/`` quotes numbers out of that JSON, and the JSON quotes
-the published floor out of ``reports/data/floor_definition.json``.  If the
-floor definition moves again, the ratios in the fragment become wrong silently,
-so the cross-reference is asserted rather than trusted.  Both halves skip
-cleanly when the measurement has not been run in this checkout.
+the published floor it normalises its ratios against.  If that floor moves, the
+ratios in the fragment become wrong silently, so the cross-reference is
+asserted rather than trusted.  Both halves skip cleanly when the measurement
+has not been run in this checkout.
+
+**The floor those ratios are against is now a historical one** (A-P1, fixed
+2026-12-08).  The two ``mm_mode`` records measure the type-level sidecar's
+re-minimisation displacement as their quantity (i), and that displacement no
+longer exists: ``type_level_emm.py`` now single-points at ``geom_mm``, so (i)
+is identically zero and these records **cannot be regenerated** -- rerunning
+the harness would measure a quantity the benchmark no longer has.  They are
+therefore frozen pre-A-P1 measurements, and the cross-reference is pinned at
+both ends: the record must still quote the floor that was published when it was
+taken (:data:`PRE_AP1_SHARED_FLOORS`), and ``floor_definition.json`` must now
+publish the post-fix floor (:data:`POST_AP1_SHARED_FLOORS`).  Pinning both is
+strictly more than pinning one, and it makes the staleness explicit instead of
+letting a reader assume the ratios are current.  See
+``reports/changes/ap1_sidecar.md``.
 
 The third part does the same for **butanol** (``reports/data/mm_mode_butanol.json``,
 the same harness run with ``--molecule butanol``), which is where the decision
@@ -33,6 +47,23 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORD = os.path.join(REPO, "reports", "data", "mm_mode_butane.json")
 BUTANOL = os.path.join(REPO, "reports", "data", "mm_mode_butanol.json")
 FLOORS = os.path.join(REPO, "reports", "data", "floor_definition.json")
+
+#: The ``shared`` basis minimum as published when the two ``mm_mode`` records
+#: were measured, i.e. with the type-level sidecar still re-minimising.  Every
+#: "x the floor" ratio in ``reports/changes/ap1_mm_mode_{butane,butanol}.md``
+#: is against these, so they are what the frozen records must still quote.
+PRE_AP1_SHARED_FLOORS = {
+    "butane": 0.0041950298910432135,
+    "butanol": 0.20848411962364335,
+}
+
+#: The same floors after A-P1 was fixed (the sidecar is a single point at
+#: ``geom_mm``), which is what ``floor_definition.json`` publishes now.  Both
+#: ends are pinned so neither the history nor the current value can drift.
+POST_AP1_SHARED_FLOORS = {
+    "butane": 0.0038684826653928557,
+    "butanol": 0.20243576096284266,
+}
 
 
 # --------------------------------------------------------------------------
@@ -103,15 +134,29 @@ def test_record_is_self_describing(record):
 
 
 @needs_record
-def test_the_quoted_published_floor_is_the_one_floor_definition_publishes(record):
-    """The ratios in the fragment are to the *current* floor, so check it."""
+def test_the_quoted_floor_is_the_pre_ap1_one_and_the_current_one_moved(record):
+    """Both ends of a now-historical cross-reference, pinned.
+
+    The record's ratios are against the floor published before A-P1 was fixed,
+    and it cannot be regenerated (its quantity (i) no longer exists), so what
+    is asserted is: the record still quotes the pre-fix floor, *and*
+    ``floor_definition.json`` now publishes the post-fix one, *and* the fix
+    made the floor tighter.  A silent drift at either end fails here.
+    """
+    assert record["published_floor_basis_minimum"] == pytest.approx(
+        PRE_AP1_SHARED_FLOORS["butane"], rel=0, abs=1e-15
+    )
     if not os.path.exists(FLOORS):
         pytest.skip("reports/data/floor_definition.json is not in this checkout")
     with open(FLOORS) as fh:
         floors = json.load(fh)
     published = floors["molecules"]["butane"]["shared"]["basis_minimum"]["rmse"]
-    assert record["published_floor_basis_minimum"] == pytest.approx(
-        published, rel=0, abs=1e-15
+    assert published == pytest.approx(
+        POST_AP1_SHARED_FLOORS["butane"], rel=0, abs=1e-15
+    )
+    assert published < record["published_floor_basis_minimum"], (
+        "single-pointing the sidecar at geom_mm is supposed to TIGHTEN the "
+        "butane floor; it did not"
     )
 
 
@@ -219,21 +264,36 @@ def test_the_butane_entry_point_of_that_harness_still_defaults_to_butane():
 
 
 @needs_butanol
-def test_the_quoted_butanol_floor_is_the_one_floor_definition_publishes(butanol):
+def test_the_quoted_butanol_floor_is_the_pre_ap1_one_and_was_reproduced(butanol):
+    """As for butane: the record is pre-A-P1 at one end, current at the other.
+
+    The internal check still bites unchanged -- the harness reproduced the
+    floor it quoted, which is what made its other rows comparable -- because
+    both sides of it are frozen record values.
+    """
+    assert butanol["published_floor_basis_minimum"] == pytest.approx(
+        PRE_AP1_SHARED_FLOORS["butanol"], rel=0, abs=1e-15
+    )
+    # the harness reproduced the floor it quoted, which is what makes the
+    # other rows of the frozen record comparable at all
+    measured = butanol["floors"]["shared"]["published_relaxed_typelevel_sidecar"][
+        "basis_minimum"
+    ]["rmse_scored_against_ani"]
+    assert measured == pytest.approx(
+        butanol["published_floor_basis_minimum"], rel=0, abs=1e-15
+    )
     if not os.path.exists(FLOORS):
         pytest.skip("reports/data/floor_definition.json is not in this checkout")
     with open(FLOORS) as fh:
         floors = json.load(fh)
     published = floors["molecules"]["butanol"]["shared"]["basis_minimum"]["rmse"]
-    assert butanol["published_floor_basis_minimum"] == pytest.approx(
-        published, rel=0, abs=1e-15
+    assert published == pytest.approx(
+        POST_AP1_SHARED_FLOORS["butanol"], rel=0, abs=1e-15
     )
-    # and the harness reproduces it, which is what makes the other rows
-    # comparable at all
-    measured = butanol["floors"]["shared"]["published_relaxed_typelevel_sidecar"][
-        "basis_minimum"
-    ]["rmse_scored_against_ani"]
-    assert measured == pytest.approx(published, rel=0, abs=1e-15)
+    assert published < butanol["published_floor_basis_minimum"], (
+        "single-pointing the sidecar at geom_mm is supposed to TIGHTEN the "
+        "butanol floor; it did not"
+    )
 
 
 @needs_butanol

@@ -57,32 +57,49 @@ TABLE_JSON = os.path.join(REPO, "reports", "data", "cancellation_table.json")
 #: at the frcmod's own 1e-4 quantum, so a 6-significant-figure pin would
 #: itself become the limiting precision and fail on the large rows.
 MEASURED = {
-    ("butane", "nominal"): (1.0184707528, 1.7420675587, 1.4485922328,
-                            3.1610174716, 0.5511097532),
-    ("butane", "shared"): (916926.608195523, 3114.8610607086,
-                           1103.663846107, 3.1432084569, 990.9813820712),
-    ("butanol", "nominal"): (1.0344997215, 4.2647396213, 1.5437208897,
-                             6.5649637697, 0.6496211968),
-    ("butanol", "shared"): (52906.3716384287, 7123.8554373569,
-                            1632.9585992746, 6.8319372236, 1042.7284684004),
-    ("ccssco", "nominal"): (1.0592630083, 11.2379502931, 2.5842267099,
-                            15.0379619226, 0.7473054095),
-    ("ccssco", "shared"): (175.9482813279, 291.7358770741, 75.4633236241,
-                           15.9917668165, 18.2428796281),
+    ("butane", "nominal"): (1.0133389176140066, 1.6889815749677648,
+                            1.4853187744456577, 3.1472713538241806,
+                            0.5366494925566301),
+    ("butane", "shared"): (1165.134793169453, 26.29185145556927,
+                           17.511490670170392, 3.1566839613224147,
+                           8.328946380984858),
+    ("butanol", "nominal"): (1.033388566759245, 4.283184307305821,
+                             1.5255563708198294, 6.624556086113444,
+                             0.6465617094380613),
+    ("butanol", "shared"): (32516.566532112804, 3864.794706160478,
+                            951.3028275458576, 6.917699670419097,
+                            558.6820605535678),
+    ("ccssco", "nominal"): (1.0592640896985905, 11.23784354151182,
+                            2.5842364043768633, 15.037831569556147,
+                            0.7473047885615808),
+    ("ccssco", "shared"): (175.9482813279488, 291.7335212694847,
+                           75.47021321172299, 15.991626545088366,
+                           18.242892331617583),
 }
 
 #: the ten cells of DESIGN 3.8a that disagree: (printed, should print)
 KNOWN_WRONG = {
-    ("butane", "nominal", "cond"): ("1.015", "1.018"),
-    ("butane", "nominal", "sum_abs_pk"): ("1.70", "1.74"),
-    ("butane", "nominal", "max_abs_pk"): ("1.50", "1.45"),
-    ("butane", "nominal", "correction_range"): ("3.13", "3.16"),
-    ("butane", "shared", "correction_range"): ("3.66", "3.14"),
-    ("butanol", "nominal", "sum_abs_pk"): ("4.45", "4.26"),
-    ("butanol", "nominal", "max_abs_pk"): ("1.51", "1.54"),
-    ("butanol", "nominal", "correction_range"): ("6.80", "6.56"),
+    ("butane", "nominal", "cond"): ("1.015", "1.013"),
+    ("butane", "nominal", "sum_abs_pk"): ("1.70", "1.69"),
+    ("butane", "nominal", "max_abs_pk"): ("1.50", "1.49"),
+    ("butane", "nominal", "correction_range"): ("3.13", "3.15"),
+    ("butane", "shared", "cond"): ("9.17e5", "1.17e+03"),
+    ("butane", "shared", "sum_abs_pk"): ("3114.86", "26.29"),
+    ("butane", "shared", "max_abs_pk"): ("1103.66", "17.51"),
+    ("butane", "shared", "correction_range"): ("3.66", "3.16"),
+    ("butane", "shared", "cancellation_ratio"): ("991", "8"),
+    ("butanol", "nominal", "cond"): ("1.034", "1.033"),
+    ("butanol", "nominal", "sum_abs_pk"): ("4.45", "4.28"),
+    ("butanol", "nominal", "max_abs_pk"): ("1.51", "1.53"),
+    ("butanol", "nominal", "correction_range"): ("6.80", "6.62"),
     ("butanol", "nominal", "cancellation_ratio"): ("0.7", "0.6"),
-    ("butanol", "shared", "correction_range"): ("7.10", "6.83"),
+    ("butanol", "shared", "cond"): ("5.29e4", "3.25e+04"),
+    ("butanol", "shared", "sum_abs_pk"): ("7123.86", "3864.79"),
+    ("butanol", "shared", "max_abs_pk"): ("1632.96", "951.30"),
+    ("butanol", "shared", "correction_range"): ("7.10", "6.92"),
+    ("butanol", "shared", "cancellation_ratio"): ("1043", "559"),
+    ("ccssco", "shared", "sum_abs_pk"): ("291.74", "291.73"),
+    ("ccssco", "shared", "max_abs_pk"): ("75.46", "75.47"),
 }
 
 
@@ -163,7 +180,7 @@ def test_the_committed_md_json_reproduces_three_of_the_columns(molecule, mode):
 
     The path has to be explicit.  A recursive search for the first key named
     `energy_range_over_grid` finds the *per-atom-type* sub-record -- for
-    butane that is 2204.3770, one type's own contribution -- and would report
+    butane that is 35.0108, one type's own contribution -- and would report
     it as the table's correction range.  The total is under `__total__`.
     """
     from benchmarks.validation.cancellation_table import published_for
@@ -189,9 +206,12 @@ def test_the_committed_md_json_reproduces_three_of_the_columns(molecule, mode):
 def test_butanes_per_type_range_is_not_the_total():
     """The trap the explicit path avoids, pinned so nobody re-walks into it.
 
-    2204.3770 is `c3-c3-c3-c3`'s own contribution to butane's `shared`
-    correction; the total range is 3.1432.  The two differ by a factor of
-    700, so quoting the wrong one is not a small error.
+    35.0108 is `c3-c3-c3-c3`'s own contribution to butane's `shared`
+    correction; the total range is 3.1567.  The two differ by a factor of
+    11, so quoting the wrong one is still not a small error.  *(Before the
+    A-P1 sidecar fix of 2026-12-08 butane's amplitudes were ~60x larger and
+    the factor was 700; the trap is the same shape, an order of magnitude
+    shallower.)*
     """
     path = os.path.join(
         REPO, "reports", "data", "md_populations_butane_forces.json"
@@ -201,9 +221,9 @@ def test_butanes_per_type_range_is_not_the_total():
     fitted = blob["cancellation"]["fitted"]
     per_type = fitted["c3-c3-c3-c3"]["energy_range_over_grid"]
     total = fitted["__total__"]["energy_range_over_grid"]
-    assert per_type == pytest.approx(2204.3770, abs=5e-4)
-    assert total == pytest.approx(3.1432, abs=5e-4)
-    assert per_type / total > 500
+    assert per_type == pytest.approx(35.0107976633, abs=5e-4)
+    assert total == pytest.approx(3.1567, abs=5e-4)
+    assert per_type / total > 10
 
 
 # --------------------------------------------------------------------------
@@ -211,15 +231,23 @@ def test_butanes_per_type_range_is_not_the_total():
 # --------------------------------------------------------------------------
 
 
-def test_ten_cells_of_design_3_8a_disagree_with_the_data():
+def test_twentyone_cells_of_the_original_design_3_8a_disagree_with_the_data():
     """The count, and the exact replacement for each cell.
 
-    The audit says six.  Ten is with `cond` included (which the audit did not
-    check) and with a rule that forgives both rounding and truncation, so it
-    is a lower bound either way.
+    `DESIGN_TABLE` is the table **as first written**, kept as the historical
+    record the audit filed against; `DESIGN.md` 3.8a itself has since been
+    corrected twice.  The audit said six wrong cells; ten was the count with
+    `cond` included (which the audit did not check) and a rule that forgives
+    both rounding and truncation.
+
+    **It is 21 since 2026-12-08** (A-P1, `reports/changes/ap1_sidecar.md`).
+    The count grew because the *data* moved -- the type-level `E_MM` sidecar
+    became a single point at `geom_mm` -- not because anyone edited the
+    original table.  Nearly all eleven new cells are butane's and 1-butanol's
+    `shared` rows, whose amplitudes fell by factors of 60 and 1.7.
     """
     table = _table()
-    assert table["n_design_cells_wrong"] == len(KNOWN_WRONG) == 10
+    assert table["n_design_cells_wrong"] == len(KNOWN_WRONG) == 21
 
     found = {}
     for row in table["rows"]:
@@ -232,12 +260,14 @@ def test_ten_cells_of_design_3_8a_disagree_with_the_data():
     assert found == KNOWN_WRONG
 
 
-def test_every_cell_design_gets_right_still_agrees():
+def test_every_cell_the_original_table_still_gets_right_agrees():
     """The live guard: no correct cell may drift.
 
-    Both ccssco rows are right in all five columns, and the two `shared`
-    rows are right in four of five.  Twenty of the thirty cells are correct
-    and this is what keeps them that way.
+    Nine of the thirty cells of the original table still match the data and
+    this is what keeps them that way.  It was twenty until 2026-12-08, when
+    the A-P1 sidecar fix moved butane's and 1-butanol's `shared` amplitudes
+    (`reports/changes/ap1_sidecar.md`); the drop is the data moving, not a
+    regression, and the cells that moved are enumerated in `KNOWN_WRONG`.
     """
     from benchmarks.validation.cancellation_table import (
         DESIGN_TABLE,
@@ -261,7 +291,7 @@ def test_every_cell_design_gets_right_still_agrees():
                 "drifted"
             )
             n_right += 1
-    assert n_right == 30 - len(KNOWN_WRONG) == 20
+    assert n_right == 30 - len(KNOWN_WRONG) == 9
 
 
 def test_no_new_cell_starts_disagreeing():
@@ -303,14 +333,20 @@ def test_the_thresholds_the_table_is_said_to_set_still_follow_from_it():
     shared = [v for k, v in MEASURED.items() if k[1] == "shared"]
     # healthiest fits stay well under the warning
     assert max(r[4] for r in nominal) < s.cancellation_warn
-    assert max(r[4] for r in nominal) == pytest.approx(0.7473054, rel=1e-6)
-    # the mildest shared case is still caught
-    assert min(r[4] for r in shared) > s.cancellation_warn
-    assert min(r[4] for r in shared) == pytest.approx(18.2428796, rel=1e-6)
-    # and the two worst are still "assume not integrable"
+    assert max(r[4] for r in nominal) == pytest.approx(0.7473048, rel=1e-6)
+    # Since A-P1 (2026-12-08) butane's `shared` fit sits at 8.33, BELOW
+    # cancellation_warn -- it is no longer a near-degenerate case at all, and
+    # its automatic ridge no longer fires.  So "every shared fit is caught" is
+    # no longer true and is not asserted; what is asserted is that the
+    # threshold still separates the two *populations* and still catches the
+    # two fits that are genuinely unsafe.
+    assert min(r[4] for r in shared) == pytest.approx(8.3289464, rel=1e-6)
+    assert min(r[4] for r in shared) > max(r[4] for r in nominal)
     assert sorted(r[4] for r in shared)[-2:] == pytest.approx(
-        [990.9813821, 1042.7284684], rel=1e-6
+        [18.2428923, 558.6820606], rel=1e-6
     )
+    # the worst is still "assume not integrable"
+    assert max(r[4] for r in shared) > s.cancellation_severe
 
     # cond does NOT separate the two modes, and that is the point.
     # ccssco's `shared` fit sits at cond 175.9, comfortably *under*

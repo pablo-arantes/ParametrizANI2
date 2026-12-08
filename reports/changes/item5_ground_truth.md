@@ -330,7 +330,9 @@ convention, so the headline does not depend on this choice:
 > greedy term search at the stored row order. The floor became the **basis
 > minimum** on 2026-12-06 (DESIGN 3.2a), under which the reference
 > configuration (last row) reads **0.2085** for butanol and the production
-> `nominal` row reads **0.3550**. The *conclusion* of this section is about
+> `nominal` row reads **0.3550**. *(Both moved again on 2026-12-08 with the
+> A-P1 sidecar fix, to **0.2024** and **0.3195** —
+> `reports/changes/ap1_sidecar.md`.)* The *conclusion* of this section is about
 > the grid rebuild and is unaffected: the improvement is 16-31% whichever
 > definition both columns use, which is exactly the point being made.
 > `CHANGES_PRE_AUDIT.md` §"Floor definition" has every floor old -> new.
@@ -364,7 +366,8 @@ verified *geometrically* (item 6's check) instead of being taken on trust.
 | type zeroing + type instance list, `shared` | 0.0183 | 0.0092 |
 
 *(Same caveat: superseded definition. The reference configuration's butane
-floor is **0.0042** at the basis minimum, on 31 of 36 nodes' worth of columns —
+floor is **0.0039** at the basis minimum (0.0042 before the 2026-12-08
+A-P1 sidecar fix), on 31 of 36 nodes' worth of columns —
 see DESIGN 3.2a for why that makes it a weak though valid bound.)*
 
 ### Parameters of the full-grid fit

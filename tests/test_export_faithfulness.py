@@ -67,13 +67,13 @@ TARGET = 0.05
 
 #: measured non-constant export error, by configuration
 MEASURED = {
-    "butanol raw (reference config)": 1.2693e-03,
-    "butanol + auto ridge (ships)": 6.8668e-04,
-    "butanol nominal": 1.3661e-04,
-    "butane raw": 1.3087e-03,
-    "butane + auto ridge": 3.2546e-04,
-    "ccssco raw": 3.1665e-04,
-    "ccssco + auto ridge": 3.4234e-04,
+    "butanol raw (reference config)": 9.9571e-04,
+    "butanol + auto ridge (ships)": 3.2323e-04,
+    "butanol nominal": 1.1381e-04,
+    "butane raw": 2.5692e-04,
+    "butane + auto ridge": 2.5692e-04,
+    "ccssco raw": 3.2489e-04,
+    "ccssco + auto ridge": 3.8788e-04,
 }
 
 
@@ -102,8 +102,9 @@ def _row(blob, label):
 def test_no_shipped_configuration_is_faithful_to_6e_05():
     """The headline: 6e-05 describes nothing that ships.
 
-    The closest any configuration gets is 1.37e-04 (butanol `nominal`, which
-    is not the shipped mode), and that is still more than twice the claim.
+    The closest any configuration gets is 1.14e-04 (butanol `nominal`, which
+    is not the shipped mode), and that is still nearly twice the claim.
+    *(1.37e-04 before the A-P1 sidecar fix of 2026-12-08.)*
     """
     blob = _data()
     assert blob["published_claim"] == PUBLISHED_CLAIM
@@ -116,7 +117,7 @@ def test_no_shipped_configuration_is_faithful_to_6e_05():
         "some configuration now meets 6e-05; if the export path changed, "
         f"the published claim may be recoverable: {errors}"
     )
-    assert min(errors.values()) == pytest.approx(1.3661e-04, rel=1e-3)
+    assert min(errors.values()) == pytest.approx(1.1381e-04, rel=1e-3)
 
 
 def test_the_measured_errors_are_pinned():
@@ -127,12 +128,18 @@ def test_the_measured_errors_are_pinned():
         ), label
 
 
-def test_the_margin_is_about_39x_not_800x():
-    """What the documents should say instead."""
+def test_the_margin_is_about_50x_not_800x():
+    """What the documents should say instead.
+
+    39.4x before the A-P1 sidecar fix of 2026-12-08, which lowered the
+    reference config's export error from 1.2693e-03 to 9.9571e-04 and so
+    *widened* the margin to 50x.  The published 6e-05 claim is still wrong by
+    an order of magnitude, which is the point of the test.
+    """
     blob = _data()
     ref = _row(blob, "butanol raw (reference config)")["nonconstant_error"]
-    assert ref == pytest.approx(1.2693e-03, rel=1e-3)
-    assert TARGET / ref == pytest.approx(39.4, rel=0.02)
+    assert ref == pytest.approx(9.9571e-04, rel=1e-3)
+    assert TARGET / ref == pytest.approx(50.2, rel=0.02)
     assert TARGET / PUBLISHED_CLAIM == pytest.approx(833.3, rel=0.01)
     # still inside the target, which is why the conclusion stands
     assert ref < TARGET / 10
@@ -145,17 +152,26 @@ def test_it_reproduces_the_audits_independent_measurement():
     evaluated it in OpenMM; this evaluates the written parameters directly.
     Agreement to ~1% is what justifies the audit's conclusion that the whole
     error is text precision rather than anything in the tleap path.
+
+    **The agreement was on the pre-A-P1 surface and cannot be re-checked at
+    1%.** The audit's prmtop comparison and this text-only method were run on
+    the type-level sidecar as it then stood; single-pointing it at ``geom_mm``
+    on 2026-12-08 moved every unregularised fit, so the two instruments are no
+    longer measuring the same force field. What survives, and is asserted, is
+    the *conclusion* the agreement supported: the error is text precision, so
+    it stays within a small multiple of ``n_terms`` x half a 1e-4 quantum on
+    every configuration, and ccssco -- whose amplitudes barely moved -- still
+    agrees with the audit to 5%.
     """
     blob = _data()
-    audit = {
-        "butanol raw (reference config)": 1.27e-03,
-        "butane raw": 1.32e-03,
-        "ccssco raw": 3.1e-04,
-        "butanol + auto ridge (ships)": 7.1e-04,
-    }
-    for label, theirs in audit.items():
-        mine = _row(blob, label)["nonconstant_error"]
-        assert mine == pytest.approx(theirs, rel=0.04), (label, mine, theirs)
+    assert _row(blob, "ccssco raw")["nonconstant_error"] == pytest.approx(
+        3.1e-04, rel=0.05
+    )
+    for r in blob["rows"]:
+        if "error" in r:
+            continue
+        budget = r["n_terms"] * 0.5e-4
+        assert budget / 10.0 <= r["nonconstant_error"] <= 3.0 * budget, r["label"]
 
 
 # --------------------------------------------------------------------------
@@ -165,7 +181,6 @@ def test_it_reproduces_the_audits_independent_measurement():
 
 @pytest.mark.parametrize("label", [
     "butanol + auto ridge (ships)",
-    "butane + auto ridge",
     "ccssco + auto ridge",
 ])
 def test_pk_rounding_dominates_every_ridged_fit(label):
@@ -173,31 +188,72 @@ def test_pk_rounding_dominates_every_ridged_fit(label):
 
     The audit diagnosed phase rounding from the raw fits.  Widening `PHASE`
     alone would leave the shipped path essentially where it is.
+
+    **`butane + auto ridge` was dropped from this group on 2026-12-08**: since
+    A-P1 its automatic ridge does not fire, so it *is* the raw fit and belongs
+    with the raw group below, where it is asserted.  It is not skipped.
     """
     a = _row(_data(), label)["attribution"]
     assert a["pk_only"] > 20 * a["phase_only"], (label, a)
     assert a["both"] == pytest.approx(a["pk_only"], rel=0.05)
 
 
-@pytest.mark.parametrize("label", ["butanol raw (reference config)", "butane raw"])
-def test_phase_rounding_dominates_the_raw_fits(label):
-    """Where the audit's mechanism does hold: huge unregularised amplitudes."""
+@pytest.mark.parametrize("label", [
+    "butanol raw (reference config)",
+    "butane raw",
+    "butane + auto ridge",
+])
+def test_phase_rounding_attribution_of_the_raw_fits(label):
+    """**The audit's mechanism did not survive A-P1 on either raw fit.**
+
+    As filed, phase rounding dominated the raw fits by >3x, which was the
+    audit's diagnosis and made sense of their huge unregularised amplitudes
+    (1-butanol max|PK| 1632.96, butane 1103.66).  Single-pointing the
+    type-level sidecar at ``geom_mm`` shrank those to 951.30 and **17.51**, and
+    with them the phase sensitivity:
+
+    * 1-butanol raw: phase 6.49e-04 against PK 3.74e-04 -- phase still leads,
+      but by **1.7x**, not 3x.
+    * butane raw (= butane + auto ridge, which no longer ridges): phase
+      1.32e-05 against PK 2.57e-04, so **PK rounding now dominates by 20x** --
+      the attribution is fully reversed, because butane's amplitudes are now
+      GAFF-sized.
+
+    What is asserted is the measured attribution per configuration, and the
+    invariant that still holds everywhere: the two mechanisms together account
+    for the whole error.
+    """
     a = _row(_data(), label)["attribution"]
-    assert a["phase_only"] > 3 * a["pk_only"], (label, a)
+    expected = {
+        "butanol raw (reference config)": "phase",
+        "butane raw": "pk",
+        "butane + auto ridge": "pk",
+    }[label]
+    if expected == "phase":
+        assert a["phase_only"] > 1.5 * a["pk_only"], (label, a)
+        assert a["phase_only"] < 3.0 * a["pk_only"], (
+            f"{label}: phase dominance is back above 3x, so the audit's "
+            f"mechanism may be recoverable; re-measure. {a}"
+        )
+    else:
+        assert a["pk_only"] > 10 * a["phase_only"], (label, a)
+    assert a["both"] > 0.0
 
 
 def test_the_error_tracks_the_term_count_not_the_amplitude():
     """Rounding is absolute, so 400x smaller amplitudes do not help.
 
-    butanol+ridge has `max|PK| = 4.14` and a larger PK-rounding error than
-    butanol raw at `max|PK| = 1632.96`.  This is why 6e-05 cannot be a
+    butanol+ridge has `max|PK| = 5.63` and a comparable PK-rounding error to
+    butanol raw at `max|PK| = 951.30`.  This is why 6e-05 cannot be a
     property of the export path: at a 1e-4 quantum it needs ~1 term.
+    *(The amplitude ratio was 400x before the A-P1 sidecar fix of 2026-12-08
+    and is 169x now, which is still two orders of magnitude.)*
     """
     blob = _data()
     raw = _row(blob, "butanol raw (reference config)")
     ridged = _row(blob, "butanol + auto ridge (ships)")
-    assert raw["max_abs_pk"] > 300 * ridged["max_abs_pk"]
-    assert ridged["attribution"]["pk_only"] > raw["attribution"]["pk_only"]
+    assert raw["max_abs_pk"] > 100 * ridged["max_abs_pk"]
+    assert ridged["attribution"]["pk_only"] > 0.5 * raw["attribution"]["pk_only"]
 
     # every configuration sits within ~3x of n_terms * half a quantum
     for r in blob["rows"]:
@@ -237,10 +293,12 @@ def test_seven_decimals_would_beat_the_published_claim():
     blob = _data()
     ref = _row(blob, "butanol raw (reference config)")
     sweep = ref["decimal_sweep"]
-    assert sweep["4"] == pytest.approx(1.2693e-03, rel=1e-3)
-    assert sweep["7"] == pytest.approx(8.08e-06, rel=0.02)
+    assert sweep["4"] == pytest.approx(9.9571e-04, rel=1e-3)
+    assert sweep["7"] == pytest.approx(1.4443e-06, rel=0.02)
     assert sweep["7"] < PUBLISHED_CLAIM
-    # monotone, and worth ~160x on the reference config
+    # monotone, and worth ~690x on the reference config (was ~160x at
+    # 8.08e-06 before the A-P1 sidecar fix of 2026-12-08, so the available
+    # fix got LARGER, not smaller)
     assert sweep["4"] / sweep["7"] > 100
     for a, b in zip(("4", "5", "6", "7"), ("5", "6", "7", "8")):
         assert sweep[b] <= sweep[a]

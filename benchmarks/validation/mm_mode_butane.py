@@ -146,9 +146,28 @@ class MoleculeConfig:
     """Everything this measurement needs that is specific to one grid.
 
     ``published_floor`` is the **basis minimum** of
-    ``reports/data/floor_definition.json`` after the 2026-12-06 redefinition
-    (``gtfit.FLOOR_SETTINGS_OVERRIDES``); every ratio in the output is to that
-    number, as audit finding A-P1's re-measurement requires.
+    ``reports/data/floor_definition.json`` as published between 2026-12-06 (the
+    floor redefinition, ``gtfit.FLOOR_SETTINGS_OVERRIDES``) and 2026-12-08 (the
+    A-P1 sidecar fix); every ratio in the output is to that number, as audit
+    finding A-P1's re-measurement required.
+
+    **These are now historical values and this harness is frozen.**  A-P1 was
+    fixed on 2026-12-08 by single-pointing the type-level sidecar at
+    ``geom_mm`` (``benchmarks/ground_truth/type_level_emm.py --emm-at
+    geom_mm``), which is the change §5 of both fragments recommended.  The
+    quantity this harness calls (i) -- the sidecar's re-minimisation
+    displacement -- is therefore identically zero now, so **re-running this
+    script no longer measures what its record contains**: it would report
+    (i) = 0 and compare a surface against itself.  The records
+    ``reports/data/mm_mode_{butane,butanol}.json`` are kept as the measurement
+    that justified the fix, the floors below are kept as the denominators those
+    ratios actually used, and
+    ``tests/test_mm_mode_default_is_unchanged.py`` pins both them and the
+    post-fix floors so the staleness is explicit.  The current floors are
+    butane **0.0038684826653928557** and butanol **0.20243576096284266**
+    (``reports/changes/ap1_sidecar.md``).  The recommendation itself -- keep
+    ``mm_mode = "relaxed"`` -- is unaffected: it rests on the strain being
+    larger than the inconsistency, and neither quantity is a floor.
     ``superseded_floor`` is the greedy search at the stored row order, quoted
     only so a re-measured ratio can be compared with the auditor's, which was
     taken against it.  The ``auditor_*`` fields are that molecule's row of

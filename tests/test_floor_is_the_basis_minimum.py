@@ -30,12 +30,20 @@ every headline floor comes from, 10 permutations at seed 20261206:
 =============== ========= ========= ================= ===============
 grid            floor     was       basis-min spread  greedy spread
 =============== ========= ========= ================= ===============
-butane          0.0042    0.0092    1.5e-12           0.0123
-1-butanol       0.2085    0.2158    1.5e-13           0.0143
-ccssco          1.4986    1.5006    3.6e-15           0.0103
+butane          0.0039    0.0154    1.6e-12           0.0020
+1-butanol       0.2024    0.2182    2.4e-13           0.0157
+ccssco          1.4986    1.5006    1.8e-15           0.0103
 acetanilide     0.6591    0.7806    8.5e-14           **0.4039**
 glycol          0.5991    0.6545    3.5e-13           0.0144
 =============== ========= ========= ================= ===============
+
+The butane, 1-butanol and ccssco rows moved on 2026-12-08 when the type-level
+``E_MM`` sidecar became a single point at ``geom_mm`` (audit A-P1,
+``reports/changes/ap1_sidecar.md``); the "was" column is still the greedy value
+at the stored row order, re-measured on the corrected surface, so both columns
+are like-for-like.  Under the previous sidecar the same five rows read
+0.0042/0.0092, 0.2085/0.2158, 1.4986/1.5006, and the two unseen grids are
+unchanged because their sidecars are identity copies.
 
 Ten orders of magnitude, and on acetanilide thirteen.  Over those same 150
 permuted fits (5 grids x 3 modes x 10 orders) **no row order put the greedy

@@ -164,7 +164,7 @@ That quantity is a **one-sided determinism check** (`stored - min(starts)`, with
 barely fail. The **spread between those same starts** is `1.47e-04` (butane) and
 **1.023 RMS / 2.069 max** (1-butanol). So the claim that butanol's floors are
 "limited by the fit basis, not by the reference" is **unsupported**: the
-reference spread (~1.0) is larger than the floor (0.2085) it was said not to
+reference spread (~1.0) is larger than the floor (0.2024) it was said not to
 limit.
 
 **3. Two downstream claims move with them.** The `sobol` d=3 advantage caveat is
@@ -182,12 +182,24 @@ elsewhere in this document. **Findings 19 and 21 and the floor half of finding
 acetanilide's 0.6591 *is* the published number rather than a correction to it,
 the row-order dependence no longer reaches a published floor, and the
 unregularised-vs-ridged comparison is labelled as what it is. What remains of
-finding 1 is the larger half and is **open**: the three development grids'
-floors are still scored against an `E_MM` computed at a re-minimised geometry
-the grids do not ship (A-P1), which on butane the auditor measured as **5.4x
-the floor it measures** — against the floor as it then stood, 0.0092, so it is
-larger still against the corrected 0.0042, and it has **not** been re-measured
-here. That is now the largest scientific block on its own.
+finding 1's larger half, A-P1, is **now CLOSED** (2026-12-08). The three
+development grids' floors were scored against an `E_MM` computed at a
+re-minimised geometry the grids do not ship, which on butane the auditor
+measured as **5.4x the floor it measures** (against the floor as it then stood,
+0.0092; re-measured independently it is **11.97x** the corrected 0.0042). The
+type-level sidecar now takes a **single point at `geom_mm`**, the geometry the
+design matrix uses, so `E_MM` and the angles describe one geometry and the
+surface is exactly reproducible from committed files. Floors got tighter again
+— butane 0.0042 → **0.0039**, butanol 0.2085 → **0.2024** — and every
+dependent number was re-derived. `mm_mode` was *not* the lever and did not
+move. See `reports/changes/ap1_sidecar.md`.
+
+> **What A-P1 did *not* fix, and is now the largest remaining block:**
+> butanol's committed `E_MM` is **not branch-consistent across its nodes** —
+> `stored − best branch found` p95 **0.5518**, max **0.9965** kcal/mol, i.e.
+> 4.4x the artefact just removed. That belongs to the grid's geometry
+> generation rather than to where `E_MM` is evaluated, and it is untouched
+> (`reports/changes/ap1_mm_mode_butanol.md` §6).
 
 ### CLOSED (2026-12-06): "the floor" was neither a minimum nor a stable number; it is now the basis minimum
 
@@ -206,13 +218,22 @@ construction, not a draw. Floors went **down** on all five, so every "gap to
 its floor" in this report went **up**; that is the correct direction and is not
 softened anywhere.
 
-| molecule | was published | **is now the floor** | floors dropped by |
-|---|---|---|---|
-| butane | 0.0092 | **0.0042** | -0.0050 |
-| 1-butanol | 0.2158 | **0.2085** | -0.0074 |
-| ccssco | 1.5006 | **1.4986** | -0.0021 |
-| **acetanilide** | 0.7806 | **0.6591** | **-0.1215** |
-| **glycol** | 0.6545 | **0.5991** | **-0.0553** |
+| molecule | was published | the floor at the 2026-12-06 definition | **is now the floor** | floors dropped by |
+|---|---|---|---|---|
+| butane | 0.0092 | 0.0042 | **0.0039** | -0.0053 |
+| 1-butanol | 0.2158 | 0.2085 | **0.2024** | -0.0134 |
+| ccssco | 1.5006 | 1.4986 | **1.4986** | -0.0021 |
+| **acetanilide** | 0.7806 | 0.6591 | **0.6591** | **-0.1215** |
+| **glycol** | 0.6545 | 0.5991 | **0.5991** | **-0.0553** |
+
+The third column is the 2026-12-06 redefinition (basis minimum instead of the
+greedy draw); the fourth adds **2026-12-08**, when the type-level `E_MM`
+sidecar became a single point at `geom_mm` instead of a re-minimisation to an
+unshipped geometry (audit A-P1, `reports/changes/ap1_sidecar.md`). The two are
+different changes — one to how a floor is computed, one to the surface it is
+computed on — and only the three development grids have the second, because
+the `unseen` grids ship identity sidecars. ccssco's second step is +4.9e-6,
+i.e. very slightly *looser*, and is the one grid the A-P1 fix did not help.
 
 Note the shape of what was wrong: 0.002-0.007 on the three development
 molecules but **0.055 and 0.122 on the two the project had never seen** — the
@@ -482,7 +503,7 @@ configuration this project treats as its reference — the fully consistent
 where default GAFF2 reaches 0.7615, and that accuracy **survives export**
 (0.2381 on the rebuilt prmtop). *(0.2158 is the fit at production's greedy
 term search, which is the fit whose frcmod was exported and run; the floor
-proper — the basis minimum, §4 — is 0.2085 and is a worse offender still, at
+proper — the basis minimum, §4 — is 0.2024 and is a worse offender still, at
 `cond` 6.0e4 against the greedy fit's 5.3e4. Nothing here changes: the point
 of §0 is that a floor fit's coefficients must never be exported, and forcing
 the full basis makes that more true, not less.)* **And the exported force field destroys
@@ -854,9 +875,9 @@ configuration: type-level zeroing + type-level instance list).
 |---|---|---|---|---|---|
 | `d` | 1 | 2 | 3 | 2 | 3 |
 | default GAFF2 | 0.0693 | 0.7615 | 2.6769 | 1.9104 | 1.1635 |
-| **full-grid fit (the floor)** | **0.0042** | **0.2085** | **1.4986** | **0.6591** | **0.5991** |
-| improvement delivered | 0.065 | 0.553 | 1.178 | **1.251** | **0.564** |
-| *superseded floor (greedy, stored row order)* | *0.0092* | *0.2158* | *1.5006* | *0.7806* | *0.6545* |
+| **full-grid fit (the floor)** | **0.0039** | **0.2024** | **1.4986** | **0.6591** | **0.5991** |
+| improvement delivered | 0.065 | 0.559 | 1.178 | **1.251** | **0.564** |
+| *superseded floor (greedy, stored row order)* | *0.0154* | *0.2182* | *1.5006* | *0.7806* | *0.6545* |
 | basis columns / nodes | 31 / 36 | 71 / 576 | 51 / 5832 | 61 / 144 | 51 / 1728 |
 | `cond` of the bound | **4.3e6** | 6.0e4 | 1.9e2 | **1.9e4** | 1.2e5 |
 

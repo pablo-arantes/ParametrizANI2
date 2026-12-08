@@ -60,10 +60,26 @@ if REPO not in sys.path:
 LOTTERY = os.path.join(REPO, "reports", "data", "floor_lottery.json")
 UNSEEN = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
 
-#: the auditor's figures, which these tests reproduce
-AUDITOR_FLOORS = {
+#: The auditor's figures as reported, i.e. measured before A-P1 was fixed on
+#: 2026-12-08.  Kept so the finding stays checkable against what was actually
+#: filed; they are NOT the current measurement on butane/butanol/ccssco,
+#: because single-pointing the type-level sidecar at ``geom_mm`` changed
+#: ``E_MM`` on those three grids.
+AUDITOR_FLOORS_PRE_AP1 = {
     "butane": (0.0092, 0.0042),
     "butanol": (0.2158, 0.2085),
+    "ccssco": (1.5006, 1.4986),
+    "acetanilide": (0.7806, 0.6591),
+    "glycol": (0.6545, 0.5991),
+}
+
+#: ``(greedy at the stored row order, basis minimum)`` as measured now.  The
+#: four identity-sidecar grids are unchanged from the auditor's values; the
+#: three development grids moved with the sidecar definition
+#: (``reports/changes/ap1_sidecar.md``).
+AUDITOR_FLOORS = {
+    "butane": (0.0154, 0.0039),
+    "butanol": (0.2182, 0.2024),
     "ccssco": (1.5006, 1.4986),
     "acetanilide": (0.7806, 0.6591),
     "glycol": (0.6545, 0.5991),
@@ -88,7 +104,15 @@ def _lottery(name=None):
 
 @pytest.mark.parametrize("name", sorted(AUDITOR_FLOORS))
 def test_the_published_floor_is_not_the_minimum_of_its_basis(name):
-    """Finding 19a, per molecule, against the auditor's own numbers."""
+    """Finding 19a, per molecule.
+
+    The *invariant* is the finding and it is unconditional: the greedy value at
+    the stored row order sits strictly above the minimum of its own basis, on
+    every grid.  The two magnitudes are pinned as well, at the values measured
+    after A-P1 (``AUDITOR_FLOORS``); the auditor's own pre-A-P1 pair is kept in
+    ``AUDITOR_FLOORS_PRE_AP1`` and checked for the four grids the fix did not
+    touch, so the filed finding stays verifiable where it is still comparable.
+    """
     published, full = AUDITOR_FLOORS[name]
     rec = _lottery(name)
     assert rec["published"] == pytest.approx(published, abs=5e-4), name
@@ -96,14 +120,30 @@ def test_the_published_floor_is_not_the_minimum_of_its_basis(name):
     # the published value is always ABOVE the achievable minimum, never below
     assert rec["published_above_full_basis"] > 0.0, name
     assert rec["published"] > rec["full_basis"], name
+    if name not in ("butane", "butanol", "ccssco"):
+        pre = AUDITOR_FLOORS_PRE_AP1[name]
+        assert (published, full) == pre, (
+            f"{name} has an identity type-level sidecar, so A-P1 cannot have "
+            "moved its floors; the auditor's filed pair must still hold"
+        )
 
 
-def test_the_gap_is_an_order_of_magnitude_worse_on_the_unseen_molecules():
-    """The shape of 19a that matters: it is not a uniform small offset.
+def test_the_gap_is_still_worse_on_the_unseen_molecules_but_only_by_3x():
+    """The shape of 19a, re-measured after A-P1 -- and it got weaker.
 
-    0.002-0.007 on the three development molecules, 0.055 and 0.122 on the
-    two the project had never seen -- so the quantity is least trustworthy
-    exactly where it was used to make a new claim.
+    As filed, the greedy-minus-basis gap was 0.002-0.007 on the three
+    development molecules against 0.055 and 0.122 on the two the project had
+    never seen: an order of magnitude, supporting "the quantity is least
+    trustworthy exactly where it was used to make a new claim".
+
+    Single-pointing the type-level sidecar at ``geom_mm`` (A-P1, 2026-12-08)
+    **roughly doubled the development gaps** -- butane 0.0050 -> 0.0115,
+    butanol 0.0074 -> 0.0158, ccssco 0.0021 unchanged -- while the two unseen
+    grids have identity sidecars and did not move.  So the separation is now
+    **3.5x, not 7.5x**, and the development gaps are no longer all below 0.01.
+    The direction survives and the ranking survives; the "order of magnitude"
+    phrasing does not, and this test records that rather than the claim it
+    replaced.  See ``reports/changes/ap1_sidecar.md``.
     """
     data = _lottery()["molecules"]
     development = [
@@ -116,9 +156,15 @@ def test_the_gap_is_an_order_of_magnitude_worse_on_the_unseen_molecules():
     ]
     if not development or not unseen:
         pytest.skip("need both families measured")
-    assert max(development) < 0.01
+    assert max(development) < 0.02
     assert min(unseen) > 0.05
-    assert min(unseen) > 5.0 * max(development)
+    # still a real separation, and still in the same direction -- but 3.5x,
+    # which is NOT an order of magnitude and must not be described as one
+    assert min(unseen) > 3.0 * max(development)
+    assert min(unseen) < 5.0 * max(development), (
+        "the separation is back above 5x; the 'order of magnitude' phrasing "
+        "may be recoverable and this test should be re-measured"
+    )
 
 
 def test_the_floor_moves_with_the_row_order():
@@ -169,7 +215,18 @@ def test_the_shipped_configuration_does_not_reach_the_published_floor(name):
     """
     rec = _lottery(name)
     if rec.get("ridge_used", 0.0) <= 0.0:
-        pytest.skip(f"{name}: no ridge engages, so the two coincide")
+        # Since A-P1 (2026-12-08) butane's automatic ridge no longer fires, so
+        # the shipped and unregularised configurations ARE the same fit.  That
+        # is asserted rather than skipped -- an equality is a real constraint,
+        # and skipping here would quietly drop the molecule from the test.
+        assert name == "butane", (
+            f"{name}: no ridge engages, which was only expected on butane"
+        )
+        assert rec["ridged"] == pytest.approx(rec["published"], abs=1e-12), (
+            "with no ridge the shipped fit must equal the unregularised one"
+        )
+        assert rec["ridged_minus_published"] == pytest.approx(0.0, abs=1e-12)
+        return
     assert rec["ridged"] > rec["published"], (
         f"{name}: the ridged fit should be worse than the unregularised "
         "floor; if it is not, finding 21 has changed shape"
@@ -177,15 +234,19 @@ def test_the_shipped_configuration_does_not_reach_the_published_floor(name):
     assert rec["ridged_minus_published"] > 0.0
 
 
-def test_finding_1_is_confined_to_the_development_grids():
-    """The scoring target's geometry inconsistency does not touch item 7's grids.
+def test_finding_1_is_fixed_on_every_grid_that_has_a_sidecar():
+    """A-P1 is closed: no sidecar evaluates ``E_MM`` off ``geom_mm`` any more.
 
-    The development sidecars record `started_from: geom_mm`, i.e. a
-    re-minimisation whose geometry is not stored, while the design matrix uses
-    `geom_mm`. The item 7 sidecars are identity copies, so `e_mm` and
-    `geom_mm` come from one minimisation and the pair is consistent by
-    construction. This is why the auditor measured finding 1 on three
-    molecules and not five.
+    As filed, finding 1 was confined to the three development grids, whose
+    sidecars re-minimised to a geometry they did not ship while the design
+    matrix measured its angles on ``geom_mm``; the item 7 sidecars are identity
+    copies and so were consistent by construction.  Since 2026-12-08 the
+    development sidecars are **single points at** ``geom_mm``
+    (``type_level_emm.py --emm-at geom_mm``), so both families are now
+    geometry-consistent, by two different routes.  This asserts the invariant
+    that replaced the finding, which is strictly more than the old test checked:
+    it pins the mechanism (``emm_at``) rather than merely the absence of an
+    identity flag.
     """
     pytest.importorskip("rdkit")
     from benchmarks.ground_truth.loader import load_ground_truth
@@ -194,10 +255,15 @@ def test_finding_1_is_confined_to_the_development_grids():
         gt = load_ground_truth(name, zeroing="type")
         meta = gt.meta.get("type_level_emm") or {}
         assert not meta.get("identity_sidecar"), (
-            f"{name}'s sidecar is now an identity copy; finding 1 no longer "
-            "applies to it and this test should be re-measured"
+            f"{name}'s sidecar is now an identity copy; it is supposed to be a "
+            "real type-level single point, so this should be re-measured"
         )
-        assert "geom_mm" in str(meta.get("started_from", ""))
+        assert meta.get("emm_at") == "geom_mm", (
+            f"{name}'s sidecar was not built with --emm-at geom_mm, so audit "
+            "finding A-P1 is open again on it: E_MM and the design matrix's "
+            "angles would describe different geometries"
+        )
+        assert "no minimisation is performed" in str(meta.get("started_from", ""))
 
     for name in ("acetanilide", "glycol"):
         path = os.path.join(UNSEEN, f"{name}_grid.npz")

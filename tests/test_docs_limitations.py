@@ -86,10 +86,13 @@ def test_the_documented_cancellation_table_matches_the_committed_frcmods():
         pytest.skip("the exported frcmods are not in this checkout")
     text = _doc()
     expected = {
-        "butanol_fitted": (7123.86, 1632.96),
-        "butane_fitted": (3114.86, 1103.66),
-        "ccssco_fitted": (291.74, 75.46),
-        "butanol_fitted_nominal": (4.26, 1.54),
+        # re-measured 2026-12-08 (A-P1 sidecar fix, see
+        # reports/changes/ap1_sidecar.md); previously 7123.86/1632.96,
+        # 3114.86/1103.66, 291.74/75.46 and 4.26/1.54
+        "butanol_fitted": (3864.79, 951.30),
+        "butane_fitted": (26.29, 17.51),
+        "ccssco_fitted": (291.73, 75.47),
+        "butanol_fitted_nominal": (4.28, 1.53),
     }
     checked = 0
     for stem, (sum_pk, max_pk) in expected.items():

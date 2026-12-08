@@ -288,11 +288,20 @@ The replacement is a bound by construction and by two measurements:
 
 | `shared` floor | butane | 1-butanol | ccssco | acetanilide | glycol |
 |---|---|---|---|---|---|
-| **basis minimum** | **0.0042** | **0.2085** | **1.4986** | **0.6591** | **0.5991** |
-| greedy, stored order (was published) | 0.0092 | 0.2158 | 1.5006 | 0.7806 | 0.6545 |
+| **basis minimum** | **0.0039** | **0.2024** | **1.4986** | **0.6591** | **0.5991** |
+| greedy, stored order (was published) | 0.0154 | 0.2182 | 1.5006 | 0.7806 | 0.6545 |
 | columns / nodes | 31 / 36 | 71 / 576 | 51 / 5832 | 61 / 144 | 51 / 1728 |
 | `cond` | **4.3e6** | 6.0e4 | 1.9e2 | **1.9e4** | 1.2e5 |
-| row-order spread | 1.5e-12 | 1.5e-13 | 3.6e-15 | 8.5e-14 | 3.5e-13 |
+| row-order spread | 1.6e-12 | 2.4e-13 | 1.8e-15 | 8.5e-14 | 3.5e-13 |
+
+> The butane, 1-butanol and ccssco columns moved again on **2026-12-08**, when
+> the type-level `E_MM` sidecar became a single point at `geom_mm` instead of a
+> re-minimisation to a geometry it did not ship (audit A-P1,
+> `reports/changes/ap1_sidecar.md`). That is a change to the *surface* the
+> floor is computed on, distinct from the 2026-12-06 change to how it is
+> computed; both tightened it. Under the previous sidecar the basis minima read
+> 0.0042 / 0.2085 / 1.4986 and the greedy row 0.0092 / 0.2158 / 1.5006. The two
+> `unseen` columns ship identity sidecars and are unchanged.
 
 #### Conditioning: stated, measured, and why it does not invalidate the number
 
@@ -329,7 +338,7 @@ instability:
 * **Once `rcond > 1/cond` it rises, for a mathematical reason rather than an
   unstable one.** This happens inside the sweep on exactly one molecule -
   butane, `1/cond = 2.3e-7`, so `rcond = 1e-6` drops two directions
-  (`rank 29 < 31`) and the floor goes `0.0042 -> 0.0068`. That is
+  (`rank 29 < 31`) and the floor goes `0.0039 -> 0.0062`. That is
   truncated-SVD regularization: a different, *higher* bound on a smaller
   basis, correctly reported as rank deficient. It is excluded from the spread
   and recorded separately (`truncates_at_rcond`), not averaged in.
@@ -474,12 +483,26 @@ Measured, all six fits on the three grid molecules:
 
 | molecule | mode | cond | `sum|PK|` | `max|PK|` | corr. range | **ratio** |
 |---|---|---|---|---|---|---|
-| butane | `nominal` | 1.018 | 1.74 | 1.45 | 3.16 | **0.55** |
-| butane | `shared` | 9.17e5 | 3114.86 | 1103.66 | 3.14 | **991** |
-| 1-butanol | `nominal` | 1.034 | 4.26 | 1.54 | 6.56 | **0.65** |
-| 1-butanol | `shared` | 5.29e4 | 7123.86 | 1632.96 | 6.83 | **1043** |
+| butane | `nominal` | 1.013 | 1.69 | 1.49 | 3.15 | **0.54** |
+| butane | `shared` | 1.17e3 | 26.29 | 17.51 | 3.16 | **8.33** |
+| 1-butanol | `nominal` | 1.033 | 4.28 | 1.53 | 6.62 | **0.65** |
+| 1-butanol | `shared` | 3.25e4 | 3864.79 | 951.30 | 6.92 | **559** |
 | ccssco | `nominal` | 1.059 | 11.24 | 2.58 | 15.04 | **0.75** |
-| ccssco | `shared` | 1.76e2 | 291.74 | 75.46 | 15.99 | **18.2** |
+| ccssco | `shared` | 1.76e2 | 291.73 | 75.47 | 15.99 | **18.2** |
+
+> **Re-measured 2026-12-08** after the type-level `E_MM` sidecar became a
+> single point at `geom_mm` (audit A-P1, `reports/changes/ap1_sidecar.md`).
+> The previous rows read `1.018 / 1.74 / 1.45 / 3.16 / 0.55`,
+> `9.17e5 / 3114.86 / 1103.66 / 3.14 / 991`,
+> `1.034 / 4.26 / 1.54 / 6.56 / 0.65`,
+> `5.29e4 / 7123.86 / 1632.96 / 6.83 / 1043` and ccssco unchanged.
+> **butane's `shared` row is the headline change: it is no longer
+> near-degenerate at all** - `cond` 9.17e5 -> 1.17e3 and `max|PK|` 1103.66 ->
+> 17.51, a ratio of 8.33 which is *below* `cancellation_warn = 10`, so its
+> automatic ridge no longer fires. Most of what butane contributed to the
+> argument below was the old sidecar's geometry inconsistency being absorbed
+> by near-collinear columns. **1-butanol and ccssco still carry it** (559x and
+> 18.2x), so the mechanism stands on those two.
 
 *Provenance, added after the audit found this table wrong. Every row is
 measured three independent ways that agree on all six: re-running the
@@ -496,13 +519,19 @@ them; data in `reports/data/cancellation_table.json`.
     `md_populations_*_forces.json` stores each range **per atom type and**
     as a `__total__`. A recursive search for the first key named
     `energy_range_over_grid` finds a per-type record: for butane that is
-    **2204.38**, one type's own contribution, against a total of **3.14** - a
-    factor of 700. Use explicit paths.
+    **35.01**, one type's own contribution, against a total of **3.16** - a
+    factor of 11. Use explicit paths. *(Before the A-P1 sidecar fix of
+    2026-12-08 butane's amplitudes were ~60x larger and this read 2204.38
+    against 3.14, a factor of 700.)*
 
 The 1-butanol `shared` fit is the project's reference configuration. At the
-production greedy term search it reaches 0.2158 kcal/mol against ANI-2x,
-survives export at 0.2381 - and its force field destroys the molecule within
-20 fs of dynamics at both 300 K and 1 K. Its **floor** is lower still, 0.2085
+production greedy term search it reaches **0.2182** kcal/mol against ANI-2x
+(0.2158 before the A-P1 sidecar fix of 2026-12-08, which is the figure the
+**population** results of §3.8b's MD tables were obtained at — those runs cost
+hours of ANI-2x and were not repeated; `reports/changes/ap1_sidecar.md` §10),
+survives export at 0.2381 - and its
+force field destroys the molecule within
+20 fs of dynamics at both 300 K and 1 K. Its **floor** is lower still, 0.2024
 with the full basis forced (§3.2a), at `cond` 6.0e4 against this fit's 5.3e4;
 that is the number a "gap to the floor" is measured against and it is not a
 force field at all.
@@ -598,14 +627,22 @@ Measured, against the only integrable alternative:
 
 | molecule | GAFF2 | `nominal` (integrates) | **`shared` + auto ridge** | lambda | ratio | `max|PK|` | `shared` raw |
 |---|---|---|---|---|---|---|---|
-| butane | 0.0693 | 0.0171 | **0.0170** | 1e-7 | 9.39 | 10.96 | 0.0092 @ 991x |
-| 1-butanol | 0.7615 | 0.2997 | **0.2677** | 1e-4 | 4.94 | 4.14 | 0.2158 @ 1043x |
+| butane | 0.0693 | 0.0171 | **0.0154** | **0 (none)** | 8.33 | 17.51 | 0.0154 @ 8.33x |
+| 1-butanol | 0.7615 | 0.2997 | **0.2579** | 1e-4 | 4.43 | 5.63 | 0.2182 @ 559x |
 | ccssco | 2.6769 | 1.7546 | **1.6886** | 1e-3 | 3.23 | 6.20 | 1.5006 @ 18x |
+
+> **Re-measured 2026-12-08** (A-P1; previously `0.0170 / 1e-7 / 9.39 / 10.96 /
+> 0.0092 @ 991x` and `0.2677 / 1e-4 / 4.94 / 4.14 / 0.2158 @ 1043x`).
+> **On butane the automatic ridge no longer engages**: the unregularised
+> `shared` fit already sits at 8.33x, under `cancellation_warn`, so the
+> "`shared` + auto ridge" and "`shared` raw" columns are the same fit and
+> `build_force_fields("butane")` no longer emits a `fitted_ridge` leg. The
+> mechanism is unchanged where it still applies.
 
 > Every RMSE in that table, and in the MD tables below, is at the **production
 > greedy term search** — including the `shared raw` column, which is the
 > unregularised fit whose frcmod was exported and run, not the floor. The
-> floors are lower (0.0042 / 0.2085 / 1.4986; §3.2a) and are not exportable:
+> floors are lower (0.0039 / 0.2024 / 1.4986; §3.2a) and are not exportable:
 > their coefficient vector is the one an `rcond` of 4e6 makes meaningless.
 > Comparing a ridged fit with an unregularised fit at the *same* model
 > selection is what isolates the penalty, which is what these tables are for.
