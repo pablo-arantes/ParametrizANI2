@@ -1,5 +1,35 @@
 # A-P1 — `mm_mode`, measured on butane: which error is bigger?
 
+> ### Superseded denominators — read this first (added 2026-12-08)
+>
+> **§5's recommendation was accepted and carried out**, in
+> `reports/changes/ap1_sidecar.md`: the type-level `E_MM` sidecar is now a
+> single point at `geom_mm`. Three consequences for this fragment:
+>
+> 1. **Every "x the floor" ratio below is against the superseded floor
+>    0.0041950**, which is now **0.0038684826653928557**. The ratios are
+>    therefore ~8% low; the quantities themselves are unaffected.
+> 2. **Quantity (i) — the sidecar re-minimisation, 0.0502 sd — no longer
+>    exists.** It was the defect, and it is fixed. §5's predictions were
+>    confirmed exactly: floor 0.003868, production fit 0.015394, conditioning
+>    4.339e6 unchanged, the auto-ridge no longer firing, `E_MM` exactly
+>    reproducible.
+> 3. **This fragment cannot be regenerated** — rerunning the harness would
+>    measure (i) as zero and compare a surface with itself. It is frozen as the
+>    measurement that justified the fix, and
+>    `tests/test_mm_mode_default_is_unchanged.py` pins both the pre-fix floor
+>    quoted here and the post-fix floor now published.
+>
+> **§6's integrability rider is also overtaken**: butane's exported
+> near-degeneracy was largely an artefact of the old sidecar. On the corrected
+> surface butane's unregularised `shared` fit has `cond` **1.165e3** (was
+> 9.169e5) and max|PK| **17.51** (was 1103.66), so the 9.4x → 0.3x cancellation
+> contrast no longer has the same meaning.
+>
+> **The recommendation stands unchanged**: `mm_mode` is still `"relaxed"`. It
+> never rested on a floor — it rests on the strain being larger than the
+> inconsistency, and neither quantity moved.
+
 > **This fragment measures. It decides nothing and it changes no default.**
 > `MMSettings.mm_mode` is still `"relaxed"` (DESIGN 11.1, the owner's decision
 > of 2026-11-23). `tests/test_mm_mode_default_is_unchanged.py` pins that, pins

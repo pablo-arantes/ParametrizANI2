@@ -448,18 +448,27 @@ needs_fit_inputs = pytest.mark.skipif(
 
 #: the reference fit's own numbers, as measured on this grid.  Loose bounds:
 #: the point is the order of magnitude, not the digits.
-REFERENCE_FIT_RMSE = 0.2158
-NOMINAL_FIT_RMSE = 0.3567
+#:
+#: Re-measured 2026-12-08 when the type-level ``E_MM`` sidecar became a single
+#: point at ``geom_mm`` (audit A-P1, ``reports/changes/ap1_sidecar.md``).  The
+#: previous values were 0.2158 and 0.3567 on the re-minimised surface.  The
+#: GAFF2 baseline is unchanged, because ``gaff2_baseline_rmse`` reads
+#: ``e_gaff2``, which the type-level loader does not substitute -- which is
+#: also why it is a useful control in the test below.
+REFERENCE_FIT_RMSE = 0.2182
+NOMINAL_FIT_RMSE = 0.3220
 GAFF2_BASELINE_RMSE = 0.7615
 
 
 @needs_rdkit
 @needs_fit_inputs
 def test_reference_fit_reproduces_the_published_floor():
-    """0.2158 kcal/mol, the floor ``CHANGES_PRE_AUDIT.md`` section 2 names.
+    """0.2182 kcal/mol, the unregularised greedy ``shared`` fit on butanol.
 
     Everything in item 9 is downstream of this fit, so if the fit moves the
-    item's numbers are not comparable with the report's.
+    item's numbers are not comparable with the report's -- which is what
+    happened on 2026-12-08: A-P1 moved it from 0.2158, and the item 9
+    fragment is annotated accordingly.
     """
     from benchmarks.md_populations.forcefield import reference_fit
 
@@ -475,18 +484,29 @@ def test_reference_fit_reproduces_the_published_floor():
 def test_reference_shared_fit_is_near_degenerate_and_nominal_is_not():
     """**The item 9 headline, as an invariant.**
 
-    The reference ``shared`` fit reaches 0.2158 kcal/mol with exported
+    The reference ``shared`` fit reaches 0.2182 kcal/mol with exported
     torsion barriers of order 1e3 kcal/mol that cancel to a correction of
     order 1e1.  That is not a cosmetic observation: the cancellation holds
     only as far as the ideal 120 deg torsion offsets on a central bond hold,
     so it is undone by thermal bond-angle fluctuation, and the exported
     force field cannot be integrated.  The ``nominal`` fit of the same grid
-    reaches 0.3567 with GAFF-sized barriers and no cancellation.
+    reaches 0.3220 with GAFF-sized barriers and no cancellation.
 
     If a future change makes the reference fit well conditioned, this test
     fails and must be *rewritten with the new numbers* -- not deleted.  The
     MD conclusions in ``reports/changes/item9_md_populations.md`` would no
     longer hold either.
+
+    **Rewritten once, on 2026-12-08** (A-P1, ``reports/changes/ap1_sidecar.md``),
+    exactly as that paragraph requires.  Single-pointing the type-level sidecar
+    at ``geom_mm`` moved butanol from 0.2158/0.3567 to 0.2182/0.3220 and
+    softened the amplitudes from max\\|PK\\| 1632.96 / sum 7300 to
+    **951.30 / 3864.79**, with ``cond`` 5.291e4 -> 3.252e4.  Butanol is still
+    decisively near-degenerate -- 559x cancellation against a
+    ``cancellation_warn`` of 10 -- so the invariant survives here; the bounds
+    below were lowered to the measured values rather than removed.  On
+    **butane** the same fix removed the near-degeneracy outright, which is why
+    the sibling test had to be rewritten more deeply.
     """
     from benchmarks.md_populations.forcefield import nominal_fit, reference_fit
 
@@ -502,9 +522,10 @@ def test_reference_shared_fit_is_near_degenerate_and_nominal_is_not():
     # the shared fit is the more accurate of the two on energies ...
     assert shared_rmse < nominal_rmse
     assert nominal_rmse == pytest.approx(NOMINAL_FIT_RMSE, abs=5e-4)
-    # ... and carries kilocalorie-scale barriers to get there
-    assert max_pk(shared) > 1000.0
-    assert sum_pk(shared) > 5000.0
+    # ... and carries kilocalorie-scale barriers to get there (measured
+    # 951.30 and 3864.79 on the post-A-P1 surface, down from 1632.96/7300)
+    assert max_pk(shared) > 900.0
+    assert sum_pk(shared) > 3500.0
     # the nominal fit is GAFF-sized
     assert max_pk(nominal) < 5.0
     assert sum_pk(nominal) < 20.0
@@ -569,35 +590,57 @@ def _have_butane() -> bool:
 @pytest.mark.skipif(
     not _have_butane(), reason="needs the committed butane grid and topology"
 )
-def test_shared_mode_degeneracy_is_not_butanol_specific():
-    """n-butane, d = 1, 36 nodes -- the project's single best RMSE.
+def test_butanes_shared_mode_degeneracy_was_an_artefact_of_the_old_sidecar():
+    """**A claim that did not survive A-P1**, pinned in the direction it fell.
 
-    The consistent ``shared`` fit of butane reaches **0.0092** kcal/mol
-    against GAFF2's 0.0693, the lowest floor anywhere in the project, and it
-    reaches it with ``max|PK| = 1103.66`` kcal/mol at condition number
-    9.2e5.  So the near-degeneracy is a property of the ``shared`` design
-    mode -- the sum over a methyl's three instances makes the n = 1 and
-    n = 2 columns of the quartets on one central bond linearly dependent in
-    the ideal-tetrahedral limit -- and not something peculiar to 1-butanol.
+    As filed, this test asserted that butane corroborated 1-butanol: its
+    consistent ``shared`` fit reached **0.0092** kcal/mol with
+    ``max|PK| = 1103.66`` at condition number **9.2e5**, so near-degeneracy
+    looked like a property of the ``shared`` design mode rather than something
+    peculiar to 1-butanol.
 
-    n-butane is the cheapest molecule to assert it on (36 grid nodes), which
-    is why it and not CH3CH2SSCH2OH is in the suite; the d = 3 numbers are
-    in the fragment.
+    On 2026-12-08 the type-level ``E_MM`` sidecar became a single point at
+    ``geom_mm`` instead of a re-minimisation to an unshipped geometry
+    (``reports/changes/ap1_sidecar.md``).  **Butane's near-degeneracy went with
+    it**: ``cond`` 9.169e5 -> **1.165e3**, ``max|PK|`` 1103.66 -> **17.51**,
+    the automatic ridge stops firing, and the unregularised and ridged fits
+    collapse onto the same number.  Most of what butane was witnessing was the
+    sidecar's own geometry inconsistency being absorbed by near-collinear
+    columns, not the collinearity itself.
+
+    So butane no longer supports the generalisation, and this test says so
+    rather than being deleted.  The mechanism is **still real on 1-butanol**
+    (``cond`` 3.252e4, ``max|PK|`` 951.30, 559x cancellation -- the sibling
+    test above) and on ccssco, which is where the claim now rests.  What butane
+    still shows, and what is asserted here, is the *ordering*: ``shared`` is
+    more accurate on energies than ``nominal`` and carries larger amplitudes
+    to get there, just no longer by three orders of magnitude.
     """
     from benchmarks.md_populations.forcefield import nominal_fit, reference_fit
 
     _gt, _si, shared, shared_rmse = reference_fit("butane")
     _gt2, _si2, nominal, nominal_rmse = nominal_fit("butane")
-    assert shared_rmse == pytest.approx(0.0092, abs=5e-4)
-    assert nominal_rmse == pytest.approx(0.0267, abs=5e-4)
+    assert shared_rmse == pytest.approx(0.0154, abs=5e-4)
+    assert nominal_rmse == pytest.approx(0.0173, abs=5e-4)
     assert shared_rmse < nominal_rmse
 
     def max_pk(res):
         return max(abs(t.pk) for ps in res.parameter_sets.values() for t in ps.terms)
 
-    assert max_pk(shared) > 500.0
+    # the ordering survives: shared still needs the larger amplitudes ...
+    assert max_pk(shared) > max_pk(nominal)
     assert max_pk(nominal) < 5.0
-    assert shared.condition_number > 1.0e4
+    # ... but butane is NO LONGER near-degenerate, and that is the finding.
+    # If either bound is ever crossed again the artefact is back and the
+    # fragment's section 6 has to be re-measured.
+    assert max_pk(shared) < 100.0, (
+        "butane's exported amplitudes are kilocalorie-scale again; the A-P1 "
+        "sidecar fix is not in effect"
+    )
+    assert shared.condition_number < 1.0e4, (
+        f"butane's shared fit is ill-conditioned again (cond "
+        f"{shared.condition_number:.3e}); A-P1 may have regressed"
+    )
     assert nominal.condition_number < 10.0
     assert not shared.rank_deficient
 

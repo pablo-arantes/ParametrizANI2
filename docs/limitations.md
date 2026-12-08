@@ -146,12 +146,22 @@ parsed directly:
 
 | fit | `sum(abs PK)/IDIVF` | `max(abs PK)` | correction range | ratio |
 |---|---|---|---|---|
-| 1-butanol `shared` | 7123.86 | 1632.96 | 6.83 | **1043x** |
-| butane `shared` | 3114.86 | 1103.66 | 3.14 | **991x** |
-| CH3CH2SSCH2OH `shared` | 291.74 | 75.46 | 15.99 | 18.2x |
-| 1-butanol `nominal` | 4.26 | 1.54 | 6.57 | 0.6x |
+| 1-butanol `shared` | 3864.79 | 951.30 | 6.92 | **559x** |
+| butane `shared` | 26.29 | 17.51 | 3.16 | 8.3x |
+| CH3CH2SSCH2OH `shared` | 291.73 | 75.47 | 15.99 | 18.2x |
+| 1-butanol `nominal` | 4.28 | 1.53 | 6.62 | 0.6x |
 
-The 1-butanol `shared` export reproduces the reference surface to 0.2158
+!!! note "Re-measured 2026-12-08"
+    The type-level `E_MM` sidecar these fits are scored against became a
+    single point at `geom_mm` instead of a re-minimisation to a geometry it
+    did not ship (audit A-P1). 1-butanol read `7123.86 / 1632.96 / 6.83 /
+    1043x` and butane `3114.86 / 1103.66 / 3.14 / 991x` before that.
+    **butane is no longer a near-degenerate case** — 8.3x is below the
+    `cancellation_warn` threshold of 10, and its automatic ridge no longer
+    fires — so the phenomenon is now demonstrated on 1-butanol and
+    CH3CH2SSCH2OH rather than on all three.
+
+The 1-butanol `shared` export reproduces the reference surface to 0.2182
 kcal/mol **and destroys the molecule inside 20 fs** of Langevin dynamics — at
 a 300 K target and also at **1 K**, so it is neither a thermostat nor a
 timestep problem. It reaches 3.9e12 K at the 1 K target and strains a bond by

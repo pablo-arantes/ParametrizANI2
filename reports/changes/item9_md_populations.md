@@ -7,7 +7,8 @@
 > `benchmarks/md_populations/exported/` are exactly them.
 > `md_populations/forcefield.reference_fit` now pins `term_search="greedy"` so
 > they keep reproducing. The published **floor** is a different object since
-> that date: the basis minimum, 0.2085 / 0.0042 / 1.4986 (DESIGN 3.2a), which
+> that date: the basis minimum, 0.2024 / 0.0039 / 1.4986 (DESIGN 3.2a, and
+> A-P1 of 2026-12-08 — these read 0.2085 / 0.0042 / 1.4986 in between), which
 > is *not* exportable — its coefficient vector is what an `rcond` of 6e4 makes
 > meaningless, which is this fragment's whole subject. So where the text below
 > says "floor" of an exported fit, read "unregularised greedy fit"; nothing

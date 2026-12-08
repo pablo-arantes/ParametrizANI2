@@ -440,7 +440,9 @@
         "hc-c3-c3-hc"
       ],
       "n_zeroed_terms": 27,
-      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "emm_at": "geom_mm",
+      "emm_at_definition": "single point of the type-level-zeroed system AT geom_mm, the geometry the design matrix measures its angles on, so E_MM and the angles describe one geometry and the surface is exactly reproducible from committed files (audit A-P1, fixed 2026-12-08)",
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); no minimisation is performed, so the geometry E_MM is evaluated at IS geom_mm and angles_mm/angles_instances_mm are geom_mm's own",
       "instances": [
         [
           0,
@@ -508,19 +510,23 @@
         7,
         8
       ],
+      "instance_level": "atom_index",
+      "instance_level_note": "the instance list is the grid's own atom-INDEX list, measured on the type-level-zeroed geometry; the type-level list that MATCHES this zeroing is in topology/<name>_instances.json and is what a fully consistent shared fit needs",
+      "n_instances": 9,
+      "instance_quartets_note": "instance_quartets[j] is the (i,j,k,l) atom-index quartet of column j of angles_instances_mm. Key by this array, not by position in any list you happen to hold.",
       "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
       "tolerance_kJ_per_mol_nm": 0.001,
       "accept_angle_tol_deg": 10.0,
       "index_minus_type_e_mm": {
         "n": 36,
-        "mean": 0.06825967971017871,
-        "median": 0.02367902782177611,
-        "centred_rms": 0.0785972487462217,
-        "max_abs": 0.24676753161742204
+        "mean": 0.029901407828421163,
+        "median": 0.012293372509812328,
+        "centred_rms": 0.02936729567384297,
+        "max_abs": 0.09725694446673128
       },
       "n_ok": 36,
       "n_points": 36,
-      "wall_time": 2.7963571548461914,
+      "wall_time": 0.5098328590393066,
       "grid_strategy": "multi-start/rdkit-sequential",
       "grid_variant": "default"
     },
@@ -534,15 +540,17 @@
       ],
       "zero_target_quartet_keys": [
         "c3-c3-c3-c3",
+        "c3-c3-c3-h1",
         "c3-c3-c3-hc",
         "c3-c3-c3-oh",
-        "c3-c3-c3-h1",
-        "hc-c3-c3-oh",
+        "h1-c3-c3-hc",
         "hc-c3-c3-hc",
-        "h1-c3-c3-hc"
+        "hc-c3-c3-oh"
       ],
       "n_zeroed_terms": 27,
-      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "emm_at": "geom_mm",
+      "emm_at_definition": "single point of the type-level-zeroed system AT geom_mm, the geometry the design matrix measures its angles on, so E_MM and the angles describe one geometry and the surface is exactly reproducible from committed files (audit A-P1, fixed 2026-12-08)",
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); no minimisation is performed, so the geometry E_MM is evaluated at IS geom_mm and angles_mm/angles_instances_mm are geom_mm's own",
       "instances": [
         [
           0,
@@ -673,19 +681,23 @@
         16,
         17
       ],
+      "instance_level": "atom_index",
+      "instance_level_note": "the instance list is the grid's own atom-INDEX list, measured on the type-level-zeroed geometry; the type-level list that MATCHES this zeroing is in topology/<name>_instances.json and is what a fully consistent shared fit needs",
+      "n_instances": 18,
+      "instance_quartets_note": "instance_quartets[j] is the (i,j,k,l) atom-index quartet of column j of angles_instances_mm. Key by this array, not by position in any list you happen to hold.",
       "restraint": "CustomTorsionForce k*(1-cos(theta-theta0)), k=1000 kJ/mol",
       "tolerance_kJ_per_mol_nm": 0.001,
       "accept_angle_tol_deg": 10.0,
       "index_minus_type_e_mm": {
         "n": 576,
-        "mean": 0.10885298390607051,
-        "median": 0.014097125306867964,
-        "centred_rms": 0.2146578190002987,
-        "max_abs": 1.1749175265004022
+        "mean": 0.04937558268504156,
+        "median": 0.008386704023663816,
+        "centred_rms": 0.10258342311784535,
+        "max_abs": 0.6646384016733542
       },
       "n_ok": 576,
       "n_points": 576,
-      "wall_time": 25.134300231933594,
+      "wall_time": 0.43670082092285156,
       "grid_strategy": "multi-start/rdkit-sequential",
       "grid_variant": "default"
     },
@@ -706,7 +718,9 @@
         "c3-ss-ss-c3"
       ],
       "n_zeroed_terms": 7,
-      "started_from": "geom_mm (the index-level restrained minimum at the same target); the generator's own output geometry is not stored in the grids",
+      "emm_at": "geom_mm",
+      "emm_at_definition": "single point of the type-level-zeroed system AT geom_mm, the geometry the design matrix measures its angles on, so E_MM and the angles describe one geometry and the surface is exactly reproducible from committed files (audit A-P1, fixed 2026-12-08)",
+      "started_from": "geom_mm (the index-level restrained minimum at the same target); no minimisation is performed, so the geometry E_MM is evaluated at IS geom_mm and angles_mm/angles_instances_mm are geom_mm's own",
       "instances": [
         [
           0,
@@ -769,14 +783,14 @@
       "accept_angle_tol_deg": 10.0,
       "index_minus_type_e_mm": {
         "n": 5832,
-        "mean": 5.4075417284891565e-06,
-        "median": 3.4190044750914694e-07,
-        "centred_rms": 0.0008135858558132019,
-        "max_abs": 0.03439518507306438
+        "mean": -2.3041541969255351e-07,
+        "median": 0.0,
+        "centred_rms": 1.7096782585311522e-06,
+        "max_abs": 2.4958732709023934e-05
       },
       "n_ok": 5832,
       "n_points": 5832,
-      "wall_time": 31.458739042282104,
+      "wall_time": 1.5596883296966553,
       "grid_strategy": "multi-start/rdkit-sequential",
       "grid_variant": "default"
     }

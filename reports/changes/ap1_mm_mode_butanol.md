@@ -1,5 +1,33 @@
 # A-P1 on butanol: the strain costs far more, and two of butane's three findings do not survive
 
+> ### Superseded denominators — read this first (added 2026-12-08)
+>
+> **§10 item 3's recommendation was accepted and carried out**, in
+> `reports/changes/ap1_sidecar.md`: the type-level `E_MM` sidecar is now a
+> single point at `geom_mm`, benchmark-scoped, with every dependent number
+> re-derived. Consequences for this fragment:
+>
+> 1. **Every "x the floor" ratio below is against the superseded floor
+>    0.208484**, now **0.20243576096284266** — so the ratios are ~3% low. The
+>    measured quantities themselves are unaffected.
+> 2. **Quantity (i) — the sidecar re-minimisation, 0.1261 sd — no longer
+>    exists.** §5's predictions were confirmed exactly: floor 0.202436,
+>    production fit 0.257946, conditioning untouched, the auto-ridge still
+>    firing at 1e-4, `E_MM` exactly reproducible from committed files.
+> 3. **This fragment cannot be regenerated** — a rerun would measure (i) as
+>    zero. It is frozen as the measurement that justified the fix, with both
+>    the pre-fix and post-fix floors pinned in
+>    `tests/test_mm_mode_default_is_unchanged.py`.
+> 4. **§4's exported-amplitude table moved**: on the corrected surface the
+>    unregularised butanol export is max|PK| **951.30** / sum **3864.79** /
+>    **559x** cancellation, against 1679 / 7300 / 1074x here. The conclusion is
+>    unchanged — 559x is still 56x the `cancellation_warn` of 10, and
+>    `single_point_at_reference` still does not reverse the verdict.
+>
+> **The recommendation stands unchanged**: `mm_mode` is still `"relaxed"`, and
+> §6's branch-consistency defect (p95 0.5518, max 0.9965) remains **open and
+> untouched** — the sidecar fix takes `geom_mm` as given.
+
 > **This fragment measures. It decides nothing and it changes no default.**
 > `MMSettings.mm_mode` is still `"relaxed"` (DESIGN 11.1, the owner's decision
 > of 2026-11-23). No committed grid, sidecar or published `reports/data/` file

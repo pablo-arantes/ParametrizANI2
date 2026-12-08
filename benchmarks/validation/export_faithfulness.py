@@ -45,6 +45,14 @@ CONFIGS = (
      "butanol_fitted_nominal.frcmod", "nominal"),
     ("butane raw", "butane", "reference_fit",
      "butane_fitted.frcmod", "shared"),
+    # Since A-P1 (2026-12-08) butane's automatic ridge does not fire -- its
+    # unregularised shared fit already sits at a cancellation ratio of 8.33,
+    # below cancellation_warn=10 -- so ``ridged_fit("butane")`` IS
+    # ``reference_fit`` and this frcmod is byte-identical to
+    # ``butane_fitted.frcmod``.  It is still exported and still committed,
+    # because audit M 5.1 asked for a committed artefact behind every cell of
+    # the auto-ridge table and the configuration is still offered:
+    #     build_force_fields("butane", legs=["fitted_ridge"])
     ("butane + auto ridge", "butane", "ridged_fit",
      "butane_fitted_ridge.frcmod", "shared"),
     ("ccssco raw", "ccssco", "reference_fit",

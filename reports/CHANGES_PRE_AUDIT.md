@@ -448,7 +448,7 @@ silently compare the two.
 | `item8_defaults.json` | a 10-seed × 5-molecule × 2-mode sweep; nothing in it depends on the floor except the `floors` block | `floor_definition.json` |
 | `heldout_{butane,butanol,ccssco}.json` | minutes each; the only floor-dependent fields are `floor*` and `gap_at_stop`, whose restatement is the arithmetic in the table above | this table |
 
-### Reproduction
+### Reproduction (floor definition)
 
 ```bash
 PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python
@@ -472,4 +472,233 @@ OMP_NUM_THREADS=1 $PY benchmarks/validation/d3_learning_curve.py
 $PY benchmarks/validation/v1_regression.py --json /tmp/v1.json
 
 $PY -m pytest -q -p no:randomly      # 1206 passed, 3 skipped, 0 failed
+```
+
+## Sidecar definition — the type-level `E_MM` is a single point at `geom_mm` (2026-12-08)
+
+**Audit finding A-P1, fixed at its actual lever.**
+`benchmarks/ground_truth/type_level_emm.py` produced the type-level `E_MM` by
+*re-minimising* the type-level-zeroed system from `geom_mm` and **not shipping
+the geometry it reached**, while every design matrix built on that sidecar went
+on measuring its angles on `geom_mm`. `E_MM` and the angles described two
+different geometries. It now takes a **single point at `geom_mm`**
+(`--emm-at geom_mm`, the default), so the two agree and the surface is exactly
+reproducible from committed files. The superseded definition is kept as
+`--emm-at reminimise` purely so the two can be diffed.
+
+**This is not the same change as the floor redefinition above, and the two must
+not be conflated.** That one (2026-12-06) changed how a floor is *computed*;
+this one changes the `E_MM` surface it is computed *on*. Every row below states
+which change a delta belongs to, and rows that moved twice show both steps.
+
+**`mm_mode` is still `"relaxed"` and no production default moved.** Production
+`mm.py` in `relaxed` mode already measured its angles on the geometry it
+minimised to, so it never carried this defect — settled by measurement in
+`reports/changes/ap1_mm_mode_butane.md` and `..._butanol.md`, whose §5 both
+recommended exactly this change. Code:
+`benchmarks/ground_truth/type_level_emm.py`. Measurement:
+`benchmarks/validation/ap1_sidecar.py` → `reports/data/ap1_sidecar.json`.
+Full write-up: **`reports/changes/ap1_sidecar.md`**.
+
+Only **three** of the seven grids with a sidecar were affected. The four
+`unseen` grids ship identity sidecars (the shipped `mm.py` already zeroes at
+the atom-type level) and are byte-identical before and after; so is the
+index-level `nominal` mode on all seven. Those are the controls.
+
+### The artefact that was removed, and the reproducibility check
+
+| grid | sd of `old − new` `E_MM` | auditor's sd (`findings_A.md` §4.3) | old sidecar reproducible from committed files? |
+|---|---|---|---|
+| butane | **0.050213** | 0.0494 | **yes — exactly 0.0 at all 36 nodes, every array** |
+| butanol | **0.126084** | 0.1260 | **yes — exactly 0.0 at all 576 nodes** |
+| ccssco | **0.000814** | 0.00082 | **yes — exactly 0.0 at all 5,832 nodes** |
+
+The committed new sidecars equal a fresh single point at `geom_mm` to exactly
+0.0 at every node on all three grids. The superseded surface is preserved per
+node in `reports/data/ap1_sidecar.json` (`preserved_e_mm`).
+
+### Every floor: after the floor redefinition → after this fix
+
+| floor | after 2026-12-06 | **after this fix** | Δ | which change |
+|---|---|---|---|---|
+| **butane, consistent/shared** | 0.0042 | **0.0039** | −0.000327 (7.8% tighter) | this fix |
+| **1-butanol, consistent/shared** | 0.2085 | **0.2024** | −0.006048 (2.9% tighter) | this fix |
+| **ccssco, consistent/shared** | 1.4986 | **1.4986** | **+4.9e-6 (looser)** | this fix |
+| **acetanilide / glycol / acetanilide24 / 24s8, shared** | 0.6591 / 0.5991 / 0.7979 / 0.5355 | **unchanged** | 0 | identity sidecars |
+| butane, type/nominal | 0.0267 | **0.0170** | −0.009740 (**36.5% tighter**) | this fix |
+| 1-butanol, type/nominal | 0.3550 | **0.3195** | −0.035492 (10.0% tighter) | this fix |
+| ccssco, type/nominal | 1.7536 | **1.7536** | +6.2e-6 (looser) | this fix |
+| butane / 1-butanol / ccssco, **index**/nominal | 0.0171 / 0.2979 / 1.7536 | **unchanged** | 0 | not a type-level surface |
+
+*Reason for every row: the sidecar definition changed, deliberately. No grid
+geometry, no reference energy and no fitting code moved; the `d = 1` v1
+regression is byte-identical to its committed record (180 leaves, 0 changed).*
+
+Conditioning and the ridge: butane's production `shared` fit goes `cond`
+9.169e5 → **1.165e3** with the automatic ridge **no longer firing** (1e-7 → 0);
+butanol's goes 5.291e4 → 3.252e4 with the ridge still at 1e-4. Both were
+predicted by the two `mm_mode` fragments' §5.
+
+### Everything derived from a floor: old → new
+
+| quantity | after 2026-12-06 | **after this fix** | reason |
+|---|---|---|---|
+| production (shipped) fit, butane `shared` | 0.016990 | **0.015394** | re-measured |
+| production fit, 1-butanol `shared` | 0.267741 | **0.257946** | re-measured |
+| production fit, ccssco `shared` | 1.688574 | **1.688580** | re-measured |
+| improvement over GAFF2, butane | 0.0651 | **0.0654** | `0.0693 − floor` |
+| improvement over GAFF2, 1-butanol | 0.5530 | **0.5591** | `0.7615 − floor` |
+| improvement over GAFF2, ccssco | 1.1783 | **1.1783** | unchanged at 4 dp |
+| improvement over GAFF2, acetanilide / glycol | 1.2513 / 0.5644 | **unchanged** | identity sidecars |
+| GAFF2 baselines (all grids) | 0.0693 / 0.7615 / 2.6769 | **unchanged** | `e_gaff2` is not substituted |
+| `floor_lottery`, butane `full_basis` → `published` | 0.004195 → 0.009153 | **0.003868 → 0.015394** | both re-measured |
+| `floor_lottery`, 1-butanol `full_basis` → `published` | 0.208484 → 0.215840 | **0.202436 → 0.218229** | both re-measured |
+| `floor_lottery`, 1-butanol `published_percentile` | 14.0 | **76.0** | re-measured |
+| `floor_lottery`, butane `published_percentile` | 14.0 | **40.0** | re-measured |
+| greedy-minus-basis gap, butane / 1-butanol / ccssco | 0.0050 / 0.0074 / 0.0021 | **0.0115 / 0.0158 / 0.0021** | re-measured |
+| d=3 learning curve, floor | 1.4985532 | **1.4985581** | this fix (+5e-6) |
+| d=3 learning curve, gap at N=480 | +0.1100 | **+0.1100** | unchanged at 4 dp |
+| d=3 learning curve, total closure | +0.1808 | **+0.1809** | this fix (4th dp) |
+| d=3 learning curve, first N within 0.1 | 600 | **600** | unchanged |
+| `shared_metric`, butane surrogate error max / x tol | 0.078 / 3x | **0.046 / 2x** | this fix |
+| `shared_metric`, 1-butanol surrogate error max / x tol | 1.077 / 43x | **0.894 / 36x** | this fix |
+| `shared_metric`, ccssco surrogate error max / x tol | 5.765 / 231x | **5.764 / 231x** | unchanged |
+| `shared_metric`, driven columns' `R²` / residual | 0.9999995 / 5e-4 | **exactly 1.0 / exactly 0.0** | the angles now come from one geometry |
+| butanol `reference_fit` (unregularised greedy shared) | 0.2158 | **0.2182** | re-measured |
+| butanol `nominal_fit` | 0.3567 | **0.3220** | re-measured |
+| butanol exported max\|PK\| / sum\|PK\| / cancellation | 1632.96 / 7300 / 1043x | **951.30 / 3864.79 / 559x** | re-measured |
+| butane `reference_fit` / `nominal_fit` | 0.0092 / 0.0267 | **0.0154 / 0.0173** | re-measured |
+| butane exported max\|PK\| / `cond` | 1103.66 / 9.169e5 | **17.51 / 1.165e3** | re-measured |
+| mirror RMS, butane `e_mm` / `delta` | 0.0002 | **0.0006** | re-measured |
+| mirror RMS, 1-butanol `delta` | 0.0078 | **0.0075** | re-measured |
+| mirror RMS, ccssco `delta` | 0.5442 | **0.5442** | unchanged |
+
+Note on `shared_metric_*.json`: its committed values predated the 2026-12-06
+floor redefinition as well, so the "after 2026-12-06" column above is a
+measurement made for this change (same harness, current floor definition, old
+sidecar) rather than a previously published number. The decomposition is in
+`reports/changes/ap1_sidecar.md` §8.
+
+### The MD/export cluster: old → new
+
+`cancellation_table.py` cross-checks every cell three ways — a live refit, the
+committed frcmod on disk, and `md_populations_*_forces.json` — so the cluster
+moves together or not at all. **It had to move**: a first attempt left it at the
+old definition, but `tests/test_md_populations.py::_exported()` calls
+`build_force_fields("butanol")`, so *running the suite* re-exports butanol's
+frcmods from the live fit. "Leave it alone" was therefore not a stable state.
+
+| quantity | after 2026-12-06 | **after this fix** |
+|---|---|---|
+| butane `shared`: `cond` / sum\|PK\| / max\|PK\| / ratio | 9.17e5 / 3114.86 / 1103.66 / **991x** | **1.17e3 / 26.29 / 17.51 / 8.33x** |
+| butane `nominal` | 1.018 / 1.74 / 1.45 / 0.55 | **1.013 / 1.69 / 1.49 / 0.54** |
+| 1-butanol `shared` | 5.29e4 / 7123.86 / 1632.96 / **1043x** | **3.25e4 / 3864.79 / 951.30 / 559x** |
+| 1-butanol `nominal` | 1.034 / 4.26 / 1.54 / 0.65 | **1.033 / 4.28 / 1.53 / 0.65** |
+| ccssco `shared` / `nominal` | 1.76e2 / 291.74 / 75.46 / 18.2x | **unchanged to 4 s.f.** |
+| auto ridge, butane: lambda / ratio / max\|PK\| / fit | 1e-7 / 9.39 / 10.96 / 0.0170 | **0 (none) / 8.33 / 17.51 / 0.0154** |
+| auto ridge, 1-butanol | 1e-4 / 4.94 / 4.14 / 0.2677 | **1e-4 / 4.43 / 5.63 / 0.2579** |
+| export faithfulness, 1-butanol raw | 1.2693e-03 (39.4x inside 0.05) | **9.9571e-04 (50.2x inside)** |
+| export faithfulness, 1-butanol + ridge / `nominal` | 6.8668e-04 / 1.3661e-04 | **3.2323e-04 / 1.1381e-04** |
+| export faithfulness, butane raw / + ridge | 1.3087e-03 / 3.2546e-04 | **2.5692e-04 / 2.5692e-04** (one fit) |
+| export faithfulness, ccssco raw / + ridge | 3.1665e-04 / 3.4234e-04 | **3.2489e-04 / 3.8788e-04** |
+| butane per-type vs total correction range | 2204.38 vs 3.14 (700x) | **35.01 vs 3.16 (11x)** |
+| cells of the **original** DESIGN 3.8a table disagreeing with the data | 10 of 30 | **21 of 30** |
+
+`DESIGN.md` 3.8a and 3.8b and `docs/limitations.md`'s cancellation table were
+updated to match, and `reports/data/auto_ridge_table.json` (the audit M 5.1
+provenance archive) was re-archived: butane's row now records `ridge_used: 0`
+and `shared_ridged_rmse == shared_raw_rmse == 0.015394`, because they are one
+fit. `benchmarks/md_populations/exported/butane_fitted_ridge.frcmod` was
+**re-exported rather than deleted** — M 5.1 asked for a committed artefact
+behind every cell of that table and the configuration is still offered — and is
+now byte-identical to `butane_fitted.frcmod`.
+
+**Two more claims that did not survive**, both consequences of butane's
+amplitudes becoming GAFF-sized:
+
+* **The audit's "phase rounding dominates the raw fits"** attribution. On
+  1-butanol phase still leads, by **1.7x** instead of >3x; on **butane it
+  reverses** — PK rounding dominates by 20x. The audit's *conclusion* (the
+  export error is text precision) is unaffected and is now asserted directly as
+  `n_terms` x half a 1e-4 quantum. The 1% agreement with the audit's
+  independent prmtop measurement **cannot be re-checked** — the instruments no
+  longer see the same force field — so what is pinned is ccssco, whose
+  amplitudes barely moved and which still agrees to 5%.
+* **"Every `shared` fit is caught by `cancellation_warn = 10`."** butane's is
+  now 8.33, *below* the threshold. The threshold still separates the two
+  populations and still catches the two genuinely unsafe fits.
+
+### Three claims that did not survive, and one that is now vacuous
+
+1. **"The greedy-minus-basis gap is an order of magnitude worse on the unseen
+   molecules"** — **weakened to 3.5x.** The gap roughly doubled on the
+   development grids (butane 0.0050 → 0.0115, butanol 0.0074 → 0.0158) while
+   the identity-sidecar grids did not move, so `min(unseen)/max(development)`
+   falls from **7.52x to 3.50x** and the development gaps are no longer all
+   below 0.01. The direction and the ranking survive; the phrase does not.
+2. **"`shared`-mode near-degeneracy is not peculiar to 1-butanol"** — **loses
+   butane as a witness.** Butane's `cond` falls 9.169e5 → 1.165e3 and its
+   max\|PK\| 1103.66 → 17.51, the auto-ridge stops firing, and its
+   unregularised and ridged fits collapse onto one number. Most of what butane
+   was witnessing was the sidecar's geometry inconsistency being absorbed by
+   near-collinear columns. **The claim still holds on 1-butanol** (559x
+   cancellation, max\|PK\| 951) and ccssco, so it now rests on two grids.
+3. **ccssco's floor got slightly worse** (+4.9e-6). Its type-level and
+   index-level zeroing sets are the same 7 torsions, so after the fix its
+   type-level sidecar is an exact copy of the grid's own `E_MM`; the whole
+   artefact was re-minimisation displacement with no type/index content, and
+   the marginally lower pre-fix floor was that displacement fitting slightly
+   better rather than information.
+4. **`reports/data/mm_mode_{butane,butanol}.json` can no longer be
+   regenerated** — the quantity they measure (the re-minimisation displacement)
+   no longer exists, so a rerun would report it as 0 and compare a surface with
+   itself. They are frozen as the measurement that justified this fix, and
+   `tests/test_mm_mode_default_is_unchanged.py` now pins both the pre-A-P1
+   floors they quote and the post-fix floors `floor_definition.json` publishes.
+
+### Pinned test values updated
+
+Every one is a deliberate consequence of the definition change; no test was
+weakened, skipped or deleted, and two now assert strictly more than before.
+The complete list with old and new values is in
+`reports/changes/ap1_sidecar.md` §9 — summarised: `AUDITOR_FLOORS` for butane
+(0.0092, 0.0042) → **(0.0154, 0.0039)** and butanol (0.2158, 0.2085) →
+**(0.2182, 0.2024)**; the development-gap bound `< 0.01` → **`< 0.02`** and the
+unseen/development ratio `> 5x` → **`> 3x` and `< 5x`**;
+`test_finding_1_is_confined_to_the_development_grids` →
+**`test_finding_1_is_fixed_on_every_grid_that_has_a_sidecar`**, now asserting
+`emm_at == "geom_mm"`; `REFERENCE_FIT_RMSE` 0.2158 → **0.2182**,
+`NOMINAL_FIT_RMSE` 0.3567 → **0.3220**, butanol `max|PK| > 1000` → **`> 900`**
+and `sum|PK| > 5000` → **`> 3500`**; and
+`test_shared_mode_degeneracy_is_not_butanol_specific` →
+**`test_butanes_shared_mode_degeneracy_was_an_artefact_of_the_old_sidecar`**,
+which now pins butane as *well* conditioned and fails if the artefact returns.
+
+### Still open, and explicitly not addressed
+
+`reports/changes/ap1_mm_mode_butanol.md` §6 found something **4.4x larger**:
+butanol's committed `E_MM` is not branch-consistent across its nodes
+(`stored − best branch found` p95 **0.5518**, max **0.9965**). That belongs to
+the grid's geometry generation, not to where `E_MM` is evaluated, and
+single-pointing at `geom_mm` takes `geom_mm` as given. **Untouched and still
+open.**
+
+### Reproduction (sidecar definition)
+
+See `reports/changes/ap1_sidecar.md` § "Reproduce" for the full list. The fix
+itself and its measurement:
+
+```bash
+PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python
+cd <repo>
+export OMP_NUM_THREADS=1
+
+# the fix (~3 s for all three grids)
+$PY benchmarks/ground_truth/type_level_emm.py --molecule all --workers 8
+# the measurement, both surfaces in one process (~13 min)
+$PY benchmarks/validation/ap1_sidecar.py --molecule all
+# then the dependents: floor_definition, floor_lottery, d3_learning_curve,
+# shared_metric x3, and the MD/export cluster (which must move together)
+
+$PY -m pytest -q -p no:randomly      # 1228 passed, 3 skipped, 0 failed
 ```

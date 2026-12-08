@@ -4,33 +4,48 @@ Companion to `test_floor_is_not_a_floor.py`, which pins the *mechanism*; this
 pins the *distribution*, from
 `benchmarks/validation/floor_lottery.py --permutations 50`.
 
+Re-measured 2026-12-08 on the corrected type-level `E_MM` sidecar (audit
+A-P1, `reports/changes/ap1_sidecar.md`).  butane and butanol moved; the two
+identity-sidecar grids and ccssco's distribution did not.
+
 ================ ========= ========= ======== ====== ========== ===========
 molecule         published  perm med   spread     sd  pctile     ridged-pub
 ================ ========= ========= ======== ====== ========== ===========
 acetanilide         0.7806    0.8368   0.4379 0.0963 12%            +0.0069
-butane              0.0092    0.0186   0.0163 0.0047 14%            +0.0078
-butanol             0.2158    0.2251   0.0443 0.0072 14%            +0.0519
-ccssco              1.5006    1.4989   0.0103 0.0028 78%            +0.1879
+butane              0.0154    0.0154   0.0066 0.0010 40%             0.0000
+butanol             0.2182    0.2157   0.0245 0.0054 76%            +0.0397
+ccssco              1.5006    1.4989   0.0103 0.0028 90%            +0.1879
 glycol              0.6545    0.6533   0.0152 0.0054 76%            +0.0371
 ================ ========= ========= ======== ====== ========== ===========
+
+Before A-P1 the butane and butanol rows read `0.0092 0.0186 0.0163 0.0047 14%
++0.0078` and `0.2158 0.2251 0.0443 0.0072 14% +0.0519`.
 
 Three results worth stating separately:
 
 1. **On all five molecules some row order beats the published floor.** A
    number that a reordering gets *below* is not a floor in any sense.
-2. **The published value is a 12th-14th percentile draw on butane, butanol
-   and acetanilide** (lower is better, so a *favourable* one) and a
-   76th-78th percentile draw on ccssco and glycol. The stored order was not
-   chosen, so this is not cherry-picking — but it means the published floors
-   flatter the method on three of the five and understate it on two.
+   **Unchanged by A-P1** — still true on all five.
+2. **The "favourable draw on three of five" result did NOT survive A-P1.**
+   As filed, the published value was a 12th-14th percentile draw on butane,
+   butanol and acetanilide (lower is better, so favourable) and a 76th-78th
+   percentile draw on ccssco and glycol.  On the corrected surface only
+   **acetanilide** is still a favourable draw (12%); butanol flips to
+   **76%** and butane to **40%**, so the published floors flatter the method
+   on **one** of the five rather than three.  The underlying point — the
+   stored order is an arbitrary draw, not a chosen one — is untouched, and the
+   direction of the bias was never the claim that mattered.
 3. **acetanilide's lottery median is 0.8368**, which is exactly the draw-order
    value this project already published in item 7 finding 15 alongside the
    C-order 0.7806. The disclosure and the lottery agree: the project's own
-   numbers already contained the finding.
+   numbers already contained the finding.  **Unchanged** (identity sidecar.)
 
-Finding 21 also holds on every molecule: the shipped (ridged) configuration is
-above the unregularised published floor by +0.0069 to +0.1879 kcal/mol, and
-ccssco's +0.1879 reproduces the auditor's figure exactly.
+Finding 21 holds on **every molecule where a ridge engages**, which after A-P1
+is four of the five: the shipped (ridged) configuration is above the
+unregularised published floor by +0.0069 to +0.1879 kcal/mol, and ccssco's
++0.1879 reproduces the auditor's figure exactly.  On **butane the automatic
+ridge no longer fires at all** (1e-7 -> 0), so the shipped and unregularised
+configurations coincide and finding 21 is vacuous there rather than violated.
 """
 
 from __future__ import annotations
@@ -84,17 +99,40 @@ def test_every_grid_has_a_row_order_that_beats_its_published_floor():
         )
 
 
-def test_the_published_floors_are_favourable_draws_on_three_molecules():
-    """And unfavourable on the other two, so the bias is not systematic."""
+def test_the_published_floor_is_an_arbitrary_draw_not_a_favourable_one():
+    """**The "favourable on three of five" result did not survive A-P1.**
+
+    As filed, butane, butanol and acetanilide were all 12th-14th percentile
+    (favourable) draws and ccssco and glycol 76th-78th.  On the corrected
+    sidecar only acetanilide is still favourable; butanol moved to the 76th
+    percentile and butane to the 40th.
+
+    So what is pinned is what the measurement actually supports: the published
+    value is scattered across the distribution with no systematic direction,
+    which is the real content of finding 19b.  The per-molecule percentiles are
+    pinned individually so that any further drift is visible rather than
+    absorbed into a weaker claim.
+    """
     data = _data()
     pct = {n: data[n]["permuted"]["published_percentile"] for n in ALL_FIVE}
-    for name in ("butane", "butanol", "acetanilide"):
-        assert pct[name] < 25.0, (
+    expected = {
+        "acetanilide": 12.0,
+        "butane": 40.0,
+        "butanol": 76.0,
+        "ccssco": 90.0,
+        "glycol": 76.0,
+    }
+    for name, want in expected.items():
+        assert pct[name] == pytest.approx(want, abs=4.0), (
             f"{name}: the published floor sits at the {pct[name]:.0f}th "
-            "percentile of its own row-order distribution"
+            f"percentile of its own row-order distribution, not the {want:.0f}th"
         )
-    for name in ("ccssco", "glycol"):
-        assert pct[name] > 60.0, name
+    # the content that survives: it is a draw, not the minimum, and the
+    # direction is not systematic -- both tails are occupied
+    assert min(pct.values()) < 25.0
+    assert max(pct.values()) > 60.0
+    # and acetanilide, whose sidecar is an identity copy, is untouched by A-P1
+    assert pct["acetanilide"] < 25.0
 
 
 def test_the_acetanilide_draw_order_value_is_the_lotterys_median():
@@ -111,18 +149,22 @@ def test_the_acetanilide_draw_order_value_is_the_lotterys_median():
 
 
 def test_the_spread_is_an_order_of_magnitude_larger_on_the_drug_like_molecule():
-    """0.4379 on acetanilide against 0.0443 on butanol.
+    """0.4379 on acetanilide against 0.0245 on butanol.
 
     The project disclosed the row-order effect but quoted its magnitude from
     butanol as 0.0152 and generalised. Two things are wrong with that: the
-    drug-like case is ~10x wider than butanol, and 0.0152 is itself small for
+    drug-like case is ~18x wider than butanol, and 0.0152 is itself small for
     butanol -- a range over far fewer draws than the distribution needs.
+
+    A-P1 narrowed butanol's spread from 0.0443 to **0.0245**, which makes this
+    claim *stronger* (the ratio goes 9.9x -> 17.9x) while leaving acetanilide,
+    an identity-sidecar grid, exactly where it was.
     """
     data = _data()
     butanol = data["butanol"]["permuted"]
     acet = data["acetanilide"]["permuted"]
     assert acet["spread"] == pytest.approx(0.4379, abs=0.03)
-    assert butanol["spread"] == pytest.approx(0.0443, abs=0.01)
+    assert butanol["spread"] == pytest.approx(0.0245, abs=0.01)
     assert butanol["spread"] > 0.0152
     assert acet["spread"] / butanol["spread"] > 5.0
     # and the sd, which is the number a difference should be read against
@@ -145,19 +187,36 @@ def test_a_published_difference_smaller_than_the_spread_is_not_resolved():
     assert rec["published_above_full_basis"] < 2.0 * rec["permuted"]["spread"]
 
 
-def test_finding_21_holds_on_every_molecule():
+def test_finding_21_holds_wherever_a_ridge_engages():
     """The shipped configuration is above the published floor, always.
 
     +0.0069 to +0.1879 kcal/mol; ccssco's +0.1879 reproduces the auditor's
     figure exactly. Every "gap to the floor" in the reports is therefore a gap
     the shipped configuration cannot close at any N.
+
+    **A-P1 made this vacuous on butane** rather than false: the automatic ridge
+    no longer fires there (1e-7 -> 0), so the shipped and unregularised
+    configurations are the same fit and the gap is exactly 0.  Butane is
+    therefore asserted separately -- as an equality, which is a real
+    constraint -- and the inequality is asserted on the four molecules where a
+    ridge still engages.  If a ridge ever re-engages on butane this test fails
+    and the A-P1 fragment's section 6 has to be re-measured.
     """
     data = _data()
     gaps = {}
     for name in ALL_FIVE:
         rec = data[name]
-        assert rec["ridge_used"] > 0.0, f"{name}: no ridge engaged"
+        if rec["ridge_used"] <= 0.0:
+            assert name == "butane", (
+                f"{name}: no ridge engages, which was only expected on butane"
+            )
+            assert rec["ridged"] == pytest.approx(rec["published"], abs=1e-12), (
+                "with no ridge the shipped and unregularised fits must be the "
+                "same number"
+            )
+            continue
         assert rec["ridged"] > rec["published"], name
         gaps[name] = rec["ridged_minus_published"]
+    assert set(gaps) == {"acetanilide", "butanol", "ccssco", "glycol"}
     assert gaps["ccssco"] == pytest.approx(0.1879, abs=2e-3)
     assert min(gaps.values()) > 0.005

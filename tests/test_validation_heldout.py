@@ -40,7 +40,12 @@ DATA = os.path.join(REPO, "reports", "data")
 #: (``term_search="none"``; DESIGN 3.2a).  Updated from
 #: ``{0.0092, 0.2158, 1.5006}`` -- the greedy search at the stored row order --
 #: because the definition changed, not because a measurement moved.
-REFERENCE_FLOORS = {"butane": 0.0042, "butanol": 0.2085, "ccssco": 1.4986}
+#: Updated again on 2026-12-08, when the type-level ``E_MM`` sidecar became a
+#: single point at ``geom_mm`` (audit A-P1,
+#: ``reports/changes/ap1_sidecar.md``) -- from ``{0.0042, 0.2085, 1.4986}``.
+#: Two separate deliberate changes, two separate restatements; ccssco moved by
+#: 5e-6 and so is unchanged at this tolerance.
+REFERENCE_FLOORS = {"butane": 0.0039, "butanol": 0.2024, "ccssco": 1.4986}
 
 #: What ``reports/data/heldout_*.json`` was measured against.  Those sweeps
 #: predate the definition change and have **not** been regenerated (they cost

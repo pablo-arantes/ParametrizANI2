@@ -272,8 +272,11 @@ Full-grid consistent `shared` fit, same points, 10 random row permutations:
 > Measured over 10 row permutations of each grid in each of three design
 > modes, it moves by **3.6e-15 to 1.5e-12** kcal/mol, against the 0.0018 to
 > 0.3044 in the table above. So there is no distribution left to quote, and
-> the floors are butane **0.0042**, butanol **0.2085**, ccssco **1.4986**,
-> acetanilide **0.6591**, glycol **0.5991**.
+> the floors are butane **0.0039**, butanol **0.2024**, ccssco **1.4986**,
+> acetanilide **0.6591**, glycol **0.5991**. *(butane, butanol and ccssco
+> moved again on 2026-12-08 from 0.0042 / 0.2085 / 1.4986 when the type-level
+> `E_MM` sidecar became a single point at `geom_mm` — audit A-P1,
+> `reports/changes/ap1_sidecar.md`. The two unseen grids are unchanged.)*
 >
 > **"The optimistic end of a distribution" was wrong as a generalisation.**
 > Over 10 orders the stored order sits at the 20th percentile on butane,

@@ -67,9 +67,17 @@ gtfit.consistent_full_grid_fit(
 
 | molecule | d | grid | GAFF2 | floor `nominal` | floor `shared` |
 |---|---|---|---|---|---|
-| `butane` | 1 | 36 nodes, 10 deg | 0.0693 | **0.0267** | **0.0042** |
-| `butanol` | 2 | 576 nodes, 15 deg | 0.7615 | **0.3550** | **0.2085** |
+| `butane` | 1 | 36 nodes, 10 deg | 0.0693 | **0.0170** | **0.0039** |
+| `butanol` | 2 | 576 nodes, 15 deg | 0.7615 | **0.3195** | **0.2024** |
 | `ccssco` | 3 | 5,832 nodes, 20 deg | 2.6769 | **1.7536** | **1.4986** |
+
+> **CORRECTED AGAIN 2026-12-08.** The `nominal` column here is the *type-level*
+> surface, which is the one the A-P1 sidecar fix moves most: it read
+> `0.0267 / 0.0042`, `0.3550 / 0.2085` and `1.7536 / 1.4986` between the two
+> corrections. Single-pointing the sidecar at `geom_mm` tightens butane's
+> type-level `nominal` floor by 36.5% and butanol's by 10.0%, because that mode
+> reads the sidecar's own `angles_mm` — which used to be the unshipped
+> re-minimised geometry's. See `reports/changes/ap1_sidecar.md` §4.
 
 > **CORRECTED 2026-12-06.** This table read `0.0267 / 0.0092`,
 > `0.3567 / 0.2158` and `1.7546 / 1.5006`: the greedy term search at the
@@ -455,9 +463,9 @@ labelled compromise: it clears item 3's floor by 3.2x and reproduces the
 behaviour on by default, during the pre-audit, would change every run's
 point count for reasons unrelated to the audit — and has to be passed.
 
-Caveat on the `d = 1` row: butanol's floor is 0.2085 and ccssco's 1.4986,
-but butane's `shared` floor is **0.0042**, so "within 0.1 of the floor" is
-**24x** the floor itself at `d = 1` and the tolerance is vacuous there — more
+Caveat on the `d = 1` row: butanol's floor is 0.2024 and ccssco's 1.4986,
+but butane's `shared` floor is **0.0039**, so "within 0.1 of the floor" is
+**26x** the floor itself at `d = 1` and the tolerance is vacuous there — more
 vacuous than the 11x published against the old floor, not less. The `d = 1`
 numbers in that table measure nothing.
 

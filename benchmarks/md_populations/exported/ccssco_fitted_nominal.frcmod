@@ -6,17 +6,17 @@ BOND
 ANGLE
 
 DIHE
-c3-c3-ss-ss   1   0.8980      180.1107          -1.000      PANI2 fit (relative E only)
-c3-c3-ss-ss   1   0.8492      359.7706           3.000      PANI2 fit (relative E only)
-c3-ss-ss-c3   1   2.0921      180.2136          -1.000      PANI2 fit (relative E only)
+c3-c3-ss-ss   1   0.8980      180.1104          -1.000      PANI2 fit (relative E only)
+c3-c3-ss-ss   1   0.8492      359.7724           3.000      PANI2 fit (relative E only)
+c3-ss-ss-c3   1   2.0921      180.2137          -1.000      PANI2 fit (relative E only)
 c3-ss-ss-c3   1   2.5842        0.1881          -2.000      PANI2 fit (relative E only)
-c3-ss-ss-c3   1   0.8286      179.4944          -3.000      PANI2 fit (relative E only)
-c3-ss-ss-c3   1   0.3517      181.0130           4.000      PANI2 fit (relative E only)
-oh-c3-ss-ss   1   1.5161      180.2745          -1.000      PANI2 fit (relative E only)
-oh-c3-ss-ss   1   0.3086        0.2434          -2.000      PANI2 fit (relative E only)
+c3-ss-ss-c3   1   0.8286      179.4943          -3.000      PANI2 fit (relative E only)
+c3-ss-ss-c3   1   0.3517      181.0103           4.000      PANI2 fit (relative E only)
+oh-c3-ss-ss   1   1.5161      180.2749          -1.000      PANI2 fit (relative E only)
+oh-c3-ss-ss   1   0.3086        0.2385          -2.000      PANI2 fit (relative E only)
 oh-c3-ss-ss   1   1.4994        0.4430          -3.000      PANI2 fit (relative E only)
-oh-c3-ss-ss   1   0.2258        1.4184          -4.000      PANI2 fit (relative E only)
-oh-c3-ss-ss   1   0.0840      349.6700           6.000      PANI2 fit (relative E only)
+oh-c3-ss-ss   1   0.2257        1.4144          -4.000      PANI2 fit (relative E only)
+oh-c3-ss-ss   1   0.0840      349.6742           6.000      PANI2 fit (relative E only)
 h1-c3-ss-ss   1   0.0000        0.0000           1.000      PANI2 zeroed
 h2-c3-ss-ss   1   0.0000        0.0000           1.000      PANI2 zeroed
 

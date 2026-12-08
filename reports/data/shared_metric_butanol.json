@@ -10,8 +10,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 1,
-        "r2_additive": 0.9999935207399973,
-        "residual_rms_additive": 0.001794935454021586,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7051575042513497
       },
       {
@@ -21,8 +21,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 1,
-        "r2_additive": 0.9999958041418895,
-        "residual_rms_additive": 0.0014523960417019677,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.709046405839271
       },
       {
@@ -32,8 +32,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 2,
-        "r2_additive": 0.9999759895162027,
-        "residual_rms_additive": 0.0034694816740773776,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7080503509961825
       },
       {
@@ -43,8 +43,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 2,
-        "r2_additive": 0.9999812546157072,
-        "residual_rms_additive": 0.003057302031490931,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7061405813840982
       },
       {
@@ -54,8 +54,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 3,
-        "r2_additive": 0.9999586607837979,
-        "residual_rms_additive": 0.004544855305851758,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7068690101070481
       },
       {
@@ -65,8 +65,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 3,
-        "r2_additive": 0.9999488394015414,
-        "residual_rms_additive": 0.005058810440248758,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7072624451558503
       },
       {
@@ -76,8 +76,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 4,
-        "r2_additive": 0.9999139462518098,
-        "residual_rms_additive": 0.006559771010762724,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7071373612005384
       },
       {
@@ -87,8 +87,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 4,
-        "r2_additive": 0.9999281103641579,
-        "residual_rms_additive": 0.005995095720943518,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7070709258988397
       },
       {
@@ -98,8 +98,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 6,
-        "r2_additive": 0.9997835347911405,
-        "residual_rms_additive": 0.010403542090452855,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7071103208667506
       },
       {
@@ -109,8 +109,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 6,
-        "r2_additive": 0.9998133733770023,
-        "residual_rms_additive": 0.009659831309816673,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7071031038189195
       },
       {
@@ -120,8 +120,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 1,
-        "r2_additive": 0.9999702624921086,
-        "residual_rms_additive": 0.003988519703795017,
+        "r2_additive": 0.9999753703544377,
+        "residual_rms_additive": 0.003629848822736348,
         "sd": 0.7314075797401158
       },
       {
@@ -131,8 +131,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 1,
-        "r2_additive": 0.9999636478118884,
-        "residual_rms_additive": 0.004430312559399027,
+        "r2_additive": 0.9999690928312833,
+        "residual_rms_additive": 0.004085062446524775,
         "sd": 0.7347998996801874
       },
       {
@@ -142,8 +142,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 2,
-        "r2_additive": 0.999775735559493,
-        "residual_rms_additive": 0.009834410369626349,
+        "r2_additive": 0.999794187531286,
+        "residual_rms_additive": 0.009421150878683454,
         "sd": 0.6567016659229956
       },
       {
@@ -153,8 +153,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 2,
-        "r2_additive": 0.9997330982930083,
-        "residual_rms_additive": 0.010649290606730179,
+        "r2_additive": 0.9997623099324,
+        "residual_rms_additive": 0.010049640354656213,
         "sd": 0.6518459970712814
       },
       {
@@ -164,8 +164,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 3,
-        "r2_additive": 0.9997372023967263,
-        "residual_rms_additive": 0.022834211963007927,
+        "r2_additive": 0.9997797576145901,
+        "residual_rms_additive": 0.02090382587743432,
         "sd": 1.4085599249976117
       },
       {
@@ -175,8 +175,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 3,
-        "r2_additive": 0.9997401267294374,
-        "residual_rms_additive": 0.022770735120857647,
+        "r2_additive": 0.9997760376568532,
+        "residual_rms_additive": 0.021138966310631693,
         "sd": 1.4125253327104925
       },
       {
@@ -186,8 +186,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 4,
-        "r2_additive": 0.9987819621023696,
-        "residual_rms_additive": 0.028236290042090807,
+        "r2_additive": 0.998899599695296,
+        "residual_rms_additive": 0.02683815055175775,
         "sd": 0.809053486585504
       },
       {
@@ -197,8 +197,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 4,
-        "r2_additive": 0.9986236991097004,
-        "residual_rms_additive": 0.03003463666745289,
+        "r2_additive": 0.9987555192142046,
+        "residual_rms_additive": 0.028560104031405877,
         "sd": 0.8095910290939067
       },
       {
@@ -208,8 +208,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 6,
-        "r2_additive": 0.9972432380671328,
-        "residual_rms_additive": 0.07358039645417043,
+        "r2_additive": 0.997438671416711,
+        "residual_rms_additive": 0.07092431336219779,
         "sd": 1.401401222249736
       },
       {
@@ -219,8 +219,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 6,
-        "r2_additive": 0.9969805850394567,
-        "residual_rms_additive": 0.07701431211379872,
+        "r2_additive": 0.9971874481308791,
+        "residual_rms_additive": 0.07432934566374537,
         "sd": 1.40155465900909
       },
       {
@@ -230,8 +230,8 @@
         "n_instances": 7,
         "part": "cos",
         "periodicity": 1,
-        "r2_additive": 0.9998161015962231,
-        "residual_rms_additive": 0.020637101153354685,
+        "r2_additive": 0.999836766635609,
+        "residual_rms_additive": 0.019443040420627836,
         "sd": 1.521807475295024
       },
       {
@@ -241,8 +241,8 @@
         "n_instances": 7,
         "part": "sin",
         "periodicity": 1,
-        "r2_additive": 0.9999076521091439,
-        "residual_rms_additive": 0.014559881033933957,
+        "r2_additive": 0.9999111845262987,
+        "residual_rms_additive": 0.0142786995123101,
         "sd": 1.51511059772004
       },
       {
@@ -252,8 +252,8 @@
         "n_instances": 7,
         "part": "cos",
         "periodicity": 2,
-        "r2_additive": 0.9994361989899406,
-        "residual_rms_additive": 0.028873953683381377,
+        "r2_additive": 0.9994280112489515,
+        "residual_rms_additive": 0.02908285745221809,
         "sd": 1.2160273158845145
       },
       {
@@ -263,8 +263,8 @@
         "n_instances": 7,
         "part": "sin",
         "periodicity": 2,
-        "r2_additive": 0.9987097630251418,
-        "residual_rms_additive": 0.0429515835543013,
+        "r2_additive": 0.9987989654341708,
+        "residual_rms_additive": 0.04144023330050085,
         "sd": 1.1957611479404138
       },
       {
@@ -274,8 +274,8 @@
         "n_instances": 7,
         "part": "cos",
         "periodicity": 3,
-        "r2_additive": 0.9907903262763805,
-        "residual_rms_additive": 0.264986246121358,
+        "r2_additive": 0.9912229664741886,
+        "residual_rms_additive": 0.2586872888357832,
         "sd": 2.761221272949123
       },
       {
@@ -285,8 +285,8 @@
         "n_instances": 7,
         "part": "sin",
         "periodicity": 3,
-        "r2_additive": 0.9805057679431896,
-        "residual_rms_additive": 0.45073456240482757,
+        "r2_additive": 0.9802753556937521,
+        "residual_rms_additive": 0.4533904681704297,
         "sd": 3.228254725022633
       },
       {
@@ -296,8 +296,8 @@
         "n_instances": 7,
         "part": "cos",
         "periodicity": 4,
-        "r2_additive": 0.998183827959248,
-        "residual_rms_additive": 0.07665158334571562,
+        "r2_additive": 0.998239707708623,
+        "residual_rms_additive": 0.07546316760966482,
         "sd": 1.7986333320481198
       },
       {
@@ -307,8 +307,8 @@
         "n_instances": 7,
         "part": "sin",
         "periodicity": 4,
-        "r2_additive": 0.9978212157007343,
-        "residual_rms_additive": 0.08419021174264225,
+        "r2_additive": 0.9978911551538104,
+        "residual_rms_additive": 0.0828279280556644,
         "sd": 1.8036592080483391
       },
       {
@@ -318,8 +318,8 @@
         "n_instances": 7,
         "part": "cos",
         "periodicity": 6,
-        "r2_additive": 0.9336592558980495,
-        "residual_rms_additive": 0.7457428114988375,
+        "r2_additive": 0.9345818232666254,
+        "residual_rms_additive": 0.7405393224469209,
         "sd": 2.895335574753361
       },
       {
@@ -329,8 +329,8 @@
         "n_instances": 7,
         "part": "sin",
         "periodicity": 6,
-        "r2_additive": 0.9517881985958142,
-        "residual_rms_additive": 0.66184764989686,
+        "r2_additive": 0.9520337723709155,
+        "residual_rms_additive": 0.660159889632917,
         "sd": 3.014264450616799
       },
       {
@@ -340,8 +340,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 1,
-        "r2_additive": 0.9999986485025365,
-        "residual_rms_additive": 0.0008195568301008697,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7049713319620279
       },
       {
@@ -351,8 +351,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 1,
-        "r2_additive": 0.999997282682489,
-        "residual_rms_additive": 0.00116911873569447,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7092321701686398
       },
       {
@@ -362,8 +362,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 2,
-        "r2_additive": 0.9999917170801326,
-        "residual_rms_additive": 0.0020362010264369204,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7075040367489432
       },
       {
@@ -373,8 +373,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 2,
-        "r2_additive": 0.9999921055329406,
-        "residual_rms_additive": 0.0019855757321367317,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7066836569136086
       },
       {
@@ -384,8 +384,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 3,
-        "r2_additive": 0.9999839799496087,
-        "residual_rms_additive": 0.002828807585001266,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7067591974478987
       },
       {
@@ -395,8 +395,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 3,
-        "r2_additive": 0.9999839176425693,
-        "residual_rms_additive": 0.002836549587020616,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7073193269817845
       },
       {
@@ -406,8 +406,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 4,
-        "r2_additive": 0.9999683361782357,
-        "residual_rms_additive": 0.003978261343107823,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.70698735084568
       },
       {
@@ -417,8 +417,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 4,
-        "r2_additive": 0.9999650540988362,
-        "residual_rms_additive": 0.004180765770020539,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7072251793543862
       },
       {
@@ -428,8 +428,8 @@
         "n_instances": 1,
         "part": "cos",
         "periodicity": 6,
-        "r2_additive": 0.9999237896130714,
-        "residual_rms_additive": 0.006173018409438819,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7071157145031532
       },
       {
@@ -439,8 +439,8 @@
         "n_instances": 1,
         "part": "sin",
         "periodicity": 6,
-        "r2_additive": 0.9999194475394454,
-        "residual_rms_additive": 0.006346273194189417,
+        "r2_additive": 1.0,
+        "residual_rms_additive": 0.0,
         "sd": 0.7070975918985878
       },
       {
@@ -450,8 +450,8 @@
         "n_instances": 4,
         "part": "cos",
         "periodicity": 1,
-        "r2_additive": 0.9997619464345204,
-        "residual_rms_additive": 0.012224305312332118,
+        "r2_additive": 0.9997654411750155,
+        "residual_rms_additive": 0.01213424422329452,
         "sd": 0.7922948682071117
       },
       {
@@ -461,8 +461,8 @@
         "n_instances": 4,
         "part": "sin",
         "periodicity": 1,
-        "r2_additive": 0.9996950729839111,
-        "residual_rms_additive": 0.013864634532157546,
+        "r2_additive": 0.9997053352124482,
+        "residual_rms_additive": 0.013629332748651536,
         "sd": 0.7939816661187042
       },
       {
@@ -472,8 +472,8 @@
         "n_instances": 4,
         "part": "cos",
         "periodicity": 2,
-        "r2_additive": 0.9983482350422672,
-        "residual_rms_additive": 0.022273041241576447,
+        "r2_additive": 0.9983575666692664,
+        "residual_rms_additive": 0.022210036485105625,
         "sd": 0.5480313426400937
       },
       {
@@ -483,8 +483,8 @@
         "n_instances": 4,
         "part": "sin",
         "periodicity": 2,
-        "r2_additive": 0.9982016514378659,
-        "residual_rms_additive": 0.022942115177714155,
+        "r2_additive": 0.9982426879327604,
+        "residual_rms_additive": 0.022678846701101013,
         "sd": 0.5409990714997324
       },
       {
@@ -494,8 +494,8 @@
         "n_instances": 4,
         "part": "cos",
         "periodicity": 3,
-        "r2_additive": 0.9988752005577912,
-        "residual_rms_additive": 0.09329167309451199,
+        "r2_additive": 0.9989271194497048,
+        "residual_rms_additive": 0.09111314166426791,
         "sd": 2.7816682637020684
       },
       {
@@ -505,8 +505,8 @@
         "n_instances": 4,
         "part": "sin",
         "periodicity": 3,
-        "r2_additive": 0.9987870558424662,
-        "residual_rms_additive": 0.09743104501158774,
+        "r2_additive": 0.9988364048007884,
+        "residual_rms_additive": 0.09542846048876126,
         "sd": 2.79754420177448
       },
       {
@@ -516,8 +516,8 @@
         "n_instances": 4,
         "part": "cos",
         "periodicity": 4,
-        "r2_additive": 0.9945591774257972,
-        "residual_rms_additive": 0.07855352469486039,
+        "r2_additive": 0.9947422551737796,
+        "residual_rms_additive": 0.07722059561253614,
         "sd": 1.064960242234503
       },
       {
@@ -527,8 +527,8 @@
         "n_instances": 4,
         "part": "sin",
         "periodicity": 4,
-        "r2_additive": 0.9938562113478898,
-        "residual_rms_additive": 0.08345924343728629,
+        "r2_additive": 0.9940756411563566,
+        "residual_rms_additive": 0.08195528934074604,
         "sd": 1.0647712342491642
       },
       {
@@ -538,8 +538,8 @@
         "n_instances": 4,
         "part": "cos",
         "periodicity": 6,
-        "r2_additive": 0.9872665330913436,
-        "residual_rms_additive": 0.3025745747822718,
+        "r2_additive": 0.987448381576866,
+        "residual_rms_additive": 0.30040624973552404,
         "sd": 2.6813845312310742
       },
       {
@@ -549,8 +549,8 @@
         "n_instances": 4,
         "part": "sin",
         "periodicity": 6,
-        "r2_additive": 0.9854756836437863,
-        "residual_rms_additive": 0.3237014460788207,
+        "r2_additive": 0.985691558509721,
+        "residual_rms_additive": 0.32128685371048094,
         "sd": 2.6859429854379053
       },
       {
@@ -560,8 +560,8 @@
         "n_instances": 10,
         "part": "cos",
         "periodicity": 1,
-        "r2_additive": 0.9993045045852498,
-        "residual_rms_additive": 0.021669843927536816,
+        "r2_additive": 0.9993408068550812,
+        "residual_rms_additive": 0.021096722437678826,
         "sd": 0.8216912226716231
       },
       {
@@ -571,8 +571,8 @@
         "n_instances": 10,
         "part": "sin",
         "periodicity": 1,
-        "r2_additive": 0.9996420313117218,
-        "residual_rms_additive": 0.015316666899054681,
+        "r2_additive": 0.9996446052660182,
+        "residual_rms_additive": 0.01526150072452997,
         "sd": 0.8095464029526305
       },
       {
@@ -582,8 +582,8 @@
         "n_instances": 10,
         "part": "cos",
         "periodicity": 2,
-        "r2_additive": 0.9977980812816996,
-        "residual_rms_additive": 0.024539928897758835,
+        "r2_additive": 0.997757195435878,
+        "residual_rms_additive": 0.024766713140978103,
         "sd": 0.5229650411436412
       },
       {
@@ -593,8 +593,8 @@
         "n_instances": 10,
         "part": "sin",
         "periodicity": 2,
-        "r2_additive": 0.9953912785585955,
-        "residual_rms_additive": 0.034500157875908835,
+        "r2_additive": 0.9955394131754672,
+        "residual_rms_additive": 0.03394117331095179,
         "sd": 0.5081955440067261
       },
       {
@@ -604,8 +604,8 @@
         "n_instances": 10,
         "part": "cos",
         "periodicity": 3,
-        "r2_additive": 0.9713045678814076,
-        "residual_rms_additive": 0.46594397969956647,
+        "r2_additive": 0.9720503421418878,
+        "residual_rms_additive": 0.4598493406844155,
         "sd": 2.7505992497436673
       },
       {
@@ -615,8 +615,8 @@
         "n_instances": 10,
         "part": "sin",
         "periodicity": 3,
-        "r2_additive": 0.9466300755577952,
-        "residual_rms_additive": 0.8641585920560251,
+        "r2_additive": 0.9461775865284543,
+        "residual_rms_additive": 0.8678141806235616,
         "sd": 3.7406334950444298
       },
       {
@@ -626,8 +626,8 @@
         "n_instances": 10,
         "part": "cos",
         "periodicity": 4,
-        "r2_additive": 0.9927510953413997,
-        "residual_rms_additive": 0.09786027213830698,
+        "r2_additive": 0.9927677950732641,
+        "residual_rms_additive": 0.09774748388327195,
         "sd": 1.1493974394024333
       },
       {
@@ -637,8 +637,8 @@
         "n_instances": 10,
         "part": "sin",
         "periodicity": 4,
-        "r2_additive": 0.9912639994771532,
-        "residual_rms_additive": 0.10819788042168563,
+        "r2_additive": 0.9913533963905413,
+        "residual_rms_additive": 0.10764285360152775,
         "sd": 1.1576104202062274
       },
       {
@@ -648,8 +648,8 @@
         "n_instances": 10,
         "part": "cos",
         "periodicity": 6,
-        "r2_additive": 0.8256292031552297,
-        "residual_rms_additive": 1.3122062499995049,
+        "r2_additive": 0.8268985513394554,
+        "residual_rms_additive": 1.3074213633053642,
         "sd": 3.142427204310942
       },
       {
@@ -659,8 +659,8 @@
         "n_instances": 10,
         "part": "sin",
         "periodicity": 6,
-        "r2_additive": 0.8726793891643412,
-        "residual_rms_additive": 1.2674541778200186,
+        "r2_additive": 0.8725042179476333,
+        "residual_rms_additive": 1.2683257773813745,
         "sd": 3.552081407614851
       },
       {
@@ -670,8 +670,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 1,
-        "r2_additive": 0.9998157768620487,
-        "residual_rms_additive": 0.010362206808101711,
+        "r2_additive": 0.9998152860120916,
+        "residual_rms_additive": 0.010376002320741672,
         "sd": 0.7634492413594899
       },
       {
@@ -681,8 +681,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 1,
-        "r2_additive": 0.9997909560692664,
-        "residual_rms_additive": 0.011079784833757381,
+        "r2_additive": 0.9997985345963454,
+        "residual_rms_additive": 0.010877091558702215,
         "sd": 0.7663242081158891
       },
       {
@@ -692,8 +692,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 2,
-        "r2_additive": 0.998794119176906,
-        "residual_rms_additive": 0.020454838262557132,
+        "r2_additive": 0.9987928267468005,
+        "residual_rms_additive": 0.020465796795355293,
         "sd": 0.5890387359661305
       },
       {
@@ -703,8 +703,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 2,
-        "r2_additive": 0.9987152272491564,
-        "residual_rms_additive": 0.020991126151901126,
+        "r2_additive": 0.998735719842277,
+        "residual_rms_additive": 0.020823045167350996,
         "sd": 0.5856290075413807
       },
       {
@@ -714,8 +714,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 3,
-        "r2_additive": 0.9992397585356941,
-        "residual_rms_additive": 0.03848982528379965,
+        "r2_additive": 0.9992639987111227,
+        "residual_rms_additive": 0.03787123350520023,
         "sd": 1.3959509652128688
       },
       {
@@ -725,8 +725,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 3,
-        "r2_additive": 0.9991902362852296,
-        "residual_rms_additive": 0.03986812372374786,
+        "r2_additive": 0.9992182229045604,
+        "residual_rms_additive": 0.03917311543701242,
         "sd": 1.401027439701095
       },
       {
@@ -736,8 +736,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 4,
-        "r2_additive": 0.9972911751487454,
-        "residual_rms_additive": 0.04826921899723852,
+        "r2_additive": 0.9973865008851865,
+        "residual_rms_additive": 0.047412296106448884,
         "sd": 0.9274271582728962
       },
       {
@@ -747,8 +747,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 4,
-        "r2_additive": 0.997043156054599,
-        "residual_rms_additive": 0.0504283526775248,
+        "r2_additive": 0.997166441927226,
+        "residual_rms_additive": 0.04936585216017577,
         "sd": 0.9273860938729893
       },
       {
@@ -758,8 +758,8 @@
         "n_instances": 2,
         "part": "cos",
         "periodicity": 6,
-        "r2_additive": 0.9941212908309555,
-        "residual_rms_additive": 0.10374877728555391,
+        "r2_additive": 0.994186675573528,
+        "residual_rms_additive": 0.10317020171770243,
         "sd": 1.3531377164225258
       },
       {
@@ -769,8 +769,8 @@
         "n_instances": 2,
         "part": "sin",
         "periodicity": 6,
-        "r2_additive": 0.9935062214320131,
-        "residual_rms_additive": 0.10913797285533351,
+        "r2_additive": 0.9935984843461251,
+        "residual_rms_additive": 0.10835988888880335,
         "sd": 1.3543382527894063
       }
     ],
@@ -789,30 +789,30 @@
       6
     ],
     "r2_all": {
-      "max": 0.9999986485025365,
-      "median": 0.999272131560472,
+      "max": 1.0,
+      "median": 0.9993024027831019,
       "median_with_cross": null,
-      "min": 0.8256292031552297,
+      "min": 0.8268985513394554,
       "min_with_cross": null,
       "n": 70,
       "n_above_0.99": 61,
       "n_below_0.9": 2
     },
     "r2_driven_keys": {
-      "max": 0.9999986485025365,
-      "median": 0.9999721628472191,
+      "max": 1.0,
+      "median": 1.0,
       "median_with_cross": null,
-      "min": 0.9997835347911405,
+      "min": 1.0,
       "min_with_cross": null,
       "n": 20,
       "n_above_0.99": 20,
       "n_below_0.9": 0
     },
     "r2_nondriven_keys": {
-      "max": 0.9999702624921086,
-      "median": 0.9982749432400666,
+      "max": 0.9999753703544377,
+      "median": 0.9983001273010135,
       "median_with_cross": null,
-      "min": 0.8256292031552297,
+      "min": 0.8268985513394554,
       "min_with_cross": null,
       "n": 50,
       "n_above_0.99": 41,
@@ -822,311 +822,311 @@
   "surrogate": [
     {
       "basis_columns": 21,
-      "correction_sd": 1.5616232614772538,
+      "correction_sd": 1.583999654149673,
       "d": 2,
-      "floor_shared": 0.2158395093951357,
+      "floor_shared": 0.20243576096284266,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butanol",
       "n_nodes": 576,
-      "n_terms_in_fit": 26,
+      "n_terms_in_fit": 35,
       "n_test_nodes": 376,
       "n_train_nodes": 200,
       "seed": 0,
-      "surrogate_error_max_all_nodes": 1.0763886972381442,
-      "surrogate_error_max_out_of_sample": 1.074549765449774,
-      "surrogate_error_rms_all_nodes": 0.2892502407013392,
-      "surrogate_error_rms_out_of_sample": 0.2946820480509392,
+      "surrogate_error_max_all_nodes": 0.9355712207834586,
+      "surrogate_error_max_out_of_sample": 0.9352277307007171,
+      "surrogate_error_rms_all_nodes": 0.2530352579113705,
+      "surrogate_error_rms_out_of_sample": 0.2549329005145572,
       "with_cross": false,
       "worst_columns": [
         {
           "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.4142883940338362,
+          "sd": 3.142427204310942
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.3014098578049458,
+          "sd": 3.552081407614851
+        },
+        {
+          "key": "hc-c3-c3-hc",
           "part": "sin",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.8999539169794778,
+          "residual_rms_out_of_sample": 0.8991438197967675,
           "sd": 3.7406334950444298
         },
         {
+          "key": "c3-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.79848872009284,
+          "sd": 2.895335574753361
+        },
+        {
+          "key": "c3-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.6777398620262657,
+          "sd": 3.014264450616799
+        },
+        {
           "key": "hc-c3-c3-hc",
           "part": "cos",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.49590525590145074,
+          "residual_rms_out_of_sample": 0.4896923294234693,
           "sd": 2.7505992497436673
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.4680535020702782,
-          "sd": 3.228254725022633
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "cos",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.28212483279608447,
-          "sd": 2.761221272949123
-        },
-        {
-          "key": "hc-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 4,
-          "residual_rms_out_of_sample": 0.11380783504819417,
-          "sd": 1.1576104202062274
-        },
-        {
-          "key": "h1-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.10874843879786661,
-          "sd": 2.79754420177448
         }
       ]
     },
     {
       "basis_columns": 21,
-      "correction_sd": 1.5616232614772538,
+      "correction_sd": 1.583999654149673,
       "d": 2,
-      "floor_shared": 0.2158395093951357,
+      "floor_shared": 0.20243576096284266,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butanol",
       "n_nodes": 576,
-      "n_terms_in_fit": 26,
+      "n_terms_in_fit": 35,
       "n_test_nodes": 376,
       "n_train_nodes": 200,
       "seed": 1,
-      "surrogate_error_max_all_nodes": 1.143562932185887,
-      "surrogate_error_max_out_of_sample": 1.126113881211495,
-      "surrogate_error_rms_all_nodes": 0.2895381146974785,
-      "surrogate_error_rms_out_of_sample": 0.28944692316333254,
+      "surrogate_error_max_all_nodes": 0.9433533288356557,
+      "surrogate_error_max_out_of_sample": 0.854911725531565,
+      "surrogate_error_rms_all_nodes": 0.2557739905919956,
+      "surrogate_error_rms_out_of_sample": 0.25466526290705654,
       "with_cross": false,
       "worst_columns": [
         {
           "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.4223364299053702,
+          "sd": 3.142427204310942
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.336569229447182,
+          "sd": 3.552081407614851
+        },
+        {
+          "key": "hc-c3-c3-hc",
           "part": "sin",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.9224326477576783,
+          "residual_rms_out_of_sample": 0.9239126225187793,
           "sd": 3.7406334950444298
         },
         {
+          "key": "c3-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.8021431789768249,
+          "sd": 2.895335574753361
+        },
+        {
+          "key": "c3-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.6950156639014478,
+          "sd": 3.014264450616799
+        },
+        {
           "key": "hc-c3-c3-hc",
           "part": "cos",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.5054524502611178,
+          "residual_rms_out_of_sample": 0.4979995256575869,
           "sd": 2.7505992497436673
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.4803237712809731,
-          "sd": 3.228254725022633
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "cos",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.2866438514646732,
-          "sd": 2.761221272949123
-        },
-        {
-          "key": "hc-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 4,
-          "residual_rms_out_of_sample": 0.1169172826453458,
-          "sd": 1.1576104202062274
-        },
-        {
-          "key": "hc-c3-c3-hc",
-          "part": "cos",
-          "periodicity": 4,
-          "residual_rms_out_of_sample": 0.10537456101194997,
-          "sd": 1.1493974394024333
         }
       ]
     },
     {
       "basis_columns": 21,
-      "correction_sd": 1.5616232614772538,
+      "correction_sd": 1.583999654149673,
       "d": 2,
-      "floor_shared": 0.2158395093951357,
+      "floor_shared": 0.20243576096284266,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butanol",
       "n_nodes": 576,
-      "n_terms_in_fit": 26,
+      "n_terms_in_fit": 35,
       "n_test_nodes": 376,
       "n_train_nodes": 200,
       "seed": 2,
-      "surrogate_error_max_all_nodes": 1.3389902725430147,
-      "surrogate_error_max_out_of_sample": 1.3398725077895506,
-      "surrogate_error_rms_all_nodes": 0.29589175502029547,
-      "surrogate_error_rms_out_of_sample": 0.30860679058007373,
+      "surrogate_error_max_all_nodes": 1.0272400712965464,
+      "surrogate_error_max_out_of_sample": 1.0255848805572896,
+      "surrogate_error_rms_all_nodes": 0.2596064869761236,
+      "surrogate_error_rms_out_of_sample": 0.2726199539519137,
       "with_cross": false,
       "worst_columns": [
         {
           "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.448691255742749,
+          "sd": 3.142427204310942
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.3236994259447716,
+          "sd": 3.552081407614851
+        },
+        {
+          "key": "hc-c3-c3-hc",
           "part": "sin",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.9271857625728871,
+          "residual_rms_out_of_sample": 0.9298692772366867,
           "sd": 3.7406334950444298
         },
         {
+          "key": "c3-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.8198354574119511,
+          "sd": 2.895335574753361
+        },
+        {
+          "key": "c3-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.686023724976162,
+          "sd": 3.014264450616799
+        },
+        {
           "key": "hc-c3-c3-hc",
           "part": "cos",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.5336423426456078,
+          "residual_rms_out_of_sample": 0.5271530793402299,
           "sd": 2.7505992497436673
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.4828133272530939,
-          "sd": 3.228254725022633
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "cos",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.3019752649575241,
-          "sd": 2.761221272949123
-        },
-        {
-          "key": "hc-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 4,
-          "residual_rms_out_of_sample": 0.11969576040703125,
-          "sd": 1.1576104202062274
-        },
-        {
-          "key": "h1-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.10701015501392659,
-          "sd": 2.79754420177448
         }
       ]
     },
     {
       "basis_columns": 21,
-      "correction_sd": 1.5616232614772538,
+      "correction_sd": 1.583999654149673,
       "d": 2,
-      "floor_shared": 0.2158395093951357,
+      "floor_shared": 0.20243576096284266,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butanol",
       "n_nodes": 576,
-      "n_terms_in_fit": 26,
+      "n_terms_in_fit": 35,
       "n_test_nodes": 376,
       "n_train_nodes": 200,
       "seed": 3,
-      "surrogate_error_max_all_nodes": 1.0328480156931619,
-      "surrogate_error_max_out_of_sample": 1.0470547625918698,
-      "surrogate_error_rms_all_nodes": 0.2912619478459035,
-      "surrogate_error_rms_out_of_sample": 0.3056900115274224,
+      "surrogate_error_max_all_nodes": 0.8812680813207407,
+      "surrogate_error_max_out_of_sample": 0.8944850907682849,
+      "surrogate_error_rms_all_nodes": 0.25345918521820493,
+      "surrogate_error_rms_out_of_sample": 0.26088727718556654,
       "with_cross": false,
       "worst_columns": [
         {
           "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.4628883218960633,
+          "sd": 3.142427204310942
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.3219222211856774,
+          "sd": 3.552081407614851
+        },
+        {
+          "key": "hc-c3-c3-hc",
           "part": "sin",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.933095893584049,
+          "residual_rms_out_of_sample": 0.9333290187813337,
           "sd": 3.7406334950444298
         },
         {
+          "key": "c3-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.8286497303763763,
+          "sd": 2.895335574753361
+        },
+        {
+          "key": "c3-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.6844505816802837,
+          "sd": 3.014264450616799
+        },
+        {
           "key": "hc-c3-c3-hc",
           "part": "cos",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.5465077076544554,
+          "residual_rms_out_of_sample": 0.5392888539470366,
           "sd": 2.7505992497436673
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.48855315240492014,
-          "sd": 3.228254725022633
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "cos",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.30961655934825943,
-          "sd": 2.761221272949123
-        },
-        {
-          "key": "hc-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 4,
-          "residual_rms_out_of_sample": 0.1310987920495374,
-          "sd": 1.1576104202062274
-        },
-        {
-          "key": "hc-c3-c3-hc",
-          "part": "cos",
-          "periodicity": 4,
-          "residual_rms_out_of_sample": 0.10538777408246991,
-          "sd": 1.1493974394024333
         }
       ]
     },
     {
       "basis_columns": 21,
-      "correction_sd": 1.5616232614772538,
+      "correction_sd": 1.583999654149673,
       "d": 2,
-      "floor_shared": 0.2158395093951357,
+      "floor_shared": 0.20243576096284266,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butanol",
       "n_nodes": 576,
-      "n_terms_in_fit": 26,
+      "n_terms_in_fit": 35,
       "n_test_nodes": 376,
       "n_train_nodes": 200,
       "seed": 4,
-      "surrogate_error_max_all_nodes": 1.1059711551424698,
-      "surrogate_error_max_out_of_sample": 1.1088707245362457,
-      "surrogate_error_rms_all_nodes": 0.29131494178096956,
-      "surrogate_error_rms_out_of_sample": 0.30993231103129687,
+      "surrogate_error_max_all_nodes": 0.892882657750306,
+      "surrogate_error_max_out_of_sample": 0.8943052483300562,
+      "surrogate_error_rms_all_nodes": 0.2554854915534385,
+      "surrogate_error_rms_out_of_sample": 0.27041402218210114,
       "with_cross": false,
       "worst_columns": [
         {
           "key": "hc-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.4305713016416264,
+          "sd": 3.142427204310942
+        },
+        {
+          "key": "hc-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 1.3173088959829065,
+          "sd": 3.552081407614851
+        },
+        {
+          "key": "hc-c3-c3-hc",
           "part": "sin",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.8868584662292635,
+          "residual_rms_out_of_sample": 0.8905020080103339,
           "sd": 3.7406334950444298
         },
         {
+          "key": "c3-c3-c3-hc",
+          "part": "cos",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.8120753674059883,
+          "sd": 2.895335574753361
+        },
+        {
+          "key": "c3-c3-c3-hc",
+          "part": "sin",
+          "periodicity": 6,
+          "residual_rms_out_of_sample": 0.6802171382018919,
+          "sd": 3.014264450616799
+        },
+        {
           "key": "hc-c3-c3-hc",
           "part": "cos",
           "periodicity": 3,
-          "residual_rms_out_of_sample": 0.501995708544706,
+          "residual_rms_out_of_sample": 0.4955714789487827,
           "sd": 2.7505992497436673
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.46484620436033913,
-          "sd": 3.228254725022633
-        },
-        {
-          "key": "c3-c3-c3-hc",
-          "part": "cos",
-          "periodicity": 3,
-          "residual_rms_out_of_sample": 0.28635369649547054,
-          "sd": 2.761221272949123
-        },
-        {
-          "key": "hc-c3-c3-hc",
-          "part": "sin",
-          "periodicity": 4,
-          "residual_rms_out_of_sample": 0.11106121521356876,
-          "sd": 1.1576104202062274
-        },
-        {
-          "key": "hc-c3-c3-hc",
-          "part": "cos",
-          "periodicity": 4,
-          "residual_rms_out_of_sample": 0.10644395485996251,
-          "sd": 1.1493974394024333
         }
       ]
     }
