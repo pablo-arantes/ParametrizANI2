@@ -1,7 +1,17 @@
 #!/usr/bin/env python
-"""Measure, on butane only, what ``mm_mode`` actually trades (audit A-P1).
+"""Measure what ``mm_mode`` actually trades -- butane, then butanol (A-P1).
 
     OMP_NUM_THREADS=1 python benchmarks/validation/mm_mode_butane.py
+    OMP_NUM_THREADS=1 python benchmarks/validation/mm_mode_butane.py \
+        --molecule butanol
+
+**One harness, two molecules.**  This file was written for butane (``d = 1``,
+36 nodes) and is now parameterised by molecule rather than copied, because this
+project already carries defects traceable to two implementations of one
+quantity.  Everything molecule-specific lives in :data:`MOLECULES`; the butane
+entry point, its output path and every number it writes are unchanged, which is
+asserted by re-running it and diffing ``reports/data/mm_mode_butane.json``
+element by element.
 
 **This script measures. It decides nothing and changes no default.**
 ``MMSettings.mm_mode`` stays ``"relaxed"`` (DESIGN 11.1, decided 2026-11-23);
@@ -24,7 +34,14 @@ choice between them is a trade:
   carries.
 
 Which error is bigger has never been measured.  Butane (``d = 1``, 36 nodes)
-is the cheapest grid and is measured first so the owner can decide on data.
+is the cheapest grid and was measured first so the owner could decide on data.
+Butanol (``d = 2``, 576 nodes) is the test butane could not be: its floor is
+50x larger, so the same *ratio* there is a chemically meaningful absolute
+number; the sidecar artefact (i) is largest on it; it has a non-driven rotamer,
+so the MM side can switch branch between adjacent nodes, which is the one
+mechanism that can make the strain *un*absorbable; and it is the grid whose
+exported ``shared`` field destroys the molecule in 20 fs, so it is the only one
+that can weigh integrability against the floor.
 
 Three different geometry inconsistencies, kept apart
 ----------------------------------------------------
@@ -83,8 +100,19 @@ minimizations per node.  Minutes, CPU, no ANI-2x.
    neighbouring nodes' ``geom_mm``, which is the warm-start mechanism that
    produced the ``d = 3`` p95 of 2.70).  Butane only; this is **not** a
    ``d = 3`` study.
-5. ``v1_regression`` -- the ``d = 1`` v1 regression, re-run, because butane is
-   the ``d = 1`` molecule and it is the one grid where it could be at risk.
+5. ``strain_absorbability`` -- how much of the strain is a smooth function of
+   the driven angles, i.e. how much of it the fitted series can swallow by
+   writing MM strain into exported torsion parameters.  Least squares of the
+   strain on ``{cos,sin}(n phi)``, ``n = 1..6``, additively in each driven
+   angle and (for ``d > 1``) with the cross terms as well.
+6. ``nondriven_branches`` -- the non-driven rotamers' angles on the committed
+   geometries: how often the MM side and the reference side sit on different
+   branches, how often the branch jumps between adjacent grid nodes, and the
+   strain split by that.  Butane has no non-driven rotamer, so this is empty
+   there by construction, and it is the measurement butanol exists to add.
+7. ``v1_regression`` -- the ``d = 1`` v1 regression, re-run for the ``d = 1``
+   molecule, because butane is that molecule and it is the one grid where the
+   project's strongest claim could be at risk.  Skipped for ``d > 1``.
 
 Fixed seeds, CPU only.  Writes ``reports/data/mm_mode_butane.json`` and
 touches nothing else.
@@ -101,6 +129,7 @@ import sys
 import time
 import warnings
 from copy import copy
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
@@ -112,23 +141,77 @@ if REPO not in sys.path:
 
 logger = logging.getLogger("mm_mode_butane")
 
+@dataclass(frozen=True)
+class MoleculeConfig:
+    """Everything this measurement needs that is specific to one grid.
+
+    ``published_floor`` is the **basis minimum** of
+    ``reports/data/floor_definition.json`` after the 2026-12-06 redefinition
+    (``gtfit.FLOOR_SETTINGS_OVERRIDES``); every ratio in the output is to that
+    number, as audit finding A-P1's re-measurement requires.
+    ``superseded_floor`` is the greedy search at the stored row order, quoted
+    only so a re-measured ratio can be compared with the auditor's, which was
+    taken against it.  The ``auditor_*`` fields are that molecule's row of
+    ``audit/findings_A.md`` section 4.3.  ``v1_regression`` is true only for
+    the ``d = 1`` grid, the only one the v1 claim covers.
+    """
+
+    name: str
+    published_floor: float
+    superseded_floor: float
+    auditor_sd: float
+    auditor_max_dev: float
+    auditor_ratio_quoted: float
+    v1_regression: bool
+
+
+#: The grids this harness has been run on.  Adding one is a table entry.
+MOLECULES: Dict[str, "MoleculeConfig"] = {
+    "butane": MoleculeConfig(
+        name="butane",
+        published_floor=0.0041950298910432135,
+        superseded_floor=0.00915264529460745,
+        # "stored e_mm - force field at geom_mm": sd 0.0494, max dev 0.111
+        auditor_sd=0.0494,
+        auditor_max_dev=0.111,
+        # the auditor's "5.4x more error than the floor it is used to
+        # measure", taken against the superseded floor
+        auditor_ratio_quoted=5.4,
+        v1_regression=True,
+    ),
+    "butanol": MoleculeConfig(
+        name="butanol",
+        published_floor=0.20848411962364335,
+        superseded_floor=0.2158395093951357,
+        # "stored e_mm - force field at geom_mm": sd 0.1260, max dev 0.719
+        auditor_sd=0.1260,
+        auditor_max_dev=0.719,
+        # the auditor's "0.126 against a 0.2158 floor (58%)"
+        auditor_ratio_quoted=0.58,
+        v1_regression=False,
+    ),
+}
+
+#: The molecule measured when none is named -- unchanged, so that the command
+#: in ``reports/changes/ap1_mm_mode_butane.md`` still means what it did.
 MOLECULE = "butane"
 
-#: The current published butane ``shared`` floor: the **basis minimum**, after
-#: the 2026-12-06 redefinition (``reports/data/floor_definition.json``,
-#: ``gtfit.FLOOR_SETTINGS_OVERRIDES``).  The superseded value was 0.0091526,
-#: the greedy search at the stored row order; every ratio below is to the
-#: current one, as audit finding A-P1's re-measurement requires.
-PUBLISHED_FLOOR = 0.0041950298910432135
+#: Butane's constants, kept as module-level names because they were this
+#: module's public API before it was parameterised.
+PUBLISHED_FLOOR = MOLECULES["butane"].published_floor
+SUPERSEDED_FLOOR = MOLECULES["butane"].superseded_floor
+AUDITOR_SD = MOLECULES["butane"].auditor_sd
+AUDITOR_MAX_DEV = MOLECULES["butane"].auditor_max_dev
 
-#: The superseded one, quoted only so the re-measured ratio can be compared
-#: with the auditor's 5.4x, which was taken against it.
-SUPERSEDED_FLOOR = 0.00915264529460745
+#: Periodicities the strain is projected on in :func:`strain_absorbability`:
+#: the same ``n = 1..6`` ladder ``FitSettings`` offers the fit, so
+#: "absorbable" means absorbable by a basis that is actually available.
+ABSORB_N_MAX = 6
 
-#: ``audit/findings_A.md`` section 4.3, butane row, "stored ``e_mm`` - force
-#: field at ``geom_mm``": sd 0.0494, max deviation 0.111.
-AUDITOR_SD = 0.0494
-AUDITOR_MAX_DEV = 0.111
+#: Two non-driven rotamer angles are the same branch when they agree to better
+#: than this.  A rotamer well is ~120 deg wide, so 60 deg separates "the same
+#: minimum, relaxed differently" from "a different minimum".
+BRANCH_TOL_DEG = 60.0
 
 __all__ = [
     "measure",
@@ -136,12 +219,30 @@ __all__ = [
     "single_points",
     "floors",
     "mm_hysteresis",
+    "nondriven_branches",
+    "strain_absorbability",
     "shared_fit",
     "nominal_fit",
+    "config",
+    "MOLECULES",
+    "MoleculeConfig",
     "PUBLISHED_FLOOR",
     "SUPERSEDED_FLOOR",
     "AUDITOR_SD",
 ]
+
+
+def config(name: str) -> MoleculeConfig:
+    """The table entry for ``name``, with a usable error when there is none."""
+    try:
+        return MOLECULES[name]
+    except KeyError:
+        raise SystemExit(
+            f"no MoleculeConfig for {name!r}; this harness has been run on "
+            f"{sorted(MOLECULES)}. Adding a grid means adding its published "
+            "floor and its audit/findings_A.md row to MOLECULES, not copying "
+            "this file."
+        ) from None
 
 
 # ---------------------------------------------------------------------------
@@ -149,8 +250,12 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
-def _stats(v: Sequence[float], floor: float = PUBLISHED_FLOOR) -> Dict[str, Any]:
+def _stats(v: Sequence[float], floor: float) -> Dict[str, Any]:
     """Full distribution of one per-node quantity, plus its ratio to a floor.
+
+    ``floor`` is explicit and has no default: a ratio to the wrong molecule's
+    floor would be wrong by a factor of 50 and would look perfectly plausible.
+    Pass ``0.0`` for a quantity whose ratio to a floor is meaningless.
 
     Both the signed location (``mean``, ``median``) and the dispersion
     (``sd``, ``centred_rms``) are reported because they answer different
@@ -263,6 +368,11 @@ def _describe(res, scored_rmse: float) -> Dict[str, Any]:
         "sum_abs_pk": float(res.sum_abs_pk),
         "max_abs_pk": float(res.max_abs_pk),
         "correction_range": float(res.correction_range),
+        # fitting._cancellation_diagnostics' own ratio, not a seventh
+        # implementation of it: sum|PK|/IDIVF over the peak-to-peak range of
+        # the correction those terms produce.  > 10 is the project's warning
+        # threshold and > 100 its "do not run dynamics with this" threshold.
+        "cancellation_ratio": float(res.cancellation_ratio),
     }
 
 
@@ -330,23 +440,23 @@ def _production_settings():
     return FitSettings()
 
 
-def floors(sp: Dict[str, Any]) -> Dict[str, Any]:
+def floors(sp: Dict[str, Any], cfg: MoleculeConfig) -> Dict[str, Any]:
     """Every floor and fitted RMSE, for each definition of ``E_MM``."""
     from benchmarks.ground_truth.loader import load_ground_truth
     from benchmarks.validation import gtfit
     from benchmarks.validation.systems import cached_only
 
-    sysinfo = cached_only(MOLECULE)
+    sysinfo = cached_only(cfg.name)
     if sysinfo is None:
         raise RuntimeError(
-            "butane's cached topology is not in this checkout "
-            "(benchmarks/ground_truth/work/butane/topology.json); build it "
-            "with benchmarks/ground_truth/ship_topology.py"
+            f"{cfg.name}'s cached topology is not in this checkout "
+            f"(benchmarks/ground_truth/work/{cfg.name}/topology.json); build "
+            "it with benchmarks/ground_truth/ship_topology.py"
         )
     vals = sp["values"]
 
-    gt_idx = load_ground_truth(MOLECULE, with_geometries=True)
-    gt_type = load_ground_truth(MOLECULE, zeroing="type", with_geometries=True)
+    gt_idx = load_ground_truth(cfg.name, with_geometries=True)
+    gt_type = load_ground_truth(cfg.name, zeroing="type", with_geometries=True)
 
     shared_cases = {
         # (i) + (ii) both present: what is published today
@@ -408,30 +518,299 @@ def floors(sp: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# the MM side's own hysteresis, at d = 1
+# which nodes are adjacent, and where the non-driven rotamers sit
 # ---------------------------------------------------------------------------
 
 
-def mm_hysteresis(name: str = MOLECULE) -> Dict[str, Any]:
-    """Spread in restrained-minimized ``E_MM`` from four committed starts.
+def grid_neighbours(gt):
+    """``(description, {label: flat indices})`` of each node's grid neighbours.
+
+    The hysteresis section needs "one grid step away", which at ``d = 1`` is
+    the flat index plus one and at ``d > 1`` is not: butanol's 576 rows are a
+    24 x 24 lattice stored in C order, so the neighbour along the *second*
+    dihedral is ``i + 1`` while the neighbour along the first is ``i + 24``,
+    and a flat ``i + 1`` at the end of a row is a 345-degree jump in the
+    second angle rather than a step.  The layout is derived from the stored
+    targets and **verified** to be the C-order ravel of its own axes instead
+    of assumed; if it is not, this falls back to the flat neighbour and says
+    so in ``is_c_order_ravel_of_its_axes``.
+
+    At ``d = 1`` the labels are ``prev``/``next`` and the indices are
+    ``(i -+ 1) % n``, which is exactly what the butane run used.
+    """
+    t = np.asarray(gt.arrays["target"], dtype=float)
+    n, d = t.shape
+    axes = [np.unique(t[:, k]) for k in range(d)]
+    shape = tuple(int(a.size) for a in axes)
+    idx = np.column_stack([np.searchsorted(axes[k], t[:, k]) for k in range(d)])
+    c_order = bool(
+        int(np.prod(shape)) == n
+        and np.array_equal(
+            np.ravel_multi_index(tuple(idx.T), shape), np.arange(n)
+        )
+    )
+    offsets = (
+        [("prev", (-1,)), ("next", (1,))]
+        if d == 1
+        else [
+            (f"{lab}_d{a + 1}", tuple(s if b == a else 0 for b in range(d)))
+            for a in range(d)
+            for lab, s in (("prev", -1), ("next", 1))
+        ]
+    )
+    neigh: Dict[str, np.ndarray] = {}
+    for lab, off in offsets:
+        if c_order:
+            shifted = (idx + np.asarray(off)) % np.asarray(shape)
+            neigh[lab] = np.ravel_multi_index(tuple(shifted.T), shape)
+        else:
+            neigh[lab] = (np.arange(n) + int(sum(off))) % n
+    info = {
+        "shape": list(shape),
+        "step_deg": float(gt.meta["grid_step_deg"]),
+        "is_c_order_ravel_of_its_axes": c_order,
+        "neighbour_offsets": {lab: list(off) for lab, off in offsets},
+    }
+    return info, neigh
+
+
+def _nondriven_quartets(gt) -> List[tuple]:
+    """The non-driven rotamers the grid's geometry generator presets.
+
+    Butane has none, which is exactly why it cannot show branch switching;
+    butanol has one, the hydroxyl ``C-C-O-H``.
+    """
+    rot = gt.meta.get("geometry", {}).get("nondriven_rotamers", []) or []
+    return [tuple(int(i) for i in q) for q in rot]
+
+
+def nondriven_branches(cfg: MoleculeConfig, strain: np.ndarray) -> Dict[str, Any]:
+    """Where the non-driven rotamers sit on the committed geometries.
+
+    This is the mechanism butane structurally cannot exhibit
+    (``n_nondriven_rotamers: 0``) and the reason its result may not
+    generalise.  With a soft non-driven coordinate present, two things can
+    happen that change the ``mm_mode`` trade:
+
+    * the MM side and the reference side can relax to **different** branches
+      of that rotamer at the same node, so the strain at that node is not a
+      small displacement but a different conformer;
+    * the branch can **switch between adjacent nodes**, and a quantity that
+      jumps between adjacent nodes is not a smooth function of the driven
+      angles, so the fitted series cannot absorb it into its torsion
+      parameters the way butane's 87%-smooth strain was absorbed.
+
+    Both are counted here from committed geometries only -- no minimization,
+    no ANI-2x -- and the strain is reported split by the first of them.
+    """
+    from parametrizani2.topology import measure_dihedrals
+    from parametrizani2.types import wrap_deg
+
+    from benchmarks.ground_truth.loader import load_ground_truth
+
+    gt = load_ground_truth(cfg.name, with_geometries=True)
+    quartets = _nondriven_quartets(gt)
+    info, neigh = grid_neighbours(gt)
+    out: Dict[str, Any] = {
+        "molecule": cfg.name,
+        "d": int(gt.d),
+        "grid": info,
+        "nondriven_rotamers": [list(q) for q in quartets],
+        "n_nondriven_rotamers": len(quartets),
+        "branch_tol_deg": BRANCH_TOL_DEG,
+    }
+    if not quartets:
+        out["note"] = (
+            "no non-driven rotamer: this grid cannot switch branch, so every "
+            "number below is structurally absent rather than measured small"
+        )
+        return out
+
+    m = gt.mask()
+    angles: Dict[str, np.ndarray] = {}
+    for side, key in (("mm", "geom_mm"), ("ref", "geom_ref")):
+        stack = np.asarray(gt.geometries[key], dtype=float)
+        tab = np.full((gt.n_points, len(quartets)), np.nan)
+        for i in range(gt.n_points):
+            if m[i] and np.all(np.isfinite(stack[i])):
+                tab[i] = measure_dihedrals(np.asarray(stack[i], float), quartets)
+        angles[side] = tab
+
+    # (a) the two sides on different branches at the same node
+    gap = wrap_deg(angles["ref"] - angles["mm"])
+    mismatch = np.any(np.abs(gap) > BRANCH_TOL_DEG, axis=1) & m
+    out["ref_vs_mm"] = {
+        "definition": "non-driven rotamer angle at geom_ref minus at geom_mm, "
+        "per node; |value| > branch_tol_deg means the two sides relaxed to "
+        "different branches of that rotamer",
+        "angle_gap_deg": _stats(np.abs(gap[m].ravel()), floor=0.0),
+        "n_nodes_on_different_branches": int(mismatch.sum()),
+        "fraction_on_different_branches": float(mismatch.sum() / max(1, int(m.sum()))),
+    }
+
+    # (b) the branch switching between adjacent nodes
+    jumps: Dict[str, Any] = {}
+    for side in ("mm", "ref"):
+        per_label = {}
+        for lab, nb in neigh.items():
+            step = wrap_deg(angles[side] - angles[side][nb])
+            ok = m & m[nb]
+            big = np.any(np.abs(step) > BRANCH_TOL_DEG, axis=1) & ok
+            per_label[lab] = {
+                "n_adjacent_pairs": int(ok.sum()),
+                "n_branch_switches": int(big.sum()),
+                "max_abs_step_deg": float(np.nanmax(np.abs(step[ok]))) if ok.any() else None,
+            }
+        jumps[side] = per_label
+    out["adjacent_node_branch_switches"] = {
+        "definition": "pairs of grid-adjacent nodes whose non-driven rotamer "
+        "differs by more than branch_tol_deg.  Counted once per direction, so "
+        "prev and next each see the same switch from one side.",
+        "per_side": jumps,
+    }
+
+    # (c) what the strain looks like, split by (a)
+    s = np.asarray(strain, dtype=float)
+    out["strain_split_by_branch_mismatch"] = {
+        "definition": "the type-level MM strain (single point at geom_ref "
+        "minus the restrained MM minimum), split by whether the two sides sit "
+        "on the same branch of the non-driven rotamer",
+        "same_branch": _stats(s[m & ~mismatch], floor=cfg.published_floor),
+        "different_branch": _stats(s[m & mismatch], floor=cfg.published_floor),
+    }
+    out["per_node"] = {
+        "nondriven_deg_mm": angles["mm"].tolist(),
+        "nondriven_deg_ref": angles["ref"].tolist(),
+        "different_branch": mismatch.tolist(),
+    }
+    return out
+
+
+# ---------------------------------------------------------------------------
+# how much of the strain the series can absorb
+# ---------------------------------------------------------------------------
+
+
+def _series_columns(angles_deg: np.ndarray, n_max: int, cross: bool) -> np.ndarray:
+    """``{1} u {cos,sin}(n phi_k)`` for ``n = 1..n_max``, over ``d`` angles.
+
+    ``cross=False`` is the **additive** series -- a sum of one-angle cosine
+    terms, which is exactly the functional form an AMBER torsion correction
+    has, and the form butane's 87% figure was computed in.  ``cross=True``
+    takes the full tensor product, which is a much richer basis than any
+    force field can export; it is measured only as a diagnostic, because if
+    even *that* cannot absorb the strain then the strain is not a smooth
+    function of the driven angles at all.
+    """
+    a = np.asarray(angles_deg, dtype=float)
+    per_axis = []
+    for k in range(a.shape[1]):
+        phi = np.radians(a[:, k])
+        cols = [np.ones(a.shape[0])]
+        for n in range(1, n_max + 1):
+            cols.append(np.cos(n * phi))
+            cols.append(np.sin(n * phi))
+        per_axis.append(np.column_stack(cols))
+    if not cross:
+        out = [per_axis[0]]
+        for block in per_axis[1:]:
+            out.append(block[:, 1:])  # one constant column is enough
+        return np.column_stack(out)
+    design = per_axis[0]
+    for block in per_axis[1:]:
+        design = np.einsum("ij,ik->ijk", design, block).reshape(a.shape[0], -1)
+    return design
+
+
+def _project(values: np.ndarray, design: np.ndarray) -> Dict[str, Any]:
+    """Least-squares residual of ``values`` on ``design``."""
+    beta, *_ = np.linalg.lstsq(design, values, rcond=None)
+    resid = values - design @ beta
+    rms = float(np.sqrt(np.mean(resid**2)))
+    centred = values - np.mean(values)
+    base = float(np.sqrt(np.mean(centred**2)))
+    return {
+        "n_columns": int(design.shape[1]),
+        "residual_rms": rms,
+        "residual_max_abs": float(np.max(np.abs(resid))),
+        "absorbed_fraction_of_rms": float(1.0 - rms / base) if base else float("nan"),
+        "absorbed_fraction_of_variance": (
+            float(1.0 - (rms / base) ** 2) if base else float("nan")
+        ),
+    }
+
+
+def strain_absorbability(
+    cfg: MoleculeConfig, strain: np.ndarray, gt, n_max: int = ABSORB_N_MAX
+) -> Dict[str, Any]:
+    """How much of the MM strain the fitted torsion series can swallow.
+
+    The floor does not degrade by the size of the strain, it degrades by the
+    size of the part of the strain the series **cannot** represent: anything
+    that is a smooth periodic function of the driven angles gets written into
+    the exported torsion parameters instead, where it is not torsional
+    physics but where it does not show up in the RMSE either.  On butane 87%
+    of the strain was absorbable that way, which is why a 0.093 centred-RMS
+    strain cost the floor only 0.0057.  That is the number this function
+    exists to re-measure on a grid that can switch branch.
+    """
+    # the strain is NaN wherever either zeroing level lost a node, and a NaN
+    # in a least-squares target silently poisons every coefficient
+    m = gt.mask() & np.isfinite(np.asarray(strain, dtype=float))
+    s = np.asarray(strain, dtype=float)[m]
+    sources = {
+        "target": np.asarray(gt.arrays["target"], dtype=float)[m],
+        "angles_mm": np.asarray(gt.arrays["angles_mm"], dtype=float)[m],
+        "angles_ref": np.asarray(gt.arrays["angles_ref"], dtype=float)[m],
+    }
+    out: Dict[str, Any] = {
+        "n_max": int(n_max),
+        "n_nodes": int(m.sum()),
+        "strain_centred_rms": float(np.sqrt(np.mean((s - np.mean(s)) ** 2))),
+        "projections": {},
+    }
+    for src, ang in sources.items():
+        if not np.all(np.isfinite(ang)):
+            continue
+        out["projections"][f"{src}/additive"] = _project(
+            s, _series_columns(ang, n_max, cross=False)
+        )
+        if ang.shape[1] > 1:
+            out["projections"][f"{src}/with_cross_terms"] = _project(
+                s, _series_columns(ang, n_max, cross=True)
+            )
+    return out
+
+
+# ---------------------------------------------------------------------------
+# the MM side's own hysteresis
+# ---------------------------------------------------------------------------
+
+
+def mm_hysteresis(cfg: MoleculeConfig) -> Dict[str, Any]:
+    """Spread in restrained-minimized ``E_MM`` from the committed starts.
 
     The ``d = 3`` figure the docstring flags (``E_MM`` p95 2.70) came from a
     **warm-start** drive: reference-degenerate geometries relax to different
-    minima on the zeroed-torsion MM surface.  The cheapest honest analogue at
-    ``d = 1`` is to re-run the same type-level restrained minimization at every
-    node from four starts that are already on disk:
+    minima on the zeroed-torsion MM surface.  The cheapest honest analogue is
+    to re-run the same type-level restrained minimization at every node from
+    starts that are already on disk:
 
     ``self``       ``geom_mm[i]`` -- the grid's own converged minimum; it must
                    return its own energy, so it is the control;
     ``ref``        ``geom_ref[i]`` -- a genuinely independent start (the ANI
                    minimum at the same node);
     ``prev``/``next``
-                   ``geom_mm[i-1]`` / ``geom_mm[i+1]`` -- one warm-start step
-                   of 10 deg in each direction, which is the mechanism under
-                   suspicion.
+                   ``geom_mm`` at one grid step in each direction **along each
+                   driven dihedral** (:func:`grid_neighbours`), which is the
+                   warm-start mechanism under suspicion.  At ``d = 1`` that is
+                   two starts and the labels are ``prev``/``next``; at
+                   ``d = 2`` it is four, labelled by axis.
 
-    ``spread`` is ``max - min`` over the starts that reached the target.  No
-    new chemistry and no ANI-2x: 4 x 36 OpenMM minimizations.
+    ``spread`` is ``max - min`` over the starts that reached the target.  The
+    non-driven rotamer each start landed on is recorded too, so a spread can
+    be attributed to branch switching rather than to solver noise.  No new
+    chemistry and no ANI-2x: ``n_starts x n_nodes`` OpenMM minimizations.
     """
     from parametrizani2.topology import measure_dihedrals
     from parametrizani2.types import wrap_deg
@@ -439,32 +818,33 @@ def mm_hysteresis(name: str = MOLECULE) -> Dict[str, Any]:
     from benchmarks.ground_truth.loader import load_ground_truth
     from benchmarks.ground_truth.type_level_emm import ANGLE_TOL_DEG, _Minimizer
 
-    gt = load_ground_truth(name, zeroing="type", with_geometries=True)
+    gt = load_ground_truth(cfg.name, zeroing="type", with_geometries=True)
     targets = np.asarray(gt.arrays["target"], dtype=float)
     gmm = np.asarray(gt.geometries["geom_mm"], dtype=float)
     gref = np.asarray(gt.geometries["geom_ref"], dtype=float)
     sidecar = np.asarray(gt.arrays["e_mm"], dtype=float)
     n = gt.n_points
-    mz = _Minimizer(name)
+    mz = _Minimizer(cfg.name)
 
-    labels = ("self", "ref", "prev", "next")
+    grid_info, neigh = grid_neighbours(gt)
+    nondriven = _nondriven_quartets(gt)
+    labels = ("self", "ref") + tuple(neigh)
     rows: List[Dict[str, Any]] = []
     t0 = time.time()
     for i in range(n):
-        starts = {
-            "self": gmm[i],
-            "ref": gref[i],
-            "prev": gmm[(i - 1) % n],
-            "next": gmm[(i + 1) % n],
-        }
+        starts = {"self": gmm[i], "ref": gref[i]}
+        for lab, nb in neigh.items():
+            starts[lab] = gmm[int(nb[i])]
         energies: Dict[str, Optional[float]] = {}
         errs: Dict[str, Optional[float]] = {}
+        branch: Dict[str, Optional[List[float]]] = {}
         for lab in labels:
             try:
                 e, _pen, pos = mz.minimize(tuple(targets[i]), starts[lab])
             except Exception as exc:  # noqa: BLE001 - recorded, never swallowed
                 energies[lab] = None
                 errs[lab] = None
+                branch[lab] = None
                 logger.error("node %d start %s: %s", i, lab, exc)
                 continue
             ang = measure_dihedrals(pos, list(mz.dihedrals))
@@ -475,7 +855,26 @@ def mm_hysteresis(name: str = MOLECULE) -> Dict[str, Any]:
             energies[lab] = (
                 float(e) if math.isfinite(e) and err <= ANGLE_TOL_DEG else None
             )
+            branch[lab] = (
+                [float(x) for x in measure_dihedrals(pos, nondriven)]
+                if nondriven
+                else []
+            )
         good = [v for v in energies.values() if v is not None]
+        landed = [branch[k] for k in labels if energies[k] is not None and branch[k]]
+        n_branches = None
+        if landed:
+            seen: List[List[float]] = []
+            for cand in landed:
+                if not any(
+                    np.all(
+                        np.abs(wrap_deg(np.asarray(cand) - np.asarray(s)))
+                        <= BRANCH_TOL_DEG
+                    )
+                    for s in seen
+                ):
+                    seen.append(cand)
+            n_branches = len(seen)
         rows.append(
             {
                 "index": i,
@@ -494,26 +893,50 @@ def mm_hysteresis(name: str = MOLECULE) -> Dict[str, Any]:
                     if energies["self"] is not None
                     else None
                 ),
+                "nondriven_deg": branch,
+                "n_branches_reached": n_branches,
             }
         )
+    floor = cfg.published_floor
+    multi = [
+        r["spread"]
+        for r in rows
+        if r["spread"] is not None and (r["n_branches_reached"] or 0) > 1
+    ]
+    single = [
+        r["spread"]
+        for r in rows
+        if r["spread"] is not None and (r["n_branches_reached"] or 0) == 1
+    ]
     return {
-        "molecule": name,
+        "molecule": cfg.name,
         "d": int(gt.d),
         "n_nodes": int(n),
         "n_starts": len(labels),
         "start_labels": list(labels),
         "zeroing": "atom_types",
+        "grid": grid_info,
+        "nondriven_rotamers": [list(q) for q in nondriven],
         "wall_time_s": float(time.time() - t0),
         "distributions": {
-            "spread": _stats([r["spread"] for r in rows if r["spread"] is not None]),
+            "spread": _stats(
+                [r["spread"] for r in rows if r["spread"] is not None], floor=floor
+            ),
             "self_minus_best_branch": _stats(
-                [r["self_minus_best"] for r in rows if r["self_minus_best"] is not None]
+                [r["self_minus_best"] for r in rows if r["self_minus_best"] is not None],
+                floor=floor,
             ),
             "sidecar_minus_self_restart": _stats(
-                [r["sidecar_minus_self"] for r in rows if r["sidecar_minus_self"] is not None]
+                [r["sidecar_minus_self"] for r in rows if r["sidecar_minus_self"] is not None],
+                floor=floor,
+            ),
+            "spread_where_all_starts_same_branch": _stats(single, floor=floor),
+            "spread_where_starts_reached_different_branches": _stats(
+                multi, floor=floor
             ),
         },
         "n_nodes_all_starts_ok": int(sum(1 for r in rows if r["n_ok"] == len(labels))),
+        "n_nodes_starts_reached_different_branches": len(multi),
         "rows": rows,
     }
 
@@ -611,35 +1034,38 @@ def v1_regression() -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def measure(with_hysteresis: bool = True, with_v1: bool = True) -> Dict[str, Any]:
-    """Every number this script exists to produce."""
+def measure(
+    name: str = MOLECULE, with_hysteresis: bool = True, with_v1: bool = True
+) -> Dict[str, Any]:
+    """Every number this script exists to produce, for one molecule."""
     from parametrizani2.types import wrap_deg
 
     from benchmarks.ground_truth.loader import load_ground_truth
 
-    sp = single_points(MOLECULE)
+    cfg = config(name)
+    sp = single_points(cfg.name)
     vals = sp["values"]
 
-    gt_idx = load_ground_truth(MOLECULE, with_geometries=True)
-    gt_type = load_ground_truth(MOLECULE, zeroing="type")
+    gt_idx = load_ground_truth(cfg.name, with_geometries=True)
+    gt_type = load_ground_truth(cfg.name, zeroing="type")
     stored_idx = np.asarray(gt_idx.arrays["e_mm"], dtype=float)
     stored_type = np.asarray(gt_type.arrays["e_mm"], dtype=float)
     m = gt_idx.mask() & gt_type.mask()
 
     out: Dict[str, Any] = {
         "generated_by": "benchmarks/validation/mm_mode_butane.py",
-        "molecule": MOLECULE,
+        "molecule": cfg.name,
         "mm_mode_default_unchanged": "relaxed",
-        "published_floor_basis_minimum": PUBLISHED_FLOOR,
-        "superseded_floor_greedy_stored_order": SUPERSEDED_FLOOR,
+        "published_floor_basis_minimum": cfg.published_floor,
+        "superseded_floor_greedy_stored_order": cfg.superseded_floor,
         "auditor": {
-            "source": "audit/findings_A.md section 4.3, butane row",
+            "source": f"audit/findings_A.md section 4.3, {cfg.name} row",
             "quantity": "stored e_mm (type-level sidecar) minus force-field "
             "single point at geom_mm",
-            "sd": AUDITOR_SD,
-            "max_dev": AUDITOR_MAX_DEV,
-            "ratio_quoted": 5.4,
-            "ratio_quoted_against_floor": SUPERSEDED_FLOOR,
+            "sd": cfg.auditor_sd,
+            "max_dev": cfg.auditor_max_dev,
+            "ratio_quoted": cfg.auditor_ratio_quoted,
+            "ratio_quoted_against_floor": cfg.superseded_floor,
         },
         "n_zeroed_terms": sp["n_zeroed_terms"],
         "zero_target_quartet_keys": sp["zero_target_quartet_keys"],
@@ -668,7 +1094,7 @@ def measure(with_hysteresis: bool = True, with_v1: bool = True) -> Dict[str, Any
         "definition": "sidecar type-level e_mm  -  type-level single point at "
         "geom_mm (the geometry the design matrix uses)",
         "controlled_by_mm_mode": False,
-        "stats": _stats((stored_type - vals["type@mm"])[m]),
+        "stats": _stats((stored_type - vals["type@mm"])[m], floor=cfg.published_floor),
     }
     incon["ii_relaxed_vs_reference_geometry"] = {
         "definition": "type-level single point at geom_ref  -  type-level "
@@ -676,26 +1102,32 @@ def measure(with_hysteresis: bool = True, with_v1: bool = True) -> Dict[str, Any
         "mm_mode='single_point_at_reference' would remove.  Uncentred: the MM "
         "strain it would add.",
         "controlled_by_mm_mode": True,
-        "stats": _stats((vals["type@ref"] - vals["type@mm"])[m]),
+        "stats": _stats(
+            (vals["type@ref"] - vals["type@mm"])[m], floor=cfg.published_floor
+        ),
     }
     incon["ii_index_level_variant"] = {
         "definition": "same, on the index-level zeroed system (the surface the "
         "nominal floor publishes)",
         "controlled_by_mm_mode": True,
-        "stats": _stats((vals["index@ref"] - vals["index@mm"])[m]),
+        "stats": _stats(
+            (vals["index@ref"] - vals["index@mm"])[m], floor=cfg.published_floor
+        ),
     }
     incon["ii_vs_published_emm"] = {
         "definition": "type-level single point at geom_ref  -  the sidecar "
         "e_mm the published floor actually uses.  The full change to the "
         "target surface, (i) and (ii) at once.",
         "controlled_by_mm_mode": True,
-        "stats": _stats((vals["type@ref"] - stored_type)[m]),
+        "stats": _stats((vals["type@ref"] - stored_type)[m], floor=cfg.published_floor),
     }
     incon["iii_index_vs_type_zeroing"] = {
         "definition": "index-level minus type-level single point, both at "
         "geom_mm (already published, quoted for ranking)",
         "controlled_by_mm_mode": False,
-        "stats": _stats((vals["index@mm"] - vals["type@mm"])[m]),
+        "stats": _stats(
+            (vals["index@mm"] - vals["type@mm"])[m], floor=cfg.published_floor
+        ),
     }
 
     strain_type = (vals["type@ref"] - vals["type@mm"])[m]
@@ -703,8 +1135,8 @@ def measure(with_hysteresis: bool = True, with_v1: bool = True) -> Dict[str, Any
     incon["mm_strain_above_the_minimum"] = {
         "definition": "how far E_MM sits above its own restrained MM minimum "
         "when evaluated at the reference geometry, per node",
-        "type_level": _stats(strain_type),
-        "index_level": _stats(strain_idx),
+        "type_level": _stats(strain_type, floor=cfg.published_floor),
+        "index_level": _stats(strain_idx, floor=cfg.published_floor),
         "n_nodes_below_the_minimum": int(np.sum(strain_type < 0)),
         "note": "a value below zero would mean geom_ref is a lower point of "
         "the zeroed MM surface than the restrained minimum found at that node, "
@@ -745,21 +1177,46 @@ def measure(with_hysteresis: bool = True, with_v1: bool = True) -> Dict[str, Any
         **{k: v.tolist() for k, v in vals.items()},
     }
 
-    out["floors"] = floors(sp)
+    out["floors"] = floors(sp, cfg)
+
+    # how much of the strain the series can absorb, and the mechanism that
+    # decides it: a branch that switches between adjacent nodes is not a
+    # smooth function of the driven angles, so it cannot be absorbed
+    full_strain = np.full(gt_idx.n_points, np.nan)
+    full_strain[m] = strain_type
+    out["strain_absorbability"] = strain_absorbability(cfg, full_strain, gt_idx)
+    out["nondriven_branches"] = nondriven_branches(cfg, full_strain)
+
     if with_hysteresis:
-        out["mm_hysteresis"] = mm_hysteresis(MOLECULE)
+        out["mm_hysteresis"] = mm_hysteresis(cfg)
     if with_v1:
-        out["v1_regression"] = v1_regression()
+        out["v1_regression"] = (
+            v1_regression()
+            if cfg.v1_regression
+            else {
+                "status": "skipped",
+                "reason": "the v1 regression covers the d = 1 grid only, and "
+                f"{cfg.name} is d = {int(gt_idx.d)}; it is re-run by the "
+                "butane entry point of this same harness",
+            }
+        )
     return out
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "--molecule",
+        default=MOLECULE,
+        choices=sorted(MOLECULES),
+        help="which grid to measure (default: %(default)s)",
+    )
     ap.add_argument("--no-hysteresis", action="store_true")
     ap.add_argument("--no-v1", action="store_true")
     ap.add_argument(
         "--out",
-        default=os.path.join(REPO, "reports", "data", "mm_mode_butane.json"),
+        default=None,
+        help="output JSON (default: reports/data/mm_mode_<molecule>.json)",
     )
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -767,11 +1224,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ.setdefault(var, "1")
 
-    data = measure(with_hysteresis=not args.no_hysteresis, with_v1=not args.no_v1)
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    with open(args.out, "w") as fh:
+    out_path = args.out or os.path.join(
+        REPO, "reports", "data", f"mm_mode_{args.molecule}.json"
+    )
+    data = measure(
+        args.molecule,
+        with_hysteresis=not args.no_hysteresis,
+        with_v1=not args.no_v1,
+    )
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w") as fh:
         json.dump(data, fh, indent=2, default=str)
-    logger.info("wrote %s", os.path.relpath(args.out, REPO))
+    logger.info("wrote %s", os.path.relpath(out_path, REPO))
 
     inc = data["inconsistency_and_strain"]
     logger.info(
@@ -779,8 +1243,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "max dev %.4f)",
         inc["i_sidecar_reminimisation"]["stats"]["sd"],
         inc["i_sidecar_reminimisation"]["stats"]["abs_max"],
-        AUDITOR_SD,
-        AUDITOR_MAX_DEV,
+        data["auditor"]["sd"],
+        data["auditor"]["max_dev"],
     )
     logger.info(
         "(ii)  relaxed vs reference   : sd %.4f  centred RMS %.4f  "
@@ -796,23 +1260,50 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         inc["iii_index_vs_type_zeroing"]["stats"]["sd"],
         inc["iii_index_vs_type_zeroing"]["stats"]["centred_rms"],
     )
+    absorb = data["strain_absorbability"]["projections"]
+    for label, row in absorb.items():
+        logger.info(
+            "absorbable (%s, %d cols): %.1f%% of the strain's RMS, "
+            "residual %.4f",
+            label,
+            row["n_columns"],
+            100.0 * row["absorbed_fraction_of_rms"],
+            row["residual_rms"],
+        )
+    nb = data["nondriven_branches"]
+    if nb.get("n_nondriven_rotamers"):
+        logger.info(
+            "non-driven branches: %d/%d nodes have the two sides on different "
+            "branches",
+            nb["ref_vs_mm"]["n_nodes_on_different_branches"],
+            data["n_usable_nodes"],
+        )
     for mode in ("shared", "nominal"):
         for label, row in data["floors"][mode].items():
             logger.info(
-                "%-8s %-40s floor %.6f  cond %.3e  production %.6f",
+                "%-8s %-40s floor %.6f  cond %.3e  production %.6f  "
+                "cancellation %.2fx  max|PK| %.2f  ridge %g",
                 mode,
                 label,
                 row["basis_minimum"]["rmse_scored_against_ani"],
                 row["basis_minimum"]["cond"],
                 row["production_fit"]["rmse_scored_against_ani"],
+                row["production_fit"]["cancellation_ratio"],
+                row["production_fit"]["max_abs_pk"],
+                row["production_fit"]["ridge_used"],
             )
     if "mm_hysteresis" in data:
-        h = data["mm_hysteresis"]["distributions"]["spread"]
+        hy = data["mm_hysteresis"]
+        h = hy["distributions"]["spread"]
         logger.info(
-            "MM hysteresis (d=1, 4 starts): median %.4f  p95 %.4f  max %.4f",
+            "MM hysteresis (d=%d, %d starts): median %.4f  p95 %.4f  max %.4f  "
+            "(%d nodes reached more than one branch)",
+            hy["d"],
+            hy["n_starts"],
             h["median"],
             h["p95"],
             h["max"],
+            hy["n_nodes_starts_reached_different_branches"],
         )
     return 0
 

@@ -13,6 +13,13 @@ the published floor out of ``reports/data/floor_definition.json``.  If the
 floor definition moves again, the ratios in the fragment become wrong silently,
 so the cross-reference is asserted rather than trusted.  Both halves skip
 cleanly when the measurement has not been run in this checkout.
+
+The third part does the same for **butanol** (``reports/data/mm_mode_butanol.json``,
+the same harness run with ``--molecule butanol``), which is where the decision
+is actually made: butane's absolute numbers are too small to matter, and three
+of its findings do not survive on a grid that has a non-driven rotamer.  Those
+three reversals are pinned here too, with the direction they actually came out
+in, so that a later regeneration cannot quietly restore the butane story.
 """
 
 from __future__ import annotations
@@ -24,6 +31,7 @@ import pytest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORD = os.path.join(REPO, "reports", "data", "mm_mode_butane.json")
+BUTANOL = os.path.join(REPO, "reports", "data", "mm_mode_butanol.json")
 FLOORS = os.path.join(REPO, "reports", "data", "floor_definition.json")
 
 
@@ -165,3 +173,181 @@ def test_the_d1_v1_regression_is_still_exact(record):
         assert row["best_rmse_abs_change"] == 0.0, name
         assert row["max_abs_coeff_change"] == 0.0, name
         assert row["max_abs_per_run_rmse_change"] == 0.0, name
+
+
+# --------------------------------------------------------------------------
+# the butanol measurement record: the test butane could not be
+# --------------------------------------------------------------------------
+
+needs_butanol = pytest.mark.skipif(
+    not os.path.exists(BUTANOL),
+    reason="the butanol mm_mode measurement has not been run in this checkout",
+)
+
+
+@pytest.fixture(scope="module")
+def butanol():
+    with open(BUTANOL) as fh:
+        return json.load(fh)
+
+
+@needs_butanol
+def test_one_harness_measured_both_molecules(butanol):
+    """Not a fork of the butane script -- the same file, parameterised.
+
+    Six of this project's defects are traceable to two implementations of one
+    quantity.  A butanol record produced by a *copy* of the butane harness
+    would be a seventh, so the record is asserted to name the same generator.
+    """
+    assert butanol["generated_by"].endswith("mm_mode_butane.py")
+    assert butanol["molecule"] == "butanol"
+    assert butanol["mm_mode_default_unchanged"] == "relaxed"
+    assert butanol["n_usable_nodes"] == 576
+
+
+@needs_butanol
+def test_the_butane_entry_point_of_that_harness_still_defaults_to_butane():
+    """Parameterising it must not have moved the default molecule."""
+    from benchmarks.validation import mm_mode_butane as harness
+
+    assert harness.MOLECULE == "butane"
+    assert sorted(harness.MOLECULES) == ["butane", "butanol"]
+    assert harness.MOLECULES["butane"].published_floor == harness.PUBLISHED_FLOOR
+    # the d = 1 v1 regression belongs to butane and is not claimed for butanol
+    assert harness.MOLECULES["butane"].v1_regression is True
+    assert harness.MOLECULES["butanol"].v1_regression is False
+
+
+@needs_butanol
+def test_the_quoted_butanol_floor_is_the_one_floor_definition_publishes(butanol):
+    if not os.path.exists(FLOORS):
+        pytest.skip("reports/data/floor_definition.json is not in this checkout")
+    with open(FLOORS) as fh:
+        floors = json.load(fh)
+    published = floors["molecules"]["butanol"]["shared"]["basis_minimum"]["rmse"]
+    assert butanol["published_floor_basis_minimum"] == pytest.approx(
+        published, rel=0, abs=1e-15
+    )
+    # and the harness reproduces it, which is what makes the other rows
+    # comparable at all
+    measured = butanol["floors"]["shared"]["published_relaxed_typelevel_sidecar"][
+        "basis_minimum"
+    ]["rmse_scored_against_ani"]
+    assert measured == pytest.approx(published, rel=0, abs=1e-15)
+
+
+@needs_butanol
+def test_the_butanol_harness_reproduces_the_grids_own_e_mm(butanol):
+    """``geom_mm`` IS the index-level restrained minimum, to float32 precision.
+
+    The tolerance is looser than butane's because the quantity is a sum over
+    a larger molecule's terms at coordinates stored as float32, not because
+    anything here is less exact: the measured value is ~9e-6.
+    """
+    repro = butanol["reproduction"][
+        "index_single_point_at_geom_mm_minus_stored_index_e_mm"
+    ]
+    assert repro["abs_max"] < 1e-4
+
+
+@needs_butanol
+def test_the_butanol_strain_is_above_the_mm_minimum_at_every_node(butanol):
+    strain = butanol["inconsistency_and_strain"]["mm_strain_above_the_minimum"]
+    assert strain["n_nodes_below_the_minimum"] == 0
+    assert strain["type_level"]["min"] > 0.0
+
+
+@needs_butanol
+def test_butanol_confirms_that_the_strain_is_the_larger_error(butanol):
+    """Butane's headline finding, re-measured where the numbers are big.
+
+    On butanol the same comparison is not a ratio against a 0.004 floor but
+    1.28 kcal/mol of strain against 0.126 of inconsistency, so if this ever
+    flips the recommendation has to be revisited.
+    """
+    inc = butanol["inconsistency_and_strain"]
+    sidecar = inc["i_sidecar_reminimisation"]["stats"]
+    strain = inc["ii_relaxed_vs_reference_geometry"]["stats"]
+    assert strain["median"] > sidecar["abs_max"]
+    assert strain["centred_rms"] > sidecar["centred_rms"]
+    # and the auditor's own butanol number is reproduced, not rescaled
+    assert sidecar["sd"] == pytest.approx(butanol["auditor"]["sd"], abs=0.002)
+    assert sidecar["max_abs_centred"] == pytest.approx(
+        butanol["auditor"]["max_dev"], abs=0.002
+    )
+
+
+@needs_butanol
+def test_the_butanol_floor_gets_looser_at_the_reference_geometry(butanol):
+    shared = butanol["floors"]["shared"]
+    published = shared["published_relaxed_typelevel_sidecar"]["basis_minimum"]
+    at_ref = shared["single_point_at_reference"]["basis_minimum"]
+    assert at_ref["rmse_scored_against_ani"] > published["rmse_scored_against_ani"]
+    assert at_ref["cond"] < published["cond"]
+    # the part butane could not show: the gap is chemically meaningful here,
+    # not 0.006 kcal/mol
+    assert (
+        at_ref["rmse_scored_against_ani"] - published["rmse_scored_against_ani"]
+    ) > 0.1
+
+
+@needs_butanol
+def test_butanol_overturns_butanes_87_percent_absorbable_strain(butanol):
+    """The first reversal: at ``d = 2`` the series cannot swallow the strain.
+
+    Butane's strain was 87% a smooth function of its one driven angle, which
+    is why a 0.093 centred-RMS strain cost its floor only 0.0057.  Butanol
+    has a non-driven rotamer that switches branch between adjacent nodes, and
+    less than half of its strain is absorbable by the additive cosine series
+    a force field can actually export.
+    """
+    proj = butanol["strain_absorbability"]["projections"]["target/additive"]
+    assert proj["absorbed_fraction_of_rms"] < 0.6
+    # the unabsorbable remainder is itself larger than the published floor
+    assert proj["residual_rms"] > butanol["published_floor_basis_minimum"]
+
+
+@needs_butanol
+def test_butanol_overturns_butanes_integrability_reversal(butanol):
+    """The second reversal, and the one that could have changed the verdict.
+
+    On butane ``single_point_at_reference`` exported a dramatically healthier
+    field (cancellation 9.4x -> 0.3x, max|PK| 10.96 -> 0.56).  On butanol the
+    production path's automatic ridge has already brought cancellation to
+    5x -- that export runs at 300 K (``reports/data/item9b_md_butanol.json``,
+    leg ``fitted_ridge``) -- and evaluating at the reference geometry buys
+    little while making the largest exported amplitude *bigger*.  Pinned in
+    the direction it actually came out.
+    """
+    shared = butanol["floors"]["shared"]
+    published = shared["published_relaxed_typelevel_sidecar"]["production_fit"]
+    at_ref = shared["single_point_at_reference"]["production_fit"]
+    assert published["cancellation_ratio"] < 10.0
+    assert at_ref["cancellation_ratio"] > 1.0
+    assert at_ref["max_abs_pk"] > published["max_abs_pk"]
+
+
+@needs_butanol
+def test_butanol_can_switch_branch_and_does(butanol):
+    """The third thing butane structurally could not measure.
+
+    Butane's grid records ``n_nondriven_rotamers: 0``, so its near-zero MM
+    hysteresis and its smooth strain were structural, not evidence.  Butanol
+    has one non-driven rotamer, the two sides sit on different branches of it
+    at some nodes, and the strain is larger at exactly those nodes.
+    """
+    nb = butanol["nondriven_branches"]
+    assert nb["n_nondriven_rotamers"] == 1
+    assert nb["ref_vs_mm"]["n_nodes_on_different_branches"] > 0
+    split = nb["strain_split_by_branch_mismatch"]
+    assert split["different_branch"]["median"] > split["same_branch"]["median"]
+    # and the branch moves between grid-adjacent nodes, which is what makes
+    # the strain unabsorbable
+    switches = nb["adjacent_node_branch_switches"]["per_side"]["mm"]
+    assert sum(v["n_branch_switches"] for v in switches.values()) > 0
+
+
+@needs_butanol
+def test_the_butanol_record_does_not_claim_the_d1_v1_regression(butanol):
+    """The v1 claim is the ``d = 1`` grid's; butanol must not appear to carry it."""
+    assert butanol["v1_regression"]["status"] == "skipped"
