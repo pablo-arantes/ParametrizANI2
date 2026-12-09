@@ -1,0 +1,860 @@
+{
+  "force": {
+    "evaluation": {
+      "bond_strain_excess_recorded": {
+        "blowup_n_neg": 13,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": true,
+        "blowup_separation_min_pos_over_max_neg": 31.403799896883452,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.5333333333333333,
+        "label": "recorded max bond stretch under L-BFGS from the MD start node, minus 1 (needs a built topology and a minimiser: not a fit-time quantity)"
+      },
+      "cartesian_force_max_kcal_per_A": {
+        "blowup_n_neg": 13,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": false,
+        "blowup_separation_min_pos_over_max_neg": 0.22301441390068885,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.65,
+        "label": "max Cartesian force of the correction, any node, kcal/mol/A"
+      },
+      "cartesian_force_node0_kcal_per_A": {
+        "blowup_n_neg": 13,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": false,
+        "blowup_separation_min_pos_over_max_neg": 0.18531732503643575,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.6833333333333333,
+        "label": "the same at the MD start node, kcal/mol/A"
+      },
+      "correction_gradient_over_target_gradient": {
+        "blowup_n_neg": 13,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": false,
+        "blowup_separation_min_pos_over_max_neg": 0.8044877406116049,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.39999999999999997,
+        "label": "max gradient of the summed correction along a driven angle on the grid / the same for E_ref - E_MM (the brief's literal example)"
+      },
+      "max_abs_pk": {
+        "blowup_n_neg": 13,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": true,
+        "blowup_separation_min_pos_over_max_neg": 6.632761396727796,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.8166666666666667,
+        "label": "max |PK|/IDIVF (canonical)"
+      },
+      "node_force_recorded": {
+        "blowup_n_neg": 10,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": false,
+        "blowup_separation_min_pos_over_max_neg": 0.23820143573890068,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.6833333333333333,
+        "label": "recorded total force at the MD start node, kcal/mol/A"
+      },
+      "ratio": {
+        "blowup_n_neg": 13,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": true,
+        "blowup_separation_min_pos_over_max_neg": 30.376671286380482,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.9166666666666666,
+        "label": "cancellation ratio (canonical)"
+      },
+      "ratio_vs_cartesian_force_spearman": 0.7058823529411765,
+      "torque_max_kcal_per_rad": {
+        "blowup_n_neg": 13,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": true,
+        "blowup_separation_min_pos_over_max_neg": 3.9549930851328132,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.6,
+        "label": "max single-torsion torque, kcal/mol/rad"
+      },
+      "torque_over_target_gradient": {
+        "blowup_n_neg": 13,
+        "blowup_n_pos": 3,
+        "blowup_perfectly_separated": true,
+        "blowup_separation_min_pos_over_max_neg": 10.772377492042711,
+        "excess_05_n": 9,
+        "excess_05_spearman": 0.6166666666666666,
+        "label": "that torque / the reference surface's max torsional gradient"
+      }
+    },
+    "gradient_self_check": {
+      "acetanilide": {
+        "max_angle_mismatch_rad": 4.440892098500626e-16,
+        "max_gradient_fd_error": 1.58367652325353e-10
+      },
+      "acetanilide24": {
+        "max_angle_mismatch_rad": 4.440892098500626e-16,
+        "max_gradient_fd_error": 1.58367652325353e-10
+      },
+      "acetanilide24s8": {
+        "max_angle_mismatch_rad": 4.440892098500626e-16,
+        "max_gradient_fd_error": 1.7099488491822967e-10
+      },
+      "butane": {
+        "max_angle_mismatch_rad": 4.440892098500626e-16,
+        "max_gradient_fd_error": 1.5013001952723926e-10
+      },
+      "butanol": {
+        "max_angle_mismatch_rad": 4.440892098500626e-16,
+        "max_gradient_fd_error": 1.1120737664072067e-10
+      },
+      "ccssco": {
+        "max_angle_mismatch_rad": 4.440892098500626e-16,
+        "max_gradient_fd_error": 6.508199534849268e-11
+      },
+      "glycol": {
+        "max_angle_mismatch_rad": 4.440892098500626e-16,
+        "max_gradient_fd_error": 1.0722822629816164e-10
+      }
+    }
+  },
+  "invariance": {
+    "frcmod": "benchmarks/md_populations/exported/butanol_fitted_ridge.frcmod",
+    "in_memory_additive": [
+      {
+        "ratio_as_written": 4.433418644040932,
+        "ratio_canonical": 4.433418644040932,
+        "s": 0.0,
+        "shape_dev": 0.0,
+        "sum_abs_pk": 30.079300000000003,
+        "sum_abs_pk_as_written": 30.079300000000003
+      },
+      {
+        "ratio_as_written": 13.300255932122711,
+        "ratio_canonical": 4.433418644040904,
+        "s": 1.0,
+        "shape_dev": 7.105427357601002e-14,
+        "sum_abs_pk": 30.0793,
+        "sum_abs_pk_as_written": 90.2379
+      },
+      {
+        "ratio_as_written": 48.76760508445035,
+        "ratio_canonical": 4.43341864404094,
+        "s": 5.0,
+        "shape_dev": 2.7000623958883807e-13,
+        "sum_abs_pk": 30.079299999999993,
+        "sum_abs_pk_as_written": 330.8723
+      },
+      {
+        "ratio_as_written": 447.77528304808243,
+        "ratio_canonical": 4.433418644040422,
+        "s": 50.0,
+        "shape_dev": 2.0605739337042905e-12,
+        "sum_abs_pk": 30.07930000000001,
+        "sum_abs_pk_as_written": 3038.0092999999993
+      },
+      {
+        "ratio_as_written": 4437.852062689816,
+        "ratio_canonical": 4.433418644045729,
+        "s": 500.0,
+        "shape_dev": 2.48334686148155e-11,
+        "sum_abs_pk": 30.079299999999723,
+        "sum_abs_pk_as_written": 30109.3793
+      }
+    ],
+    "molecule": "butanol",
+    "n_nodes": 576,
+    "through_tleap": {
+      "dead_records": {
+        "n_dead": 22,
+        "prmtop_shape_dev_vs_original": 0.0,
+        "ratio_as_written_over_original_range": 3243.7932095544547,
+        "ratio_witness_over_original_range": 4.433418644040932,
+        "witness": {
+          "max_abs_pk": 5.6311,
+          "n_canonical_terms": 22,
+          "n_ignored_by_tleap": 22,
+          "n_terms": 44,
+          "sum_abs_pk": 30.079300000000003,
+          "sum_abs_pk_as_written": 22008.0793
+        }
+      },
+      "original": {
+        "prmtop_shape_dev_vs_original": 0.0,
+        "ratio_as_written_over_original_range": 4.433418644040932,
+        "ratio_witness_over_original_range": 4.433418644040932,
+        "witness": {
+          "max_abs_pk": 5.6311,
+          "n_canonical_terms": 22,
+          "n_ignored_by_tleap": 0,
+          "n_terms": 22,
+          "sum_abs_pk": 30.079300000000003,
+          "sum_abs_pk_as_written": 30.079300000000003
+        }
+      },
+      "split_s1": {
+        "prmtop_shape_dev_vs_original": 3.5587666717660937,
+        "ratio_as_written_over_original_range": 13.300255932122795,
+        "ratio_witness_over_original_range": 8.866837288081864,
+        "witness": {
+          "max_abs_pk": 11.2622,
+          "n_canonical_terms": 22,
+          "n_ignored_by_tleap": 22,
+          "n_terms": 44,
+          "sum_abs_pk": 60.15860000000001,
+          "sum_abs_pk_as_written": 90.2379
+        }
+      },
+      "split_s50": {
+        "prmtop_shape_dev_vs_original": 177.93833358830506,
+        "ratio_as_written_over_original_range": 447.775283048134,
+        "ratio_witness_over_original_range": 226.10435084608756,
+        "witness": {
+          "max_abs_pk": 287.1861,
+          "n_canonical_terms": 22,
+          "n_ignored_by_tleap": 22,
+          "n_terms": 44,
+          "sum_abs_pk": 1534.0443000000002,
+          "sum_abs_pk_as_written": 3038.0092999999993
+        }
+      },
+      "split_s500": {
+        "prmtop_shape_dev_vs_original": 1779.3833358830504,
+        "ratio_as_written_over_original_range": 4437.852062684973,
+        "ratio_witness_over_original_range": 2221.1427406645066,
+        "witness": {
+          "max_abs_pk": 2821.1811,
+          "n_canonical_terms": 22,
+          "n_ignored_by_tleap": 22,
+          "n_terms": 44,
+          "sum_abs_pk": 15069.729299999999,
+          "sum_abs_pk_as_written": 30109.3793
+        }
+      }
+    },
+    "tleap_rule": "first DIHE record per (reversal-invariant type, |PN|) wins; later duplicates silently ignored; distinct |PN| accumulate"
+  },
+  "measured_at_commit": "9607891",
+  "note": "a snapshot of the current grids and fits; the MM side of the ground-truth grids is being regenerated, after which this file must be re-run, not hand-edited",
+  "outcome_sources": {
+    "blew_up": "reports/data/item9b_md_{butanol,glycol}.json verdict.*.integrable; md_populations_{butane,butanol,ccssco}_stability.json ladders; audit/data/M3g_butane.json",
+    "excess": "reports/data/item9d_md_acetanilide{30,24,24s8}_eqsweep.json (project, 12 paired replicas); audit/data/M3f_equilibration_ccssco_glycol.json (auditor, 12 paired replicas; ccssco and glycol exports unchanged by A-P1)"
+  },
+  "remeasure": {
+    "classification": {
+      "blowup_vs_severe": {
+        "fn": [],
+        "fp": [],
+        "tn": [
+          "butane/nominal (0.54)",
+          "butanol/ridge (4.43)",
+          "butanol/nominal (0.65)",
+          "ccssco/raw (18.24)",
+          "ccssco/ridge (3.23)",
+          "ccssco/nominal (0.75)",
+          "glycol/ridge (2.65)",
+          "acetanilide/raw (11.68)",
+          "acetanilide/ridge (9.63)",
+          "acetanilide24/raw (18.39)",
+          "acetanilide24/ridge (9.42)",
+          "acetanilide24s8/raw (17.53)",
+          "acetanilide24s8/ridge (4.06)"
+        ],
+        "tp": [
+          "butane/raw_preAP1 (991.27)",
+          "butanol/raw (558.68)",
+          "glycol/raw (1067.99)"
+        ],
+        "untested": [
+          "butane/raw (8.33)"
+        ]
+      },
+      "declared_05ps_vs_warn": {
+        "fn": [
+          "acetanilide/ridge (9.63)"
+        ],
+        "fp": [
+          "acetanilide24s8/raw (17.53)"
+        ],
+        "tn": [
+          "butanol/ridge (4.43)",
+          "ccssco/ridge (3.23)",
+          "glycol/ridge (2.65)",
+          "acetanilide24/ridge (9.42)",
+          "acetanilide24s8/ridge (4.06)"
+        ],
+        "tp": [
+          "ccssco/raw (18.24)",
+          "acetanilide/raw (11.68)",
+          "acetanilide24/raw (18.39)"
+        ],
+        "untested": [
+          "butane/raw_preAP1 (991.27)",
+          "butane/raw (8.33)",
+          "butane/nominal (0.54)",
+          "butanol/raw (558.68)",
+          "butanol/nominal (0.65)",
+          "ccssco/nominal (0.75)",
+          "glycol/raw (1067.99)"
+        ]
+      },
+      "unfaithful_5ps_vs_warn": {
+        "fn": [],
+        "fp": [
+          "ccssco/raw (18.24)",
+          "acetanilide/raw (11.68)",
+          "acetanilide24/raw (18.39)",
+          "acetanilide24s8/raw (17.53)"
+        ],
+        "tn": [
+          "ccssco/ridge (3.23)",
+          "glycol/ridge (2.65)",
+          "acetanilide/ridge (9.63)",
+          "acetanilide24/ridge (9.42)",
+          "acetanilide24s8/ridge (4.06)"
+        ],
+        "tp": [],
+        "untested": [
+          "butane/raw_preAP1 (991.27)",
+          "butane/raw (8.33)",
+          "butane/nominal (0.54)",
+          "butanol/raw (558.68)",
+          "butanol/ridge (4.43)",
+          "butanol/nominal (0.65)",
+          "ccssco/nominal (0.75)",
+          "glycol/raw (1067.99)"
+        ]
+      }
+    },
+    "rows": [
+      {
+        "blew_up": true,
+        "blew_up_source": "md_populations_butane_stability.json (pre-A-P1 export) + audit M3g",
+        "bond_strain_excess_recorded": 0.45996316664341186,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 114.66008908561335,
+        "cartesian_force_node0_kcal_per_A": 111.63768373014629,
+        "correction_gradient_max_kcal_per_rad": 4.3454288312165446,
+        "correction_gradient_over_target_gradient": 1.0187703351407205,
+        "dihedral_sign": 1.0,
+        "leg": "raw_preAP1",
+        "max_abs_pk": 1103.6638,
+        "molecule": "butane",
+        "n_instances": 27,
+        "n_parameter_sets": 3,
+        "node_force_recorded": 108.2820023371261,
+        "ratio": 991.2733726978109,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 3114.861,
+        "sum_abs_pk_as_written": 3114.861,
+        "target_gradient_max_kcal_per_rad": 4.2653664730199665,
+        "tier": "severe",
+        "torque_max_kcal_per_rad": 1114.9571852852944,
+        "torque_over_target_gradient": 261.3977467910001,
+        "warnings": [
+          "the exported torsion series relies on 991x cancellation (sum|PK|/IDIVF = 3114.86 kcal/mol, max|PK| = 1103.66, for a correction whose range is only 3.14). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond"
+        ]
+      },
+      {
+        "blew_up": null,
+        "blew_up_source": "none: the current butane shared export was never run in MD",
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 17.574883620930354,
+        "cartesian_force_node0_kcal_per_A": 17.452831062708626,
+        "correction_gradient_max_kcal_per_rad": 4.391668255578364,
+        "correction_gradient_over_target_gradient": 1.0296110037337478,
+        "dihedral_sign": 1.0,
+        "leg": "raw",
+        "max_abs_pk": 17.511490670170392,
+        "molecule": "butane",
+        "n_instances": 27,
+        "n_parameter_sets": 3,
+        "ratio": 8.328946380984858,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 26.29185145556927,
+        "sum_abs_pk_as_written": 26.29185145556927,
+        "target_gradient_max_kcal_per_rad": 4.2653664730199665,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 17.506586956677783,
+        "torque_over_target_gradient": 4.104357050540316,
+        "warnings": []
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "md_populations_butane_stability.json",
+        "bond_strain_excess_recorded": 0.0,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 5.792303798361725,
+        "cartesian_force_node0_kcal_per_A": 0.00023523600217530065,
+        "correction_gradient_max_kcal_per_rad": 4.380951970600523,
+        "correction_gradient_over_target_gradient": 1.0270986088327176,
+        "dihedral_sign": 1.0,
+        "leg": "nominal",
+        "max_abs_pk": 1.4853187744456577,
+        "molecule": "butane",
+        "n_instances": 1,
+        "n_parameter_sets": 1,
+        "ratio": 0.5366494925566301,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 1.6889815749677648,
+        "sum_abs_pk_as_written": 1.6889815749677648,
+        "target_gradient_max_kcal_per_rad": 4.2653664730199665,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 4.572748669260496,
+        "torque_over_target_gradient": 1.0720646627165182,
+        "warnings": []
+      },
+      {
+        "blew_up": true,
+        "blew_up_source": "item9b_md_butanol.json",
+        "bond_strain_excess_recorded": 0.16777174435455766,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 223.16954396919763,
+        "cartesian_force_node0_kcal_per_A": 17.401134654574214,
+        "correction_gradient_max_kcal_per_rad": 5.7570116483525755,
+        "correction_gradient_over_target_gradient": 0.8337818561701431,
+        "dihedral_sign": 1.0,
+        "leg": "raw",
+        "max_abs_pk": 951.3028275458576,
+        "molecule": "butanol",
+        "n_instances": 27,
+        "n_parameter_sets": 7,
+        "node_force_recorded": 15.486530252777225,
+        "ratio": 558.6820605535678,
+        "ratio_recorded": 558.6820605535678,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 3864.794706160478,
+        "sum_abs_pk_as_written": 3864.794706160478,
+        "target_gradient_max_kcal_per_rad": 6.904697680513917,
+        "tier": "severe",
+        "torque_max_kcal_per_rad": 1096.7716525736587,
+        "torque_over_target_gradient": 158.84426854327182,
+        "warnings": [
+          "the exported torsion series relies on 559x cancellation (sum|PK|/IDIVF = 3864.79 kcal/mol, max|PK| = 951.30, for a correction whose range is only 6.92). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9b_md_butanol.json",
+        "bond_strain_excess_recorded": 0.001761078579342934,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 44.58464950960317,
+        "cartesian_force_node0_kcal_per_A": 21.952751393218744,
+        "correction_gradient_max_kcal_per_rad": 5.38869880715605,
+        "correction_gradient_over_target_gradient": 0.7804395002497733,
+        "dihedral_sign": 1.0,
+        "faithful_declared_05": true,
+        "leg": "ridge",
+        "max_abs_pk": 5.631086972821332,
+        "molecule": "butanol",
+        "n_instances": 27,
+        "n_parameter_sets": 7,
+        "node_force_recorded": 14.417361661725769,
+        "ratio": 4.433119056171524,
+        "ratio_recorded": 4.433119056171524,
+        "ridge_used": 0.0001,
+        "sum_abs_pk": 30.0792682612842,
+        "sum_abs_pk_as_written": 30.0792682612842,
+        "target_gradient_max_kcal_per_rad": 6.904697680513917,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 20.878947665889527,
+        "torque_over_target_gradient": 3.0238757193979717,
+        "warnings": [
+          "ridge=0.0001 was selected automatically: the unregularized shared fit had a cancellation ratio of 559 (not integrable) and this is the smallest penalty on the ladder bringing it to 4.43. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "md_populations_butanol_stability.json",
+        "bond_strain_excess_recorded": 0.0,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 12.081103582457269,
+        "cartesian_force_node0_kcal_per_A": 0.003506840835778541,
+        "correction_gradient_max_kcal_per_rad": 4.963470026950388,
+        "correction_gradient_over_target_gradient": 0.7188540695935229,
+        "dihedral_sign": 1.0,
+        "leg": "nominal",
+        "max_abs_pk": 1.5255563708198294,
+        "molecule": "butanol",
+        "n_instances": 2,
+        "n_parameter_sets": 2,
+        "ratio": 0.6465617094380613,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 4.283184307305821,
+        "sum_abs_pk_as_written": 4.283184307305821,
+        "target_gradient_max_kcal_per_rad": 6.904697680513917,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 5.424587217532844,
+        "torque_over_target_gradient": 0.7856371804433719,
+        "warnings": []
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9b_md_ccssco.json",
+        "bond_strain_excess_recorded": 0.004917193956962995,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 205.2259591727639,
+        "cartesian_force_node0_kcal_per_A": 93.89912492613915,
+        "correction_gradient_max_kcal_per_rad": 13.230012186125906,
+        "correction_gradient_over_target_gradient": 0.791644452728448,
+        "dihedral_sign": 1.0,
+        "excess_05": 107.4320830089078,
+        "excess_5": -8.836326290722411,
+        "excess_source": "audit/data/M3f_equilibration_ccssco_glycol.json",
+        "faithful_declared_05": false,
+        "leg": "raw",
+        "max_abs_pk": 75.47021321172299,
+        "molecule": "ccssco",
+        "n_instances": 7,
+        "n_parameter_sets": 5,
+        "node_force_recorded": 65.01442866932359,
+        "ratio": 18.242892331617583,
+        "ratio_5_to_target": 0.9718771344186181,
+        "ratio_recorded": 18.242892331617583,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 291.7335212694847,
+        "sum_abs_pk_as_written": 291.7335212694847,
+        "target_gradient_max_kcal_per_rad": 16.71206327604256,
+        "tier": "warn",
+        "torque_max_kcal_per_rad": 109.15132941380573,
+        "torque_over_target_gradient": 6.531289859958747,
+        "unfaithful_5": false,
+        "warnings": [
+          "the exported torsion series shows 18.2x cancellation (sum|PK|/IDIVF = 291.73 kcal/mol for a correction range of 15.99), above cancellation_warn=10. Amplitudes this large are fixed by cancellation, not by the data: they move with n_starts and with the geometry set, so do not trust the series off the sampled geometries. This is not a predicted MD failure (every recorded export between 10 and 100 integrated and was thermally faithful), but nothing between 18.4 and 559 has been run; ridge_auto brings a fit under this threshold"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9b_md_ccssco.json",
+        "bond_strain_excess_recorded": 0.0007353171092374655,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 35.13602548422463,
+        "cartesian_force_node0_kcal_per_A": 11.221403626863959,
+        "correction_gradient_max_kcal_per_rad": 7.76262884395557,
+        "correction_gradient_over_target_gradient": 0.4644925474333036,
+        "dihedral_sign": 1.0,
+        "excess_05": 9.970252653515558,
+        "excess_5": 1.3904783613073164,
+        "excess_source": "audit/data/M3f_equilibration_ccssco_glycol.json",
+        "faithful_declared_05": true,
+        "leg": "ridge",
+        "max_abs_pk": 6.195525668932883,
+        "molecule": "ccssco",
+        "n_instances": 7,
+        "n_parameter_sets": 5,
+        "node_force_recorded": 7.994274293427053,
+        "ratio": 3.228759561322501,
+        "ratio_5_to_target": 1.0059664832587172,
+        "ratio_recorded": 3.228759561322501,
+        "ridge_used": 0.001,
+        "sum_abs_pk": 49.23077841347621,
+        "sum_abs_pk_as_written": 49.23077841347621,
+        "target_gradient_max_kcal_per_rad": 16.71206327604256,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 21.106909212750686,
+        "torque_over_target_gradient": 1.2629744672525458,
+        "unfaithful_5": false,
+        "warnings": [
+          "ridge=0.001 was selected automatically: the unregularized shared fit had a cancellation ratio of 18 (not integrable) and this is the smallest penalty on the ladder bringing it to 3.23. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "md_populations_ccssco_stability.json",
+        "bond_strain_excess_recorded": 0.0,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 10.259017980528478,
+        "cartesian_force_node0_kcal_per_A": 0.09198331913205908,
+        "correction_gradient_max_kcal_per_rad": 7.574798244964167,
+        "correction_gradient_over_target_gradient": 0.4532533248496585,
+        "dihedral_sign": 1.0,
+        "leg": "nominal",
+        "max_abs_pk": 2.5842364043768633,
+        "molecule": "ccssco",
+        "n_instances": 3,
+        "n_parameter_sets": 3,
+        "ratio": 0.7473047885615808,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 11.23784354151182,
+        "sum_abs_pk_as_written": 11.23784354151182,
+        "target_gradient_max_kcal_per_rad": 16.71206327604256,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 8.171769520721957,
+        "torque_over_target_gradient": 0.4889743047129632,
+        "warnings": []
+      },
+      {
+        "blew_up": true,
+        "blew_up_source": "item9b_md_glycol.json",
+        "bond_strain_excess_recorded": 0.15441857507863044,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 132.72577530163082,
+        "cartesian_force_node0_kcal_per_A": 93.78138331813587,
+        "correction_gradient_max_kcal_per_rad": 4.272276891920671,
+        "correction_gradient_over_target_gradient": 0.8262882392051556,
+        "dihedral_sign": 1.0,
+        "leg": "raw",
+        "max_abs_pk": 3285.3897442789175,
+        "molecule": "glycol",
+        "n_instances": 15,
+        "n_parameter_sets": 5,
+        "node_force_recorded": 63.06056570609072,
+        "ratio": 1067.9851558270448,
+        "ratio_recorded": 1067.9851558270448,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 9409.361832809103,
+        "sum_abs_pk_as_written": 9409.361832809103,
+        "target_gradient_max_kcal_per_rad": 5.170443786093784,
+        "tier": "severe",
+        "torque_max_kcal_per_rad": 3271.5393483741177,
+        "torque_over_target_gradient": 632.7385972502238,
+        "warnings": [
+          "the exported torsion series relies on 1068x cancellation (sum|PK|/IDIVF = 9409.36 kcal/mol, max|PK| = 3285.39, for a correction whose range is only 8.81). ENERGIES ARE FITTED BUT GRADIENTS ARE NOT: assume this force field is NOT INTEGRABLE and do not run dynamics with it. A fit like this reproduced 1-butanol's surface to 0.2158 kcal/mol and destroyed the molecule within 20 fs at both 300 K and 1 K. The usual cause is design_mode='shared', whose instance-sum columns are near-collinear on a central bond"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9b_md_glycol.json",
+        "bond_strain_excess_recorded": 2.6213377427808382e-05,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 23.25241762025524,
+        "cartesian_force_node0_kcal_per_A": 14.270665878067774,
+        "correction_gradient_max_kcal_per_rad": 3.7443053567977977,
+        "correction_gradient_over_target_gradient": 0.7241748506904435,
+        "dihedral_sign": 1.0,
+        "excess_05": 0.3978005363063062,
+        "excess_5": -0.8113070471375181,
+        "excess_source": "audit/data/M3f_equilibration_ccssco_glycol.json",
+        "faithful_declared_05": true,
+        "leg": "ridge",
+        "max_abs_pk": 12.633123936310815,
+        "molecule": "glycol",
+        "n_instances": 15,
+        "n_parameter_sets": 5,
+        "node_force_recorded": 9.83977575865452,
+        "ratio": 2.6508790029845137,
+        "ratio_5_to_target": 1.012642682581143,
+        "ratio_recorded": 2.6508790029845137,
+        "ridge_used": 1e-06,
+        "sum_abs_pk": 23.3442628910914,
+        "sum_abs_pk_as_written": 23.3442628910914,
+        "target_gradient_max_kcal_per_rad": 5.170443786093784,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 11.28785149312529,
+        "torque_over_target_gradient": 2.1831494471489346,
+        "unfaithful_5": false,
+        "warnings": [
+          "ridge=1e-06 was selected automatically: the unregularized shared fit had a cancellation ratio of 1068 (not integrable) and this is the smallest penalty on the ladder bringing it to 2.65. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9b_md_acetanilide.json",
+        "bond_strain_excess_recorded": 0.0003288947446513646,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 242.78097682183326,
+        "cartesian_force_node0_kcal_per_A": 18.271256150734775,
+        "correction_gradient_max_kcal_per_rad": 17.031248438852383,
+        "correction_gradient_over_target_gradient": 0.9485799630495033,
+        "dihedral_sign": 1.0,
+        "excess_05": 40.84663505580488,
+        "excess_5": 0.48146356359393394,
+        "excess_source": "item9d_md_acetanilide30_eqsweep.json",
+        "faithful_declared_05": false,
+        "leg": "raw",
+        "max_abs_pk": 68.13729759842428,
+        "molecule": "acetanilide",
+        "n_instances": 8,
+        "n_parameter_sets": 6,
+        "node_force_recorded": 14.42609511927014,
+        "ratio": 11.684911429947405,
+        "ratio_5_to_target": 0.9890975071176863,
+        "ratio_recorded": 11.684911429947405,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 257.2497329371022,
+        "sum_abs_pk_as_written": 257.2497329371022,
+        "target_gradient_max_kcal_per_rad": 17.95446783853643,
+        "tier": "warn",
+        "torque_max_kcal_per_rad": 120.47554459916125,
+        "torque_over_target_gradient": 6.710059339134492,
+        "unfaithful_5": false,
+        "warnings": [
+          "the exported torsion series shows 11.7x cancellation (sum|PK|/IDIVF = 257.25 kcal/mol for a correction range of 22.02), above cancellation_warn=10. Amplitudes this large are fixed by cancellation, not by the data: they move with n_starts and with the geometry set, so do not trust the series off the sampled geometries. This is not a predicted MD failure (every recorded export between 10 and 100 integrated and was thermally faithful), but nothing between 18.4 and 559 has been run; ridge_auto brings a fit under this threshold"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9b_md_acetanilide.json",
+        "bond_strain_excess_recorded": 0.001044827676905502,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 196.82113788497125,
+        "cartesian_force_node0_kcal_per_A": 19.191144959069142,
+        "correction_gradient_max_kcal_per_rad": 16.82903973222725,
+        "correction_gradient_over_target_gradient": 0.9373176572856353,
+        "dihedral_sign": 1.0,
+        "excess_05": 32.47081907144826,
+        "excess_5": 7.474833510570306,
+        "excess_source": "item9d_md_acetanilide30_eqsweep.json",
+        "faithful_declared_05": false,
+        "leg": "ridge",
+        "max_abs_pk": 48.46142145097705,
+        "molecule": "acetanilide",
+        "n_instances": 8,
+        "n_parameter_sets": 6,
+        "node_force_recorded": 15.152304189339533,
+        "ratio": 9.62577269915916,
+        "ratio_5_to_target": 1.0124087402742743,
+        "ratio_recorded": 9.62577269915916,
+        "ridge_used": 1e-05,
+        "sum_abs_pk": 211.87109661159292,
+        "sum_abs_pk_as_written": 211.87109661159292,
+        "target_gradient_max_kcal_per_rad": 17.95446783853643,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 114.52908544954934,
+        "torque_over_target_gradient": 6.378862714256044,
+        "unfaithful_5": false,
+        "warnings": [
+          "ridge=1e-05 was selected automatically: the unregularized shared fit had a cancellation ratio of 12 (not integrable) and this is the smallest penalty on the ladder bringing it to 9.63. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9c_md_acetanilide24.json",
+        "bond_strain_excess_recorded": 0.001995928058150964,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 514.1375711108652,
+        "cartesian_force_node0_kcal_per_A": 21.370254650575497,
+        "correction_gradient_max_kcal_per_rad": 17.383816766020864,
+        "correction_gradient_over_target_gradient": 0.9243461410000318,
+        "dihedral_sign": 1.0,
+        "excess_05": 88.93868830330513,
+        "excess_5": 2.6197643613671175,
+        "excess_source": "item9d_md_acetanilide24_eqsweep.json",
+        "faithful_declared_05": false,
+        "leg": "raw",
+        "max_abs_pk": 143.42485288482908,
+        "molecule": "acetanilide24",
+        "n_instances": 6,
+        "n_parameter_sets": 6,
+        "node_force_recorded": 16.86877255638531,
+        "ratio": 18.39181308862026,
+        "ratio_5_to_target": 0.996225176443597,
+        "ratio_recorded": 18.39181308862026,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 422.6011178132834,
+        "sum_abs_pk_as_written": 422.6011178132834,
+        "target_gradient_max_kcal_per_rad": 18.806609337075457,
+        "tier": "warn",
+        "torque_max_kcal_per_rad": 277.31316565293764,
+        "torque_over_target_gradient": 14.7455163598385,
+        "unfaithful_5": false,
+        "warnings": [
+          "the exported torsion series shows 18.4x cancellation (sum|PK|/IDIVF = 422.60 kcal/mol for a correction range of 22.98), above cancellation_warn=10. Amplitudes this large are fixed by cancellation, not by the data: they move with n_starts and with the geometry set, so do not trust the series off the sampled geometries. This is not a predicted MD failure (every recorded export between 10 and 100 integrated and was thermally faithful), but nothing between 18.4 and 559 has been run; ridge_auto brings a fit under this threshold"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9c_md_acetanilide24.json",
+        "bond_strain_excess_recorded": 0.002186700838618716,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 285.3097733404682,
+        "cartesian_force_node0_kcal_per_A": 20.515028497374647,
+        "correction_gradient_max_kcal_per_rad": 16.14212280601519,
+        "correction_gradient_over_target_gradient": 0.8583218014845726,
+        "dihedral_sign": 1.0,
+        "excess_05": 19.35000471905471,
+        "excess_5": -0.4149483262658009,
+        "excess_source": "item9d_md_acetanilide24_eqsweep.json",
+        "faithful_declared_05": true,
+        "leg": "ridge",
+        "max_abs_pk": 41.11192593942434,
+        "molecule": "acetanilide24",
+        "n_instances": 6,
+        "n_parameter_sets": 6,
+        "node_force_recorded": 16.193199817949147,
+        "ratio": 9.422122373706163,
+        "ratio_5_to_target": 0.9861094674848205,
+        "ratio_recorded": 9.422122373706163,
+        "ridge_used": 0.0001,
+        "sum_abs_pk": 207.49793935533398,
+        "sum_abs_pk_as_written": 207.49793935533398,
+        "target_gradient_max_kcal_per_rad": 18.806609337075457,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 135.23667174331376,
+        "torque_over_target_gradient": 7.190911945871466,
+        "unfaithful_5": false,
+        "warnings": [
+          "ridge=0.0001 was selected automatically: the unregularized shared fit had a cancellation ratio of 18 (not integrable) and this is the smallest penalty on the ladder bringing it to 9.42. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9c_md_acetanilide24s8.json",
+        "bond_strain_excess_recorded": 0.0007308228433997588,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 501.26892535918034,
+        "cartesian_force_node0_kcal_per_A": 2.685530565907039,
+        "correction_gradient_max_kcal_per_rad": 17.47090539781113,
+        "correction_gradient_over_target_gradient": 0.9759525172487041,
+        "dihedral_sign": 1.0,
+        "excess_05": 22.409223523936134,
+        "excess_5": -2.1310702715639422,
+        "excess_source": "item9d_md_acetanilide24s8_eqsweep.json",
+        "faithful_declared_05": true,
+        "leg": "raw",
+        "max_abs_pk": 139.81214749751578,
+        "molecule": "acetanilide24s8",
+        "n_instances": 8,
+        "n_parameter_sets": 6,
+        "node_force_recorded": 2.473952111579378,
+        "ratio": 17.52531209217482,
+        "ratio_5_to_target": 0.9963876722501942,
+        "ratio_recorded": 17.52531209217482,
+        "ridge_used": 0.0,
+        "sum_abs_pk": 398.1947614304891,
+        "sum_abs_pk_as_written": 398.1947614304891,
+        "target_gradient_max_kcal_per_rad": 17.90138873463142,
+        "tier": "warn",
+        "torque_max_kcal_per_rad": 173.41199526718174,
+        "torque_over_target_gradient": 9.687069413319021,
+        "unfaithful_5": false,
+        "warnings": [
+          "the exported torsion series shows 17.5x cancellation (sum|PK|/IDIVF = 398.19 kcal/mol for a correction range of 22.72), above cancellation_warn=10. Amplitudes this large are fixed by cancellation, not by the data: they move with n_starts and with the geometry set, so do not trust the series off the sampled geometries. This is not a predicted MD failure (every recorded export between 10 and 100 integrated and was thermally faithful), but nothing between 18.4 and 559 has been run; ridge_auto brings a fit under this threshold"
+        ]
+      },
+      {
+        "blew_up": false,
+        "blew_up_source": "item9c_md_acetanilide24s8.json",
+        "bond_strain_excess_recorded": 0.0008578103995933173,
+        "canonical_equals_as_written": true,
+        "cartesian_force_max_kcal_per_A": 176.0962994868975,
+        "cartesian_force_node0_kcal_per_A": 3.688437403393482,
+        "correction_gradient_max_kcal_per_rad": 16.414454400460958,
+        "correction_gradient_over_target_gradient": 0.9169374870177591,
+        "dihedral_sign": 1.0,
+        "excess_05": 1.734691775954218,
+        "excess_5": -2.1303653868585,
+        "excess_source": "item9d_md_acetanilide24s8_eqsweep.json",
+        "faithful_declared_05": true,
+        "leg": "ridge",
+        "max_abs_pk": 15.025728797736178,
+        "molecule": "acetanilide24s8",
+        "n_instances": 8,
+        "n_parameter_sets": 6,
+        "node_force_recorded": 3.415148718028495,
+        "ratio": 4.064845868123705,
+        "ratio_5_to_target": 0.996390021865879,
+        "ratio_recorded": 4.064845868123705,
+        "ridge_used": 0.001,
+        "sum_abs_pk": 87.6035971205909,
+        "sum_abs_pk_as_written": 87.6035971205909,
+        "target_gradient_max_kcal_per_rad": 17.90138873463142,
+        "tier": "clean",
+        "torque_max_kcal_per_rad": 61.20885314156334,
+        "torque_over_target_gradient": 3.4192237288915335,
+        "unfaithful_5": false,
+        "warnings": [
+          "ridge=0.001 was selected automatically: the unregularized shared fit had a cancellation ratio of 18 (not integrable) and this is the smallest penalty on the ladder bringing it to 4.06. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+        ]
+      }
+    ]
+  },
+  "what": "Audit item 4: is the cancellation ratio a property of the force field, and\nwhat does it predict?  Three measurements, one JSON."
+}
