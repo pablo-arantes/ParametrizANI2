@@ -441,6 +441,7 @@
       ],
       "n_zeroed_terms": 27,
       "emm_at": "geom_mm",
+      "openmm_platform": "CPU",
       "emm_at_definition": "single point of the type-level-zeroed system AT geom_mm, the geometry the design matrix measures its angles on, so E_MM and the angles describe one geometry and the surface is exactly reproducible from committed files (audit A-P1, fixed 2026-12-08)",
       "started_from": "geom_mm (the index-level restrained minimum at the same target); no minimisation is performed, so the geometry E_MM is evaluated at IS geom_mm and angles_mm/angles_instances_mm are geom_mm's own",
       "instances": [
@@ -519,14 +520,14 @@
       "accept_angle_tol_deg": 10.0,
       "index_minus_type_e_mm": {
         "n": 36,
-        "mean": 0.029901407828421163,
-        "median": 0.012293372509812328,
-        "centred_rms": 0.02936729567384297,
-        "max_abs": 0.09725694446673128
+        "mean": 0.029902057469957086,
+        "median": 0.012294589521308796,
+        "centred_rms": 0.02936716515650717,
+        "max_abs": 0.09725668134155097
       },
       "n_ok": 36,
       "n_points": 36,
-      "wall_time": 0.5098328590393066,
+      "wall_time": 0.19423174858093262,
       "grid_strategy": "multi-start/rdkit-sequential",
       "grid_variant": "default"
     },
@@ -549,6 +550,7 @@
       ],
       "n_zeroed_terms": 27,
       "emm_at": "geom_mm",
+      "openmm_platform": "CPU",
       "emm_at_definition": "single point of the type-level-zeroed system AT geom_mm, the geometry the design matrix measures its angles on, so E_MM and the angles describe one geometry and the surface is exactly reproducible from committed files (audit A-P1, fixed 2026-12-08)",
       "started_from": "geom_mm (the index-level restrained minimum at the same target); no minimisation is performed, so the geometry E_MM is evaluated at IS geom_mm and angles_mm/angles_instances_mm are geom_mm's own",
       "instances": [
@@ -690,14 +692,14 @@
       "accept_angle_tol_deg": 10.0,
       "index_minus_type_e_mm": {
         "n": 576,
-        "mean": 0.04937558268504156,
-        "median": 0.008386704023663816,
-        "centred_rms": 0.10258342311784535,
-        "max_abs": 0.6646384016733542
+        "mean": 0.05056849038574271,
+        "median": 0.008511167045039736,
+        "centred_rms": 0.10461639651013181,
+        "max_abs": 0.6646344899863674
       },
       "n_ok": 576,
       "n_points": 576,
-      "wall_time": 0.43670082092285156,
+      "wall_time": 0.2409038543701172,
       "grid_strategy": "multi-start/rdkit-sequential",
       "grid_variant": "default"
     },
@@ -719,6 +721,7 @@
       ],
       "n_zeroed_terms": 7,
       "emm_at": "geom_mm",
+      "openmm_platform": "CPU",
       "emm_at_definition": "single point of the type-level-zeroed system AT geom_mm, the geometry the design matrix measures its angles on, so E_MM and the angles describe one geometry and the surface is exactly reproducible from committed files (audit A-P1, fixed 2026-12-08)",
       "started_from": "geom_mm (the index-level restrained minimum at the same target); no minimisation is performed, so the geometry E_MM is evaluated at IS geom_mm and angles_mm/angles_instances_mm are geom_mm's own",
       "instances": [
@@ -783,14 +786,14 @@
       "accept_angle_tol_deg": 10.0,
       "index_minus_type_e_mm": {
         "n": 5832,
-        "mean": -2.3041541969255351e-07,
-        "median": 0.0,
-        "centred_rms": 1.7096782585311522e-06,
-        "max_abs": 2.4958732709023934e-05
+        "mean": 1.341687090912039e-06,
+        "median": 6.80989070689364e-07,
+        "centred_rms": 3.0036288268423735e-06,
+        "max_abs": 2.4581017536107197e-05
       },
       "n_ok": 5832,
       "n_points": 5832,
-      "wall_time": 1.5596883296966553,
+      "wall_time": 0.6078169345855713,
       "grid_strategy": "multi-start/rdkit-sequential",
       "grid_variant": "default"
     }

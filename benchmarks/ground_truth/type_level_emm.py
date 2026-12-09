@@ -108,6 +108,15 @@ ANGLE_TOL_DEG = 10.0
 EMM_AT_CHOICES = ("geom_mm", "reminimise")
 EMM_AT_DEFAULT = "geom_mm"
 
+#: The OpenMM platform, named explicitly.  Until 2026-12-09 none was named, so
+#: OpenMM picked its fastest one -- on the development machine **OpenCL in
+#: single precision** (the GPU) -- and every committed sidecar up to then was
+#: computed there.  ``"CPU"`` (one thread) is the project's stated protocol.
+#: The switch alone moves a single point by at most a few 1e-6 kcal/mol
+#: (``reports/changes/branch_consistent_emm.md``).  ``None`` restores
+#: OpenMM's own choice, for reproducing a pre-2026-12-09 file.
+PLATFORM_DEFAULT: Optional[str] = "CPU"
+
 
 def zero_target_keys(name: str) -> Tuple[List[str], List[str]]:
     """``(driven_quartet_keys, zero_target_quartet_keys)`` for one grid."""
@@ -129,12 +138,18 @@ def zero_target_keys(name: str) -> Tuple[List[str], List[str]]:
 class _Minimizer:
     """One OpenMM simulation with the **type-level** zeroing, plus restraints."""
 
-    def __init__(self, name: str, variant: str = "default") -> None:
+    def __init__(
+        self,
+        name: str,
+        variant: str = "default",
+        platform: Optional[str] = PLATFORM_DEFAULT,
+    ) -> None:
         import openmm as mm
         from openmm import unit
         from openmm.app import AmberPrmtopFile
 
         self.name = name
+        self.platform_requested = platform
         spec = GRIDS[name]
         self.dihedrals = tuple(tuple(int(i) for i in q) for q in spec.dihedrals)
         gt = load_ground_truth(name, variant=variant)
@@ -170,7 +185,15 @@ class _Minimizer:
         restraint.setForceGroup(RESTRAINT_GROUP)
         system.addForce(restraint)
         integrator = mm.VerletIntegrator(0.001 * unit.picoseconds)
-        self.sim = mm.app.Simulation(prmtop.topology, system, integrator)
+        if platform:
+            plat = mm.Platform.getPlatformByName(str(platform))
+            props = {"Threads": "1"} if str(platform) == "CPU" else {}
+            self.sim = mm.app.Simulation(
+                prmtop.topology, system, integrator, plat, props
+            )
+        else:
+            self.sim = mm.app.Simulation(prmtop.topology, system, integrator)
+        self.platform = self.sim.context.getPlatform().getName()
         self.restraint = restraint
         self.unit = unit
 
@@ -234,13 +257,16 @@ _WORKER_EMM_AT: str = EMM_AT_DEFAULT
 
 
 def _init_worker(
-    name: str, variant: str = "default", emm_at: str = EMM_AT_DEFAULT
+    name: str,
+    variant: str = "default",
+    emm_at: str = EMM_AT_DEFAULT,
+    platform: Optional[str] = PLATFORM_DEFAULT,
 ) -> None:
     global _WORKER, _WORKER_EMM_AT
     for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ.setdefault(var, "1")
     logging.basicConfig(level=logging.ERROR)
-    _WORKER = _Minimizer(name, variant=variant)
+    _WORKER = _Minimizer(name, variant=variant, platform=platform)
     _WORKER_EMM_AT = str(emm_at)
 
 
@@ -281,6 +307,7 @@ def build(
     variant: str = "default",
     emm_at: str = EMM_AT_DEFAULT,
     npz_dir: Optional[str] = None,
+    platform: Optional[str] = PLATFORM_DEFAULT,
 ) -> Dict[str, Any]:
     """Compute and write the type-level sidecar for one grid.
 
@@ -301,8 +328,9 @@ def build(
     driven, zero_keys = zero_target_keys(name)
     tasks = [(i, tuple(targets[i]), geoms[i]) for i in range(n)]
 
-    probe = _Minimizer(name, variant=variant)
+    probe = _Minimizer(name, variant=variant, platform=platform)
     n_zeroed = probe.n_zeroed
+    platform_used = probe.platform
     del probe
 
     d = gt.d
@@ -335,14 +363,14 @@ def build(
         with pctx.Pool(
             processes=int(workers),
             initializer=_init_worker,
-            initargs=(name, variant, emm_at),
+            initargs=(name, variant, emm_at, platform),
         ) as pool:
             for j, row in enumerate(pool.imap_unordered(_node, tasks, chunksize=16), 1):
                 rows.append(row)
                 if j % max(1, n // 10) == 0:
                     logger.info("  %s: %d/%d", name, j, n)
     else:
-        _init_worker(name, variant, emm_at)
+        _init_worker(name, variant, emm_at, platform)
         rows = [_node(t) for t in tasks]
 
     for i, e, p, a, s, reason in rows:
@@ -377,6 +405,7 @@ def build(
         "zero_target_quartet_keys": zero_keys,
         "n_zeroed_terms": int(n_zeroed),
         "emm_at": str(emm_at),
+        "openmm_platform": str(platform_used),
         "emm_at_definition": (
             "single point of the type-level-zeroed system AT geom_mm, the "
             "geometry the design matrix measures its angles on, so E_MM and "
@@ -482,6 +511,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "with --emm-at reminimise so a committed sidecar is never overwritten",
     )
     ap.add_argument(
+        "--platform",
+        default=PLATFORM_DEFAULT,
+        help="OpenMM platform (default CPU, one thread). Pass 'auto' for "
+        "OpenMM's own choice, which reproduces the pre-2026-12-09 files "
+        "(OpenCL single precision on the development machine)",
+    )
+    ap.add_argument(
         "--out",
         default=os.path.join(
             REPO, "reports", "data", "ground_truth_type_level_emm.json"
@@ -489,6 +525,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    platform = None if str(args.platform).lower() == "auto" else str(args.platform)
 
     names = sorted(GRIDS) if args.molecule == "all" else [args.molecule]
     results = {
@@ -499,6 +536,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             variant=args.variant,
             emm_at=args.emm_at,
             npz_dir=args.npz_dir,
+            platform=platform,
         )
         for n in names
     }
