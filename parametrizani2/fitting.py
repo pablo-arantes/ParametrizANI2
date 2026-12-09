@@ -106,6 +106,7 @@ __all__ = [
     "fit_surface",
     "amber_terms_from_coefficients",
     "amber_correction",
+    "canonical_torsion_series",
     "fitted_energies",
     "nominal_multiplicity_warning",
     "rmse_relative",
@@ -1819,6 +1820,124 @@ def fit(
     )
 
 
+def _canonical_type_key(ps: ParameterSet) -> str:
+    """The reversal-invariant identity of the torsion type a set is written for.
+
+    ``ParameterSet.atom_types`` when present -- it is what the frcmod writes
+    (``topology._parameter_set_atom_types``) and therefore what AMBER matches
+    torsions on -- otherwise ``quartet_key``.  Either way ``a-b-c-d`` and
+    ``d-c-b-a`` are one type, exactly as :attr:`DihedralSpec.quartet_key` and
+    ``topology.canonical_quartet_key`` define it.  A key that is not a
+    four-part quartet is returned unchanged.
+    """
+    if ps.atom_types is not None and len(ps.atom_types) == 4:
+        parts = [str(t).strip() for t in ps.atom_types]
+    else:
+        parts = [p.strip() for p in str(ps.quartet_key).split("-")]
+    if len(parts) != 4:
+        return str(ps.quartet_key)
+    fwd = "-".join(parts)
+    rev = "-".join(reversed(parts))
+    return min(fwd, rev)
+
+
+def canonical_torsion_series(
+    parameter_sets: Mapping[str, ParameterSet],
+) -> Dict[Tuple[str, int], Tuple[complex, int]]:
+    """Each torsion type's series, written in the one form the potential allows.
+
+    The AMBER torsion energy of a type quartet is
+
+        sum_t (PK_t / IDIVF_t) * (1 + cos(n_t phi - PHASE_t))
+
+    and, up to a constant, every term with the same ``|n|`` collapses into one
+    cosine: ``sum_t (PK_t/IDIVF_t) cos(n phi - PHASE_t) = |Z_n| cos(n phi -
+    arg Z_n)`` with the phasor
+
+        Z_n = sum_t (PK_t / IDIVF_t) * exp(i PHASE_t).
+
+    ``cos(n phi)`` for distinct ``n`` are linearly independent, so ``|Z_n|``
+    is a property of the **potential** -- of the function of ``phi`` -- and
+    not of how its series is written.  Every rewrite that leaves the
+    potential unchanged up to a constant leaves ``|Z_n|`` unchanged:
+
+    * splitting a line into several of the same ``|n|`` (audit M-F2's attack:
+      ``PK(1+s)`` at ``PHASE`` plus ``PK s`` at ``PHASE + 180``);
+    * a negative ``PK`` (``-A`` at ``PHASE`` is ``A`` at ``PHASE + 180``);
+    * redistributing between ``PK`` and ``IDIVF`` (``IDIVF`` is applied per
+      term, before summing);
+    * the sign of ``PN``: AMBER reads a negative ``PN`` as "another term
+      follows" and uses ``|PN|``, so the periodicity is taken as ``|n|``;
+    * the spelling of the quartet: ``a-b-c-d`` and ``d-c-b-a`` are grouped
+      as one type (:func:`_canonical_type_key`).
+
+    Parameter sets are treated as **additive**, which is what
+    :func:`amber_correction` and :meth:`ParameterSet.energy` do with them, and
+    what the fit means by them.
+
+    **An frcmod is not additive, and that is a file question, not this
+    function's.**  Measured on 2026-12-09, tleap keys a file's ``DIHE``
+    records by (type, ``|PN|``), keeps the *first* record of each and
+    silently ignores later ones -- so the audit's split, *written to a file
+    and built*, is not the same force field: tleap drops every second line
+    and the prmtop carries ``(1+s)`` times every amplitude.  To measure a
+    file, reduce it to what tleap builds first
+    (``benchmarks.validation.cancellation_table.tleap_dihedral_series``);
+    ``topology.read_frcmod`` does **not** do that (it sums a repeated
+    periodicity inside a chain).  No fit writes a repeated (type, ``|n|``),
+    so for every exported frcmod the three readings agree.
+
+    ``n = 0`` terms are dropped: they are constants, carry no gradient, and
+    are not legal AMBER records anyway.
+
+    Returns ``{(type key, |n|): (Z_n, number of terms written)}``.  The count
+    lets a caller keep a single-term group's amplitude **bit-identical** to
+    ``|PK|/IDIVF``; see :func:`_canonical_amplitudes`.
+    """
+    out: Dict[Tuple[str, int], Tuple[complex, int]] = {}
+    for ps in parameter_sets.values():
+        key = _canonical_type_key(ps)
+        for term in ps.terms:
+            n = abs(int(term.periodicity))
+            if n == 0:
+                continue
+            idivf = max(1, int(getattr(term, "idivf", 1) or 1))
+            amp = float(term.pk) / idivf
+            z = complex(
+                amp * math.cos(math.radians(float(term.phase))),
+                amp * math.sin(math.radians(float(term.phase))),
+            )
+            prev, count = out.get((key, n), (0j, 0))
+            out[(key, n)] = (prev + z, count + 1)
+    return out
+
+
+def _canonical_amplitudes(
+    parameter_sets: Mapping[str, ParameterSet],
+) -> List[float]:
+    """``|Z_n|`` for every (type, ``|n|``) the series touches, kcal/mol.
+
+    A group written as a single term returns ``|PK|/IDIVF`` exactly, by the
+    same arithmetic as before canonicalisation, so every fit this package
+    produces -- which never writes two terms of one ``|n|`` for one type --
+    keeps its diagnostics bit-for-bit.  Only a group of two or more terms goes
+    through the phasor sum.
+    """
+    single: Dict[Tuple[str, int], float] = {}
+    for ps in parameter_sets.values():
+        key = _canonical_type_key(ps)
+        for term in ps.terms:
+            n = abs(int(term.periodicity))
+            if n == 0:
+                continue
+            idivf = max(1, int(getattr(term, "idivf", 1) or 1))
+            single[(key, n)] = abs(float(term.pk)) / idivf
+    amps: List[float] = []
+    for group, (z, count) in canonical_torsion_series(parameter_sets).items():
+        amps.append(single[group] if count == 1 else abs(z))
+    return amps
+
+
 def _cancellation_diagnostics(
     parameter_sets: Mapping[str, ParameterSet],
     corr: np.ndarray,
@@ -1836,20 +1955,38 @@ def _cancellation_diagnostics(
     a rank-deficiency warning, because such a fit is usually **formally full
     rank**.
 
-    The ratio is ``sum|PK|/IDIVF`` over the exported terms divided by the
+    The ratio is ``sum |Z_n|`` over the **canonical** series (one phasor per
+    torsion type and ``|n|``, :func:`canonical_torsion_series`) divided by the
     peak-to-peak range of the correction those terms produce.  Near 1 means
     the amplitudes are commensurate with the energy they generate; 1,000
-    means three orders of magnitude of cancellation, and gradients wrong by
-    about that factor.
+    means three orders of magnitude of cancellation *between torsion types
+    or between instances*, which is the only kind a potential can carry.
 
-    Returns the three raw numbers plus any warning messages, so a caller can
-    assert on the numbers rather than on the text.
+    **Canonical, not as written (audit item 4, M-F2).**  Until 2026-12-09 the
+    numerator was ``sum |PK|/IDIVF`` over the terms *as written*, so splitting
+    each line into two that sum to it moved the ratio of an unchanged
+    (additive) potential from 4.83 to 4,835.  (Written to an frcmod, that
+    split is *not* an unchanged potential -- tleap keeps one line per
+    (type, ``|n|``); see :func:`canonical_torsion_series`.)  Every fit this
+    package produces writes one
+    term per (type, ``|n|``), so for all of them the two definitions are
+    bit-identical; the change matters only for a series assembled or edited
+    elsewhere.  The as-written sum is still returned, as
+    ``sum_abs_pk_as_written``, so the difference is visible.
+
+    **What this number is for** (see DESIGN 3.8a): it separates
+    *non-integrable* from *fine*, not *faithful* from *unfaithful*, and it
+    does not measure force magnitude.
+
+    Returns the raw numbers plus any warning messages, so a caller can assert
+    on the numbers rather than on the text.
     """
-    pks: List[float] = []
+    pks = _canonical_amplitudes(parameter_sets)
+    as_written: List[float] = []
     for ps in parameter_sets.values():
         for term in ps.terms:
             idivf = max(1, int(getattr(term, "idivf", 1) or 1))
-            pks.append(abs(float(term.pk)) / idivf)
+            as_written.append(abs(float(term.pk)) / idivf)
 
     sum_abs = float(np.sum(pks)) if pks else 0.0
     max_abs = float(np.max(pks)) if pks else 0.0
@@ -1899,6 +2036,12 @@ def _cancellation_diagnostics(
         "correction_range": rng,
         "cancellation_ratio": ratio,
         "messages": messages,
+        # the pre-2026-12-09 numerator, kept so a rewrite is visible: equal to
+        # sum_abs_pk for every fit this package produces, larger for a series
+        # that writes one (type, |n|) as several lines
+        "sum_abs_pk_as_written": float(np.sum(as_written)) if as_written else 0.0,
+        "n_terms_as_written": len(as_written),
+        "n_canonical_terms": len(pks),
     }
 
 
