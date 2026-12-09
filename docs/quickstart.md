@@ -201,7 +201,7 @@ so they are listed:
 3. *"`ridge=0.0001` was selected automatically …"* — `FitSettings.ridge_auto`
    finding the unregularised fit's cancellation ratio at 721 (not integrable)
    and taking the smallest penalty that brings it to 4.29. This is the
-   production path; set `ridge_auto=False` to see the unregularised fit
+   production path; add `--no-ridge-auto` to see the unregularised fit
    instead, and `--term-search none` as well to see the **floor**, which is
    the basis minimum.
 

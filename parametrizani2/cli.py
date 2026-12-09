@@ -422,6 +422,68 @@ def _add_fit_args(p: argparse.ArgumentParser) -> None:
                         "shared mode sums over instances explicitly")
     g.add_argument("--export-pk-tol", type=float, default=fs.export_pk_tol,
                    help="terms with PK below this are not written out")
+    # Audit H-8: both knobs change the parameters that ship and used to be
+    # reachable only from the Python API.  Neither flag changes a default:
+    # with neither given, FitSettings.ridge and .ridge_auto are untouched.
+    g.add_argument("--ridge", type=_nonnegative_float, default=None,
+                   metavar="LAMBDA",
+                   help="a FIXED ridge penalty on the column-scaled cos/sin "
+                        "coefficients (never on the constant). Giving it "
+                        "turns the automatic selection off: the fit uses "
+                        "exactly this value. 0 is plain least squares "
+                        f"(default: not fixed; ridge={fs.ridge:g} with "
+                        f"ridge_auto={fs.ridge_auto})")
+    g.add_argument("--no-ridge-auto", dest="ridge_auto", action="store_false",
+                   default=fs.ridge_auto,
+                   help="do not escalate the ridge automatically when the "
+                        "shared fit's cancellation ratio exceeds "
+                        f"cancellation_warn={fs.cancellation_warn:g}. With "
+                        "--term-search none this gives the unregularised "
+                        "full-basis fit, i.e. the published floor")
+
+
+def _nonnegative_float(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number: {text!r}") from None
+    if not (value >= 0.0) or value == float("inf"):
+        raise argparse.ArgumentTypeError(
+            f"must be a finite number >= 0, got {text!r}")
+    return value
+
+
+def _ridge_settings(args: argparse.Namespace) -> Dict[str, Any]:
+    """``ridge`` / ``ridge_auto`` from the two flags, and only from them.
+
+    The rule, stated once: an explicit ``--ridge`` is a fixed penalty, so it
+    implies ``ridge_auto=False`` -- otherwise the value would only be the
+    *starting* rung of the automatic ladder and the fit could use a different
+    one than the user typed.  ``--no-ridge-auto`` alone keeps ``ridge`` at its
+    default (``0.0``: unregularised).  With neither flag both fields keep the
+    :class:`~parametrizani2.types.FitSettings` defaults exactly.
+    """
+    from .types import FitSettings
+
+    defaults = FitSettings()
+    fixed = getattr(args, "ridge", None)
+    auto = bool(getattr(args, "ridge_auto", defaults.ridge_auto))
+    if fixed is None:
+        return {"ridge": defaults.ridge, "ridge_auto": auto}
+    return {"ridge": float(fixed), "ridge_auto": False}
+
+
+#: what to tell a command-line user where the fitter's own message names the
+#: Python spelling (``fitting.fit`` says "Set ridge_auto=False to disable")
+_RIDGE_CLI_HINT = (" (command line: --no-ridge-auto, or a fixed --ridge "
+                   "LAMBDA)")
+
+
+def _cli_message(text: str) -> str:
+    """A fitter message with the CLI spelling of any Python-only advice."""
+    if "ridge_auto=False" in text and "--no-ridge-auto" not in text:
+        return text + _RIDGE_CLI_HINT
+    return text
 
 
 def _add_sampling_args(p: argparse.ArgumentParser) -> None:
@@ -862,6 +924,28 @@ def _setup_logging(args: argparse.Namespace) -> None:
     logging.basicConfig(
         level=level, format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr,
     )
+    for handler in logging.getLogger().handlers:
+        if not any(isinstance(f, _CliHintFilter) for f in handler.filters):
+            handler.addFilter(_CliHintFilter())
+
+
+class _CliHintFilter(logging.Filter):
+    """Add the command-line spelling to log lines that give only the Python one.
+
+    ``fitting.fit`` logs *"... Set ridge_auto=False to disable"*, which a CLI
+    user cannot act on.  The fitter's text is left alone (``fitting.py`` is
+    not the CLI's to change); the line is completed on its way out.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            text = record.getMessage()
+        except Exception:  # noqa: BLE001 - never break logging
+            return True
+        hinted = _cli_message(text)
+        if hinted != text:
+            record.msg, record.args = hinted, ()
+        return True
 
 
 def _out_dir(args: argparse.Namespace, default_name: str) -> str:
@@ -899,6 +983,7 @@ def _fit_settings(args: argparse.Namespace):
         dedup_mode=args.dedup_mode,
         export_pk_tol=args.export_pk_tol,
         idivf=args.idivf,
+        **_ridge_settings(args),
     )
 
 
@@ -1978,7 +2063,7 @@ def _finish(
     _print(args, f"    fitted constant   {result.constant:.4f} kcal/mol "
                  "-- NOT exportable (DESIGN 3.3)")
     for w in result.warnings:
-        _print(args, f"    warning: {w}")
+        _print(args, f"    warning: {_cli_message(w)}")
 
     # ---- frcmod
     frcmod_path = os.path.join(out, "fitted.frcmod")
@@ -2046,6 +2131,13 @@ def _finish(
             "rank_deficient": result.rank_deficient,
             "rmse_train_kcal_relative": result.rmse_train,
             "rmse_cv_kcal_relative": result.rmse_cv,
+            # docs/methods.md and docs/limitations.md tell the user to read
+            # these two from run.json before trusting an export for
+            # dynamics; until now they were not written to it
+            "ridge_used": getattr(result, "ridge_used", None),
+            "ridge_auto": bool(used_settings.ridge_auto),
+            "cancellation_ratio": getattr(result, "cancellation_ratio", None),
+            "max_abs_pk": getattr(result, "max_abs_pk", None),
             "fitted_constant_not_exportable": result.constant,
             "term_sets": {k: sorted(v) for k, v in result.term_sets.items()},
             "warnings": list(result.warnings),
