@@ -150,7 +150,13 @@ linux-64.
 `mkdocs` is not a runtime dependency:
 
 ```bash
-pip install -e ".[docs]"
-mkdocs serve      # http://127.0.0.1:8000
-mkdocs build
+pip install -r docs/requirements.txt
+mkdocs serve             # http://127.0.0.1:8000
+mkdocs build --strict    # what CI runs: any warning fails the build
 ```
+
+`tests/test_docs_build.py` runs the same strict build when the docs
+dependencies are installed and skips cleanly when they are not; its
+standard-library half checks every docstring for the pattern that broke the
+build before (prose straight after a numpy `Parameters` section, which the
+parser reads as more parameters) and runs everywhere.

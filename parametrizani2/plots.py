@@ -573,6 +573,8 @@ def surface_panels(
         Optional ``(M, d)`` sampled angles, drawn as an overlay on the first
         panel.
 
+    Notes
+    -----
     Works for ``d = 1`` (profile plots) and ``d >= 2`` (heatmaps of the
     ``dims`` pair; for ``d > 2`` the extra dihedrals are projected by keeping
     the lowest energy in each cell, which is stated in the panel title --
@@ -954,10 +956,13 @@ def convergence_curves(
     guidelines, d, nmax
         Vertical markers for the thesis point counts.  Pass ``guidelines``
         explicitly as ``{"2*d*nmax": 20, ...}``, or pass ``d`` and let them be
-        computed as ``2/4/6 * d * nmax`` (DESIGN section 1: ``2*d*nmax`` is the
-        hard minimum, ``4*d*nmax`` reliably beats default GAFF, ``6*d*nmax``
-        gives reasonable parameters without exception).
+        computed as ``2/4/6 * d * nmax`` (DESIGN section 1).  These are the
+        thesis's rules of thumb -- ``2*d*nmax`` the parameter count,
+        ``4*d*nmax`` "beats default GAFF", ``6*d*nmax`` "reasonable parameters
+        without exception" -- not crossing points measured by this project.
 
+    Notes
+    -----
     All energies are RMSEs of mean-centred surfaces, i.e. relative energies
     (DESIGN section 3.3).
     """
@@ -1104,6 +1109,8 @@ def sampled_points(
     n_grid_nodes, rmse
         Shown in the caption if given: the saving and what it cost.
 
+    Notes
+    -----
     All energies are relative (DESIGN section 3.3): ``reference`` and
     ``fitted`` are aligned together by :func:`align_surfaces`.
     """
