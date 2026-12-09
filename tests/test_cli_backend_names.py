@@ -272,15 +272,27 @@ def test_the_ridge_knobs_are_documented_with_their_real_defaults():
     assert "| `cancellation_warn` | `10.0` |" in text
     assert "| `cancellation_severe` | `100.0` |" in text
     assert "| `verify_instance_keying` | `raise` |" in text
-    # the gap that is NOT fixed is stated rather than left implicit
-    assert "no `--ridge` or `--ridge-auto` CLI flag" in text
+    # H-8 is now closed: the doc names both CLI flags and the rule that ties
+    # them together, and no longer claims they do not exist
+    assert "no `--ridge` or `--ridge-auto` CLI flag" not in text
+    assert "`--no-ridge-auto`" in text
+    assert "`--ridge LAMBDA`" in text
+    assert "implies `--no-ridge-auto`" in text
 
 
-def test_there_really_is_no_ridge_cli_flag():
-    """Pins the claim the doc now makes, so it cannot become stale either."""
-    res = _run("fit", "--help")
-    assert res.returncode == 0
-    assert "--ridge" not in res.stdout
+def test_the_ridge_cli_flags_exist_and_are_documented_in_help():
+    """Replaces ``test_there_really_is_no_ridge_cli_flag`` (owner decision).
+
+    That test pinned the *absence* of the flags while audit H-8 was open. The
+    flags were then added on purpose, so the pin is inverted rather than
+    deleted: every command that fits must offer both. That they actually
+    change the fit is tested in ``tests/test_cli_ridge_flags.py``.
+    """
+    for command in ("fit", "refit", "plot"):
+        res = _run(command, "--help")
+        assert res.returncode == 0, res.stderr
+        assert "--ridge LAMBDA" in res.stdout, command
+        assert "--no-ridge-auto" in res.stdout, command
 
 
 def test_the_quickstart_tree_does_not_promise_undefaulted_formats():

@@ -195,11 +195,22 @@ These change the parameters that ship and were undocumented until audit H-8.
 per molecule. Read `cancellation_ratio` and `ridge_used` from `run.json`
 before trusting a force field for dynamics.
 
-**There is no `--ridge` or `--ridge-auto` CLI flag.** The automatic selection
-runs on every `shared` fit and the log line says *"set `ridge_auto=False` to
-disable"*, which is reachable only from the Python API
-(`FitSettings(ridge_auto=False)`), not from the command line. That gap is
-audit H-8 and is not yet closed.
+**On the command line** (`fit`, `refit` and `plot` all take both; audit H-8,
+closed):
+
+| flag | sets | effect |
+|---|---|---|
+| *(neither)* | `ridge = 0.0`, `ridge_auto = True` | the defaults above, unchanged |
+| `--no-ridge-auto` | `ridge_auto = False` | no automatic escalation; with `ridge` left at `0.0` this is the unregularised fit |
+| `--ridge LAMBDA` | `ridge = LAMBDA`, `ridge_auto = False` | a **fixed** penalty, `LAMBDA >= 0`. An explicit `--ridge LAMBDA` implies `--no-ridge-auto`: otherwise the value would only be the first rung of the ladder and the fit could use a different penalty from the one typed |
+
+The log line that reports an automatic selection ends *"Set ridge_auto=False
+to disable (command line: --no-ridge-auto, or a fixed --ridge LAMBDA)"*.
+Whatever was used is in `run.json` (`fit.ridge_used`, `fit.ridge_auto`) and in
+`settings.json` (`fit_settings.ridge`, `fit_settings.ridge_auto`).
+
+The published **floor** is `--term-search none --no-ridge-auto`: every
+periodicity, no penalty (DESIGN 3.2a).
 
 ## Periodic de-duplication
 

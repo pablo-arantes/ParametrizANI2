@@ -4,9 +4,9 @@
 
 | command | what it does | needs chemistry? |
 |---|---|---|
-| `fit` | the whole pipeline: prepare, sample, compute, refit, export | yes (`--dry-run` does not) |
+| `fit` | the whole pipeline: prepare, sample, compute, refit, export. With `--full-grid`, every node instead: a ground-truth grid for a new molecule | yes (`--dry-run` does not) |
 | `refit` | re-fit a stored results table with different settings | **no** |
-| `ground-truth` | list, inspect or regenerate the benchmark grids | only `--generate` |
+| `ground-truth` | list, inspect or regenerate the three development grids (for a new molecule, `fit --full-grid`) | only `--generate` |
 | `plot` | figures from a store, a benchmark grid or a convergence JSON | **no** |
 | `info` | what is installed, which stages work, every resolved default | **no** |
 
@@ -20,7 +20,17 @@ parametrizani2 ground-truth --info butanol
 parametrizani2 plot --ground-truth ccssco --out figs/ --slice-dim 2
 parametrizani2 plot --convergence study.json --which convergence --out figs/
 parametrizani2 info --defaults
+parametrizani2 fit --smiles "CCOC" --dihedrals "0,1,2,3" --full-grid --grid-step 10 --out mygrid/
+parametrizani2 refit --store mygrid/store --term-search none --no-ridge-auto --out myfloor/
 ```
+
+The last two are the headline comparison for a molecule of your own (the
+shipped fit, its floor and default GAFF2 on the same points); see
+[Quick Start, section 9](../quickstart.md#9-reproduce-the-headline-on-your-own-molecule).
+`ground-truth`, `refit --ground-truth` and `plot --ground-truth` take
+`--root DIR`, the directory holding the grids; pointed at a checkout's
+`benchmarks/ground_truth`, it also lets a non-editable install find the
+loader from any working directory.
 
 `--help` on any sub-command lists every flag with its default **and the reason
 for it**. The defaults are read from the dataclasses that own them, so the help
@@ -31,8 +41,8 @@ text cannot drift from the code.
 | file | contents |
 |---|---|
 | `<out>/settings.json` | the fully resolved `FitSettings`, `SamplingSettings`, `ActiveLoopSettings` and `ConvergenceSettings`, the alias report, the point-count guidelines, the environment, and the exact `argv` |
-| `<out>/run.json` | the fit (RMSE, rank, condition number, terms kept, warnings, dropped points), the loop history, the exports, the figures, and `fitted_constant_not_exportable` |
-| `<out>/store/` | the append-only results table: resume from it, refit from it |
+| `<out>/run.json` | the fit (RMSE, rank, condition number, terms kept, warnings, dropped points, `ridge_used`, `ridge_auto`, `cancellation_ratio`), **default GAFF2 on the same points** (`fit.gaff2_baseline`), the loop history, the exports, the figures, and `fitted_constant_not_exportable` |
+| `<out>/store/` | the append-only results table: resume from it, refit from it. Its meta keeps the per-point GAFF2 energies, so a `refit --store` reports GAFF2 too |
 
 ## `--dihedrals`
 
