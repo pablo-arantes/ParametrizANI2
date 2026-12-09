@@ -196,7 +196,16 @@ class ReferenceEngine(Protocol):
 
 
 class MMEngine(Protocol):
-    """Restrained MM minimization with the fitted torsions zeroed."""
+    """Restrained MM minimization with the fitted torsions zeroed.
+
+    An engine may also expose a truthy ``accepts_extra_starts`` attribute.
+    :class:`PointComputer` then calls ``minimize(target, positions,
+    extra_starts=[(label, positions), ...])`` with the reference-relaxed
+    geometry and every other usable generator candidate, and the engine
+    returns the lowest restrained minimum it finds among them
+    (``mm.MMSettings.mm_starts = "all_available"``).  An engine without the
+    attribute is called exactly as below.
+    """
 
     name: str
 
@@ -331,7 +340,17 @@ class PointComputer:
             return point
 
         try:
-            mm = self.mm.minimize(tgt, np.asarray(positions, dtype=float))
+            extra = (
+                self._extra_mm_starts(positions, ref)
+                if getattr(self.mm, "accepts_extra_starts", False)
+                else None
+            )
+            if extra is None:
+                mm = self.mm.minimize(tgt, np.asarray(positions, dtype=float))
+            else:
+                mm = self.mm.minimize(
+                    tgt, np.asarray(positions, dtype=float), extra_starts=extra
+                )
         except Exception as exc:  # noqa: BLE001
             point.ok = False
             point.reason = f"mm:{type(exc).__name__}: {exc}"
@@ -360,6 +379,30 @@ class PointComputer:
             point.reason = ""
         point.wall_time = time.time() - t0
         return point
+
+    def _extra_mm_starts(
+        self, positions: np.ndarray, ref: "ReferenceOutcome"
+    ) -> List[Tuple[str, np.ndarray]]:
+        """Every other start the MM side can be minimised from, labelled.
+
+        The reference-relaxed geometry, then every usable candidate of a
+        multi-start generator (the starts the reference side chose among),
+        in the generator's order.  The chosen start itself is ``positions``
+        and the MM engine drops exact duplicates.  Only built when the MM
+        engine says it will use them (``accepts_extra_starts``; see
+        ``mm.MMSettings.mm_starts``).
+        """
+        out: List[Tuple[str, np.ndarray]] = []
+        if ref.positions is not None:
+            out.append(("reference", np.asarray(ref.positions, dtype=float)))
+        last = getattr(self.geometry, "last_result", None)
+        for k, cand in enumerate(getattr(last, "candidates", None) or ()):
+            P = getattr(cand, "positions", None)
+            if not getattr(cand, "ok", False) or P is None:
+                continue
+            label = getattr(cand, "start_label", "") or str(k)
+            out.append((f"candidate:{label}", np.asarray(P, dtype=float)))
+        return out
 
 
 # -- multiprocessing ------------------------------------------------------
