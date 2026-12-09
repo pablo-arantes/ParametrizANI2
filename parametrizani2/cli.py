@@ -1649,6 +1649,10 @@ def cmd_fit(args: argparse.Namespace) -> int:
 
     _print(args, "")
     _print(args, result.report())
+    outcome = _loop_outcome(result)
+    if outcome["full_grid_computed"]:
+        # right under "converged : False", so it cannot be read as a failure
+        _print(args, f"  outcome            : {outcome['message']}")
 
     # --- the default-GAFF2 baseline at every usable point (audit item 10)
     points = store.ok_points()
@@ -2809,6 +2813,9 @@ def _finish(
     result, data, used_settings = _final_fit(
         args, fs, specs, inventory, usable, fit_instances=fit_instances)
     _print(args, "")
+    if loop_result is not None and _loop_outcome(loop_result)["full_grid_computed"]:
+        # repeated next to the fit it qualifies (the loop report is long)
+        _print(args, "  " + _loop_outcome(loop_result)["message"])
     _print(args, f"  final fit ({used_settings.design_mode} design mode)")
     _print(args, f"    points            {result.n_points}")
     _print(args, f"    free parameters   {result.n_params}")
@@ -2942,6 +2949,11 @@ def _finish(
             "wall_time_s": loop_result.wall_time,
             "history": [r.as_dict() for r in loop_result.history],
         }
+        # say plainly when the sampler ran out of grid: `converged: False`
+        # alone reads as a failure (see _loop_outcome)
+        outcome = _loop_outcome(loop_result)
+        outcome.pop("message")
+        report["loop"].update(outcome)
         report["point_counts"] = {
             "note": (
                 "DESIGN 5.1: the number of points needed to REACH a good "
@@ -2955,6 +2967,69 @@ def _finish(
     path = _write_json(os.path.join(out, "run.json"), report)
     _print(args, f"  report {path}")
     return 0
+
+
+def _loop_outcome(result) -> Dict[str, Any]:
+    """What the loop's end means, in words a user cannot misread.
+
+    **Why (2026-12-09).**  At ``d = 1`` the defaults are a 15 deg grid (24
+    nodes) and ``n_min = 22``, so a default ``fit`` computes the whole grid
+    with one fit at the end, and the run reported ``converged: False`` and
+    "sampler exhausted" -- which reads as a failure, when the run did the most
+    it could: every node is computed and the fit uses all of them.  The
+    convergence rule needs a window of refits (DESIGN 5) that the grid ran out
+    before, so it was never *tested*.  ``fit --full-grid`` ends the same way
+    on purpose.  No default changes; this only says so.
+
+    ``full_grid_computed`` is read off the sampler: every node of a
+    without-replacement grid drawn (``remaining == 0``).  ``convergence_tested``
+    is whether either stopping rule reached a windowed decision -- the
+    correction-change window filled, or the held-out plateau had a window.
+    """
+    st = dict(getattr(result, "sampler_state", None) or {})
+    remaining = st.get("remaining")
+    n_nodes = st.get("n_nodes")
+    full = remaining is not None and n_nodes is not None and int(remaining) <= 0
+    conv = getattr(result, "final_convergence", None)
+    held = getattr(result, "final_heldout", None)
+    # The correction rule decided only if its window was full at the last
+    # refit: ConvergenceMonitor leaves corr_change_window None on a first fit
+    # or a window reset, and notes "only k of W refit changes seen" while it
+    # is filling (driver.ConvergenceMonitor.update).  The held-out rule
+    # decided only if its plateau had a window (best_in_window set).
+    corr_decided = bool(
+        conv is not None and conv.corr_change_window is not None
+        and not any("refit changes seen" in str(n) for n in conv.notes)
+    )
+    tested = bool(
+        corr_decided or (held is not None and held.best_in_window is not None)
+    )
+    converged = bool(getattr(result, "converged", False))
+    n_ok = getattr(result, "n_ok", None)
+    step = st.get("grid_step_deg")
+    if converged:
+        message = "converged"
+    elif full:
+        grid = (f"all {int(n_nodes)} nodes of the {float(step):g} deg grid"
+                if step is not None else f"all {int(n_nodes)} grid nodes")
+        message = (
+            f"full grid computed ({grid} attempted, {n_ok} usable); "
+            + ("convergence not tested: the stopping rule needs a window of "
+               "refits and the grid ran out first"
+               if not tested else
+               "convergence was tested and the rule did not fire before the "
+               "grid ran out")
+            + ". Not a failure: there is nothing left to sample, and the "
+              "final fit uses every usable node"
+        )
+    else:
+        message = "not converged: " + str(getattr(result, "stop_reason", ""))
+    return {
+        "full_grid_computed": bool(full),
+        "convergence_tested": tested,
+        "outcome": message,
+        "message": message,
+    }
 
 
 def _figures_for_fit(args, out, result, settings, specs, points, labels,
