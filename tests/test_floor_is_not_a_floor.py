@@ -73,17 +73,33 @@ AUDITOR_FLOORS_PRE_AP1 = {
     "glycol": (0.6545, 0.5991),
 }
 
-#: ``(greedy at the stored row order, basis minimum)`` as measured now.  The
-#: four identity-sidecar grids are unchanged from the auditor's values; the
-#: three development grids moved with the sidecar definition
-#: (``reports/changes/ap1_sidecar.md``).
-AUDITOR_FLOORS = {
+#: ``(greedy at the stored row order, basis minimum)`` after A-P1 and before
+#: the branch-consistency fix of 2026-12-09.  The identity-sidecar grids were
+#: the auditor's values; the three development grids had moved with the
+#: sidecar definition (``reports/changes/ap1_sidecar.md``).
+AUDITOR_FLOORS_POST_AP1 = {
     "butane": (0.0154, 0.0039),
     "butanol": (0.2182, 0.2024),
     "ccssco": (1.5006, 1.4986),
     "acetanilide": (0.7806, 0.6591),
     "glycol": (0.6545, 0.5991),
 }
+
+#: ``(greedy at the stored row order, basis minimum)`` as measured now, after
+#: every grid's ``E_MM`` was made the lowest restrained minimum at its node
+#: (``reports/changes/branch_consistent_emm.md``).  The fix replaced nodes on
+#: butanol (254), ccssco (1398) and acetanilide (2), so those three moved;
+#: butane and glycol had no node to replace and did not.
+AUDITOR_FLOORS = {
+    "butane": (0.0154, 0.0039),
+    "butanol": (0.2087, 0.1877),
+    "ccssco": (1.0295, 1.0258),
+    "acetanilide": (0.8498, 0.6564),
+    "glycol": (0.6545, 0.5991),
+}
+
+#: The grids whose MM side the branch-consistency fix changed.
+BRANCH_FIX_MOVED = ("butanol", "ccssco", "acetanilide")
 
 
 def _lottery(name=None):
@@ -109,9 +125,16 @@ def test_the_published_floor_is_not_the_minimum_of_its_basis(name):
     The *invariant* is the finding and it is unconditional: the greedy value at
     the stored row order sits strictly above the minimum of its own basis, on
     every grid.  The two magnitudes are pinned as well, at the values measured
-    after A-P1 (``AUDITOR_FLOORS``); the auditor's own pre-A-P1 pair is kept in
-    ``AUDITOR_FLOORS_PRE_AP1`` and checked for the four grids the fix did not
-    touch, so the filed finding stays verifiable where it is still comparable.
+    now (``AUDITOR_FLOORS``); the auditor's own pre-A-P1 pair is kept in
+    ``AUDITOR_FLOORS_PRE_AP1`` and checked for the grids neither later fix
+    touched, so the filed finding stays verifiable where it is still
+    comparable.
+
+    Pins old -> new on 2026-12-09 (branch-consistency fix): butanol
+    (0.2182, 0.2024) -> (0.2087, 0.1877); ccssco (1.5006, 1.4986) ->
+    (1.0295, 1.0258); acetanilide (0.7806, 0.6591) -> (0.8498, 0.6564).
+    The invariant holds on all five; on acetanilide the greedy value went *up*
+    while the basis minimum went down, so its gap grew 0.1215 -> 0.1933.
     """
     published, full = AUDITOR_FLOORS[name]
     rec = _lottery(name)
@@ -120,16 +143,22 @@ def test_the_published_floor_is_not_the_minimum_of_its_basis(name):
     # the published value is always ABOVE the achievable minimum, never below
     assert rec["published_above_full_basis"] > 0.0, name
     assert rec["published"] > rec["full_basis"], name
-    if name not in ("butane", "butanol", "ccssco"):
+    if name not in BRANCH_FIX_MOVED:
+        assert (published, full) == AUDITOR_FLOORS_POST_AP1[name], (
+            f"the branch-consistency fix replaced no node on {name}, so its "
+            "floors cannot have moved"
+        )
+    if name not in ("butane", "butanol", "ccssco") + BRANCH_FIX_MOVED:
         pre = AUDITOR_FLOORS_PRE_AP1[name]
         assert (published, full) == pre, (
-            f"{name} has an identity type-level sidecar, so A-P1 cannot have "
-            "moved its floors; the auditor's filed pair must still hold"
+            f"{name} has an identity type-level sidecar and no node the "
+            "branch fix replaced, so neither fix can have moved its floors; "
+            "the auditor's filed pair must still hold"
         )
 
 
-def test_the_gap_is_still_worse_on_the_unseen_molecules_but_only_by_3x():
-    """The shape of 19a, re-measured after A-P1 -- and it got weaker.
+def test_the_gap_is_still_worse_on_the_unseen_molecules_but_only_by_2p6x():
+    """The shape of 19a, re-measured after A-P1 -- and it got weaker, twice.
 
     As filed, the greedy-minus-basis gap was 0.002-0.007 on the three
     development molecules against 0.055 and 0.122 on the two the project had
@@ -144,6 +173,16 @@ def test_the_gap_is_still_worse_on_the_unseen_molecules_but_only_by_3x():
     The direction survives and the ranking survives; the "order of magnitude"
     phrasing does not, and this test records that rather than the claim it
     replaced.  See ``reports/changes/ap1_sidecar.md``.
+
+    **It weakened again on 2026-12-09** (branch-consistency fix,
+    ``reports/changes/branch_consistent_emm.md``; this test was
+    ``..._but_only_by_3x``).  Butanol's gap rose 0.0158 -> **0.0210**, so the
+    development gaps are no longer all below 0.02; ccssco's went
+    0.0021 -> 0.0037; acetanilide's rose 0.1215 -> 0.1933 but glycol, the
+    smaller unseen gap, did not move (0.0553).  The separation is
+    **2.6x** (0.0553 / 0.0210), down from 3.5x.  The direction survives; "3x"
+    does not.  Pins old -> new: ``max(development) < 0.02`` -> pinned at
+    0.0210; separation bounds ``3x < . < 5x`` -> ``2.5x < . < 3x``.
     """
     data = _lottery()["molecules"]
     development = [
@@ -156,14 +195,13 @@ def test_the_gap_is_still_worse_on_the_unseen_molecules_but_only_by_3x():
     ]
     if not development or not unseen:
         pytest.skip("need both families measured")
-    assert max(development) < 0.02
+    assert max(development) == pytest.approx(0.0210, abs=5e-4)
     assert min(unseen) > 0.05
-    # still a real separation, and still in the same direction -- but 3.5x,
+    # still a real separation, and still in the same direction -- but 2.6x,
     # which is NOT an order of magnitude and must not be described as one
-    assert min(unseen) > 3.0 * max(development)
-    assert min(unseen) < 5.0 * max(development), (
-        "the separation is back above 5x; the 'order of magnitude' phrasing "
-        "may be recoverable and this test should be re-measured"
+    assert min(unseen) > 2.5 * max(development)
+    assert min(unseen) < 3.0 * max(development), (
+        "the separation is back above 3x; re-measure before describing it"
     )
 
 

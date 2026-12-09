@@ -21,6 +21,38 @@ glycol              0.6545    0.6533   0.0152 0.0054 76%            +0.0371
 Before A-P1 the butane and butanol rows read `0.0092 0.0186 0.0163 0.0047 14%
 +0.0078` and `0.2158 0.2251 0.0443 0.0072 14% +0.0519`.
 
+**Re-measured again 2026-12-09, after the branch-consistency fix**
+(`reports/changes/branch_consistent_emm.md`): every grid's `E_MM` is now the
+lowest restrained minimum at its node, which replaced 254 butanol, 1398 ccssco
+and 2 acetanilide nodes.  The table above is kept as the record of 2026-12-08;
+it is in `reports/data/floor_lottery_pre_branch_fix.json`, and the tests
+marked *pre-fix* check it there.  Now:
+
+================ ========= ========= ======== ====== ========== ===========
+molecule         published  perm med   spread     sd  pctile     ridged-pub
+================ ========= ========= ======== ====== ========== ===========
+acetanilide         0.8498    0.8873   0.4802 0.1204 16%            +0.0027
+butane              0.0154    0.0154   0.0066 0.0010 48%             0.0000
+butanol             0.2087    0.2088   0.0319 0.0080 36%            +0.0181
+ccssco              1.0295    1.0298   0.0001 0.0000 0%             +0.0369
+glycol              0.6545    0.6533   0.0152 0.0054 76%            +0.0371
+================ ========= ========= ======== ====== ========== ===========
+
+What that does to the three results below, plainly:
+
+* result 1 **no longer holds on ccssco.**  Its lottery has collapsed: 50 row
+  orders span 5.4e-5 (was 0.0103) and the stored order is below all of them,
+  by 2.1e-4.  Some row order beats the published floor on **four** of five.
+* result 2 moves again: butanol 76% -> 36%, ccssco 90% -> 0%,
+  acetanilide 12% -> 16%.  Butane 40% -> 48% is **not** a measurement: only
+  the sidecar's platform switch moved it (by 2e-7), and 8 of its 50
+  permutations tie with the stored order to 1e-9, so its percentile is
+  decided by round-off anywhere between 36% and 52%.
+* result 3 cannot be re-checked.  The 0.8368 it rests on was a *draw-order*
+  fit, and the draw-order store (`work/item7`) is not in this tree, so there
+  is no draw-order value on the corrected grid to compare with the new median
+  of 0.8873.  It is checked on the pre-fix record, where it was made.
+
 Three results worth stating separately:
 
 1. **On all five molecules some row order beats the published floor.** A
@@ -64,13 +96,22 @@ LOTTERY = os.path.join(REPO, "reports", "data", "floor_lottery.json")
 ALL_FIVE = ("acetanilide", "butane", "butanol", "ccssco", "glycol")
 
 
-def _data():
-    if not os.path.isfile(LOTTERY):
+#: The 2026-12-08 measurement, before the branch-consistency fix moved the
+#: MM side of butanol, ccssco and acetanilide.  Kept so the results it
+#: supported stay checkable on the data they were stated on.
+LOTTERY_PRE_FIX = os.path.join(
+    REPO, "reports", "data", "floor_lottery_pre_branch_fix.json"
+)
+
+
+def _data(pre_fix=False):
+    path = LOTTERY_PRE_FIX if pre_fix else LOTTERY
+    if not os.path.isfile(path):
         pytest.skip(
-            "reports/data/floor_lottery.json has not been measured; run "
+            f"{os.path.relpath(path, REPO)} has not been measured; run "
             "benchmarks/validation/floor_lottery.py --molecule all"
         )
-    with open(LOTTERY) as fh:
+    with open(path) as fh:
         payload = json.load(fh)
     if int(payload.get("permutations", 0)) < 50:
         pytest.skip("the recorded sweep used fewer than 50 permutations")
@@ -85,13 +126,32 @@ def test_all_five_grids_were_measured():
 
 
 def test_every_grid_has_a_row_order_that_beats_its_published_floor():
-    """**The sharpest form of finding 19.** On all five molecules.
+    """**The sharpest form of finding 19.** On all five molecules -- as filed.
 
     A floor that some row order gets below is not a floor.
+
+    **Since 2026-12-09 it holds on four of five.**  On the branch-consistent
+    ccssco surface the lottery has collapsed: the 50 row orders span 5.4e-5
+    (was 0.0103) and the stored order gives 1.029505, below every one of them
+    (lowest 1.029711).  So on ccssco the published greedy value *is* the
+    best row order found.  The pre-fix record still shows all five, and is
+    checked here so the filed finding stays verifiable.
     """
+    pre = _data(pre_fix=True)
+    for name in ALL_FIVE:
+        rec = pre[name]
+        assert rec["permuted"]["min"] < rec["published"], (name, "pre-fix")
+
     data = _data()
     for name in ALL_FIVE:
         rec = data[name]
+        if name == "ccssco":
+            assert rec["permuted"]["min"] > rec["published"], (
+                "ccssco: a row order now beats the published floor again; "
+                "finding 19's sharpest form may hold on all five once more"
+            )
+            assert rec["permuted"]["spread"] < 1e-4
+            continue
         assert rec["permuted"]["min"] < rec["published"], (
             f"{name}: no row order beat the published "
             f"{rec['published']:.4f}; if that is now true for every "
@@ -112,14 +172,34 @@ def test_the_published_floor_is_an_arbitrary_draw_not_a_favourable_one():
     which is the real content of finding 19b.  The per-molecule percentiles are
     pinned individually so that any further drift is visible rather than
     absorbed into a weaker claim.
+
+    **Re-pinned 2026-12-09** (branch-consistency fix): acetanilide 12 -> 16,
+    butanol 76 -> 36, ccssco 90 -> 0, glycol 76 unchanged.  Butane 40 -> 48 is
+    round-off, not a measurement: the fix did not touch butane, the sidecar's
+    platform switch moved its values by 2e-7, and 8 of the 50 permutations
+    tie with the stored order to 1e-9, so its percentile can land anywhere in
+    36-52.  The 2026-12-08 percentiles are still checked on the pre-fix
+    record.
     """
-    data = _data()
-    pct = {n: data[n]["permuted"]["published_percentile"] for n in ALL_FIVE}
-    expected = {
+    pre = _data(pre_fix=True)
+    pre_expected = {
         "acetanilide": 12.0,
         "butane": 40.0,
         "butanol": 76.0,
         "ccssco": 90.0,
+        "glycol": 76.0,
+    }
+    for name, want in pre_expected.items():
+        got = pre[name]["permuted"]["published_percentile"]
+        assert got == pytest.approx(want, abs=4.0), (name, "pre-fix")
+
+    data = _data()
+    pct = {n: data[n]["permuted"]["published_percentile"] for n in ALL_FIVE}
+    expected = {
+        "acetanilide": 16.0,
+        "butane": 48.0,
+        "butanol": 36.0,
+        "ccssco": 0.0,
         "glycol": 76.0,
     }
     for name, want in expected.items():
@@ -131,7 +211,8 @@ def test_the_published_floor_is_an_arbitrary_draw_not_a_favourable_one():
     # direction is not systematic -- both tails are occupied
     assert min(pct.values()) < 25.0
     assert max(pct.values()) > 60.0
-    # and acetanilide, whose sidecar is an identity copy, is untouched by A-P1
+    # acetanilide, whose sidecar is an identity copy, was untouched by A-P1;
+    # the branch fix moved it (2 nodes) but it is still a favourable draw
     assert pct["acetanilide"] < 25.0
 
 
@@ -142,10 +223,23 @@ def test_the_acetanilide_draw_order_value_is_the_lotterys_median():
     and 0.7806 in C order. The 50-permutation median is 0.8368, so the
     draw-order number was a typical draw and the published one a favourable
     draw -- the finding was already latent in the project's own numbers.
+
+    **Checked on the pre-fix record only, since 2026-12-09.**  The
+    branch-consistency fix replaced two acetanilide nodes, which moved the
+    median to 0.8873 and the stored-order value to 0.8498.  The draw-order
+    fit the 0.8368 came from needs the item 7 store's row order, which is not
+    in this tree, so there is no corrected draw-order value to compare.  What
+    is pinned on the current data is the measurement itself, and that the
+    stored order is still the more favourable draw.
     """
+    pre = _data(pre_fix=True)["acetanilide"]
+    assert pre["permuted"]["median"] == pytest.approx(0.8368, abs=0.02)
+    assert pre["published"] == pytest.approx(0.7806, abs=5e-4)
+
     rec = _data()["acetanilide"]
-    assert rec["permuted"]["median"] == pytest.approx(0.8368, abs=0.02)
-    assert rec["published"] == pytest.approx(0.7806, abs=5e-4)
+    assert rec["permuted"]["median"] == pytest.approx(0.8873, abs=0.02)
+    assert rec["published"] == pytest.approx(0.8498, abs=5e-4)
+    assert rec["published"] < rec["permuted"]["median"]
 
 
 def test_the_spread_is_an_order_of_magnitude_larger_on_the_drug_like_molecule():
@@ -159,12 +253,16 @@ def test_the_spread_is_an_order_of_magnitude_larger_on_the_drug_like_molecule():
     A-P1 narrowed butanol's spread from 0.0443 to **0.0245**, which makes this
     claim *stronger* (the ratio goes 9.9x -> 17.9x) while leaving acetanilide,
     an identity-sidecar grid, exactly where it was.
+
+    The branch-consistency fix (2026-12-09) widened both: acetanilide
+    0.4379 -> **0.4802**, butanol 0.0245 -> **0.0319**; the ratio is 15.1x.
+    Pins old -> new: 0.4379 -> 0.4802 and 0.0245 -> 0.0319.
     """
     data = _data()
     butanol = data["butanol"]["permuted"]
     acet = data["acetanilide"]["permuted"]
-    assert acet["spread"] == pytest.approx(0.4379, abs=0.03)
-    assert butanol["spread"] == pytest.approx(0.0245, abs=0.01)
+    assert acet["spread"] == pytest.approx(0.4802, abs=0.03)
+    assert butanol["spread"] == pytest.approx(0.0319, abs=0.01)
     assert butanol["spread"] > 0.0152
     assert acet["spread"] / butanol["spread"] > 5.0
     # and the sd, which is the number a difference should be read against
@@ -178,12 +276,16 @@ def test_a_published_difference_smaller_than_the_spread_is_not_resolved():
     a kcal/mol; the row-order sd alone is 0.096 and the full spread 0.438. So
     any acetanilide difference below ~0.1 is inside its own instrument's
     noise, including the +0.1215 gap to the real basis minimum.
+
+    Since the branch-consistency fix (2026-12-09) the sd is 0.120, the spread
+    0.480 and the gap **+0.1933** (pinned at 0.1215 before).  The gap is now
+    1.6 sd rather than 1.3, still inside the spread.
     """
     rec = _data()["acetanilide"]
     sd = rec["permuted"]["sd"]
     assert sd > 0.05
     # the greedy-vs-full-basis gap is the same order as the lottery sd
-    assert rec["published_above_full_basis"] == pytest.approx(0.1215, abs=5e-3)
+    assert rec["published_above_full_basis"] == pytest.approx(0.1933, abs=5e-3)
     assert rec["published_above_full_basis"] < 2.0 * rec["permuted"]["spread"]
 
 
@@ -201,7 +303,20 @@ def test_finding_21_holds_wherever_a_ridge_engages():
     constraint -- and the inequality is asserted on the four molecules where a
     ridge still engages.  If a ridge ever re-engages on butane this test fails
     and the A-P1 fragment's section 6 has to be re-measured.
+
+    **Since 2026-12-09 the gaps are much smaller** (branch-consistency fix):
+    +0.0027 to +0.0371, against +0.0069 to +0.1879.  ccssco's gap fell
+    0.1879 -> **0.0369** because the automatic ridge now stops a decade
+    earlier (1e-3 -> 1e-4), and acetanilide's is **0.0027**, under the 0.005
+    the test used to require.  The direction holds on all four; the sizes are
+    pinned per molecule instead of a common lower bound.  The auditor's
+    +0.1879 is checked on the pre-fix record.
     """
+    pre = _data(pre_fix=True)
+    assert pre["ccssco"]["ridged_minus_published"] == pytest.approx(
+        0.1879, abs=2e-3
+    )
+
     data = _data()
     gaps = {}
     for name in ALL_FIVE:
@@ -218,5 +333,8 @@ def test_finding_21_holds_wherever_a_ridge_engages():
         assert rec["ridged"] > rec["published"], name
         gaps[name] = rec["ridged_minus_published"]
     assert set(gaps) == {"acetanilide", "butanol", "ccssco", "glycol"}
-    assert gaps["ccssco"] == pytest.approx(0.1879, abs=2e-3)
-    assert min(gaps.values()) > 0.005
+    measured = {"acetanilide": 0.0027, "butanol": 0.0181,
+                "ccssco": 0.0369, "glycol": 0.0371}
+    for name, want in measured.items():
+        assert gaps[name] == pytest.approx(want, abs=5e-4), name
+    assert min(gaps.values()) > 0.0

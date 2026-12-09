@@ -49,6 +49,34 @@ def _grid(name: str):
         pytest.skip(f"ground-truth grid {name!r} is not in this checkout")
 
 
+def _grid_superseded_mm_side(name: str):
+    """The grid with its MM side as it was before 2026-12-09.
+
+    The branch-consistency fix (``reports/changes/branch_consistent_emm.md``)
+    replaced ``E_MM`` on 254 butanol and 1398 ccssco nodes; the replaced
+    arrays are kept under ``benchmarks/ground_truth/superseded/``.
+    """
+    import os
+    from dataclasses import replace
+
+    import numpy as np
+
+    gt = _grid(name)
+    path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "benchmarks", "ground_truth", "superseded", "pre_branch_fix",
+        f"{name}_mm_side.npz",
+    )
+    if not os.path.isfile(path):
+        pytest.skip(f"superseded MM side of {name!r} is not in this checkout")
+    z = np.load(path, allow_pickle=True)
+    arrays = dict(gt.arrays)
+    for key in ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm",
+                "mm_angle_error_deg", "ok"):
+        arrays[key] = z[key]
+    return replace(gt, arrays=arrays)
+
+
 # --------------------------------------------------------------------------
 # the censoring, stated as an invariant of convergence.py
 # --------------------------------------------------------------------------
@@ -187,6 +215,19 @@ def test_leave_one_out_lifts_the_cap_and_over_selects():
     kcal/mol **worse** than 5-fold over 20 runs.  On ``butanol`` the two are
     within run-to-run noise, so the fragment claims only "never better",
     which is what the six measured cells support.
+
+    **Re-measured 2026-12-09, and the "worse surface" half did not survive
+    on ccssco.**  On the branch-consistent MM side
+    (``reports/changes/branch_consistent_emm.md``) the 20-run medians are
+    5-fold **2.0620** and LOO **2.0357** kcal/mol: LOO is 0.026 *better* by
+    the median and 0.057 worse by the mean (2.1522 / 2.2091), against
+    run-to-run sds of 0.55 / 0.47.  So on ccssco, as on butanol, the two are
+    within noise.  LOO still lifts the cap (24 -> 29) and still takes a wider
+    model (median 13 against 12 columns); it no longer fits a worse surface.
+    On the superseded MM side the original assertion still holds (5-fold
+    3.1093, LOO 3.3697) and is checked there.  Pins old -> new: ``loo rmse >
+    k5 rmse`` on the current grid -> medians pinned at 2.0620 / 2.0357 and
+    their difference under a quarter of the smaller sd.
     """
     from benchmarks.validation.linearity import fold_sensitivity
 
@@ -198,13 +239,25 @@ def test_leave_one_out_lifts_the_cap_and_over_selects():
     # the ceiling really is lifted
     assert loo["cv_column_cap"] > k5["cv_column_cap"]
     assert loo["cv_column_cap"] == 29
-    # and the search takes the room: a wider model, and a worse surface
+    # and the search takes the room: a wider model
     assert loo["selected_columns_median"] > k5["selected_columns_median"]
-    assert loo["rmse_median"] > k5["rmse_median"], (
-        k5["rmse_median"], loo["rmse_median"]
+    # ...but not, any more, a worse surface: the two are within noise
+    assert k5["rmse_median"] == pytest.approx(2.0620, abs=1e-3)
+    assert loo["rmse_median"] == pytest.approx(2.0357, abs=1e-3)
+    assert abs(loo["rmse_median"] - k5["rmse_median"]) < 0.25 * min(
+        k5["rmse_sd"], loo["rmse_sd"]
     )
     # the full basis is still out of reach even at leave-one-out
     assert loo["cv_column_cap"] < fs["full_basis_columns"]
+
+    # the claim as filed, on the MM side it was filed on
+    old = fold_sensitivity(_grid_superseded_mm_side("ccssco"), "nominal",
+                           "sobol", n=30, runs=20, folds=(5, "loo"))
+    o5, oloo = old["by_folds"]["5"], old["by_folds"]["loo"]
+    assert oloo["selected_columns_median"] > o5["selected_columns_median"]
+    assert oloo["rmse_median"] > o5["rmse_median"], (
+        o5["rmse_median"], oloo["rmse_median"]
+    )
 
 
 def test_three_folds_is_worse_than_five_everywhere_measured():

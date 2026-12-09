@@ -23,7 +23,7 @@ acetanilide24s8 0.4015  0.0055  0.4016
 **glycol**      0.0001  0.0002  **0.0002**
 =============== ======= ======= =======
 
-So the d=3 floor on the fitted quantity is **0.54, not 0.12** — 4.4x the
+So the d=3 floor on the fitted quantity was **0.54, not 0.12** — 4.4x the
 quoted figure, against a published d=3 floor of 1.5006.
 
 **Two of this project's own `NOISE_FLOORS` entries were wrong, in opposite
@@ -31,6 +31,18 @@ directions**: ccssco's was 4.4x too small, and glycol's had ccssco's number
 assigned to it by analogy when glycol is in fact the cleanest grid here — a
 600x self-penalty. Both are corrected, and both are now measured on the
 molecule they describe.
+
+**Then the defect behind the 4.4x was fixed** (2026-12-09,
+``benchmarks/ground_truth/branch_consistent_emm.py``): every grid's `e_mm` is
+now the lowest restrained MM minimum at its node, ccssco's `e_mm` violation
+fell 0.5436 -> 0.0021, and its `delta` floor is `e_ref`'s own 0.1249.  The
+auditor's figures are therefore reproduced on the MM side they were measured
+on, which is kept diffable in
+``benchmarks/ground_truth/superseded/pre_branch_fix/``; the current grid is
+pinned separately.  The table above is the pre-fix one; the current one is in
+``benchmarks/md_populations/md_extension.py`` and
+``reports/data/mirror_by_surface.json`` (producer
+``benchmarks/validation/mirror_by_surface.py``).
 """
 
 from __future__ import annotations
@@ -48,13 +60,21 @@ if REPO not in sys.path:
 
 MEASURED = os.path.join(REPO, "reports", "data", "mirror_by_surface.json")
 UNSEEN = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
+SUPERSEDED = os.path.join(
+    REPO, "benchmarks", "ground_truth", "superseded", "pre_branch_fix"
+)
 
 #: the auditor's figures for ccssco, which this file reproduces independently
 AUDITOR_CCSSCO = {"e_ref": 0.1248, "e_mm": 0.5432, "delta": 0.5439}
 
 
-def _mirror_rms(name, surface, root=None):
-    """Mirror-symmetry violation of one surface, measured here."""
+def _mirror_rms(name, surface, root=None, superseded=False):
+    """Mirror-symmetry violation of one surface, measured here.
+
+    ``superseded=True`` substitutes the type-level ``e_mm`` (and its usable
+    flags) archived before the 2026-12-09 branch-consistency fix, i.e. the
+    surface the auditor measured.
+    """
     pytest.importorskip("rdkit")
     from benchmarks.ground_truth.loader import load_ground_truth
 
@@ -69,6 +89,16 @@ def _mirror_rms(name, surface, root=None):
         "e_ref": np.asarray(gt.e_ref, dtype=float),
         "e_mm": np.asarray(gt.e_mm, dtype=float),
     }
+    if superseded:
+        path = os.path.join(SUPERSEDED, f"{name}_mm_side.npz")
+        if not os.path.isfile(path):
+            pytest.skip(f"no superseded MM side for {name}")
+        with np.load(path, allow_pickle=True) as z:
+            assert np.array_equal(z["point_id"], gt.arrays["point_id"])
+            values["e_mm"] = np.asarray(z["typelevel_e_mm"], dtype=float)
+            mask = (np.asarray(z["ok"], dtype=bool)
+                    & np.asarray(z["typelevel_ok"], dtype=bool)
+                    & np.isfinite(values["e_ref"]) & np.isfinite(values["e_mm"]))
     values["delta"] = values["e_ref"] - values["e_mm"]
     vals = values[surface]
     diffs = []
@@ -87,11 +117,12 @@ def test_the_d3_noise_floor_is_on_delta_not_on_e_ref():
 
     0.1249 on `e_ref`, **0.5442** on the quantity actually fitted. Agrees
     with the auditor to four decimals, and the gap is `e_mm`'s own branch
-    inconsistency, not noise in either.
+    inconsistency, not noise in either.  Measured on the pre-fix MM side,
+    which is what the auditor measured; the fix is the next test.
     """
-    e_ref = _mirror_rms("ccssco", "e_ref")
-    e_mm = _mirror_rms("ccssco", "e_mm")
-    delta = _mirror_rms("ccssco", "delta")
+    e_ref = _mirror_rms("ccssco", "e_ref", superseded=True)
+    e_mm = _mirror_rms("ccssco", "e_mm", superseded=True)
+    delta = _mirror_rms("ccssco", "delta", superseded=True)
 
     assert e_ref == pytest.approx(AUDITOR_CCSSCO["e_ref"], abs=5e-4)
     assert e_mm == pytest.approx(AUDITOR_CCSSCO["e_mm"], abs=5e-4)
@@ -103,12 +134,31 @@ def test_the_d3_noise_floor_is_on_delta_not_on_e_ref():
     assert delta == pytest.approx(e_mm, rel=0.05)
 
 
+def test_the_branch_fix_removed_the_mm_sides_share_of_the_floor():
+    """After 2026-12-09 ccssco's `e_mm` is mirror-clean and `delta` is `e_ref`.
+
+    The gap the previous test pins was `e_mm` choosing its own branch; making
+    `e_mm` the lowest restrained minimum at every node removes it, so the
+    fitted quantity is now exactly as mirror-dirty as the reference, and no
+    dirtier.  Measured: e_ref 0.1249, e_mm 0.0021, delta 0.1249.
+    """
+    e_ref = _mirror_rms("ccssco", "e_ref")
+    e_mm = _mirror_rms("ccssco", "e_mm")
+    delta = _mirror_rms("ccssco", "delta")
+    assert e_ref == pytest.approx(0.1249, abs=5e-4)
+    assert e_mm == pytest.approx(0.0021, abs=5e-4)
+    assert delta == pytest.approx(0.1249, abs=5e-4)
+    assert e_mm < 0.02 * e_ref
+    assert delta == pytest.approx(e_ref, abs=1e-3)
+
+
 def test_the_noise_floor_entries_describe_the_fitted_quantity():
     """`NOISE_FLOORS` is now the `delta` column, measured per molecule."""
     from benchmarks.md_populations.md_extension import NOISE_FLOORS
 
     expected = {
-        "ccssco": (0.5442, None),
+        # 0.5442 before the 2026-12-09 branch-consistency fix
+        "ccssco": (0.1249, None),
         "glycol": (0.0002, UNSEEN),
         "acetanilide": (0.4872, UNSEEN),
         "acetanilide24": (1.0071, UNSEEN),
@@ -133,12 +183,24 @@ def test_the_two_entries_that_were_wrong_moved_in_opposite_directions():
     Worth its own test because the second error made the project *harder* on
     itself than the evidence required -- the auditor found six such cases, and
     this is a seventh.
+
+    Since the 2026-12-09 branch-consistency fix ccssco's entry is 0.1249
+    again, but for a different reason than before: it is now the measured
+    ``delta`` violation, which equals ``e_ref``'s because ``e_mm`` is clean.
+    The pin was ``ccssco > 0.5`` (the pre-fix ``delta``, 0.5442); it is now
+    the post-fix value, and the entry must still say it is ``delta`` and
+    still record what it was.
     """
     from benchmarks.md_populations.md_extension import NOISE_FLOORS
 
     ccssco = float(NOISE_FLOORS["ccssco"]["reference_noise_kcal"])
     glycol = float(NOISE_FLOORS["glycol"]["reference_noise_kcal"])
-    assert ccssco > 0.5, "ccssco's floor must no longer quote e_ref's 0.1248"
+    assert ccssco == pytest.approx(0.1249, abs=5e-4), (
+        "ccssco's floor is the post-fix delta violation"
+    )
+    assert "0.5442" in NOISE_FLOORS["ccssco"]["source"], (
+        "the entry must keep the pre-fix figure it replaced"
+    )
     assert glycol < 0.01, "glycol must no longer inherit ccssco's 0.1248"
     assert ccssco / max(glycol, 1e-9) > 100, (
         "the two d=3 grids differ by orders of magnitude in reference quality; "
@@ -179,7 +241,25 @@ def test_the_per_surface_measurement_is_recorded():
         assert name in data, name
         for surface in ("e_ref", "e_mm", "delta"):
             assert "rms" in data[name][surface]
-    assert data["ccssco"]["delta"]["rms"] == pytest.approx(0.5442, abs=5e-4)
+    # 0.5442 and 276 pairs above 0.05 before the 2026-12-09 branch fix
+    assert data["ccssco"]["delta"]["rms"] == pytest.approx(0.1249, abs=5e-4)
+    assert data["ccssco"]["delta"]["n_above"] == 90
     assert data["glycol"]["delta"]["rms"] == pytest.approx(0.0002, abs=5e-4)
-    # the count the auditor used to argue it cannot be pruned
-    assert data["ccssco"]["delta"]["n_above"] >= 250
+
+
+def test_the_per_surface_producer_reproduces_the_pre_fix_record():
+    """``mirror_by_surface.py --superseded`` gives back the auditor's counts.
+
+    The count the auditor used to argue the ccssco defect could not be pruned
+    (>= 250 mirror pairs above 0.05) is a property of the pre-fix MM side, so
+    it is asserted there, through the script that now writes the record.
+    """
+    pytest.importorskip("rdkit")
+    from benchmarks.validation.mirror_by_surface import mirror_stats
+
+    if not os.path.isfile(os.path.join(SUPERSEDED, "ccssco_mm_side.npz")):
+        pytest.skip("no superseded ccssco MM side in this checkout")
+    old = mirror_stats("ccssco", superseded=True)
+    assert old["delta"]["rms"] == pytest.approx(0.5442, abs=5e-4)
+    assert old["e_mm"]["rms"] == pytest.approx(0.5436, abs=5e-4)
+    assert old["delta"]["n_above"] >= 250

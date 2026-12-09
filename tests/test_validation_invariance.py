@@ -1431,7 +1431,7 @@ def test_shared_mode_measures_reference_instance_angles_on_geom_ref(tmp_path):
 # ---- on the committed grids: how much the gap is worth -------------------
 
 
-def _grid(name, with_geometries=False):
+def _grid(name, with_geometries=False, superseded_mm_side=False):
     if not os.path.isfile(os.path.join(GRIDS, f"{name}_grid.npz")):
         pytest.skip(f"ground-truth grid {name!r} not in this checkout")
     if with_geometries and not os.path.isfile(
@@ -1440,7 +1440,59 @@ def _grid(name, with_geometries=False):
         pytest.skip(f"geometries for {name!r} not in this checkout")
     from benchmarks.ground_truth.loader import load_ground_truth
 
-    return load_ground_truth(name, with_geometries=with_geometries)
+    gt = load_ground_truth(name, with_geometries=with_geometries)
+    if not superseded_mm_side:
+        return gt
+    # the MM side as it was before the branch-consistency fix of 2026-12-09
+    # (reports/changes/branch_consistent_emm.md); everything else is the grid
+    from dataclasses import replace
+
+    path = os.path.join(
+        GRIDS, "superseded", "pre_branch_fix", f"{name}_mm_side.npz"
+    )
+    if not os.path.isfile(path):
+        pytest.skip(f"superseded MM side of {name!r} not in this checkout")
+    z = np.load(path, allow_pickle=True)
+    arrays = dict(gt.arrays)
+    for key in ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm",
+                "mm_angle_error_deg", "ok"):
+        arrays[key] = z[key]
+    return replace(gt, arrays=arrays)
+
+
+def _non_driven_permutation_damage(gt):
+    """True and training RMSE of the correct and the permuted fit."""
+    from benchmarks.validation.gtfit import (
+        angle_blocks,
+        instances_from_grid,
+        specs_from_grid,
+    )
+
+    allp = gt.as_points()
+    usable = np.flatnonzero(gt.mask())
+    pick = np.random.default_rng(0).choice(
+        usable, size=min(160, usable.size), replace=False
+    )
+    pts = [allp[i] for i in sorted(pick)]
+    specs = specs_from_grid(gt)
+    inst = instances_from_grid(gt)
+    blocks = angle_blocks(gt, "shared", "mm")
+    off = FitSettings(
+        design_mode="shared", random_state=0, verify_instance_keying="off"
+    )
+
+    scrambled, driven = _non_driven_permutation(inst, seed=1)
+    good = fit(build_fit_data(pts, specs, inst, off), off)
+    bad = fit(build_fit_data(pts, specs, scrambled, off), off)
+
+    def true_rmse(result):
+        return float(
+            gt.rmse_against_reference(
+                np.asarray(gt.e_mm) + amber_correction(result.parameter_sets, blocks)
+            )
+        )
+
+    return driven, good, bad, true_rmse(good), true_rmse(bad)
 
 
 @pytest.mark.slow
@@ -1489,49 +1541,52 @@ def test_a_non_driven_permutation_is_costly_and_invisible(
     measured 5.2x: a test that passes by 4% is a knife edge, and this project
     has already been bitten once by a criterion decided at the third decimal
     place.
+
+    **Re-measured 2026-12-09, and on 1-butanol the "costly" half did not
+    survive.**  With every node's ``E_MM`` on the lowest restrained minimum
+    (branch-consistency fix, ``reports/changes/branch_consistent_emm.md``),
+    the same seeded sample and the same permutation give
+
+        1-butanol      0.2456 ->  0.4686 kcal/mol, train 0.2424 -> 0.2603
+        CH3CH2SSCH2OH  1.2314 -> 56.84   kcal/mol, train 1.0693 -> 1.0693
+
+    so the butanol damage fell again, 1.1765 -> **0.2229** kcal/mol, and the
+    ratio 5.2x -> **1.9x**: under both the 0.5 kcal/mol and the 3x thresholds
+    this test used.  It is the same lesson a second time -- 254 of butanol's
+    576 ``E_MM`` values were on a higher MM branch than their neighbours, and
+    that unrepresentable structure was again what licensed the corrupted fit.
+    What still holds on butanol: the damage is 4.5x the 0.05 kcal/mol
+    convergence tolerance, and the training RMSE moves by 0.0179, under a
+    tenth of it.  So butanol is now pinned at its measured values with those
+    two invariants; the original thresholds are kept for ccssco, where the
+    damage is 55.6 kcal/mol, and are still checked on butanol's superseded MM
+    side by ``test_the_butanol_permutation_was_costly_on_the_superseded_mm_side``.
+    Pins old -> new (butanol): ``damage > 0.5`` and ``ratio > 3`` ->
+    ``rmse_good`` 0.2456, ``rmse_bad`` 0.4686, ``damage > 4 * 0.05``.
     """
-    from benchmarks.validation.gtfit import (
-        angle_blocks,
-        instances_from_grid,
-        specs_from_grid,
-    )
-
     gt = _grid(name)
-    allp = gt.as_points()
-    usable = np.flatnonzero(gt.mask())
-    pick = np.random.default_rng(0).choice(
-        usable, size=min(160, usable.size), replace=False
-    )
-    pts = [allp[i] for i in sorted(pick)]
-    specs = specs_from_grid(gt)
-    inst = instances_from_grid(gt)
-    blocks = angle_blocks(gt, "shared", "mm")
-    off = FitSettings(
-        design_mode="shared", random_state=0, verify_instance_keying="off"
-    )
-
-    scrambled, driven = _non_driven_permutation(inst, seed=1)
+    driven, good, bad, rmse_good, rmse_bad = _non_driven_permutation_damage(gt)
     assert driven == driven_positions
-    good = fit(build_fit_data(pts, specs, inst, off), off)
-    bad = fit(build_fit_data(pts, specs, scrambled, off), off)
-
-    def true_rmse(result):
-        return float(
-            gt.rmse_against_reference(
-                np.asarray(gt.e_mm) + amber_correction(result.parameter_sets, blocks)
-            )
-        )
-
-    rmse_good, rmse_bad = true_rmse(good), true_rmse(bad)
     damage = rmse_bad - rmse_good
     assert rmse_good < floor
-    # the damage is far outside anything the loop would accept: the
-    # convergence tolerance is 0.05 kcal/mol (DESIGN 5), so an order of
-    # magnitude above it is the invariant, whatever the reference
-    assert damage > 0.5, f"{name}: the permutation cost only {damage:.4f} kcal/mol"
-    assert rmse_bad > 3.0 * rmse_good, (
-        f"{name}: permuted {rmse_bad:.4f} vs correct {rmse_good:.4f}"
-    )
+    if name == "butanol":
+        assert rmse_good == pytest.approx(0.2456, abs=1e-3)
+        assert rmse_bad == pytest.approx(0.4686, abs=1e-3)
+        # still several times anything the loop would accept (DESIGN 5: the
+        # convergence tolerance is 0.05 kcal/mol)
+        assert damage > 4 * 0.05, (
+            f"{name}: the permutation cost only {damage:.4f} kcal/mol"
+        )
+    else:
+        # the damage is far outside anything the loop would accept: the
+        # convergence tolerance is 0.05 kcal/mol (DESIGN 5), so an order of
+        # magnitude above it is the invariant, whatever the reference
+        assert damage > 0.5, (
+            f"{name}: the permutation cost only {damage:.4f} kcal/mol"
+        )
+        assert rmse_bad > 3.0 * rmse_good, (
+            f"{name}: permuted {rmse_bad:.4f} vs correct {rmse_good:.4f}"
+        )
     # ...and the training RMSE does not reveal it. RELATIVE to the damage,
     # because an absolute bound measures the reference rather than the bug.
     d_train = abs(bad.rmse_train - good.rmse_train)
@@ -1539,6 +1594,26 @@ def test_a_non_driven_permutation_is_costly_and_invisible(
         f"{name}: the training RMSE moved {d_train:.4f} against {damage:.4f} "
         "of true damage, so an in-fit diagnostic could have caught this"
     )
+
+
+@pytest.mark.slow
+def test_the_butanol_permutation_was_costly_on_the_superseded_mm_side():
+    """The record above, reproduced on the data it was measured on.
+
+    The multi-start rebuild's MM side, before the branch-consistency fix of
+    2026-12-09, gives exactly the documented 0.2779 -> 1.4544 kcal/mol, and
+    meets the thresholds the parametrised test used to apply to butanol
+    (damage > 0.5, ratio > 3, training move under a tenth of the damage).
+    So the drop on the current grid is the data, not the measurement.
+    """
+    gt = _grid("butanol", superseded_mm_side=True)
+    _driven, good, bad, rmse_good, rmse_bad = _non_driven_permutation_damage(gt)
+    assert rmse_good == pytest.approx(0.2779, abs=1e-3)
+    assert rmse_bad == pytest.approx(1.4544, abs=1e-3)
+    damage = rmse_bad - rmse_good
+    assert damage > 0.5
+    assert rmse_bad > 3.0 * rmse_good
+    assert abs(bad.rmse_train - good.rmse_train) < 0.1 * damage
 
 
 @pytest.mark.slow

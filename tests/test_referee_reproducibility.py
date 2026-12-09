@@ -183,6 +183,20 @@ def test_the_computed_baseline_reproduces_a_committed_grid_column():
     a different quantity from the published one. The stored geometries are
     float32, so the minimizer starts a rounding away from where the original
     run did: measured max |diff| 0.0064 kcal/mol over 144 nodes.
+
+    **Since 2026-12-09 the stored ``geom_mm`` is not that start at two
+    nodes.**  The branch-consistency fix
+    (``reports/changes/branch_consistent_emm.md``) replaced the MM side --
+    ``geom_mm`` included -- at (-90, -150) and (90, 150), and deliberately left
+    ``e_gaff2`` alone; the grid's ``meta`` records that ``e_gaff2`` was
+    started from the pre-fix ``geom_mm``, which is kept in
+    ``benchmarks/ground_truth/superseded/pre_branch_fix/``.  So "the same
+    start" is now the superseded ``geom_mm``, and from it the CLI reproduces
+    the column exactly as before (max |diff| 0.0064).  From the *current*
+    ``geom_mm`` the same two nodes, and only they, come out **0.143 kcal/mol
+    higher** than the committed column: the lower zeroed-MM basin the fix
+    moved them into is a higher GAFF2 basin, so the committed ``e_gaff2`` is
+    the lower of the two there.  Both are asserted.
     """
     from benchmarks.ground_truth.loader import load_ground_truth
 
@@ -193,16 +207,44 @@ def test_the_computed_baseline_reproduces_a_committed_grid_column():
                           "acetanilide.prmtop")
     ctx = {"prmtop": prmtop,
            "dihedrals": [tuple(q) for q in gt.meta["dihedrals"]]}
-    out = cli._compute_gaff2_baseline(gt.as_points(include_geometries=True), ctx)
-    assert not out.get("unavailable"), out.get("unavailable")
     ids = np.asarray(gt.arrays["point_id"]).astype(int)
     committed = np.asarray(gt.arrays["e_gaff2"], float)
+
+    # next to the grid that was loaded, not under `root`, which is the
+    # checkout the CLI resolves and need not be the one under test
+    superseded = os.path.join(os.path.dirname(_unseen_dir()), "superseded",
+                              "pre_branch_fix", "acetanilide_mm_side.npz")
+    if not os.path.isfile(superseded):
+        pytest.skip("the superseded acetanilide MM side is not in this checkout")
+    with np.load(superseded, allow_pickle=True) as z:
+        started_from = np.asarray(z["geom_mm"], dtype=float)
+
+    # from the start the column was computed from: reproduced
+    pts = gt.as_points(include_geometries=True)
+    current_geom = [p.geom_mm for p in pts]
+    for p, g in zip(pts, started_from):
+        p.geom_mm = g
+    out = cli._compute_gaff2_baseline(pts, ctx)
+    assert not out.get("unavailable"), out.get("unavailable")
     ours = np.array([out["by_point_id"].get(str(i), np.nan) for i in ids])
     both = np.isfinite(ours) & np.isfinite(committed)
     assert both.sum() == gt.mask().sum()
     assert np.max(np.abs(ours[both] - committed[both])) < 0.02
     e_ref = np.asarray(gt.arrays["e_ref"], float)
     assert rmse_relative(e_ref[both], ours[both]) == pytest.approx(
+        gt.gaff2_baseline_rmse(), abs=2e-3)
+
+    # from the current geom_mm: only the two replaced nodes differ, upward
+    for p, g in zip(pts, current_geom):
+        p.geom_mm = g
+    now = cli._compute_gaff2_baseline(pts, ctx)
+    from_now = np.array([now["by_point_id"].get(str(i), np.nan) for i in ids])
+    diff = from_now - committed
+    moved = np.flatnonzero(np.abs(diff) > 0.02)
+    targets = np.asarray(gt.arrays["target"], float)[moved]
+    assert sorted(map(tuple, targets.tolist())) == [(-90.0, -150.0), (90.0, 150.0)]
+    assert diff[moved] == pytest.approx([0.143, 0.143], abs=2e-3)
+    assert rmse_relative(e_ref[both], from_now[both]) == pytest.approx(
         gt.gaff2_baseline_rmse(), abs=2e-3)
 
 
