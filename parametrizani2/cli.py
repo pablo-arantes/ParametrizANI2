@@ -1387,7 +1387,10 @@ class _StageFactory:
             chosen[name] = factory
         geometry = _call_with_supported(chosen["conformers"], **self.context)
         reference = _call_with_supported(chosen["reference"], **self.context)
-        mm = _call_with_supported(chosen["mm"], **self.context)
+        # under mm_starts="all_available" E_GAFF2 is computed here, from the
+        # same starts as E_MM (_MMWithGaff2Twin); with "single" the engine
+        # is returned untouched
+        mm = _with_gaff2_twin(_call_with_supported(chosen["mm"], **self.context))
         return PointComputer(
             geometry, reference, mm, strategy=self.context.get("strategy")
         )
@@ -2410,11 +2413,20 @@ GAFF2_PROTOCOL = (
     "E_MM."
 )
 
+#: the protocol when the MM side multi-starts (``mm_starts="all_available"``)
+GAFF2_PROTOCOL_ALL_STARTS = (
+    "E_GAFF2: the run's own E_MM minimizer (mm.RestrainedMinimizer, same "
+    "prmtop, restraint, tolerance, mm_mode and mm_starts) rebuilt with "
+    "zero_driven=False, run IN THE SAME CALL as E_MM on exactly the starts "
+    "E_MM was minimised from -- the generator's chosen start, the "
+    "reference-relaxed geometry and every usable generator candidate -- with "
+    "the same lowest-restrained-objective selection "
+    "(cli._MMWithGaff2Twin). Restraint energy removed, as for E_MM."
+)
+
 
 def _gaff2_twin(ctx: Dict[str, Any]):
     """The run's E_MM engine with GAFF2 left intact, or ``(None, reason)``."""
-    from dataclasses import replace as _replace
-
     module, reason = _load_optional("mm")
     if module is None:
         return None, f"the mm stage is not importable ({reason})"
@@ -2422,6 +2434,21 @@ def _gaff2_twin(ctx: Dict[str, Any]):
     if factory is None:
         return None, "no mm stage factory found"
     zeroed = _call_with_supported(factory, **ctx)
+    return _twin_of(zeroed)
+
+
+def _twin_of(zeroed):
+    """``zeroed`` rebuilt with ``zero_driven=False``, or ``(None, reason)``.
+
+    Nothing about the minimizer is re-implemented: the same class, prmtop,
+    inventory, context, settings (``mm_mode`` and ``mm_starts`` included) and
+    reference, with only the public switch flipped.
+    """
+    from dataclasses import replace as _replace
+
+    module, reason = _load_optional("mm")
+    if module is None:
+        return None, f"the mm stage is not importable ({reason})"
     cls = getattr(module, "RestrainedMinimizer", None)
     if cls is None or not isinstance(zeroed, cls):
         return None, (f"the mm stage returned a {type(zeroed).__name__}, not a "
@@ -2437,6 +2464,98 @@ def _gaff2_twin(ctx: Dict[str, Any]):
         reference=zeroed.reference,
     )
     return twin, ""
+
+
+#: the point-meta key (``mm_`` + this, as ``PointComputer`` prefixes every
+#: MM outcome key) under which a multi-start run records ``E_GAFF2``
+GAFF2_POINT_META_KEY = "gaff2"
+
+
+def _gaff2_record(twin, target, positions, extra_starts) -> Dict[str, Any]:
+    """``E_GAFF2`` from exactly the starts ``E_MM`` was minimised from.
+
+    ``twin.run(target, positions, extra_starts=extra_starts)`` is the call
+    ``E_MM`` made through ``RestrainedMinimizer.minimize``, with the same
+    arguments: same primary start, same extra starts in the same order, same
+    de-duplication and the same lowest-restrained-objective selection.
+    """
+    import math
+
+    import numpy as np
+
+    try:
+        res = twin.run(target, np.asarray(positions, dtype=float),
+                       extra_starts=extra_starts)
+    except Exception as exc:  # noqa: BLE001 - recorded, never swallowed
+        return {"ok": False, "e_gaff2": None,
+                "reason": f"{type(exc).__name__}: {exc}"}
+    meta = dict(res.meta or {})
+    ok = bool(res.ok) and math.isfinite(res.e_mm)
+    return {
+        "ok": ok,
+        "e_gaff2": float(res.e_mm) if ok else None,
+        "reason": "" if ok else str(res.reason or "not ok"),
+        "mm_starts": meta.get("mm_starts"),
+        "n_starts_tried": meta.get("n_starts_tried", 1),
+        "selected_start": meta.get("selected_start", "generator"),
+        "start_labels": sorted((meta.get("start_objectives") or
+                                {"generator": None}).keys()),
+    }
+
+
+class _MMWithGaff2Twin:
+    """The ``E_MM`` engine, plus ``E_GAFF2`` from the same starts in the same call.
+
+    **Why (2026-12-09).**  ``E_GAFF2`` used to be computed after the loop from
+    one start (the point's ``geom_mm``), while under ``mm_starts =
+    "all_available"`` ``E_MM`` is the lowest of several starts -- the
+    generator's, the reference-relaxed geometry and every usable candidate --
+    so the default-GAFF2 surface did not get the branch selection ``E_MM``
+    got, and "improvement over GAFF2" was biased upward.  Those starts exist
+    only while the point is being computed (the store keeps ``geom_mm`` and
+    ``geom_ref``, not the generator's candidates), so the twin is run here,
+    on the arguments ``PointComputer`` hands the ``E_MM`` engine, and its
+    result rides along in the outcome's ``meta``.
+
+    Used only when the engine multi-starts (``accepts_extra_starts``); with
+    the default ``mm_starts = "single"`` the engine is not wrapped and nothing
+    changes.  Every other attribute is the wrapped engine's.
+    """
+
+    def __init__(self, engine, twin) -> None:
+        self.engine = engine
+        self.twin = twin
+
+    def __getattr__(self, item):
+        # only reached for names not set in __init__; guarded so that a
+        # half-built instance (copy, pickle) cannot recurse
+        if item in ("engine", "twin"):
+            raise AttributeError(item)
+        return getattr(self.engine, item)
+
+    @property
+    def accepts_extra_starts(self) -> bool:
+        return bool(getattr(self.engine, "accepts_extra_starts", False))
+
+    def minimize(self, target, positions, extra_starts=None):
+        out = self.engine.minimize(target, positions, extra_starts=extra_starts)
+        if getattr(out, "ok", False):
+            meta = dict(getattr(out, "meta", None) or {})
+            meta[GAFF2_POINT_META_KEY] = _gaff2_record(
+                self.twin, target, positions, extra_starts)
+            out.meta = meta
+        return out
+
+
+def _with_gaff2_twin(mm):
+    """``mm`` wrapped by :class:`_MMWithGaff2Twin` when it multi-starts."""
+    if not getattr(mm, "accepts_extra_starts", False):
+        return mm
+    twin, reason = _twin_of(mm)
+    if twin is None:
+        logger.warning("E_GAFF2 cannot follow E_MM's starts: %s", reason)
+        return mm
+    return _MMWithGaff2Twin(mm, twin)
 
 
 def _compute_gaff2_baseline(points, ctx: Dict[str, Any],
@@ -2469,6 +2588,17 @@ def _compute_gaff2_baseline(points, ctx: Dict[str, Any],
         payload["unavailable"] = reason
         return payload
     mode = twin.settings.mm_mode
+    if getattr(twin, "accepts_extra_starts", False):
+        # mm_starts = "all_available": E_MM is the lowest of several starts,
+        # and E_GAFF2 was computed from exactly those starts, in the same
+        # call, by _MMWithGaff2Twin.  A single-start E_GAFF2 here would not
+        # be comparable, so a point without that record is a failure, said.
+        _gaff2_from_point_records(todo, prior, failed)
+        payload["protocol"] = GAFF2_PROTOCOL_ALL_STARTS
+        payload["mm_mode"] = mode
+        payload["mm_starts"] = twin.settings.mm_starts
+        payload["wall_time_s"] = time.time() - t0
+        return payload
     for p in todo:
         key = str(p.point_id)
         start = p.geom_ref if mode == "single_point_at_reference" else p.geom_mm
@@ -2490,6 +2620,40 @@ def _compute_gaff2_baseline(points, ctx: Dict[str, Any],
     payload["mm_mode"] = mode
     payload["wall_time_s"] = time.time() - t0
     return payload
+
+
+def _gaff2_from_point_records(todo, prior, failed) -> None:
+    """Fill ``prior``/``failed`` from the records :class:`_MMWithGaff2Twin` left.
+
+    A record is accepted only when its starts are ``E_MM``'s: the start labels
+    the twin minimised from must be the ones ``E_MM`` recorded
+    (``mm_start_objectives``), so parity is checked, not assumed.
+    """
+    import math
+
+    key_meta = "mm_" + GAFF2_POINT_META_KEY
+    for p in todo:
+        key = str(p.point_id)
+        meta = dict(getattr(p, "meta", None) or {})
+        rec = meta.get(key_meta)
+        if not isinstance(rec, dict):
+            failed[key] = (
+                "E_MM was minimised from several starts (mm_starts="
+                "'all_available') but no E_GAFF2 from the same starts was "
+                "recorded with this point; a single-start E_GAFF2 would not "
+                "be comparable")
+            continue
+        mm_labels = sorted((meta.get("mm_start_objectives") or
+                            {"generator": None}).keys())
+        if list(rec.get("start_labels") or []) != mm_labels:
+            failed[key] = (f"E_GAFF2 starts {rec.get('start_labels')} are not "
+                           f"E_MM's {mm_labels}")
+            continue
+        e = rec.get("e_gaff2")
+        if rec.get("ok") and e is not None and math.isfinite(float(e)):
+            prior[key] = float(e)
+        else:
+            failed[key] = str(rec.get("reason") or "not ok")
 
 
 def _gaff2_from_grid(gt) -> Dict[str, Any]:
