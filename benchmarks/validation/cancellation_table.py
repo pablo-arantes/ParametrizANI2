@@ -11,9 +11,12 @@ This module measures each row **twice, independently**:
    ``correction_range`` / ``cancellation_ratio``, produced by re-running the
    published recipes in ``benchmarks.md_populations.forcefield``
    (``reference_fit`` for ``shared``, ``nominal_fit`` for ``nominal``);
-2. from the **exported frcmod on disk**, by parsing it with
-   ``topology.read_frcmod`` and recomputing ``sum|PK|/IDIVF`` and
-   ``max|PK|/IDIVF`` the way ``fitting._cancellation_probe`` defines them.
+2. from the **exported frcmod on disk**, read the way **tleap** reads it
+   (:func:`tleap_dihedral_series`) and reduced to the amplitude sums
+   ``fitting._cancellation_diagnostics`` defines -- one amplitude per
+   torsion type and ``|n|`` -- so the witness is a property of the force
+   field tleap builds from the file and not of how the file is written
+   (audit item 4, M-F2).  The as-written sum is reported beside it.
 
 Agreement between (1) and (2) is the point: it shows the number in the table
 is a property of the shipped force field and not of a particular re-run.  The
@@ -138,26 +141,90 @@ def exported_dir() -> str:
     )
 
 
-def pk_from_frcmod(path: str) -> Dict[str, float]:
-    """``sum|PK|/IDIVF`` and ``max|PK|/IDIVF`` from an exported frcmod.
+#: tleap's rule for the DIHE records of one frcmod, **measured** on 2026-12-09
+#: with the project env's AmberTools by building prmtops from probe files and
+#: reading their terms back (``reports/changes/cancellation_invariance.md``
+#: section 1b; ``benchmarks/validation/cancellation_invariance.py --tleap``):
+#:
+#: * records are keyed by (reversal-invariant type quartet, ``|PN|``);
+#: * the **first** record with a key wins and every later one with the same
+#:   key is **silently ignored** (Errors = 0, Warnings = 0) -- whether it sits
+#:   in the same negative-``PN`` chain, in a separately terminated record, or
+#:   under the reversed spelling;
+#: * records with distinct ``|PN|`` accumulate, whatever the sign of ``PN``.
+#:
+#: This is **not** what ``topology.read_frcmod`` does: it sums a repeated
+#: periodicity inside a chain and lets a later record *replace* a finished
+#: type.  The two agree on every file this project exports (one record per
+#: type and ``|n|``, asserted in ``tests/test_cancellation_invariance.py``)
+#: and disagree on a rewritten one, which is the case a witness exists for.
+TLEAP_RULE = "first record per (type, |PN|) wins; later duplicates are ignored"
 
-    Recomputed here the way ``fitting._cancellation_probe`` defines them --
-    per term, divided by that term's own ``IDIVF`` -- so the frcmod is an
-    independent witness to the fit's own diagnostic rather than a restatement
-    of it.
+
+def tleap_dihedral_series(path: str):
+    """The ``DIHE`` series tleap builds from an frcmod: ``(sets, n_ignored)``.
+
+    ``sets`` is ``{quartet_key: ParameterSet}`` with at most one term per
+    ``|n|`` -- the first record of that (type, ``|n|``) in file order -- and
+    ``n_ignored`` counts the records tleap drops.  See :data:`TLEAP_RULE`.
     """
-    from parametrizani2.topology import read_frcmod
+    from parametrizani2.topology import _collect_dihe_records
+    from parametrizani2.types import ParameterSet
 
-    sets = read_frcmod(path)
-    pks: List[float] = []
-    for ps in sets.values():
-        for term in ps.terms:
-            idivf = max(1, int(getattr(term, "idivf", 1) or 1))
-            pks.append(abs(float(term.pk)) / idivf)
+    with open(path) as fh:
+        lines = fh.read().splitlines()
+    sets: Dict[str, Any] = {}
+    seen = set()
+    n_ignored = 0
+    for rec in _collect_dihe_records(lines, path):
+        key = rec.quartet_key
+        group = (key, rec.periodicity)
+        if group in seen:
+            n_ignored += 1
+            continue
+        seen.add(group)
+        if key not in sets:
+            sets[key] = ParameterSet(
+                quartet_key=key, atom_types=tuple(key.split("-")), terms=[]
+            )
+        sets[key].terms.append(rec.as_term())
+    return sets, n_ignored
+
+
+def pk_from_frcmod(path: str) -> Dict[str, float]:
+    """``sum |PK|/IDIVF`` and ``max |PK|/IDIVF`` of the force field in a file.
+
+    The file is read the way tleap builds it (:func:`tleap_dihedral_series`:
+    the first record per type and ``|n|``), and the amplitudes are those of
+    ``fitting._cancellation_diagnostics`` -- one per (type, ``|n|``).  So two
+    frcmods from which tleap builds the same prmtop give the same numbers,
+    however many dead records either carries.
+
+    ``n_terms`` is the number of records **as written** -- it bounds the
+    text-precision error of the sum (each record is rounded to 1e-4) --
+    ``sum_abs_pk_as_written`` is the pre-2026-12-09 numerator over every
+    record, and ``n_ignored_by_tleap`` the records tleap drops.  For every
+    frcmod this project exports the two sums are equal and nothing is
+    ignored.
+    """
+    from parametrizani2.fitting import _canonical_amplitudes
+    from parametrizani2.topology import _collect_dihe_records
+
+    with open(path) as fh:
+        lines = fh.read().splitlines()
+    written = [
+        abs(float(rec.pk)) / max(1, int(rec.idivf or 1))
+        for rec in _collect_dihe_records(lines, path)
+    ]
+    sets, n_ignored = tleap_dihedral_series(path)
+    amps = _canonical_amplitudes(sets)
     return {
-        "sum_abs_pk": float(np.sum(pks)) if pks else 0.0,
-        "max_abs_pk": float(np.max(pks)) if pks else 0.0,
-        "n_terms": len(pks),
+        "sum_abs_pk": float(np.sum(amps)) if amps else 0.0,
+        "max_abs_pk": float(np.max(amps)) if amps else 0.0,
+        "n_terms": len(written),
+        "n_canonical_terms": len(amps),
+        "n_ignored_by_tleap": int(n_ignored),
+        "sum_abs_pk_as_written": float(np.sum(written)) if written else 0.0,
     }
 
 

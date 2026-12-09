@@ -9,7 +9,9 @@ Each row is measured three ways that have to agree:
 1. re-running the published recipe (`forcefield.reference_fit` for `shared`,
    `nominal_fit` for `nominal`) and reading `FitResult`;
 2. parsing the **exported frcmod on disk** and recomputing `sum|PK|/IDIVF`
-   and `max|PK|/IDIVF` the way `fitting._cancellation_probe` defines them;
+   and `max|PK|/IDIVF` the way `fitting._cancellation_diagnostics` defines
+   them (over the canonical series since 2026-12-09; for these frcmods the
+   canonical and as-written sums are equal, asserted below);
 3. the committed `md_populations_*_forces.json`, which records `sum_abs_pk`,
    `energy_range_over_grid` and `cancellation_ratio` per variant.
 

@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: >-
+  If you use ParametrizANI2, please cite it as below, together with the
+  ParametrizANI v1 paper it extends.
+title: "ParametrizANI2: simultaneous n-dimensional torsion parameterization with sparse random sampling"
+type: software
+authors:
+  - family-names: Arantes
+    given-names: Pablo R.
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/pablo-arantes/ParametrizANI2"
+keywords:
+  - force field
+  - dihedral
+  - torsion parameterization
+  - AMBER
+  - GAFF2
+  - machine learning potential
+preferred-citation:
+  type: article
+  title: "ParametrizANI: Fast and Accessible Dihedral Parametrization for Small Molecules"
+  authors:
+    - family-names: Arantes
+      given-names: Pablo R.
+    - name: "et al."
+  journal: "Journal of Chemical Information and Modeling"
+  year: 2025
+  doi: "10.1021/acs.jcim.5c01957"
+references:
+  - type: software
+    title: "Rotational Profiler"
+    authors:
+      - family-names: Rusu
+        given-names: V. H.
+    url: "https://rotprof.lncc.br"
+    notes: "The analytic linear-least-squares torsion fit this engine generalizes."
+  - type: thesis
+    title: "Chapter 3: Force Field Parameterization: Sampling"
+    authors:
+      - family-names: Hopkins
+        given-names: C.
+    institution:
+      name: "University of Florida"
+    thesis-type: "PhD thesis"
+    notes: "C. Hopkins, PhD thesis, University of Florida, Ch. 3 (Roitberg group). The sparse n-dimensional sampling idea and its convergence guidelines."
