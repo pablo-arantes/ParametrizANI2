@@ -7,28 +7,31 @@
 # This mirrors docs/installation.md, steps 1 and 3. AmberTools, OpenMM and
 # RDKit are conda-only. ANI-2x (TorchANI) is the default reference backend.
 #
-# Versions are lower bounds. The project was developed and tested on:
-#   python 3.12.13, numpy 2.4.6, scipy 1.17.1, rdkit 2025.09.5,
-#   openmm 8.5.1, openmmforcefields 0.16.0, parmed 4.3.1, ambertools 24.8,
-#   pytorch 2.8.0, torchani 2.8.0, ase 3.28.0
-# A different numpy/OpenMM build can change last-digit floating-point results.
-# The d=1 regression against ParametrizANI v1 is checked to 1e-6.
+# Versions are PINNED to the minor releases the project was tested on
+# (2026-12-09): python 3.12.13, numpy 2.4.6, scipy 1.17.1, rdkit 2025.09.5,
+# openmm 8.5.1, openmmforcefields 0.16.0, parmed 4.3.1, ambertools 24.8,
+# pandas 2.3.3, matplotlib 3.10.9, torch 2.8.0, torchani 2.8.0, ase 3.28.0.
+# With lower bounds only, the same file resolved that day to numpy 2.5,
+# pytorch 2.15, openmm 8.6, ambertools 26 and rdkit 2026.09 -- none tested.
+# Loosen a pin only after the suite passes on the new version.
+# A different BLAS/OpenMM build can still change last-digit floating-point
+# results; the d=1 regression against ParametrizANI v1 is checked to 1e-6.
 name: parametrizani2
 channels:
   - conda-forge
 dependencies:
-  - python>=3.10,<3.13
-  - numpy>=1.23
-  - scipy>=1.10
-  - ambertools>=23
-  - openmm>=8.0
-  - openmmforcefields
-  - rdkit
-  - parmed
-  - matplotlib
-  - pandas
+  - python=3.12
+  - numpy=2.4
+  - scipy=1.17
+  - ambertools=24
+  - openmm=8.5
+  - openmmforcefields=0.16
+  - rdkit=2025.09
+  - parmed=4.3
+  - matplotlib-base=3.10
+  - pandas=2.3
   - pip
   - pip:
-      - ase
-      - torch
-      - torchani
+      - ase==3.28.*
+      - torch==2.8.*
+      - torchani==2.8.*

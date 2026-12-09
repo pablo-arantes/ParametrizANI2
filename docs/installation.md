@@ -2,42 +2,59 @@
 
 ## Requirements
 
-* Python 3.10 or newer (3.12 is what the project is developed on)
-* conda / mamba, for AmberTools, OpenMM, RDKit and xtb-python, which are not on
-  PyPI
+* Python 3.10 to 3.12 (3.12 is what the project is developed on)
+* conda, mamba or micromamba, for AmberTools, OpenMM and RDKit, which are not
+  on PyPI
 
 The core of the package -- `types`, `basis`, `fitting`, `sampling`, `driver`,
 `store`, `plots`, `cli` -- needs only **NumPy and SciPy**. Everything that
 touches a molecule needs the chemistry stack.
 
-## Step 1: the conda dependencies
+!!! warning "The repository is not published yet"
+    The URL below is where the project will live. Until the owner publishes
+    it, `git clone` fails; a local copy of the repository works the same way
+    from step 2 on.
 
-```bash
-conda install -c conda-forge \
-    ambertools openmm openmmforcefields rdkit parmed ase -y
-```
+## Step 1: the repository and its environment
 
-`ambertools` supplies `antechamber`, `parmchk2`, `sqm` and `tleap`. Run
-`parametrizani2 info` afterwards to confirm all three executables are found.
-
-## Step 2: ParametrizANI2
+The environment is defined in **one** place, `environment.yml` at the root of
+the repository. This page does not repeat its package list.
 
 ```bash
 git clone https://github.com/pablo-arantes/ParametrizANI2.git
 cd ParametrizANI2
-pip install -e .
+conda env create -f environment.yml      # or: mamba / micromamba env create -f environment.yml
+conda activate parametrizani2
 ```
 
-The `parametrizani2` console script is installed with it.
+It carries AmberTools (`antechamber`, `parmchk2`, `sqm`, `tleap`), OpenMM,
+RDKit, ParmEd, ASE and **ANI-2x** (TorchANI), the default reference backend.
+The header of `environment.yml` records the versions the project was
+developed and tested on.
 
-## Step 3: a reference potential
-
-At least one is needed to compute reference energies:
+## Step 2: ParametrizANI2
 
 ```bash
-# TorchANI (ANI-2x is the default backend)
-pip install torch torchani
+pip install -e ".[plots,test]"
+```
 
+The `parametrizani2` console script is installed with it. Run
+`parametrizani2 info` to confirm that all three AmberTools executables and all
+three chemistry stages are found.
+
+An **editable** install (`-e`) is what lets the `--ground-truth` commands
+find the benchmark grids from any directory: they live in the repository's
+`benchmarks/` tree, which is not part of the package. A non-editable install
+(`pip install .`, or a wheel) runs everything else, and finds the grids when
+`PYTHONPATH` points at the checkout -- see
+[the quickstart](quickstart.md#5-try-it-without-computing-anything).
+
+## Step 3: other reference potentials (optional)
+
+`environment.yml` deliberately carries only ANI-2x. The other backends are
+installed on top of it:
+
+```bash
 # MACE-OFF (optional)
 pip install mace-torch
 
@@ -133,7 +150,13 @@ linux-64.
 `mkdocs` is not a runtime dependency:
 
 ```bash
-pip install -e ".[docs]"
-mkdocs serve      # http://127.0.0.1:8000
-mkdocs build
+pip install -r docs/requirements.txt
+mkdocs serve             # http://127.0.0.1:8000
+mkdocs build --strict    # what CI runs: any warning fails the build
 ```
+
+`tests/test_docs_build.py` runs the same strict build when the docs
+dependencies are installed and skips cleanly when they are not; its
+standard-library half checks every docstring for the pattern that broke the
+build before (prose straight after a numpy `Parameters` section, which the
+parser reads as more parameters) and runs everywhere.

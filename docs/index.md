@@ -23,24 +23,30 @@ That cost is why simultaneous fits of three or more torsions are essentially
 absent from the literature. The usual workaround -- fit each torsion from its
 own 1-D scan -- throws away exactly the coupling a joint fit is for.
 
-## The claim this package implements and tests
+## What this package implements, and what was measured
 
 Points chosen **at random off the `d`-dimensional grid**, with an analytic
-refit after each new point, converge to the full-grid parameters with a number
-of points that grows roughly **linearly in `d`**. The guidelines, from
-C. Hopkins, PhD thesis, University of Florida, Ch. 3:
+refit after each new point, instead of the whole grid. The idea and its
+point-count guidelines are from C. Hopkins, PhD thesis, University of Florida,
+Ch. 3:
 
-| points | what it buys |
+| points | the thesis's guideline (a rule of thumb, not measured here) |
 |---|---|
-| `2*d*nmax` | the hard minimum -- it is the parameter count |
-| `4*d*nmax` | reliably beats default GAFF |
+| `2*d*nmax` | the parameter count |
+| `4*d*nmax` | beats default GAFF |
 | `6*d*nmax` | reasonable parameters without exception |
 
-On the 1-butanol 2-D ground truth (576 nodes, `nmax = 5`) a sparse fit beats
-default GAFF2 at the hard minimum of 22 points and lands within 0.1 kcal/mol of
-the full-grid fit at a median of 34 points -- a 17x saving. See
-[Sampling and convergence](sampling.md) for the number that is *not* that
-cheap.
+What this project measured instead: the sparse fit beat default GAFF2 on the
+full reference surface at a median of **12, 14.5 and 21 points** for `d` = 1,
+2 and 3, one molecule at each `d`. That is sublinear in `d` on three points,
+but it is **not a scaling law**, because the GAFF2 bar is a different
+threshold at each `d` (0.069 / 0.762 / 2.677 kcal/mol). An earlier "linear
+in `d`" claim was withdrawn: it was censored at the first `N` the study
+fitted. On 1-butanol (576 nodes) the fit lands within 0.1 kcal/mol of the
+full-grid fit at a median of 34 points (`grid-random`) or 28 (`sobol`), but
+*certifying* convergence takes a median of 234. See
+[Sampling and convergence](sampling.md) for all three numbers and their
+caveats.
 
 ## The physics does not change
 

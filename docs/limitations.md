@@ -3,6 +3,16 @@
 Read this before you trust a number. None of the items below is visible in a
 training RMSE, which is exactly why they are on their own page.
 
+!!! info "The independent audit"
+    An independent audit of this code is in the repository as
+    `audit/AUDIT_REPORT.md`. Its closing section, *"What I would not yet tell a
+    referee"*, is the list of open items it left; which of them have since
+    been closed, and how, is recorded item by item in `reports/SUMMARY.md`
+    (the sections marked **CLOSED** and **RETRACTION**) and in
+    `reports/changes/`. This page describes the limitations of the package as
+    it ships; it is not a status table for the audit, and an item missing
+    here is not thereby closed.
+
 ---
 
 ## Two fitted torsions in the same ring are REFUSED
