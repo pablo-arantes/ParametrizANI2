@@ -1874,6 +1874,11 @@ def _specs_and_instances_from_meta(meta, dihedrals, labels, idivf: int):
 def _load_points(args: argparse.Namespace, *, need_geometries: bool = False):
     """Load SamplePoints from a store, an NPZ or a ground-truth grid.
 
+    Returns ``(points, meta, origin, source)``; ``source`` is the
+    :class:`_GroundTruthSource` of a ``--ground-truth`` grid (which surface and
+    instance list ``--zeroing`` resolved to) and ``None`` otherwise.  A grid's
+    type-level design always carries its geometries.
+
     ``need_geometries`` keeps ``geom_ref``/``geom_mm``.  A ``shared``-mode
     refit wants them: they are what lets
     ``fitting.build_fit_data`` re-measure **every** torsion instance from its
