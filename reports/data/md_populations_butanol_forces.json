@@ -2,108 +2,108 @@
   "molecule": "butanol",
   "n_nodes": 576,
   "what": "energy RMSE and force error against ANI-2x, both evaluated at the SAME 576 stored relaxed geometries.  The fit saw the energies and never a gradient.",
-  "ani2x_force_rms_kcal_per_A": 5.47346074504269,
-  "ani2x_force_max_abs_kcal_per_A": 30.51826256400642,
+  "ani2x_force_rms_kcal_per_A": 5.537277620688571,
+  "ani2x_force_max_abs_kcal_per_A": 28.80053759773934,
   "legs": {
     "gaff2": {
       "description": "default GAFF2 (unmodified parmchk2/tleap topology)",
       "energy_rmse_vs_ani_kcal": 0.7615269946856278,
-      "force_rms_error_kcal_per_A": 5.403602371588379,
-      "force_max_abs_error_kcal_per_A": 30.382306976093165,
-      "force_rms_kcal_per_A": 1.140465014081897,
+      "force_rms_error_kcal_per_A": 5.417188577745492,
+      "force_max_abs_error_kcal_per_A": 27.11543740548868,
+      "force_rms_kcal_per_A": 1.1428071693960526,
       "force_max_abs_kcal_per_A": 13.83665637270749,
-      "torsion_only_force_rms_kcal_per_A": 0.5054613192468883,
+      "torsion_only_force_rms_kcal_per_A": 0.5097812033643611,
       "torsion_only_force_max_abs_kcal_per_A": 2.9091539840778564
     },
     "fitted": {
       "description": "fitted, reference configuration: consistent `shared` fit (type-level zeroing + type-level instance list)",
-      "energy_rmse_vs_ani_kcal": 0.21822859498304897,
-      "force_rms_error_kcal_per_A": 19.87899535839257,
-      "force_max_abs_error_kcal_per_A": 201.0507861264664,
-      "force_rms_kcal_per_A": 19.450720510236426,
-      "force_max_abs_kcal_per_A": 210.23912230895363,
-      "torsion_only_force_rms_kcal_per_A": 19.04641831563317,
-      "torsion_only_force_max_abs_kcal_per_A": 202.8500655204664
+      "energy_rmse_vs_ani_kcal": 0.20870162323348093,
+      "force_rms_error_kcal_per_A": 14.140350457839068,
+      "force_max_abs_error_kcal_per_A": 150.67539128264212,
+      "force_rms_kcal_per_A": 14.111535860158599,
+      "force_max_abs_kcal_per_A": 165.66989232018636,
+      "torsion_only_force_rms_kcal_per_A": 13.74981330178014,
+      "torsion_only_force_max_abs_kcal_per_A": 160.45814996179365
     },
     "fitted_nominal": {
       "description": "fitted, `nominal` design mode -- NOT the project's reference configuration; included only because the reference export is not integrable",
-      "energy_rmse_vs_ani_kcal": 0.3219793324535866,
-      "force_rms_error_kcal_per_A": 5.483689235712266,
-      "force_max_abs_error_kcal_per_A": 28.513361197447523,
-      "force_rms_kcal_per_A": 1.8917165788257624,
-      "force_max_abs_kcal_per_A": 23.793502608901242,
-      "torsion_only_force_rms_kcal_per_A": 1.2228081752536168,
-      "torsion_only_force_max_abs_kcal_per_A": 11.775039305191816
+      "energy_rmse_vs_ani_kcal": 0.2796448546196399,
+      "force_rms_error_kcal_per_A": 5.4682719991254904,
+      "force_max_abs_error_kcal_per_A": 27.812562346464823,
+      "force_rms_kcal_per_A": 1.8365130379835413,
+      "force_max_abs_kcal_per_A": 23.142022955704658,
+      "torsion_only_force_rms_kcal_per_A": 1.175289470230334,
+      "torsion_only_force_max_abs_kcal_per_A": 11.123559651995233
     }
   },
   "cancellation": {
     "fitted": {
       "c3-c3-c3-c3": {
-        "sum_abs_pk": 12.070745215823628,
+        "sum_abs_pk": 6.025532319912625,
         "n_instances": 1,
-        "energy_range_over_grid": 23.176358002623886,
-        "cancellation_ratio": 0.5208214860357719
+        "energy_range_over_grid": 11.409374172550406,
+        "cancellation_ratio": 0.5281211947986891
       },
       "c3-c3-c3-h1": {
-        "sum_abs_pk": 968.336051477722,
+        "sum_abs_pk": 1008.2820290470381,
         "n_instances": 2,
-        "energy_range_over_grid": 1891.3146372259052,
-        "cancellation_ratio": 0.5119909889229396
+        "energy_range_over_grid": 1988.2162358359412,
+        "cancellation_ratio": 0.5071289585476643
       },
       "c3-c3-c3-hc": {
-        "sum_abs_pk": 7.849947550298795,
+        "sum_abs_pk": 1.3256377932096157,
         "n_instances": 7,
-        "energy_range_over_grid": 41.207910089653545,
-        "cancellation_ratio": 0.19049613370879867
+        "energy_range_over_grid": 7.360279252293391,
+        "cancellation_ratio": 0.1801069969996804
       },
       "c3-c3-c3-oh": {
-        "sum_abs_pk": 1009.9176749231325,
+        "sum_abs_pk": 1041.1059313392207,
         "n_instances": 1,
-        "energy_range_over_grid": 1859.19322796414,
-        "cancellation_ratio": 0.5432021049415159
+        "energy_range_over_grid": 1939.688163926883,
+        "cancellation_ratio": 0.5367388174558483
       },
       "h1-c3-c3-hc": {
-        "sum_abs_pk": 918.0221072370382,
+        "sum_abs_pk": 918.206469002408,
         "n_instances": 4,
-        "energy_range_over_grid": 2012.7020163193283,
-        "cancellation_ratio": 0.4561142681795714
+        "energy_range_over_grid": 2068.6416870446437,
+        "cancellation_ratio": 0.4438692668493014
       },
       "hc-c3-c3-hc": {
-        "sum_abs_pk": 5.449336933244878,
+        "sum_abs_pk": 6.191636157679421,
         "n_instances": 10,
-        "energy_range_over_grid": 20.2641129292036,
-        "cancellation_ratio": 0.26891564176942445
+        "energy_range_over_grid": 14.852302955402749,
+        "cancellation_ratio": 0.41688054547979175
       },
       "hc-c3-c3-oh": {
-        "sum_abs_pk": 943.1488428232183,
+        "sum_abs_pk": 939.979882945671,
         "n_instances": 2,
-        "energy_range_over_grid": 1990.1863242265508,
-        "cancellation_ratio": 0.47389977076129075
+        "energy_range_over_grid": 2029.1368691876164,
+        "cancellation_ratio": 0.4632412417413718
       },
       "__total__": {
-        "sum_abs_pk": 3864.794706160478,
-        "energy_range_over_grid": 6.917699670479124,
-        "cancellation_ratio": 558.68206054872,
+        "sum_abs_pk": 3921.1171186051392,
+        "energy_range_over_grid": 6.641172074580027,
+        "cancellation_ratio": 590.4254662537263,
         "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
       }
     },
     "fitted_nominal": {
       "c3-c3-c3-c3": {
-        "sum_abs_pk": 1.3293675118420736,
+        "sum_abs_pk": 1.343518149080966,
         "n_instances": 1,
-        "energy_range_over_grid": 2.6587348142908533,
-        "cancellation_ratio": 0.5000000393783713
+        "energy_range_over_grid": 2.687034440707856,
+        "cancellation_ratio": 0.5000003456327258
       },
       "c3-c3-c3-oh": {
-        "sum_abs_pk": 2.9538167954637484,
+        "sum_abs_pk": 2.8825790439013175,
         "n_instances": 1,
-        "energy_range_over_grid": 3.9874541120357643,
-        "cancellation_ratio": 0.7407776271450808
+        "energy_range_over_grid": 3.820444428034853,
+        "cancellation_ratio": 0.7545140619632174
       },
       "__total__": {
-        "sum_abs_pk": 4.283184307305822,
-        "energy_range_over_grid": 6.624556086090012,
-        "cancellation_ratio": 0.6465617094403484,
+        "sum_abs_pk": 4.226097192982284,
+        "energy_range_over_grid": 6.482158031085987,
+        "cancellation_ratio": 0.6519583713811842,
         "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
       }
     }
@@ -133,7 +133,7 @@
           ],
           "quartet_key": "c3-c3-c3-hc",
           "nominal_offset_deg": -120.0,
-          "deviation_sd_deg": 0.6601879775207735,
+          "deviation_sd_deg": 0.6703709974847825,
           "deviation_max_abs_deg": 3.294039635297338
         },
         {
@@ -145,7 +145,7 @@
           ],
           "quartet_key": "c3-c3-c3-hc",
           "nominal_offset_deg": 120.0,
-          "deviation_sd_deg": 0.5997957253317048,
+          "deviation_sd_deg": 0.6470434903753504,
           "deviation_max_abs_deg": 2.999632269666904
         },
         {
@@ -157,8 +157,8 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 120.0,
-          "deviation_sd_deg": 2.6294759544987905,
-          "deviation_max_abs_deg": 6.327435027606498
+          "deviation_sd_deg": 2.4683154797982625,
+          "deviation_max_abs_deg": 6.467995673520136
         },
         {
           "quartet": [
@@ -169,7 +169,7 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": -120.0,
-          "deviation_sd_deg": 2.6606034222395767,
+          "deviation_sd_deg": 2.647661099522347,
           "deviation_max_abs_deg": 7.028149450269382
         },
         {
@@ -181,7 +181,7 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 2.7970820194627217,
+          "deviation_sd_deg": 2.655066700739281,
           "deviation_max_abs_deg": 7.672139971380034
         },
         {
@@ -193,7 +193,7 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 2.657331050792939,
+          "deviation_sd_deg": 2.623880817936268,
           "deviation_max_abs_deg": 7.4981458395226355
         },
         {
@@ -205,7 +205,7 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 2.901943284326141,
+          "deviation_sd_deg": 2.7488282846472405,
           "deviation_max_abs_deg": 6.503554781452749
         },
         {
@@ -217,7 +217,7 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 2.50429260565768,
+          "deviation_sd_deg": 2.481849379046154,
           "deviation_max_abs_deg": 7.275629418160577
         }
       ]
@@ -246,7 +246,7 @@
           ],
           "quartet_key": "c3-c3-c3-hc",
           "nominal_offset_deg": -120.0,
-          "deviation_sd_deg": 2.5998873056825538,
+          "deviation_sd_deg": 2.460747061879969,
           "deviation_max_abs_deg": 5.252657785087223
         },
         {
@@ -258,7 +258,7 @@
           ],
           "quartet_key": "c3-c3-c3-hc",
           "nominal_offset_deg": 120.0,
-          "deviation_sd_deg": 2.807112037411295,
+          "deviation_sd_deg": 3.1109453486820002,
           "deviation_max_abs_deg": 5.375631387780004
         },
         {
@@ -270,8 +270,8 @@
           ],
           "quartet_key": "c3-c3-c3-hc",
           "nominal_offset_deg": -120.0,
-          "deviation_sd_deg": 2.2608643838319433,
-          "deviation_max_abs_deg": 5.209099641807228
+          "deviation_sd_deg": 2.140955914225763,
+          "deviation_max_abs_deg": 5.384557244081236
         },
         {
           "quartet": [
@@ -282,7 +282,7 @@
           ],
           "quartet_key": "c3-c3-c3-hc",
           "nominal_offset_deg": 120.0,
-          "deviation_sd_deg": 2.262671875410993,
+          "deviation_sd_deg": 2.2485705762723414,
           "deviation_max_abs_deg": 5.4514523246226645
         },
         {
@@ -294,8 +294,8 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 2.5447470940319445,
-          "deviation_max_abs_deg": 9.230384304432675
+          "deviation_sd_deg": 2.5711955438491843,
+          "deviation_max_abs_deg": 9.537508208836584
         },
         {
           "quartet": [
@@ -306,7 +306,7 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 4.344815936982743,
+          "deviation_sd_deg": 4.410396046018488,
           "deviation_max_abs_deg": 8.728181747279905
         },
         {
@@ -318,7 +318,7 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 4.271809661545283,
+          "deviation_sd_deg": 4.225603751094194,
           "deviation_max_abs_deg": 9.720021389499777
         },
         {
@@ -330,7 +330,7 @@
           ],
           "quartet_key": "hc-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 2.776809420158934,
+          "deviation_sd_deg": 3.0080648454367247,
           "deviation_max_abs_deg": 8.812838017358672
         }
       ]
@@ -359,7 +359,7 @@
           ],
           "quartet_key": "c3-c3-c3-h1",
           "nominal_offset_deg": 120.0,
-          "deviation_sd_deg": 1.4516915884429429,
+          "deviation_sd_deg": 1.535113650387866,
           "deviation_max_abs_deg": 3.2613993609105023
         },
         {
@@ -371,7 +371,7 @@
           ],
           "quartet_key": "c3-c3-c3-h1",
           "nominal_offset_deg": -120.0,
-          "deviation_sd_deg": 1.1719922471559119,
+          "deviation_sd_deg": 1.0918996191210324,
           "deviation_max_abs_deg": 3.2240628108240514
         },
         {
@@ -383,7 +383,7 @@
           ],
           "quartet_key": "hc-c3-c3-oh",
           "nominal_offset_deg": 120.0,
-          "deviation_sd_deg": 2.669773388746521,
+          "deviation_sd_deg": 2.6831537987343688,
           "deviation_max_abs_deg": 5.097452231349507
         },
         {
@@ -395,7 +395,7 @@
           ],
           "quartet_key": "hc-c3-c3-oh",
           "nominal_offset_deg": -120.0,
-          "deviation_sd_deg": 2.850944286235662,
+          "deviation_sd_deg": 3.060091226914239,
           "deviation_max_abs_deg": 5.07906410448129
         },
         {
@@ -407,7 +407,7 @@
           ],
           "quartet_key": "h1-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 2.498867201480636,
+          "deviation_sd_deg": 2.3615412736663166,
           "deviation_max_abs_deg": 7.83952050785598
         },
         {
@@ -419,7 +419,7 @@
           ],
           "quartet_key": "h1-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 3.2888513909267334,
+          "deviation_sd_deg": 3.282916392900923,
           "deviation_max_abs_deg": 7.295999322845773
         },
         {
@@ -431,7 +431,7 @@
           ],
           "quartet_key": "h1-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 3.8530183806007208,
+          "deviation_sd_deg": 4.219383193023042,
           "deviation_max_abs_deg": 8.013438578902367
         },
         {
@@ -443,18 +443,18 @@
           ],
           "quartet_key": "h1-c3-c3-hc",
           "nominal_offset_deg": 0.0,
-          "deviation_sd_deg": 2.7845168309711856,
+          "deviation_sd_deg": 2.89728705166803,
           "deviation_max_abs_deg": 7.914242274911999
         }
       ]
     },
     "__summary__": {
-      "worst_deviation_sd_deg": 4.344815936982743,
+      "worst_deviation_sd_deg": 4.410396046018488,
       "note": "the torsions on one central bond hold their ideal 0/+-120 degree offsets to this spread on the geometries the fit was trained on, which is why the shared design matrix is near-collinear while remaining formally full rank"
     }
   },
   "condition_numbers": {
-    "fitted": 32516.566532112804,
-    "fitted_nominal": 1.033388566759245
+    "fitted": 38829.62032091068,
+    "fitted_nominal": 1.0344602911929084
   }
 }

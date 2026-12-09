@@ -56,30 +56,55 @@ TABLE_JSON = os.path.join(REPO, "reports", "data", "cancellation_table.json")
 #: measured, agreed by all three sources.  (cond, sum|PK|/IDIVF, max|PK|,
 #: correction range, cancellation ratio)
 #: Full precision on purpose: these are compared against the exported frcmod
-#: at the frcmod's own 1e-4 quantum, so a 6-significant-figure pin would
-#: itself become the limiting precision and fail on the large rows.
+#: at the frcmod's own quantum, so a 6-significant-figure pin would itself
+#: become the limiting precision and fail on the large rows.
+#:
+#: Re-measured 2026-12-09 (``reports/changes/branch_consistent_emm.md``).
+#: butanol and ccssco moved with the branch-consistency fix to their MM side;
+#: butane moved at the 1e-5 level only, through the type-level sidecar's
+#: platform switch (OpenCL single -> CPU; its ``shared`` max|PK| went
+#: 17.511491 -> 17.511287).  Old -> new (cond, sum, max, range, ratio):
+#:
+#: * butane nominal   1.0133389 / 1.6889816 / 1.4853188 / 3.1472714 / 0.5366495
+#:                 -> 1.0133389 / 1.6889813 / 1.4853188 / 3.1472699 / 0.5366497
+#: * butane shared    1165.1348 / 26.291851 / 17.511491 / 3.1566840 / 8.3289464
+#:                 -> 1165.1348 / 26.291552 / 17.511287 / 3.1566823 / 8.3288560
+#: * butanol nominal  1.0333886 / 4.2831843 / 1.5255564 / 6.6245561 / 0.6465617
+#:                 -> 1.0344603 / 4.2260972 / 1.4472289 / 6.4821580 / 0.6519584
+#: * butanol shared   32516.567 / 3864.7947 / 951.30283 / 6.9176997 / 558.68206
+#:                 -> 38829.620 / 3921.1171 / 985.63797 / 6.6411721 / 590.42547
+#: * ccssco nominal   1.0592641 / 11.237844 / 2.5842364 / 15.037832 / 0.7473048
+#:                 -> 1.0618825 / 9.7559728 / 2.5399675 / 13.661831 / 0.7141044
+#: * ccssco shared    175.94828 / 291.73352 / 75.470213 / 15.991627 / 18.242892
+#:                 -> 185.49569 / 199.78930 / 44.672450 / 14.536499 / 13.743977
 MEASURED = {
-    ("butane", "nominal"): (1.0133389176140066, 1.6889815749677648,
-                            1.4853187744456577, 3.1472713538241806,
-                            0.5366494925566301),
-    ("butane", "shared"): (1165.134793169453, 26.29185145556927,
-                           17.511490670170392, 3.1566839613224147,
-                           8.328946380984858),
-    ("butanol", "nominal"): (1.033388566759245, 4.283184307305821,
-                             1.5255563708198294, 6.624556086113444,
-                             0.6465617094380613),
-    ("butanol", "shared"): (32516.566532112804, 3864.794706160478,
-                            951.3028275458576, 6.917699670419097,
-                            558.6820605535678),
-    ("ccssco", "nominal"): (1.0592640896985905, 11.23784354151182,
-                            2.5842364043768633, 15.037831569556147,
-                            0.7473047885615808),
-    ("ccssco", "shared"): (175.9482813279488, 291.7335212694847,
-                           75.47021321172299, 15.991626545088366,
-                           18.242892331617583),
+    ("butane", "nominal"): (1.0133389176140066, 1.6889813365418342,
+                            1.4853187744788086, 3.147269901339314,
+                            0.5366496644673188),
+    ("butane", "shared"): (1165.134793169453, 26.291552187159663,
+                           17.51128715256209, 3.1566822693421273,
+                           8.3288560405666),
+    ("butanol", "nominal"): (1.0344602911929084, 4.226097192982285,
+                             1.44722889507549, 6.482158031081781,
+                             0.6519583713816074),
+    ("butanol", "shared"): (38829.62032091068, 3921.1171186051397,
+                            985.6379657396084, 6.64117207453819,
+                            590.4254662574458),
+    ("ccssco", "nominal"): (1.0618825284239597, 9.755972818885798,
+                            2.539967470259557, 13.661830667289905,
+                            0.7141043580816896),
+    ("ccssco", "shared"): (185.49568934751193, 199.78929692485607,
+                           44.672449838872076, 14.53649863100145,
+                           13.743976592738287),
 }
 
-#: the ten cells of DESIGN 3.8a that disagree: (printed, should print)
+#: the cells of DESIGN 3.8a that disagree: (printed, should print).
+#: 26 since 2026-12-09.  The branch-consistency fix moved butanol and ccssco:
+#: two butanol `nominal` cells (`cond` 1.034, ratio 0.7) became right again,
+#: and seven ccssco cells -- all of `nominal` but its ratio, and `shared`'s
+#: cond, range and ratio -- became wrong; butanol's and ccssco's other
+#: replacements changed value (e.g. butanol `shared` ratio "559" -> "590",
+#: ccssco `shared` sum "291.73" -> "199.79").
 KNOWN_WRONG = {
     ("butane", "nominal", "cond"): ("1.015", "1.013"),
     ("butane", "nominal", "sum_abs_pk"): ("1.70", "1.69"),
@@ -90,18 +115,23 @@ KNOWN_WRONG = {
     ("butane", "shared", "max_abs_pk"): ("1103.66", "17.51"),
     ("butane", "shared", "correction_range"): ("3.66", "3.16"),
     ("butane", "shared", "cancellation_ratio"): ("991", "8"),
-    ("butanol", "nominal", "cond"): ("1.034", "1.033"),
-    ("butanol", "nominal", "sum_abs_pk"): ("4.45", "4.28"),
-    ("butanol", "nominal", "max_abs_pk"): ("1.51", "1.53"),
-    ("butanol", "nominal", "correction_range"): ("6.80", "6.62"),
-    ("butanol", "nominal", "cancellation_ratio"): ("0.7", "0.6"),
-    ("butanol", "shared", "cond"): ("5.29e4", "3.25e+04"),
-    ("butanol", "shared", "sum_abs_pk"): ("7123.86", "3864.79"),
-    ("butanol", "shared", "max_abs_pk"): ("1632.96", "951.30"),
-    ("butanol", "shared", "correction_range"): ("7.10", "6.92"),
-    ("butanol", "shared", "cancellation_ratio"): ("1043", "559"),
-    ("ccssco", "shared", "sum_abs_pk"): ("291.74", "291.73"),
-    ("ccssco", "shared", "max_abs_pk"): ("75.46", "75.47"),
+    ("butanol", "nominal", "sum_abs_pk"): ("4.45", "4.23"),
+    ("butanol", "nominal", "max_abs_pk"): ("1.51", "1.45"),
+    ("butanol", "nominal", "correction_range"): ("6.80", "6.48"),
+    ("butanol", "shared", "cond"): ("5.29e4", "3.88e+04"),
+    ("butanol", "shared", "sum_abs_pk"): ("7123.86", "3921.12"),
+    ("butanol", "shared", "max_abs_pk"): ("1632.96", "985.64"),
+    ("butanol", "shared", "correction_range"): ("7.10", "6.64"),
+    ("butanol", "shared", "cancellation_ratio"): ("1043", "590"),
+    ("ccssco", "nominal", "cond"): ("1.059", "1.062"),
+    ("ccssco", "nominal", "sum_abs_pk"): ("11.24", "9.76"),
+    ("ccssco", "nominal", "max_abs_pk"): ("2.58", "2.54"),
+    ("ccssco", "nominal", "correction_range"): ("15.04", "13.66"),
+    ("ccssco", "shared", "cond"): ("1.76e2", "1.85e+02"),
+    ("ccssco", "shared", "sum_abs_pk"): ("291.74", "199.79"),
+    ("ccssco", "shared", "max_abs_pk"): ("75.46", "44.67"),
+    ("ccssco", "shared", "correction_range"): ("15.99", "14.54"),
+    ("ccssco", "shared", "cancellation_ratio"): ("18.2", "13.7"),
 }
 
 
@@ -161,13 +191,19 @@ def test_the_exported_frcmod_reproduces_the_amplitude_cells(molecule, mode):
     _cond, sum_pk, max_pk, _rng, _ratio = MEASURED[(molecule, mode)]
     assert got["n_terms"] > 0
 
-    # The frcmod stores PK to four decimals, so the agreement is bounded by
-    # the file format and not by the fit: each term can be off by 5e-5, and
-    # the sum of n of them by n * 5e-5.  Using a relative tolerance here
-    # instead reads as agreement on the large rows and a failure on
-    # ccssco/nominal, whose 13 small terms sum to only 11.24 -- the error is
-    # in the tolerance, not in the export.
-    quantum = 0.5e-4
+    # The frcmod stores PK to a fixed number of decimals, so the agreement is
+    # bounded by the file format and not by the fit: each term can be off by
+    # half a quantum, and the sum of n of them by n of those.  Using a
+    # relative tolerance here instead reads as agreement on the large rows
+    # and a failure on ccssco/nominal, whose small terms sum to only ~10 --
+    # the error is in the tolerance, not in the export.  The quantum was
+    # 0.5e-4 (4 decimals) until 2026-12-09 and is 0.5e-7 since the shipping
+    # writer went to 7 PK decimals; it is read from the writer, so the bound
+    # tightened by 1000x rather than staying where it was.
+    from parametrizani2.topology import DEFAULT_PK_DECIMALS
+
+    assert DEFAULT_PK_DECIMALS == 7
+    quantum = 0.5 * 10.0 ** (-DEFAULT_PK_DECIMALS)
     assert got["max_abs_pk"] == pytest.approx(max_pk, abs=quantum)
     assert got["sum_abs_pk"] == pytest.approx(
         sum_pk, abs=got["n_terms"] * quantum
@@ -208,9 +244,11 @@ def test_the_committed_md_json_reproduces_three_of_the_columns(molecule, mode):
 def test_butanes_per_type_range_is_not_the_total():
     """The trap the explicit path avoids, pinned so nobody re-walks into it.
 
-    35.0108 is `c3-c3-c3-c3`'s own contribution to butane's `shared`
+    35.0104 is `c3-c3-c3-c3`'s own contribution to butane's `shared`
     correction; the total range is 3.1567.  The two differ by a factor of
-    11, so quoting the wrong one is still not a small error.  *(Before the
+    11, so quoting the wrong one is still not a small error.  *(35.0108
+    until 2026-12-09; the type-level sidecar's platform switch moved it by
+    4e-4.)*  *(Before the
     A-P1 sidecar fix of 2026-12-08 butane's amplitudes were ~60x larger and
     the factor was 700; the trap is the same shape, an order of magnitude
     shallower.)*
@@ -223,7 +261,7 @@ def test_butanes_per_type_range_is_not_the_total():
     fitted = blob["cancellation"]["fitted"]
     per_type = fitted["c3-c3-c3-c3"]["energy_range_over_grid"]
     total = fitted["__total__"]["energy_range_over_grid"]
-    assert per_type == pytest.approx(35.0107976633, abs=5e-4)
+    assert per_type == pytest.approx(35.0103881376, abs=5e-4)
     assert total == pytest.approx(3.1567, abs=5e-4)
     assert per_type / total > 10
 
@@ -233,7 +271,7 @@ def test_butanes_per_type_range_is_not_the_total():
 # --------------------------------------------------------------------------
 
 
-def test_twentyone_cells_of_the_original_design_3_8a_disagree_with_the_data():
+def test_twentysix_cells_of_the_original_design_3_8a_disagree_with_the_data():
     """The count, and the exact replacement for each cell.
 
     `DESIGN_TABLE` is the table **as first written**, kept as the historical
@@ -247,9 +285,15 @@ def test_twentyone_cells_of_the_original_design_3_8a_disagree_with_the_data():
     became a single point at `geom_mm` -- not because anyone edited the
     original table.  Nearly all eleven new cells are butane's and 1-butanol's
     `shared` rows, whose amplitudes fell by factors of 60 and 1.7.
+
+    **It is 26 since 2026-12-09** (branch-consistency fix,
+    `reports/changes/branch_consistent_emm.md`; this test was
+    `test_twentyone_cells_...`).  Again the data moved, not the table: two
+    butanol `nominal` cells came back into agreement, and seven ccssco cells
+    went out of it, because ccssco's MM side changed on 1398 of 5832 nodes.
     """
     table = _table()
-    assert table["n_design_cells_wrong"] == len(KNOWN_WRONG) == 21
+    assert table["n_design_cells_wrong"] == len(KNOWN_WRONG) == 26
 
     found = {}
     for row in table["rows"]:
@@ -265,11 +309,14 @@ def test_twentyone_cells_of_the_original_design_3_8a_disagree_with_the_data():
 def test_every_cell_the_original_table_still_gets_right_agrees():
     """The live guard: no correct cell may drift.
 
-    Nine of the thirty cells of the original table still match the data and
+    Four of the thirty cells of the original table still match the data and
     this is what keeps them that way.  It was twenty until 2026-12-08, when
     the A-P1 sidecar fix moved butane's and 1-butanol's `shared` amplitudes
-    (`reports/changes/ap1_sidecar.md`); the drop is the data moving, not a
-    regression, and the cells that moved are enumerated in `KNOWN_WRONG`.
+    (`reports/changes/ap1_sidecar.md`), and nine until 2026-12-09, when the
+    branch-consistency fix moved butanol and ccssco
+    (`reports/changes/branch_consistent_emm.md`); each drop is the data
+    moving, not a regression, and the cells that moved are enumerated in
+    `KNOWN_WRONG`.
     """
     from benchmarks.validation.cancellation_table import (
         DESIGN_TABLE,
@@ -293,7 +340,7 @@ def test_every_cell_the_original_table_still_gets_right_agrees():
                 "drifted"
             )
             n_right += 1
-    assert n_right == 30 - len(KNOWN_WRONG) == 9
+    assert n_right == 30 - len(KNOWN_WRONG) == 4
 
 
 def test_no_new_cell_starts_disagreeing():
@@ -335,24 +382,29 @@ def test_the_thresholds_the_table_is_said_to_set_still_follow_from_it():
     shared = [v for k, v in MEASURED.items() if k[1] == "shared"]
     # healthiest fits stay well under the warning
     assert max(r[4] for r in nominal) < s.cancellation_warn
-    assert max(r[4] for r in nominal) == pytest.approx(0.7473048, rel=1e-6)
+    # 0.7473048 until 2026-12-09 (ccssco nominal; branch-consistency fix)
+    assert max(r[4] for r in nominal) == pytest.approx(0.7141044, rel=1e-6)
     # Since A-P1 (2026-12-08) butane's `shared` fit sits at 8.33, BELOW
     # cancellation_warn -- it is no longer a near-degenerate case at all, and
     # its automatic ridge no longer fires.  So "every shared fit is caught" is
     # no longer true and is not asserted; what is asserted is that the
     # threshold still separates the two *populations* and still catches the
     # two fits that are genuinely unsafe.
-    assert min(r[4] for r in shared) == pytest.approx(8.3289464, rel=1e-6)
+    # butane 8.3289464 until 2026-12-09 (platform switch only)
+    assert min(r[4] for r in shared) == pytest.approx(8.3288560, rel=1e-6)
     assert min(r[4] for r in shared) > max(r[4] for r in nominal)
+    # [18.2428923, 558.6820606] until 2026-12-09 (branch-consistency fix:
+    # ccssco's ratio fell, 1-butanol's rose)
     assert sorted(r[4] for r in shared)[-2:] == pytest.approx(
-        [18.2428923, 558.6820606], rel=1e-6
+        [13.7439766, 590.4254663], rel=1e-6
     )
     # the worst is still "assume not integrable"
     assert max(r[4] for r in shared) > s.cancellation_severe
 
     # cond does NOT separate the two modes, and that is the point.
-    # ccssco's `shared` fit sits at cond 175.9, comfortably *under*
-    # cond_warn = 1e3, while its cancellation ratio of 18.2 is caught.  So
+    # ccssco's `shared` fit sits at cond 185.5 (175.9 until 2026-12-09),
+    # comfortably *under* cond_warn = 1e3, while its cancellation ratio of
+    # 13.7 (18.2) is caught.  So
     # the ill-conditioning threshold misses one of the three `shared` fits
     # that the amplitude threshold catches -- which is exactly why DESIGN
     # calls the cancellation ratio "the better-targeted diagnostic".  I had
@@ -362,7 +414,7 @@ def test_the_thresholds_the_table_is_said_to_set_still_follow_from_it():
         "if every shared fit now trips cond_warn, the cancellation ratio is "
         "no longer the only diagnostic that catches ccssco"
     )
-    assert MEASURED[("ccssco", "shared")][0] == pytest.approx(175.9482813, rel=1e-6)
+    assert MEASURED[("ccssco", "shared")][0] == pytest.approx(185.4956893, rel=1e-6)
     assert MEASURED[("ccssco", "shared")][4] > s.cancellation_warn
 
 

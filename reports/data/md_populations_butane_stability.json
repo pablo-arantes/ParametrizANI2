@@ -17,20 +17,20 @@
         "intact": true
       },
       "fitted": {
-        "converged": false,
+        "converged": true,
         "error": "",
-        "n_steps": 500,
-        "energy_drop_kcal": 24561.205101292202,
-        "final_max_force_kcal_per_A": 14292.613851561839,
-        "max_bond_ratio": 1.4599631666434119,
-        "intact": false
+        "n_steps": 8,
+        "energy_drop_kcal": 1.4037012422722768,
+        "final_max_force_kcal_per_A": 0.7336449990081475,
+        "max_bond_ratio": 1.0009915954225577,
+        "intact": true
       },
       "fitted_nominal": {
         "converged": true,
         "error": "",
         "n_steps": 0,
         "energy_drop_kcal": 0.0,
-        "final_max_force_kcal_per_A": 0.1502911100515129,
+        "final_max_force_kcal_per_A": 0.15059156540974136,
         "max_bond_ratio": 1.0,
         "intact": true
       }
@@ -40,6 +40,7 @@
     "what": "the production Langevin protocol (dt = 1 fs, gamma = 1 ps^-1, fixcm=False) at a ladder of targets; failure is the SAME absolute cap at every target, 6000 K, so the criterion does not get stricter as the target falls",
     "cap_K": 6000.0,
     "production_ps": 2.0,
+    "equilibration_ps": null,
     "legs": {
       "gaff2": {
         "ladder": [
@@ -48,48 +49,48 @@
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 2.3396016529341597,
-            "max_temperature_K": 5.983176953636371
+            "mean_temperature_K": 0.8347783894671391,
+            "max_temperature_K": 1.3176181938033178
           },
           {
             "temperature_K": 10.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 11.41656872221976,
-            "max_temperature_K": 15.3715871899241
+            "mean_temperature_K": 8.37608192179632,
+            "max_temperature_K": 11.900179600208041
           },
           {
             "temperature_K": 30.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 32.428456136112324,
-            "max_temperature_K": 48.6585409914995
+            "mean_temperature_K": 25.647279109744282,
+            "max_temperature_K": 36.16366151092511
           },
           {
             "temperature_K": 100.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 102.6973396992683,
-            "max_temperature_K": 184.0157595749292
+            "mean_temperature_K": 120.50214901536948,
+            "max_temperature_K": 167.61847720263543
           },
           {
             "temperature_K": 200.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 195.78829306043832,
-            "max_temperature_K": 301.9346197185214
+            "mean_temperature_K": 172.29910738810003,
+            "max_temperature_K": 233.02559400425923
           },
           {
             "temperature_K": 300.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 265.0622141390419,
-            "max_temperature_K": 367.14884294114336
+            "mean_temperature_K": 298.83695934275255,
+            "max_temperature_K": 438.1815310012449
           }
         ],
         "highest_ok_K": 300.0,
@@ -99,55 +100,55 @@
         "ladder": [
           {
             "temperature_K": 1.0,
-            "ok": false,
-            "reason": "kinetic temperature 3.02e+09 K exceeds 6000x the target (1 K): this potential cannot be integrated at the agreed timestep",
-            "n_frames": 1,
-            "mean_temperature_K": 3024985886.9148574,
-            "max_temperature_K": 3024985886.9148574
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 0.9636937427832,
+            "max_temperature_K": 1.3440908544710448
           },
           {
             "temperature_K": 10.0,
-            "ok": false,
-            "reason": "kinetic temperature 1.81e+14 K exceeds 600x the target (10 K): this potential cannot be integrated at the agreed timestep",
-            "n_frames": 1,
-            "mean_temperature_K": 180854316200587.72,
-            "max_temperature_K": 180854316200587.72
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 8.524942668616156,
+            "max_temperature_K": 13.093235563114689
           },
           {
             "temperature_K": 30.0,
-            "ok": false,
-            "reason": "kinetic temperature 1.34e+13 K exceeds 200x the target (30 K): this potential cannot be integrated at the agreed timestep",
-            "n_frames": 1,
-            "mean_temperature_K": 13419645862767.182,
-            "max_temperature_K": 13419645862767.182
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 22.58621483416111,
+            "max_temperature_K": 34.827907593040635
           },
           {
             "temperature_K": 100.0,
-            "ok": false,
-            "reason": "kinetic temperature 2.61e+11 K exceeds 60x the target (100 K): this potential cannot be integrated at the agreed timestep",
-            "n_frames": 1,
-            "mean_temperature_K": 260920519602.64413,
-            "max_temperature_K": 260920519602.64413
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 103.22423121296798,
+            "max_temperature_K": 157.03086143767686
           },
           {
             "temperature_K": 200.0,
-            "ok": false,
-            "reason": "kinetic temperature 1.09e+10 K exceeds 30x the target (200 K): this potential cannot be integrated at the agreed timestep",
-            "n_frames": 1,
-            "mean_temperature_K": 10850344531.275347,
-            "max_temperature_K": 10850344531.275347
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 207.70392330154914,
+            "max_temperature_K": 300.9654314135469
           },
           {
             "temperature_K": 300.0,
-            "ok": false,
-            "reason": "kinetic temperature 2.95e+09 K exceeds 20x the target (300 K): this potential cannot be integrated at the agreed timestep",
-            "n_frames": 1,
-            "mean_temperature_K": 2945965164.348725,
-            "max_temperature_K": 2945965164.348725
+            "ok": true,
+            "reason": "",
+            "n_frames": 101,
+            "mean_temperature_K": 304.1735258992254,
+            "max_temperature_K": 417.77852367374385
           }
         ],
-        "highest_ok_K": null,
-        "lowest_failed_K": 1.0
+        "highest_ok_K": 300.0,
+        "lowest_failed_K": null
       },
       "fitted_nominal": {
         "ladder": [
@@ -156,48 +157,48 @@
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 2.3876420044950457,
-            "max_temperature_K": 6.053852444513193
+            "mean_temperature_K": 0.7962249291024985,
+            "max_temperature_K": 1.0975987561370435
           },
           {
             "temperature_K": 10.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 11.690042937709999,
-            "max_temperature_K": 16.192311141195844
+            "mean_temperature_K": 7.542324903541979,
+            "max_temperature_K": 10.680678780674137
           },
           {
             "temperature_K": 30.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 32.51210906016345,
-            "max_temperature_K": 54.36244935807987
+            "mean_temperature_K": 30.395697399310624,
+            "max_temperature_K": 43.74338163893303
           },
           {
             "temperature_K": 100.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 90.8151444327995,
-            "max_temperature_K": 148.3941011366216
+            "mean_temperature_K": 98.77958472804247,
+            "max_temperature_K": 147.70842789835416
           },
           {
             "temperature_K": 200.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 150.52961517487472,
-            "max_temperature_K": 200.52649022797064
+            "mean_temperature_K": 191.86039778917356,
+            "max_temperature_K": 258.83902683192264
           },
           {
             "temperature_K": 300.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 246.9785977721728,
-            "max_temperature_K": 394.38038834457376
+            "mean_temperature_K": 313.79767965483853,
+            "max_temperature_K": 447.98663719833894
           }
         ],
         "highest_ok_K": 300.0,

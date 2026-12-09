@@ -455,20 +455,27 @@ needs_fit_inputs = pytest.mark.skipif(
 #: GAFF2 baseline is unchanged, because ``gaff2_baseline_rmse`` reads
 #: ``e_gaff2``, which the type-level loader does not substitute -- which is
 #: also why it is a useful control in the test below.
-REFERENCE_FIT_RMSE = 0.2182
-NOMINAL_FIT_RMSE = 0.3220
+#:
+#: Re-measured again 2026-12-09 after the branch-consistency fix
+#: (``reports/changes/branch_consistent_emm.md``), which lowered 1-butanol's
+#: ``E_MM`` at 254 of 576 nodes to the lowest restrained minimum found there:
+#: 0.2182 -> 0.2087 and 0.3220 -> 0.2796.  ``e_gaff2`` was not touched by that
+#: fix either, so the GAFF2 baseline is still 0.7615.
+REFERENCE_FIT_RMSE = 0.2087
+NOMINAL_FIT_RMSE = 0.2796
 GAFF2_BASELINE_RMSE = 0.7615
 
 
 @needs_rdkit
 @needs_fit_inputs
 def test_reference_fit_reproduces_the_published_floor():
-    """0.2182 kcal/mol, the unregularised greedy ``shared`` fit on butanol.
+    """0.2087 kcal/mol, the unregularised greedy ``shared`` fit on butanol.
 
     Everything in item 9 is downstream of this fit, so if the fit moves the
     item's numbers are not comparable with the report's -- which is what
     happened on 2026-12-08: A-P1 moved it from 0.2158, and the item 9
-    fragment is annotated accordingly.
+    fragment is annotated accordingly.  It moved again on 2026-12-09,
+    0.2182 -> 0.2087, with the branch-consistency fix.
     """
     from benchmarks.md_populations.forcefield import reference_fit
 
@@ -484,13 +491,13 @@ def test_reference_fit_reproduces_the_published_floor():
 def test_reference_shared_fit_is_near_degenerate_and_nominal_is_not():
     """**The item 9 headline, as an invariant.**
 
-    The reference ``shared`` fit reaches 0.2182 kcal/mol with exported
+    The reference ``shared`` fit reaches 0.2087 kcal/mol with exported
     torsion barriers of order 1e3 kcal/mol that cancel to a correction of
     order 1e1.  That is not a cosmetic observation: the cancellation holds
     only as far as the ideal 120 deg torsion offsets on a central bond hold,
     so it is undone by thermal bond-angle fluctuation, and the exported
     force field cannot be integrated.  The ``nominal`` fit of the same grid
-    reaches 0.3220 with GAFF-sized barriers and no cancellation.
+    reaches 0.2796 with GAFF-sized barriers and no cancellation.
 
     If a future change makes the reference fit well conditioned, this test
     fails and must be *rewritten with the new numbers* -- not deleted.  The
@@ -507,6 +514,13 @@ def test_reference_shared_fit_is_near_degenerate_and_nominal_is_not():
     below were lowered to the measured values rather than removed.  On
     **butane** the same fix removed the near-degeneracy outright, which is why
     the sibling test had to be rewritten more deeply.
+
+    **Re-measured 2026-12-09** (branch-consistency fix,
+    ``reports/changes/branch_consistent_emm.md``): 0.2182/0.3220 ->
+    **0.2087/0.2796**, max\\|PK\\| 951.30 -> **985.64**, sum 3864.79 ->
+    **3921.12**, ``cond`` 3.252e4 -> **3.88e4**, cancellation 559x -> 590x.
+    The amplitudes grew, so every bound below still holds unchanged; the
+    nominal fit is still GAFF-sized (max 1.45, sum 4.23).
     """
     from benchmarks.md_populations.forcefield import nominal_fit, reference_fit
 
@@ -523,7 +537,8 @@ def test_reference_shared_fit_is_near_degenerate_and_nominal_is_not():
     assert shared_rmse < nominal_rmse
     assert nominal_rmse == pytest.approx(NOMINAL_FIT_RMSE, abs=5e-4)
     # ... and carries kilocalorie-scale barriers to get there (measured
-    # 951.30 and 3864.79 on the post-A-P1 surface, down from 1632.96/7300)
+    # 951.30 and 3864.79 on the post-A-P1 surface, down from 1632.96/7300;
+    # 985.64 and 3921.12 after the 2026-12-09 branch-consistency fix)
     assert max_pk(shared) > 900.0
     assert sum_pk(shared) > 3500.0
     # the nominal fit is GAFF-sized

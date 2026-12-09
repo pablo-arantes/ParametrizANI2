@@ -78,10 +78,12 @@ LEGS: Tuple[Tuple[str, str], ...] = (
     ("acetanilide24s8", "ridge"),
 )
 
-#: The butane ``shared`` fit before the A-P1 sidecar fix (2026-12-08) is the
-#: only butane ``shared`` export that was ever run in MD (it blew up:
-#: ``md_populations_butane_stability.json``, audit M3g 12/12).  The current one
-#: (ratio 8.33) has **no** MD record.  Its frcmod is read from git.
+#: The butane ``shared`` fit before the A-P1 sidecar fix (2026-12-08) blew up
+#: in MD (``md_populations_butane_stability_preAP1.json``, audit M3g 12/12).
+#: Its frcmod is read from git.  The current one has its own record since
+#: 2026-12-09 (``md_populations_butane_stability.json``, re-run against the
+#: export of the branch-consistency regeneration,
+#: ``reports/changes/branch_consistent_emm.md``); until then it had none.
 PRE_AP1_COMMIT = "1b82958^"
 PRE_AP1_FRCMOD = "benchmarks/md_populations/exported/butane_fitted.frcmod"
 
@@ -94,6 +96,7 @@ PRE_AP1_FRCMOD = "benchmarks/md_populations/exported/butane_fitted.frcmod"
 OUTCOME_SOURCES = {
     "blew_up": "reports/data/item9b_md_{butanol,glycol}.json verdict.*.integrable; "
                "md_populations_{butane,butanol,ccssco}_stability.json ladders; "
+               "md_populations_butane_stability_preAP1.json; "
                "audit/data/M3g_butane.json",
     "excess": "reports/data/item9d_md_acetanilide{30,24,24s8}_eqsweep.json "
               "(project, 12 paired replicas); audit/data/"
@@ -427,14 +430,19 @@ def recorded_outcomes() -> Dict[Tuple[str, str], Dict[str, Any]]:
             blew_up_source=f"md_populations_{mol}_stability.json",
             bond_strain_excess_recorded=st["minimization"]["legs"]["fitted_nominal"][
                 "max_bond_ratio"] - 1.0)
-    st = _load("reports/data/md_populations_butane_stability.json")
+    st = _load("reports/data/md_populations_butane_stability_preAP1.json")
     put(("butane", "raw_preAP1"),
         blew_up=st["temperature_ladder"]["legs"]["fitted"]["lowest_failed_K"] is not None,
-        blew_up_source="md_populations_butane_stability.json (pre-A-P1 export) + audit M3g",
+        blew_up_source="md_populations_butane_stability_preAP1.json (pre-A-P1 export) "
+                       "+ audit M3g",
         node_force_recorded=_load("audit/data/M3g_butane.json")["node_forces"]["fitted"],
         bond_strain_excess_recorded=st["minimization"]["legs"]["fitted"]["max_bond_ratio"] - 1.0)
-    put(("butane", "raw"), blew_up=None,
-        blew_up_source="none: the current butane shared export was never run in MD")
+    st = _load("reports/data/md_populations_butane_stability.json")
+    put(("butane", "raw"),
+        blew_up=st["temperature_ladder"]["legs"]["fitted"]["lowest_failed_K"] is not None,
+        blew_up_source="md_populations_butane_stability.json (current export, "
+                       "5/10 ps equilibration)",
+        bond_strain_excess_recorded=st["minimization"]["legs"]["fitted"]["max_bond_ratio"] - 1.0)
 
     # the 0.5 ps transient and the 5 ps residual, paired on the replica seed
     for mol, f in (("acetanilide", "item9d_md_acetanilide30_eqsweep.json"),

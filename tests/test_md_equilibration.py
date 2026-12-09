@@ -18,7 +18,20 @@ instrument)."*  These tests cover that re-run and the code change that stops
 the protocol being inherited silently.
 
 Measured, acetanilide 30 deg, leg minus GAFF2 in K (12 replicas, paired on the
-replica seed, 10 ps production, sweeping only the equilibration):
+replica seed, 10 ps production, sweeping only the equilibration).
+**Re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals)**;
+the pre-fix values are in the second table.
+
+=============  ===================  ===================
+equilibration  ridged               raw
+=============  ===================  ===================
+**0.5 ps**     **+31.8 (t=+6.56)**  **+39.1 (t=+6.60)**
+2 ps           +9.6 (+2.47)         +8.9 (+1.50)
+**5 ps**       **+1.0 (+0.25)**     **+6.5 (+0.94)**
+10 ps          +0.1 (+0.01)         +15.2 (+1.88)
+=============  ===================  ===================
+
+Before the fix (was):
 
 =============  ==================  ==================
 equilibration  ridged             raw
@@ -28,6 +41,9 @@ equilibration  ridged             raw
 **5 ps**       **+7.5 (+0.94)**     **+0.5 (+0.07)**
 10 ps          +4.7 (+0.54)        +8.5 (+1.14)
 =============  ==================  ==================
+
+The finding survives the re-measurement: a 31-39 K excess at 0.5 ps with
+``t`` > 6 shrinks to +1.0 / +6.5 K with ``|t|`` < 1 at 5 ps.
 """
 
 from __future__ import annotations
@@ -137,16 +153,19 @@ def test_every_md_result_records_the_equilibration_it_used():
 def test_the_too_hot_verdict_is_an_equilibration_artefact():
     """**The blocking finding, confirmed in the project's own harness.**
 
-    At the published 0.5 ps the 30 deg acetanilide legs sit 33-41 K above
-    GAFF2 with paired ``t`` of +3.8 and +7.0 -- which is what item 9b read as
-    "acetanilide FAILS, and the ridge does not fix it".  By 5 ps the same
-    force fields, the same geometry and the same seeds give +7.5 K
-    (t = +0.94) and +0.5 K (t = +0.07).
+    At the published 0.5 ps the 30 deg acetanilide legs sit 32-39 K above
+    GAFF2 (was 33-41) with paired ``t`` of +6.6 (ridged; was +3.8) and +6.6
+    (raw; was +7.0) -- which is what item 9b read as "acetanilide FAILS, and
+    the ridge does not fix it".  By 5 ps the same force fields, the same
+    geometry and the same seeds give +1.0 K ridged (t = +0.25; was +7.5 K,
+    t = +0.94) and +6.5 K raw (t = +0.94; was +0.5 K, t = +0.07).  Numbers
+    re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals);
+    the finding is unchanged.
     """
     rows = _sweep("acetanilide")
     assert 0.5 in rows and 5.0 in rows
 
-    for leg, t_published in (("fitted", 7.04), ("fitted_ridge", 3.79)):
+    for leg, t_published in (("fitted", 6.60), ("fitted_ridge", 6.56)):
         at_05, at_50 = rows[0.5][leg], rows[5.0][leg]
         # the published protocol finds a large, "significant" excess ...
         assert at_05["paired_vs_reference_K"] > 25.0, leg
@@ -165,18 +184,27 @@ def test_once_equilibrated_every_leg_holds_the_thermostat():
 
     This is what makes the retraction a retraction rather than a hedge: at
     5 ps no leg of the molecule that was declared an MD failure has a single
-    replica outside the 15% band, and the mean ratios are 0.987 / 0.989 /
-    1.012.
+    replica outside the 15% band, and the mean ratios (GAFF2 / raw / ridged)
+    are 0.987 / 1.009 / 0.991 (were 0.987 / 0.989 / 1.012).
+
+    **Re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals):**
+    the 5 ps half holds unchanged.  The contrast with the published 0.5 ps
+    protocol is smaller than it was: it puts 4 of 36 replica-legs out of band
+    (GAFF2 1, raw 2, ridged 1; was 6 = 1 + 3 + 2), so the old ">= 5", i.e.
+    "several", no longer holds; what remains is 4 at 0.5 ps against 0 at 5 ps.
     """
     rows = _sweep("acetanilide")
     for leg in ("gaff2", "fitted", "fitted_ridge"):
         assert rows[5.0][leg]["n_outside_band"] == 0, leg
         assert abs(rows[5.0][leg]["ratio_to_target"] - 1.0) <= BAND, leg
-    # whereas the published protocol puts several replicas out of band
-    assert sum(
-        rows[0.5][leg]["n_outside_band"]
+    # whereas the published protocol puts replicas out of band (was >= 5,
+    # measured 6; now 4)
+    at_05 = {
+        leg: rows[0.5][leg]["n_outside_band"]
         for leg in ("gaff2", "fitted", "fitted_ridge")
-    ) >= 5
+    }
+    assert at_05 == {"gaff2": 1, "fitted": 2, "fitted_ridge": 1}
+    assert sum(at_05.values()) == 4
 
 
 def test_gaff2_is_not_equilibrated_at_0_5_ps_either():
@@ -230,9 +258,19 @@ def test_the_artefact_is_largest_where_the_export_is_roughest(name):
 
     The transient is start-geometry strain, so it should be biggest for the
     export whose gradient at that geometry is biggest.  The 30 deg exports
-    pull ~15 kcal/mol/A at the node and shift 30-40 K between 0.5 and 5 ps;
-    the 24 deg / 8-start exports pull 2.5-3.4 and shift a few K.  Any grid
-    where this ordering reversed would mean the diagnosis is wrong.
+    pull 7.1-7.5 kcal/mol/A at the node (was ~15) and shift 24-26 K between
+    0.5 and 5 ps (was 19-34); the 24 deg / 8-start exports pull 0.8-2.2 (was
+    2.5-3.4) and shift 8-13 K (was 4-16).  GAFF2, at 0.06-0.13 kcal/mol/A,
+    moves least on every grid; any grid where that ordering reversed would
+    mean the diagnosis is wrong.
+
+    **Re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals):**
+    what is asserted still holds, but "it scales with the node force" no
+    longer holds across grids: the 24 deg / 4-start exports now pull 5.2-6.2
+    kcal/mol/A (was 16.2-16.9), *less* than the 30 deg exports' 7.1-7.5, yet
+    shift 38-66 K (was 13-80), *more* than the 30 deg exports' 24-26 K.  The
+    node force separates GAFF2 from the fitted legs, and the 30 deg grid from
+    the 8-start one, but does not order the 4-start 24 deg grid.
     """
     rows = _sweep(name)
     if 0.5 not in rows or 5.0 not in rows:

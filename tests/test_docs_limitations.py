@@ -88,11 +88,18 @@ def test_the_documented_cancellation_table_matches_the_committed_frcmods():
     expected = {
         # re-measured 2026-12-08 (A-P1 sidecar fix, see
         # reports/changes/ap1_sidecar.md); previously 7123.86/1632.96,
-        # 3114.86/1103.66, 291.74/75.46 and 4.26/1.54
-        "butanol_fitted": (3864.79, 951.30),
+        # 3114.86/1103.66, 291.74/75.46 and 4.26/1.54.
+        # Re-measured again 2026-12-09 (branch-consistency fix + 7/6 export
+        # decimals, reports/changes/branch_consistent_emm.md): butanol
+        # 3864.79/951.30 -> 3921.12/985.64, ccssco 291.73/75.47 ->
+        # 199.79/44.67, butanol nominal 4.28/1.53 -> 4.23/1.45; butane is
+        # unchanged at 2 decimals.  The page has to be updated to match
+        # (docs/ is not this change's to edit; the proposed text is in the
+        # fragment, section 9).
+        "butanol_fitted": (3921.12, 985.64),
         "butane_fitted": (26.29, 17.51),
-        "ccssco_fitted": (291.73, 75.47),
-        "butanol_fitted_nominal": (4.28, 1.53),
+        "ccssco_fitted": (199.79, 44.67),
+        "butanol_fitted_nominal": (4.23, 1.45),
     }
     checked = 0
     for stem, (sum_pk, max_pk) in expected.items():
@@ -119,12 +126,23 @@ def test_the_documented_ridge_costs_match_the_committed_runs():
     molecule at three grids — which is the same effect the auditor measured as
     2.5x on guaiacol and 2.9x on 2-fluoroethanol, on a third and fourth
     molecule.  Recomputed here from the committed MD JSONs.
+
+    **Re-measured 2026-12-09** (branch-consistency fix,
+    ``reports/changes/branch_consistent_emm.md``): **1.00x** at 1e-5 and
+    **1.11x** at 1e-4 on both 24 deg grids.  The 8-start 24 deg grid's
+    automatic ridge now stops at 1e-4 instead of 1e-3, so **no acetanilide
+    grid shows the 2.09x any more**; the large costs on record are the
+    auditor's guaiacol and 2-fluoroethanol runs only.  Rows old -> new:
+    30 deg (0.7806, 0.7875, 1e-5) -> (0.8498, 0.8524, 1e-5); 24 deg / 4
+    starts (0.8484, 1.0183, 1e-4) -> (0.9035, 1.0009, 1e-4); 24 deg / 8
+    starts (0.5807, 1.2155, 1e-3) -> (0.6696, 0.7412, 1e-4).  The page has to
+    be updated to match.
     """
     text = _doc()
     rows = {
-        "item9c_md_acetanilide30_replicas": (0.7806, 0.7875, 1e-5),
-        "item9c_md_acetanilide24": (0.8484, 1.0183, 1e-4),
-        "item9c_md_acetanilide24s8": (0.5807, 1.2155, 1e-3),
+        "item9c_md_acetanilide30_replicas": (0.8498, 0.8524, 1e-5),
+        "item9c_md_acetanilide24": (0.9035, 1.0009, 1e-4),
+        "item9c_md_acetanilide24s8": (0.6696, 0.7412, 1e-4),
     }
     checked = 0
     for stem, (raw, ridged, lam) in rows.items():
@@ -142,7 +160,7 @@ def test_the_documented_ridge_costs_match_the_committed_runs():
         checked += 1
     assert checked >= 2
     # the cost rising with the penalty is the point of the table
-    assert "1.01x" in text and "2.09x" in text
+    assert "1.00x" in text and "1.11x" in text
     # and the failure mode, not just the cost
     assert "could not make this fit integrable" in text
 

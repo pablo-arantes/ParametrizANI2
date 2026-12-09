@@ -11,20 +11,24 @@ of it the thermostat must remove relative to the target and the longer that
 takes.
 
 Measured on acetanilide 30 deg at a **1 K** target, 12 replicas, against a
-±15% band of ±0.15 K (`reports/data/item9e_md_acetanilide30_1K.json`):
+±15% band of ±0.15 K (`reports/data/item9e_md_acetanilide30_1K.json`),
+**re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals)**,
+pre-fix values in parentheses:
 
-========= ========== ============== ============== ===============
-eq        GAFF2      raw export     ridged export  fitted out of band
-========= ========== ============== ============== ===============
-0.5 ps    0.94 K     48.03 K        29.19 K        12/12 and 12/12
-2 ps      0.95 K     11.52 K        7.25 K         12/12 and 12/12
-**5 ps**  0.99 K     **1.51 K**     **1.31 K**     **12/12 and 12/12**
-10 ps     1.00 K     1.00 K         0.98 K         **0/12 and 0/12**
-========= ========== ============== ============== ===============
+========= ========== =============== =============== =========================
+eq        GAFF2      raw export      ridged export   fitted out of band
+========= ========== =============== =============== =========================
+0.5 ps    0.94 K     41.87 (48.03) K 28.13 (29.19) K 12/12 and 12/12
+2 ps      0.95 K     10.20 (11.52) K 7.13 (7.25) K   12/12 and 12/12
+**5 ps**  0.99 K     **1.47 (1.51)** **1.28 (1.31)** **12/12 and 11/12 (12/12)**
+10 ps     1.00 K     1.00 (1.00) K   0.97 (0.98) K   **0/12 and 0/12**
+========= ========== =============== =============== =========================
 
-The 0.5 ps figures reproduce the auditor's (48.0 and 30.1) exactly. GAFF2 is
-inside the band at *every* length, because it starts near its own minimum —
-which is the mechanism, cleanly isolated.
+Before the fix the 0.5 ps figures reproduced the auditor's (48.0 and 30.1)
+exactly; the re-measured 41.87 and 28.13 no longer do, because the auditor
+measured the pre-fix exports. GAFF2 is inside the band at *every* length,
+because it starts near its own minimum — which is the mechanism, cleanly
+isolated.
 
 So the fix: the default equilibration is now a **function of the target**,
 5 ps at 100 K and above and 10 ps below, rather than one constant. That keeps
@@ -69,14 +73,22 @@ def _sweep():
 def test_five_picoseconds_is_not_enough_at_one_kelvin():
     """**My own finding-18 fix, shown to be incomplete.**
 
-    At 5 ps every fitted leg is still 12/12 replicas outside the band at a
-    1 K target. It takes 10 ps.
+    At 5 ps the fitted legs are still 12/12 (raw) and 11/12 (ridged)
+    replicas outside the band at a 1 K target. It takes 10 ps.
+
+    **Re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals):**
+    "every fitted leg is still 12/12 outside the band at 5 ps" did not
+    survive exactly: the ridged leg is now 11/12 (was 12/12; mean 1.31 ->
+    1.28 K), the raw leg still 12/12 (mean 1.51 -> 1.47 K).  5 ps is still
+    inadequate at 1 K on both legs and 10 ps still brings both to 0/12.
     """
     rows = _sweep()
     assert 5.0 in rows and 10.0 in rows
+    # was 12 for both legs before the branch-consistency fix
+    outside_at_5ps = {"fitted": 12, "fitted_ridge": 11}
     for leg in ("fitted", "fitted_ridge"):
         at5, at10 = rows[5.0][leg], rows[10.0][leg]
-        assert at5["n_outside_band"] == 12, (
+        assert at5["n_outside_band"] == outside_at_5ps[leg], (
             f"{leg}: 5 ps should still be inadequate at 1 K; if it is not, "
             "the target-aware default can be simplified away"
         )
@@ -85,13 +97,23 @@ def test_five_picoseconds_is_not_enough_at_one_kelvin():
         assert at10["mean_K"] == pytest.approx(1.0, abs=0.15)
 
 
-def test_the_published_protocol_reads_forty_eight_kelvin_at_a_one_kelvin_target():
-    """The 0.5 ps figures, reproducing the auditor's 48.0 and 30.1."""
+def test_the_published_protocol_reads_forty_two_kelvin_at_a_one_kelvin_target():
+    """The 0.5 ps figures: 41.87 K raw and 28.13 K ridged at a 1 K target.
+
+    **Re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals):**
+    these were 48.03 and 29.19, reproducing the auditor's 48.0 and 30.1; on
+    the branch-fixed exports they are 41.87 and 28.13, so "reproducing the
+    auditor's figures" did not survive (the auditor measured the pre-fix
+    exports) and the test name's "forty eight kelvin" became "forty two".
+    The point of the test, that the published protocol reads tens of kelvin
+    at a 1 K target, still holds.  Formerly
+    ``test_the_published_protocol_reads_forty_eight_kelvin_at_a_one_kelvin_target``.
+    """
     rows = _sweep()
-    assert rows[0.5]["fitted"]["mean_K"] == pytest.approx(48.03, abs=1.5)
-    assert rows[0.5]["fitted_ridge"]["mean_K"] == pytest.approx(29.19, abs=1.5)
-    # ~30-48x the target, which is why 300 K hid it: there the same transient
-    # is a 10-15% effect
+    assert rows[0.5]["fitted"]["mean_K"] == pytest.approx(41.87, abs=1.5)
+    assert rows[0.5]["fitted_ridge"]["mean_K"] == pytest.approx(28.13, abs=1.5)
+    # ~28-42x the target (was ~30-48x), which is why 300 K hid it: there the
+    # same transient is a 10-15% effect
     assert rows[0.5]["fitted"]["ratio_to_target"] > 30.0
 
 
