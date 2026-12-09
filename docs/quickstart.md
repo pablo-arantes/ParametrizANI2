@@ -208,12 +208,12 @@ instances on the two driven central bonds:
 ```
   final fit (shared design mode)
     points            576
-    free parameters   47
-    rank / cond       47 / 4.5e+04
-    training RMSE     0.2660 kcal/mol (relative energies)
-    CV RMSE           0.2832 kcal/mol
-    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2660, improvement +0.4955)
-    fitted constant   -146583.7268 kcal/mol -- NOT exportable (DESIGN 3.3)
+    free parameters   29
+    rank / cond       29 / 4.9e+03
+    training RMSE     0.2325 kcal/mol (relative energies)
+    CV RMSE           0.2442 kcal/mol
+    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2325, improvement +0.5290)
+    fitted constant   -146583.5086 kcal/mol -- NOT exportable (DESIGN 3.3)
 ```
 
 The GAFF2 line is the grid's own `e_gaff2` column, scored on the points the

@@ -156,10 +156,17 @@ parsed directly:
 
 | fit | `sum(abs PK)/IDIVF` | `max(abs PK)` | correction range | ratio |
 |---|---|---|---|---|
-| 1-butanol `shared` | 3864.79 | 951.30 | 6.92 | **559x** |
+| 1-butanol `shared` | 3921.12 | 985.64 | 6.64 | **590x** |
 | butane `shared` | 26.29 | 17.51 | 3.16 | 8.3x |
-| CH3CH2SSCH2OH `shared` | 291.73 | 75.47 | 15.99 | 18.2x |
-| 1-butanol `nominal` | 4.28 | 1.53 | 6.62 | 0.6x |
+| CH3CH2SSCH2OH `shared` | 199.79 | 44.67 | 14.54 | 13.7x |
+| 1-butanol `nominal` | 4.23 | 1.45 | 6.48 | 0.7x |
+
+!!! note "Re-measured 2026-12-09"
+    Every grid's `E_MM` is now the lowest restrained MM minimum at its node
+    (it was whichever branch one start fell into), and the exports are at 7/6
+    decimals. Before that, 1-butanol read `3864.79 / 951.30 / 6.92 / 559x`,
+    CH3CH2SSCH2OH `291.73 / 75.47 / 15.99 / 18.2x` and 1-butanol `nominal`
+    `4.28 / 1.53 / 6.62 / 0.6x`.
 
 !!! note "Re-measured 2026-12-08"
     The type-level `E_MM` sidecar these fits are scored against became a
@@ -171,11 +178,12 @@ parsed directly:
     fires — so the phenomenon is now demonstrated on 1-butanol and
     CH3CH2SSCH2OH rather than on all three.
 
-The 1-butanol `shared` export reproduces the reference surface to 0.2182
+The 1-butanol `shared` export reproduces the reference surface to 0.2087
 kcal/mol **and destroys the molecule inside 20 fs** of Langevin dynamics — at
 a 300 K target and also at **1 K**, so it is neither a thermostat nor a
-timestep problem. It reaches 3.9e12 K at the 1 K target and strains a bond by
-19% under plain minimisation. An independent audit reproduced this with a
+timestep problem. It reached 3.9e12 K at the 1 K target when first measured
+(the committed stability record now reads 1.4e10 K), and plain minimisation
+stretches a bond by 35% and breaks the molecule (it used to strain it by 19%). An independent audit reproduced this with a
 different integrator: 12 of 12 replicas blow past a 6000 K cap for 1-butanol,
 butane and ethylene glycol.
 
@@ -206,9 +214,9 @@ penalty selected:
 
 | molecule / grid | unregularised (ridge off) | shipped (ridge on) | penalty | cost | *the floor* | shipped / floor |
 |---|---|---|---|---|---|---|
-| acetanilide, 30 deg | 0.7806 | 0.7875 | 1e-5 | **1.01x** | *0.6591* | *1.19x* |
-| acetanilide, 24 deg / 4 starts | 0.8484 | 1.0183 | 1e-4 | **1.20x** | *0.7979* | *1.28x* |
-| acetanilide, 24 deg / 8 starts | 0.5807 | 1.2155 | 1e-3 | **2.09x** | *0.5355* | *2.27x* |
+| acetanilide, 30 deg | 0.8498 | 0.8524 | 1e-5 | **1.00x** | *0.6564* | *1.30x* |
+| acetanilide, 24 deg / 4 starts | 0.9035 | 1.0009 | 1e-4 | **1.11x** | *0.8345* | *1.20x* |
+| acetanilide, 24 deg / 8 starts | 0.6696 | 0.7412 | 1e-4 | **1.11x** | *0.5905* | *1.26x* |
 | guaiacol (audit) | 0.5087 | 1.2502 | — | **2.5x** | — | — |
 | 2-fluoroethanol (audit) | 0.1296 | 0.3699 | — | **2.9x** | — | — |
 
@@ -223,8 +231,11 @@ field sits from the best its basis can do. The guaiacol and 2-fluoroethanol
 rows are the auditor's runs on grids this repository does not carry, so no
 floor is quoted for them.
 
-So "the ridge costs almost no accuracy" holds only where the penalty lands at
-1e-5. **It can also fail outright**: on guaiacol at 3 of 6 point budgets it
+On the three acetanilide grids the ridge now costs at most 1.11x (it lands at
+1e-5 or 1e-4; re-measured 2026-12-09 after the branch-consistency fix, when
+the 8-start grid's cost fell from 2.09x). The large costs on record, 2.5x and
+2.9x, are the auditor's guaiacol and 2-fluoroethanol runs. **It can also fail
+outright**: on guaiacol at 3 of 6 point budgets it
 reports *"ridge_auto could not make this fit integrable: the cancellation
 ratio is 4035338 and no penalty on `ridge_ladder` brought it under 10"* — at
 INFO level — and ships `max|PK|` of 3.2e7 kcal/mol. Check `ridge_used` and the

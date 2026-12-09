@@ -342,9 +342,11 @@ for the measured policy comparison, and why warm start alone is a trap.
 | GROMACS | via ParmEd: `system.top`, `system.gro`, `system.pdb` |
 | OpenMM | via ParmEd: `system.xml`, `system.pdb` |
 
-`PK` is written with 4 decimals (1e-4 kcal/mol, which keeps AMBER's 54-column
-layout), `PHASE` likewise, and terms below `export_pk_tol = 1e-10` are not
-written. All but the last term of a type carries a **negative `PN`** -- a
+`PK` is written with 7 decimals and `PHASE` with 6
+(`topology.DEFAULT_PK_DECIMALS` / `DEFAULT_PHASE_DECIMALS`, decided
+2026-12-09). A text round trip then costs ~1e-6 kcal/mol instead of ~1e-3,
+and the line is one column wider than AMBER's classic 54, which `tleap` reads
+without complaint. Terms below `export_pk_tol = 1e-10` are not written. All but the last term of a type carries a **negative `PN`** -- a
 multi-term series with all-positive `PN` is read as several terms by `tleap`
 but as **one** by ParmEd, and the GROMACS and OpenMM exports both go *through*
 ParmEd.
