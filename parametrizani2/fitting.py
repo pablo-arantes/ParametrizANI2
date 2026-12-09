@@ -1816,6 +1816,7 @@ def fit(
     sol = _solve(settings.ridge, quiet=False)
     ridge_used = float(settings.ridge)
     ridge_note = ""
+    ridge_failed = False
 
     # --- escalate the penalty only as far as integrability requires --------
     #
@@ -1831,6 +1832,7 @@ def fit(
         )
         if probe["cancellation_ratio"] > settings.cancellation_warn:
             start = probe["cancellation_ratio"]
+            tried: List[Tuple[float, float]] = []
             for lam in settings.ridge_ladder:
                 if lam <= ridge_used:
                     continue
@@ -1839,6 +1841,7 @@ def fit(
                     _sets(trial.coeffs),
                     A @ trial.coeffs, settings, quiet=True,
                 )
+                tried.append((float(lam), float(tp["cancellation_ratio"])))
                 if tp["cancellation_ratio"] <= settings.cancellation_warn:
                     sol, ridge_used = trial, float(lam)
                     ridge_note = (
@@ -1854,13 +1857,32 @@ def fit(
                     )
                     break
             else:
+                # Audit item 5 (G): this used to be logged at INFO and the
+                # unregularised fit shipped -- max|PK| = 3.2e7 kcal/mol on
+                # guaiacol at 3 of 6 budgets -- with nothing louder than one
+                # line among the FitResult warnings.  It is now a
+                # RuntimeWarning, the channel the cancellation check uses, and
+                # a field (`FitResult.ridge_failed`) a caller can test.  What
+                # ships is unchanged: the fit at the starting penalty.
+                ridge_failed = True
+                best = min(tried, key=lambda t: t[1]) if tried else None
                 ridge_note = (
                     f"ridge_auto could not make this fit integrable: the "
                     f"cancellation ratio is {start:.0f} and no penalty on "
                     f"ridge_ladder brought it under "
                     f"{settings.cancellation_warn:g}"
+                    + (f" (the best rung, ridge={best[0]:g}, reached "
+                       f"{best[1]:.1f})" if best is not None else
+                       " (the ladder has no rung above the starting penalty)")
+                    + f". RIDGE FAILED: this fit ships UNREGULARISED at "
+                    f"ridge={ridge_used:g}, with the cancellation the penalty "
+                    "exists to remove; FitResult.ridge_failed is True. Do not "
+                    "run dynamics with this export"
                 )
-        if ridge_note:
+        if ridge_failed:
+            logger.warning("%s", ridge_note)
+            warnings.warn(ridge_note, RuntimeWarning, stacklevel=2)
+        elif ridge_note:
             logger.info("%s", ridge_note)
 
     corr = A @ sol.coeffs
@@ -1985,6 +2007,7 @@ def fit(
         correction_range=cancel["correction_range"],
         cancellation_ratio=cancel["cancellation_ratio"],
         ridge_used=ridge_used,
+        ridge_failed=ridge_failed,
     )
 
 

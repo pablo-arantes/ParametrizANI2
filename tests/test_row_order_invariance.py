@@ -15,6 +15,10 @@ input changes nothing but the order of the per-point outputs.  Measured over
 10 orders on all five grids by
 ``benchmarks/validation/row_order_invariance.py`` ->
 ``reports/data/row_order_invariance.json``.
+
+Also here: a ``ridge_auto`` that walks its whole ladder without reaching the
+threshold says so loudly (a ``RuntimeWarning``, ``FitResult.ridge_failed``,
+``run.json``), instead of logging at INFO and shipping the unregularised fit.
 """
 
 from __future__ import annotations
@@ -79,6 +83,7 @@ def _grid(name):
 def _assert_same_fit(a, b, what):
     assert a.term_sets == b.term_sets, f"{what}: different active terms"
     assert a.ridge_used == b.ridge_used, f"{what}: different lambda"
+    assert a.ridge_failed == b.ridge_failed, what
     assert list(a.column_labels) == list(b.column_labels), what
     assert np.max(np.abs(np.asarray(a.coefficients)
                          - np.asarray(b.coefficients))) <= TOL, (
@@ -333,3 +338,72 @@ def test_the_recorded_sweep_shows_invariance_and_the_old_lottery():
     # the auditor's case: the old code picked lambda by row order
     acet = mols["acetanilide"]["positional"]["shipped"]["summary"]
     assert len(acet["distinct_lambdas"]) > 1
+
+
+# ==========================================================================
+# 3. a ridge that fails says so
+# ==========================================================================
+
+
+def _butanol_shared(**over):
+    from benchmarks.validation import gtfit
+
+    gt, sysinfo = _grid("butanol")
+    s = FitSettings(**over)
+    return gtfit, gt, sysinfo, s
+
+
+def test_an_exhausted_ladder_is_a_runtime_warning_and_a_field():
+    """1e-12 cannot tame butanol's shared fit, so the ladder is exhausted."""
+    gtfit, gt, sysinfo, s = _butanol_shared(ridge_ladder=(1e-12,))
+    with pytest.warns(RuntimeWarning, match="RIDGE FAILED"):
+        res, _ = gtfit.consistent_full_grid_fit(gt, sysinfo, settings=s)
+    assert res.ridge_failed is True
+    assert res.ridge_used == 0.0
+    assert res.cancellation_ratio > s.cancellation_warn
+    msg = [m for m in res.warnings if "RIDGE FAILED" in m]
+    assert len(msg) == 1
+    # the documented sentence is kept verbatim, and the rung it tried named
+    assert "ridge_auto could not make this fit integrable" in msg[0]
+    assert "ridge=1e-12, reached" in msg[0]
+
+
+def test_an_empty_ladder_fails_loudly_too():
+    gtfit, gt, sysinfo, s = _butanol_shared(ridge_ladder=())
+    with pytest.warns(RuntimeWarning, match="RIDGE FAILED"):
+        res, _ = gtfit.consistent_full_grid_fit(gt, sysinfo, settings=s)
+    assert res.ridge_failed is True
+    assert any("no rung above the starting penalty" in m for m in res.warnings)
+
+
+def test_a_ridge_that_works_is_not_reported_as_failed():
+    gtfit, gt, sysinfo, s = _butanol_shared()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        res, _ = gtfit.consistent_full_grid_fit(gt, sysinfo, settings=s)
+    assert res.ridge_used > 0.0
+    assert res.ridge_failed is False
+    assert not any("RIDGE FAILED" in str(w.message) for w in caught)
+    assert not any("RIDGE FAILED" in m for m in res.warnings)
+
+
+def test_the_cli_prints_the_failure_and_records_it_in_run_json(
+        tmp_path, capsys, monkeypatch):
+    from parametrizani2 import cli
+
+    _butanol_shared()  # skips when the grid is absent
+    real = cli._fit_settings
+    monkeypatch.setattr(
+        cli, "_fit_settings",
+        lambda args: replace(real(args), ridge_ladder=(1e-12,)))
+    out = tmp_path / "run"
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        assert cli.main(["refit", "--ground-truth", "butanol", "--out",
+                         str(out), "--no-plots", "--log-level", "ERROR"]) == 0
+    printed = capsys.readouterr().out
+    assert "RIDGE FAILED" in printed
+    fit = json.loads((out / "run.json").read_text())["fit"]
+    assert fit["ridge_failed"] is True
+    assert fit["ridge_used"] == 0.0
+    assert any("RIDGE FAILED" in w for w in fit["warnings"])
