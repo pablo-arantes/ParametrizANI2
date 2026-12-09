@@ -1976,7 +1976,14 @@ def _cancellation_diagnostics(
 
     **What this number is for** (see DESIGN 3.8a): it separates
     *non-integrable* from *fine*, not *faithful* from *unfaithful*, and it
-    does not measure force magnitude.
+    does not measure force magnitude.  Measured over every export with an
+    MD record (``benchmarks/validation/cancellation_invariance.py``): the
+    three that blew up sit at 559 / 991 / 1068 and the thirteen that
+    integrated at or below 18.4; no direct force diagnostic -- the largest
+    single-torsion torque, that torque over the reference surface's own
+    gradient, the largest Cartesian force on any sampled geometry or at the
+    MD start -- separated them as widely, and the Cartesian forces did not
+    separate them at all.
 
     Returns the raw numbers plus any warning messages, so a caller can assert
     on the numbers rather than on the text.
@@ -2022,9 +2029,13 @@ def _cancellation_diagnostics(
             f"the exported torsion series shows {ratio:.1f}x cancellation "
             f"(sum|PK|/IDIVF = {sum_abs:.2f} kcal/mol for a correction range "
             f"of {rng:.2f}), above cancellation_warn="
-            f"{settings.cancellation_warn:g}. The energies may be accurate "
-            "while the gradients are not; check forces before using this "
-            "force field for dynamics"
+            f"{settings.cancellation_warn:g}. Amplitudes this large are fixed "
+            "by cancellation, not by the data: they move with n_starts and "
+            "with the geometry set, so do not trust the series off the "
+            "sampled geometries. This is not a predicted MD failure (every "
+            "recorded export between 10 and 100 integrated and was thermally "
+            "faithful), but nothing between 18.4 and 559 has been run; "
+            "ridge_auto brings a fit under this threshold"
         )
         messages.append(msg)
         if not quiet:

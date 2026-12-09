@@ -249,9 +249,14 @@ class FitResult:
     )
 
     # ---- exported-amplitude health (see FitSettings.cancellation_warn) ----
-    #: ``sum |PK| / IDIVF`` over every exported term, kcal/mol.
+    #: ``sum |Z_n|`` over the **canonical** exported series, kcal/mol: one
+    #: phasor ``Z_n = sum PK/IDIVF * exp(i PHASE)`` per torsion type and
+    #: ``|n|`` (``fitting.canonical_torsion_series``), so that rewriting the
+    #: same potential as more lines cannot move it. Every fit this package
+    #: produces writes one term per type and ``|n|``, for which this equals
+    #: ``sum |PK|/IDIVF`` over the terms as written.
     sum_abs_pk: float = float("nan")
-    #: the largest single ``|PK| / IDIVF``, kcal/mol.
+    #: the largest single canonical ``|Z_n|``, kcal/mol.
     max_abs_pk: float = float("nan")
     #: peak-to-peak range of the fitted torsion correction, kcal/mol. The
     #: fitted constant does not affect it, a range being shift-invariant.
@@ -259,10 +264,15 @@ class FitResult:
     #: The ridge penalty actually applied, after any automatic escalation
     #: (see ``FitSettings.ridge_auto``). 0.0 means none was needed.
     ridge_used: float = 0.0
-    #: ``sum_abs_pk / correction_range``. Near 1 for a healthy fit; large when
-    #: the surface is reproduced only through cancellation, in which case the
-    #: gradients are wrong by roughly this factor even where the energies are
-    #: right. **This is the number to check before running dynamics.**
+    #: ``sum_abs_pk / correction_range``: how much larger the exported
+    #: amplitudes are than the surface they produce. Near 1 for a ``nominal``
+    #: fit. The numerator is a property of the potential; the denominator is a
+    #: range over the *sampled* geometries, so the ratio describes the force
+    #: field on that sample. What it predicts, measured over every export with
+    #: an MD record (``benchmarks/validation/cancellation_invariance.py``):
+    #: above ``FitSettings.cancellation_severe`` every one blew up (3/3) and
+    #: below it none did (0/13). It does **not** rank thermal fidelity and does
+    #: not measure force magnitude.
     cancellation_ratio: float = float("nan")
 
     def correction(self, angles_by_quartet: Dict[str, np.ndarray]) -> np.ndarray:
@@ -380,29 +390,34 @@ class FitSettings:
         1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0,
     )
 
-    #: Warn when ``sum|PK|/IDIVF`` divided by the range of the fitted torsion
-    #: correction exceeds this - i.e. when the exported series only reproduces
-    #: the surface through large cancelling amplitudes.
+    #: Warn when :attr:`FitResult.cancellation_ratio` exceeds this; also the
+    #: level :attr:`ridge_auto` escalates the ridge to get under.
     #:
-    #: This is the **physically meaningful** diagnostic, and the one that
-    #: actually separates a usable force field from an unusable one, because it
-    #: speaks directly to the exported ``PK`` values rather than to the design
-    #: matrix. A fit whose amplitudes are comparable to the energy they produce
-    #: has a ratio near 1; one that relies on cancellation has a large ratio,
-    #: and its *gradients* are wrong by roughly that factor even where its
-    #: *energies* are right - because least squares on energies never
-    #: constrained the gradient.
+    #: Above it the exported amplitudes are fixed by cancellation rather than
+    #: by the data: they move with ``n_starts`` (acetanilide at 24 deg, ridged:
+    #: 9.42 at 4 starts, 4.06 at 8) and with the geometry set, and the series
+    #: is not to be trusted off the sampled geometries. That is all it means.
+    #: It is **not** a predicted MD failure: every recorded export between 10
+    #: and 100 -- four unregularised ``shared`` fits at 11.7-18.4 -- integrated
+    #: and was thermally faithful at 5 ps equilibration. Nor is a ratio below
+    #: it a promise of fidelity; it was never tested against one, because at
+    #: 5 ps no recorded export is unfaithful.
     #:
-    #: Measured: ``nominal`` **0.5 / 0.7 / 0.7** against ``shared``
-    #: **850.7 / 1003.2 / 18.2** (butane / 1-butanol / CH3CH2SSCH2OH). 10.0
-    #: leaves a 14x margin over the healthiest fits while catching all three
-    #: ``shared`` cases, including CH3CH2SSCH2OH's comparatively mild 18.2.
+    #: Measured (re-measured 2026-12-09 under the canonical definition):
+    #: ``nominal`` 0.54 / 0.65 / 0.75 (butane / 1-butanol / CH3CH2SSCH2OH);
+    #: ridged ``shared`` 2.65-9.63. Kept at 10.0 -- the data give no reason to
+    #: move it either way.
     cancellation_warn: float = 10.0
 
     #: Above this ratio the exported force field should be assumed **not
     #: integrable**: the warning says so explicitly rather than describing a
-    #: conditioning concern. 1-butanol's reference ``shared`` fit is 1003.2 and
-    #: blows up in 20 fs at both 300 K and 1 K; butane's is 850.7.
+    #: conditioning concern. Every export with an MD record, re-measured
+    #: 2026-12-09: the three that blew up sit at 559 (1-butanol ``shared``),
+    #: 991 (butane ``shared`` before the A-P1 fix) and 1068 (glycol
+    #: ``shared``); the thirteen that integrated at or below 18.4. 100 is
+    #: within 2% of the gap's geometric mean (101): 5.4x above the highest
+    #: integrable export, 5.6x below the mildest blow-up. Three positives make
+    #: this a separation, not a calibrated rate.
     cancellation_severe: float = 100.0
     #: "warn" (default) or "raise" when the design matrix is rank deficient
     on_rank_deficient: str = "warn"
