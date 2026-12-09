@@ -702,3 +702,272 @@ $PY benchmarks/validation/ap1_sidecar.py --molecule all
 
 $PY -m pytest -q -p no:randomly      # 1228 passed, 3 skipped, 0 failed
 ```
+
+
+## Branch-consistent `E_MM` — the MM side is the lowest restrained minimum at every node (2026-12-09)
+
+**The third change to the floors.**
+
+- The first change was the floor *definition* (2026-12-06).
+- The second was the A-P1 *sidecar definition* (2026-12-08).
+- This one corrects the *optimiser*: a relaxed scan's `E_MM` at a node is now
+  the lowest restrained MM minimum at the node's target angles.
+
+Before this change, every node's MM side was minimised from one start. On 1-butanol and ccssco,
+that start often sat in a higher basin of a non-driven rotor than the one its
+grid neighbours had found.
+
+- 254 of 576 1-butanol nodes were above the lowest minimum: median 0.150,
+  max 1.001 kcal/mol.
+- 1398 of 5832 ccssco nodes were above it: median 3.214, max 4.997.
+- ccssco's `E_MM` mirror-symmetry violation was 0.543 kcal/mol RMS. It is
+  0.002 after the fix.
+- This closes the item recorded above as "Still open, and explicitly not
+  addressed" (butanol `stored − best branch found` p95 0.5518, max 0.9965).
+
+**Decisions and status:**
+
+- `mm_mode` is still `"relaxed"`.
+- The production default `mm_starts` is `"single"`. See Part B below.
+- No reference-side data moved.
+- The `d = 1` v1 regression is element-for-element identical to its committed
+  record: 180 leaves, 0 changed, worst |delta| 5.5556e-07.
+
+**Code and data:**
+
+- `benchmarks/ground_truth/branch_consistent_emm.py`, which writes
+  `reports/data/branch_consistent_emm{,_verify}.json`.
+- `benchmarks/validation/branch_consistent_floors.py`, which writes
+  `reports/data/branch_consistent_floors.json`.
+- The superseded MM side is in
+  `benchmarks/ground_truth/superseded/pre_branch_fix/`.
+- The full write-up is **`reports/changes/branch_consistent_emm.md`**.
+
+**Two other causes moved in the same pass. Each has rows of its own and is
+labelled in every table below:**
+
+- **platform switch.** The type-level sidecar is now single-pointed on
+  OpenMM's CPU platform. It used to be OpenCL in single precision, which was
+  OpenMM's own pick on the development machine. The sidecar moves by at most
+  3e-5 and no floor by more than 6e-7.
+- **export decimals.** `topology.DEFAULT_PK_DECIMALS` / `DEFAULT_PHASE_DECIMALS`
+  went from 4 / 4 to **7 / 6** (owner decision 2026-12-09, DESIGN 3.8h). This
+  moves the export text and nothing that is fitted.
+
+### Every floor: after the sidecar definition → after this fix
+
+"branch" marks this fix; "platform" marks the platform switch. The platform
+switch moves no floor by more than 6e-7.
+
+| floor | after 2026-12-08 | **after this fix** | Δ | which change |
+|---|---|---|---|---|
+| butane, consistent/shared | 0.0039 (0.0038684827) | **0.0039 (0.0038686764)** | +1.9e-7 | platform |
+| **1-butanol, consistent/shared** | 0.2024 | **0.1877** | **−0.0147** (7.3% tighter) | branch |
+| **ccssco, consistent/shared** | 1.4986 | **1.0258** | **−0.4727** (31.5% tighter) | branch |
+| acetanilide, shared | 0.6591 | **0.6564** | −0.0027 | branch |
+| **acetanilide24, shared** | 0.7979 | **0.8345** | **+0.0366 (looser)** | branch |
+| **acetanilide24s8, shared** | 0.5355 | **0.5905** | **+0.0551 (looser)** | branch |
+| glycol, shared | 0.5991 | **0.5991** | 0 | no node improved |
+| 1-butanol, index/nominal | 0.2979 | **0.2651** | −0.0328 | branch |
+| 1-butanol, type/nominal | 0.3195 | **0.2782** | −0.0413 | branch |
+| ccssco, index/nominal = type/nominal | 1.7536 | **1.2376** | −0.5160 | branch |
+| acetanilide / 24 / 24s8, nominal | 1.6125 / 1.7352 / 1.5760 | **1.6056 / 1.7325 / 1.5736** | −0.007 / −0.003 / −0.002 | branch |
+| butane, index/nominal and type/nominal | 0.0171 / 0.0170 | **unchanged** | 0 / <1e-6 | platform |
+| GAFF2 baselines, all grids | 0.0693 / 0.7615 / 2.6769 / 1.9104 / 2.7501 / 2.6294 / 1.1635 | **unchanged** | 0 | `e_gaff2` is not touched |
+
+*Why two floors loosened:* the two replaced nodes on each 24° acetanilide grid
+put the acetyl methyl in a lower MM rotamer. Their reference side stayed in
+the old basin, which this task did not touch. So `delta` became less smooth
+there. See the fragment, §3.
+
+Conditioning of the `shared` basis minimum:
+
+| grid | `cond` before → after |
+|---|---|
+| 1-butanol | 6.0e4 → 7.2e4 |
+| ccssco | 1.9e2 → 2.0e2 |
+| acetanilide | 1.94e4 → 1.96e4 |
+
+Row-order spread of every basis minimum is still ≤ 1.8e-12.
+
+### Everything derived from a floor: old → new
+
+| quantity | after 2026-12-08 | **after this fix** | which change |
+|---|---|---|---|
+| production fit (shipped), butane `shared` | 0.015394 | **0.015394** (+1.8e-7) | platform |
+| production fit, 1-butanol `shared` | 0.257946 | **0.226784** | branch |
+| production fit, ccssco `shared` | 1.688580 | **1.066446** | branch |
+| production fit, acetanilide / 24 / 24s8 | 0.7875 / 1.0183 / 1.2155 | **0.8524 / 1.0009 / 0.7412** | branch |
+| production auto-ridge λ, butanol / ccssco / 24s8 | 1e-4 / 1e-3 / 1e-3 | **1e-5 / 1e-4 / 1e-4** | branch |
+| production cancellation ratio, butanol / ccssco / 24s8 | 4.43 / 3.23 / 4.06 | **8.54 / 8.63 / 8.77** | branch |
+| production max\|PK\|, butanol / ccssco | 5.63 / 6.20 | **9.77 / 25.37** | branch |
+| gap production − floor, butanol / ccssco | 0.0555 / 0.1900 | **0.0391 / 0.0406** | branch |
+| gap production − floor, acetanilide / 24 / 24s8 | 0.1284 / 0.2204 / 0.6801 | **0.1960 / 0.1665 / 0.1507** | branch |
+| improvement over GAFF2 (GAFF2 − floor), butanol / ccssco | 0.5591 / 1.1783 | **0.5738 / 1.6511** | branch |
+| greedy, stored order (`floor_definition`), butanol / ccssco | 0.2182 / 1.5006 | **0.2087 / 1.0295** | branch |
+| greedy, stored order, acetanilide / 24 / 24s8 | 0.7806 / 0.8484 / 0.5807 | **0.8498 / 0.9035 / 0.6696** | branch |
+| greedy − basis gap, butanol / ccssco / acetanilide | 0.0158 / 0.0021 / 0.1215 | **0.0210 / 0.0037 / 0.1933** | branch |
+| `floor_lottery`, butanol `published` / percentile | 0.218229 / 76 | **0.208702 / 36** | branch |
+| `floor_lottery`, ccssco `published` / percentile / permuted spread | 1.500645 / 90 / 0.0103 | **1.029505 / 0 / 5.4e-5** | branch |
+| `floor_lottery`, acetanilide `published` / percentile | 0.780623 / 12 | **0.849750 / 16** | branch |
+| `floor_lottery`, butane percentile | 40 | **48** | platform: ties at 1e-7 among permutations |
+| d=3 learning curve, floor | 1.4985581 | **1.0258229** | branch |
+| d=3 learning curve, first N within 0.1 | 600 | **480** | branch |
+| d=3 learning curve, total closure | +0.1809 | **+0.2541** | branch |
+| d=3 learning curve, monotone / largest rise | False / 0.0020 | **True / 0** | branch |
+| d=3 mean gap at N = 480 / 600 / 1000 | 0.1298 / 0.0835 / 0.0525 | **0.1100 / 0.0755 / 0.0401** | branch |
+| d=3 best-of-3 gap at N = 480 / 600 / 1000 | 0.1101 / 0.0740 / 0.0358 | **0.0865 / 0.0579 / 0.0318** | branch |
+| `floor_dependents`, acetanilide24 repaired floor / without defective | 0.5195 / 0.5113 | **0.5765 / 0.5664** | branch |
+| `floor_dependents`, acetanilide24s8 repaired / without defective | 0.5142 / 0.5097 | **0.5777 / 0.5720** | branch |
+| `floor_dependents`, acetanilide repaired / without defective | 0.6690 / 0.6539 | **0.6669 / 0.6516** | branch |
+| `shared_metric`, butanol floor / surrogate RMS median / max median | 0.2024 / 0.2609 / 0.8945 | **0.1877 / 0.2155 / 0.7605** | branch |
+| `shared_metric`, ccssco floor / surrogate RMS median / max median | 1.4986 / 0.9399 / 5.7643 | **1.0258 / 0.7189 / 5.1555** | branch |
+| `shared_metric`, butane | unchanged at 4 dp | unchanged | platform |
+| mirror RMS, ccssco `e_mm` / `delta` | 0.5436 / 0.5442 | **0.0021 / 0.1249** | branch |
+| mirror RMS, ccssco `delta` pairs above 0.05 | 276 | **90** | branch |
+| mirror RMS, acetanilide24s8 `e_mm` | 0.0055 | **0.0007** | branch |
+| mirror RMS, butane `delta` / butanol `delta` | 0.0002 / 0.0078 | **0.0006 / 0.0075** | **A-P1** (the file was last written before it) |
+| `NOISE_FLOORS["ccssco"]` reference noise / do-not-resolve-below | 0.5442 / 0.54 | **0.1249 / 0.12** | branch |
+| ccssco hydroxyl-rotamer mirror failures on `geom_mm` (finding 9) | 250 / 5824 | **2 / 5824** | branch |
+| refit block (`docs/quickstart.md`), butanol index-level production | 47 params, 0.2660 / CV 0.2832 | **29 params, 0.2325 / CV 0.2442** | branch |
+| CLI index-level floor, butane / butanol | 0.0038 / 0.2131 | **0.0038 / 0.1919** | branch |
+
+### The MD/export cluster: old → new
+
+The cluster was regenerated once, on the branch-consistent grids, at 7/6
+export decimals:
+
+- 17 frcmods;
+- every `md_populations_*` and `item9{b,c,d,e}_*` record;
+- `auto_ridge_table`, `cancellation_table`, `export_faithfulness` and
+  `cancellation_invariance`.
+
+Every GAFF2 leg came back bit-identical, so the protocol is reproduced. The
+table below shows the headline rows. The full tables, with the decimals effect
+on a row of its own, are in the fragment, §6.
+
+| quantity | before | **after** | which change |
+|---|---|---|---|
+| 1-butanol `shared` raw: sum\|PK\| / max\|PK\| / ratio | 3864.79 / 951.30 / 559x | **3921.12 / 985.64 / 590x** | branch |
+| ccssco `shared` raw | 291.73 / 75.47 / 18.2x | **199.79 / 44.67 / 13.7x** | branch |
+| cells of the original DESIGN 3.8a table that disagree | 21 of 30 | **26 of 30** | branch |
+| export error, 1-butanol raw (the reference configuration) | 9.9571e-04 (4/4) | **1.0752e-05** (7/6); 7.6169e-04 for the new fit at 4/4 | decimals + branch |
+| worst export error over every configuration | 9.9571e-04 | **1.0752e-05**, all inside the published 6e-05 | decimals |
+| butane stability, shipped `fitted` | **fails at 1 K** (stale pre-A-P1 record) | **every target 1–300 K ok**, bond 1.001 | A-P1 (record re-run) |
+| 1-butanol stability, `fitted` minimisation | bond 1.188, intact | **bond 1.354, broken** | branch |
+| acetanilide 30° single replica, 0.5 ps: raw / ridge | 352.0 / 354.1 K, unfaithful | **322.1 / 309.5 K, faithful** | branch + decimals |
+| acetanilide 24° − 30° ridged, paired over 48 replicas | **−12.2 K** (t −3.37) | **+11.6 K** (t +3.65) | branch |
+| acetanilide24s8 ridged, 48 replicas outside the band | 0 / 48 | **1 / 48** (GAFF2 1 / 48) | branch |
+| glycol `fitted_ridge` sustained mean (grid unchanged) | 322.8 K | **301.8 K** | **decimals only** |
+| glycol raw bond strain under minimisation (grid unchanged) | 1.1544 | **1.0000** (still blows up) | **decimals only** |
+| `cancellation_invariance`: ratio blow-up gap / ρ | 30.4x / 0.92 | **37.0x / 0.82** | branch |
+| `cancellation_invariance`: recorded bond strain gap | 31.4x (separates) | **0.0009 (does not)** | decimals |
+| `cancellation_invariance`: recorded node-force gap | 0.24 (does not) | **1.06 (separates, by 6%)** | branch |
+
+**One incident.**
+
+- In the first pass, `ccssco_fitted_nominal.frcmod` came out at 4 decimals.
+  It was written during a merge.
+- The ccssco group and the four consumers were re-run.
+- The only output that changed was `md_populations_ccssco_stability.json`
+  (100 K ladder, 121.9 → 127.1 K). The committed file is the clean re-run.
+- The other groups were re-run as a check. They reproduced every file except
+  `elapsed_s`, and all 17 frcmods byte for byte.
+
+### Claims that did not survive
+
+Thirty-seven, listed with numbers in the fragment, §7. The ones a reader of
+`SUMMARY.md` will meet first:
+
+- **Two floors got looser.** acetanilide24 0.7979 → 0.8345 and
+  acetanilide24s8 0.5355 → 0.5905. Their reference side was not touched.
+- **acetanilide's production fit got worse**, 0.7875 → 0.8524.
+- **The greedy-minus-basis gap on unseen versus development grids is now
+  2.6x.** It was 3.5x, and earlier "an order of magnitude".
+- **The d=3 noise floor is 0.12, not 0.54.** 0.54 was the MM side's own
+  branch error.
+- **The d=3 curve crosses 0.1 at N = 480 again.**
+- **Finding 19 ("some order beats the published floor") holds on four grids,
+  not five.** ccssco's lottery collapsed: spread 5.4e-5, 0th percentile.
+- **The shipped exports sit just under `cancellation_warn`**, at 8.5–8.8.
+  The ridge now fires a decade weaker.
+- **On the branch-fixed grids the 24° step makes the shipped acetanilide
+  force field hotter, not cooler**: +11.6 K, t = +3.65.
+- **acetanilide's 30° MD no longer fails** at any protocol. With it goes
+  "acetanilide is where an aliasing step met large n=6 amplitudes, which is
+  why its MD failed": the shipped n=6 content fell from 50.86 to 3.14.
+- **"No configuration is faithful to 6e-05" is inverted** at the shipped
+  decimals.
+
+### Pinned test values updated
+
+Every one is listed old → new in the fragment, §10. No test was weakened,
+skipped or deleted.
+
+- Where a statement became false, the test was rewritten to the new statement
+  and renamed. There are 15 renames.
+- Where the old statement is still true of the old data, it still runs, on
+  `superseded/pre_branch_fix/` or `*_pre_branch_fix.json`.
+
+Three tests fail until text this change does not own is updated. Their
+proposed text is in the fragment, §9:
+
+- `test_docs_accuracy.py::test_the_refit_output_block_matches_a_real_refit`
+  (`docs/quickstart.md`);
+- `test_docs_limitations.py::test_the_documented_cancellation_table_matches_the_committed_frcmods`
+  (`docs/limitations.md`);
+- `test_docs_limitations.py::test_the_documented_ridge_costs_match_the_committed_runs`
+  (`docs/limitations.md`).
+
+### Part B: production
+
+**Production had the same defect.** Every point's MM side is minimised from
+one start.
+
+The fix is available as `MMSettings(mm_starts="all_available")`. It reuses
+starts the driver already holds and used to discard: the reference-relaxed
+geometry and every usable generator candidate. It is **not the default**. Measured on a fresh 96-point 1-butanol fit:
+
+- the restrained objective was never higher;
+- the MM step cost 4.95x, and the whole point 1.02x;
+- the fit's train and CV RMSE got worse (0.2431 → 0.2808), while the
+  full-grid RMSE improved (0.3483 → 0.3067);
+- the GAFF2 baseline (`cli._gaff2_twin`) is a **separate code path** that
+  would still minimise from one start. Parity needs `cli.py`, which this
+  change does not own.
+
+### Part C: the reference side
+
+The reference side was measured, not fixed.
+
+| | acetanilide | 1-butanol |
+|---|---|---|
+| nodes where a neighbour's start finds a lower constrained ANI-2x minimum | **91 of 144** | 305 of 576 |
+| largest improvement | 5.49 kcal/mol | 0.128 |
+
+The audit's 5.4934 node, (120, 120), is found at **5.4901**, and its mirror
+at 5.4890. No reference data was regenerated.
+
+### Still open
+
+- **The reference side is not branch-consistent.** It is measured above and
+  is the next fix.
+- **The GAFF2 baseline's minimisation policy** is decoupled from
+  `mm_starts`.
+- The `unseen_grids.json` sizes cannot be regenerated without the `work/item7`
+  store.
+
+### Reproduction (branch-consistent `E_MM`)
+
+The full command list is in `reports/changes/branch_consistent_emm.md` §11.
+The core:
+
+```bash
+PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python
+cd <repo>
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+$PY benchmarks/ground_truth/branch_consistent_emm.py --molecule all --workers 8 --write
+$PY benchmarks/ground_truth/type_level_emm.py --molecule all --workers 8
+$PY benchmarks/validation/branch_consistent_floors.py
+$PY -m pytest -q -p no:randomly
+```
