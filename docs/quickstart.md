@@ -25,15 +25,19 @@ Atom indices are **0-based**. `d` is the number of torsions you list, so this
 is a `d = 2` run. `--dihedrals` also accepts `8-9-10-15 9-10-15-16`.
 
 !!! warning "What this command actually does, measured"
-    **It takes about 19 minutes and it stops on the point cap, not on
-    convergence.** Verbatim from the end of the run (every default, `d = 2`,
-    4 workers):
+    **It takes 13 to 19 minutes on a laptop CPU and it stops on the point
+    cap, not on convergence.** Verbatim from the end of the run (every
+    default: `d = 2`, one worker):
 
     ```
     stop reason : hard cap on points reached (max_points=300)
     converged   : False
     wall time   : 1135.6 s      points usable (ok) : 300
     ```
+
+    A second run of the same command, on an Apple M3 Pro, stopped the same way
+    after 762 s. The default is **one** worker process; `--workers N` runs the
+    points of a batch in parallel.
 
     Exit status is 0 and the fit it prints is usable -- `converged: False`
     means the **stopping rule** never certified the fit, not that anything
@@ -64,10 +68,20 @@ parametrizani2 fit --smiles "CCCCO" --dihedrals "0,1,2,3;1,2,3,4" --dry-run
 parametrizani2 0.1.0.dev0  --  fit, d = 2
   molecule   smiles = CCCCO
   torsions   0,1,2,3; 1,2,3,4
+  output     /your/working/directory/pani2_fit
   grid       15 deg, 576 full-grid nodes (alias-free)
-  guidelines 2*d*nmax = 20, 4*d*nmax = 40, 6*d*nmax = 60   (hard minimum / beats GAFF / reliable)
-  settings   run_butanol/settings.json
+  guidelines 2*d*nmax = 20, 4*d*nmax = 40, 6*d*nmax = 60   (thesis rules of thumb, not measured here)
+  measured   beat default GAFF2 at a median of 14.5 points at d=2 (reports/SUMMARY.md section 2)
+  settings   /your/working/directory/pani2_fit/settings.json
+
+dry run: nothing was computed.
+  stage conformers  ok   make_geometry_source
+  stage reference   ok   make_reference_engine
+  stage mm          ok   make_mm_engine
 ```
+
+With no `--out`, output goes to `./pani2_fit`; a dry run writes only
+`settings.json` there, never a store.
 
 `--dry-run` resolves every setting, checks the sampling grid for
 [aliasing](sampling.md#the-grid-step-decides-which-periodicities-exist), prints
@@ -83,11 +97,15 @@ second rather than an hour.
 
     The `--ground-truth` commands of sections 5 and 6 need the repository's
     `benchmarks/` directory, which is **not** part of the installed package.
-    They now locate it themselves — from the installed package's own location
-    for an editable install, otherwise by walking up from the working
-    directory — so both spellings behave the same. If the grids still cannot
-    be found, the error lists every directory it looked in, and
-    `PYTHONPATH=/path/to/ParametrizANI2` fixes it.
+    An **editable** install (`pip install -e .`, what
+    [Installation](installation.md) does) finds it from any working
+    directory. A **non-editable** install (a wheel, `pip install .`) cannot
+    know where your checkout is: add `--root /path/to/ParametrizANI2/benchmarks/ground_truth`
+    to `ground-truth`, `refit` or `plot` and it works from anywhere. Inside a
+    checkout, or with `PYTHONPATH=/path/to/ParametrizANI2`, it also works
+    without `--root` (but `PYTHONPATH` then runs that checkout's copy of the
+    package, not the installed one). If the grids cannot be found, the error
+    lists every directory it looked in.
 
 ## 3. What a run produces
 
@@ -105,9 +123,29 @@ run_butanol/
 ```
 
 `run.json` records `rmse_train_kcal_relative`, `rmse_cv_kcal_relative`, the
-rank and condition number, the terms kept per quartet, every warning, and
-`fitted_constant_not_exportable` so the number you must not compare is written
-down rather than hidden.
+rank and condition number, the terms kept per quartet, the penalty the fit
+used (`ridge_used`, `ridge_auto`) and its `cancellation_ratio`, every warning,
+and `fitted_constant_not_exportable` so the number you must not compare is
+written down rather than hidden.
+
+It also records **default GAFF2 on the same points** under
+`fit.gaff2_baseline`, and the run prints it under the training RMSE:
+
+```
+    training RMSE     0.2690 kcal/mol (relative energies)
+    CV RMSE           0.3252 kcal/mol
+    default GAFF2     0.7612 kcal/mol on the same 300 points (fit 0.2690, improvement +0.4922)
+```
+
+After the sampling loop, `fit` evaluates GAFF2 at every usable point with
+the run's own `E_MM` minimizer, rebuilt with every GAFF2 torsion left intact
+(same prmtop, restraint, tolerance and `mm_mode`; relaxed runs start from the
+stored `geom_mm`). It is an MM-only pass that costs seconds, and it is kept in
+the store, so `refit --store` reports it too. "Same points" means the points
+the fit is **scored** on, after `--energy-cap` and the periodic
+de-duplication. The two numbers are mean-centred RMSEs over the same set
+(`metric` in the record), so they are directly comparable. If some points
+have no GAFF2 energy, the record says how many and which.
 
 ## 4. Resume, and refit for free
 
@@ -174,14 +212,15 @@ instances on the two driven central bonds:
     rank / cond       47 / 4.5e+04
     training RMSE     0.2660 kcal/mol (relative energies)
     CV RMSE           0.2832 kcal/mol
+    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2660, improvement +0.4955)
     fitted constant   -146583.7268 kcal/mol -- NOT exportable (DESIGN 3.3)
 ```
 
-against a default-GAFF2 RMSE of 0.7615 kcal/mol. In `nominal` mode -- the
-driven torsions only -- see [why `shared` is the
-default](methods.md#the-design-matrix).
+The GAFF2 line is the grid's own `e_gaff2` column, scored on the points the
+fit was scored on. For `nominal` mode -- the driven torsions only -- see
+[why `shared` is the default](methods.md#the-design-matrix).
 
-**This command also prints three warnings, and all three are expected here.**
+**This command also prints four warnings, and all four are expected here.**
 A reader who cannot tell them from a broken run has no way to use the output,
 so they are listed:
 
@@ -204,6 +243,11 @@ so they are listed:
    production path; add `--no-ridge-auto` to see the unregularised fit
    instead, and `--term-search none` as well to see the **floor**, which is
    the basis minimum.
+4. *"could not reduce the instance list to the driven central type bonds
+   (the inventory carries no topology …); using the stored list instead"* —
+   a grid carries its instance list but not the molecule's topology, so the
+   refit cannot re-derive the list and uses the stored one. The warning
+   itself says why that is usually fine, and the export checks it.
 
 ## 6. Figures
 
@@ -220,7 +264,16 @@ parametrizani2 plot --convergence study.json --which convergence --out figs
 | `slices` | rows of surfaces x columns of slices through a `d >= 3` surface |
 | `surface3d` | a 3-D relief of the reference surface |
 | `params` | per quartet: `PK` by periodicity with `PHASE` labelled, and the same parameters as a curve. The token is `params`; the file it writes is `parameters.png` |
-| `convergence` | RMSE against the full grid versus `N`, mean +- SD over repeats, with the full-grid-fit and default-GAFF2 markers and the `2/4/6*d*nmax` guidelines. Needs a study JSON, which **no `parametrizani2` subcommand writes**: produce it with `python benchmarks/preliminary_convergence.py --json study.json`, then `plot --convergence study.json --which convergence` |
+| `convergence` | RMSE against the full grid versus `N`, mean +- SD over repeats, with the full-grid-fit and default-GAFF2 markers and the `2/4/6*d*nmax` guidelines. Needs a study JSON, which **no `parametrizani2` subcommand writes**: produce it with `python benchmarks/preliminary_convergence.py --json study.json` (about a minute, linear algebra only), then `plot --convergence study.json --which convergence` |
+
+!!! note "That study cannot reproduce the 12 / 14.5 / 21 headline"
+    `preliminary_convergence.py` attempts its first fit at
+    `2*d*nmax + 1` points, so the "N to beat GAFF2" it prints is censored
+    from below: on 1-butanol it reports 22, because 22 is the first `N` it
+    looks at. The headline medians come from
+    `benchmarks/validation/linearity.py`, which starts at `n_min = 4`; read
+    the conditions in `reports/SUMMARY.md` section 2 (`nominal` design mode,
+    Sobol, the superseded grids) before comparing a number with them.
 
 ## 7. The Python API
 
@@ -282,6 +335,89 @@ The [notebook](https://colab.research.google.com/github/pablo-arantes/Parametriz
 walks the same flow with a form field for every parameter, a 3-D viewer that
 labels atom indices, live progress from the sampling loop, and a one-click
 download of the frcmod, the topologies and the figures.
+
+## 9. Reproduce the headline on your own molecule
+
+The headline comparison is three numbers on one molecule's **full**
+reference surface: the shipped fit, the best any fit in the basis can reach
+(the **floor**), and **default GAFF2**, all on the same points. For a
+molecule of your own it takes two commands and the chemistry stages
+(`parametrizani2 info` must show all three `ok`).
+
+**1. Build the grid.** `--full-grid` makes `fit` compute every node of the
+grid instead of sampling it:
+
+```bash
+parametrizani2 fit --smiles "CCOC" --dihedrals "0,1,2,3" \
+    --full-grid --grid-step 10 --out mygrid
+```
+
+It is the recipe the two unseen benchmark grids were built with
+(`benchmarks/unseen/export_grid.py`), packaged as one flag: `--mode
+grid-random`, a point cap and attempt budget equal to the node count, and an
+`n_min` above it, so no in-loop fit, and therefore no convergence test, can
+stop the loop early. It changes **which** points are computed, never
+**how**: conformers, reference, MM side and every other flag are `fit`'s own,
+with their defaults. It refuses an explicit `--mode`, `--max-points`,
+`--n-min` or `--max-attempts` that contradicts it, and a `--grid-step` that
+does not divide 360. The cost is one constrained reference optimization per
+start per node, `(360/step)^d` nodes: 36 at `d = 1` and 10 deg, 576 at
+`d = 2` and 15 deg, 5,832 at `d = 3` and 20 deg.
+
+The run ends with the shipped fit on every node, and default GAFF2 next to it:
+
+```
+    training RMSE     0.2223 kcal/mol (relative energies)
+    default GAFF2     0.4754 kcal/mol on the same 36 points (fit 0.2223, improvement +0.2531)
+```
+
+**2. Its floor.** Refit the stored grid with no model selection and no
+penalty:
+
+```bash
+parametrizani2 refit --store mygrid/store --term-search none --no-ridge-auto \
+    --out myfloor
+```
+
+```
+    training RMSE     0.0123 kcal/mol (relative energies)
+    default GAFF2     0.4754 kcal/mol on the same 36 points (fit 0.0123, improvement +0.4631)
+```
+
+That is the least-squares minimum of the full basis on these points, which
+is how the published floors are defined (`FLOOR_SETTINGS_OVERRIDES` in
+`benchmarks/validation/gtfit.py`). On the unseen acetanilide grid, which was
+itself built by `fit`, this command returns the published floor to 1e-6
+(`tests/test_referee_reproducibility.py`).
+
+Both blocks above are methoxyethane (`CCOC`, `d = 1`), a molecule no
+benchmark uses, run as written from a wheel install outside the repository:
+36 of 36 nodes usable, 82 s for the grid with the default single worker and
+42 s with `--workers 4` (Apple M3 Pro; the numbers are identical either way),
+and 2 s for the floor. Read them with these four caveats:
+
+* **The floor is an instrument, not a parameter set.** Its refit warns of
+  103x cancellation (`max|PK|` 80 kcal/mol for a correction 2.4 kcal/mol
+  wide). It measures how far the basis can go; do not export it.
+* **A floor needs more nodes than columns.** Check `rank / cond` in the
+  refit: the rank must equal the free-parameter count, and the node count
+  must be well above it. Methoxyethane's full basis has 21 columns; a 30 deg
+  grid has 12 nodes, and its "floor" is rank 12 of 21 with a training RMSE of
+  0.0000, because it passes through every node (the refit says so: "rank
+  deficient", "fewer points (12) than parameters (21)"). Use a finer step.
+* **On the three development grids the CLI floor is index-level.**
+  `refit --ground-truth butane --term-search none --no-ridge-auto` fits the
+  grid's stored `e_mm`, which was computed with index-level zeroing. The
+  published floors use the type-level `E_MM` (`*_emm_typelevel.npz`), so
+  they differ slightly: 0.0038 against 0.0039 on butane, 0.2131 against
+  0.2024 on 1-butanol. The default-GAFF2 RMSE is the same either way, and the
+  unseen grids, which `fit` built and which have a single `E_MM`, agree
+  exactly.
+* **The crossing point is not wired for a new molecule.** "Points to beat
+  GAFF2" needs the sampling experiment of `benchmarks/validation/linearity.py`
+  (`--root` takes any directory of `*_grid.npz` grids). No documented
+  command turns a `fit --full-grid` store into that format;
+  `benchmarks/unseen/export_grid.py` does it only for its own two molecules.
 
 ## Next
 
