@@ -388,6 +388,44 @@ every acetanilide/glycol pin are **unchanged** and still pass.
 | `md_populations/run.py` → T300/T500 population runs | ANI-2x forces at 12.5 ms/eval, 18 replicas x 4 potentials x 30 ps = **hours**; **its outputs are not committed**, so no committed number is stale | the populations in `item9_md_populations.md` §5–6 were obtained with the pre-A-P1 export and are labelled there |
 | `md_populations_*_stability.json`, `item9d_*`, `item9e_*` | Langevin ladders; the legs that matter are driven by the exported frcmods, which **were** re-exported, but the stability verdicts are qualitative (survives / fails at T) and none of them changed sign on inspection of the amplitudes | re-run with `stability.py --molecule <m>` if a quantitative ladder is needed |
 
+> **Correction (2026-12-09).** The row above is wrong for butane.
+> - "none of them changed sign on inspection of the amplitudes" was not a
+>   measurement, and the amplitudes say the opposite. A-P1 cut butane's
+>   exported `shared` max\|PK\| about **63x**, from **1103.66 to 17.51**, and the
+>   cancellation ratio from 991x to 8.33x.
+> - So the committed `md_populations_butane_stability.json` described an
+>   export that no longer existed. Its unregularised `fitted` leg failed at
+>   **every** target from 1 K up (3.0e9 K at a 1 K target), and its
+>   minimisation broke a bond (max bond ratio 1.46).
+> - The current butane `shared` export had **never** been run in MD.
+>
+> **What replaced the inspection** was an actual MD rerun, done in the
+> branch-consistency regeneration:
+> - `stability.py --molecule butane`, same ladder (1 to 300 K, 2 ps
+>   production), with the corrected equilibration (5 ps at 100 K and above,
+>   10 ps below; SUMMARY §-1).
+> - It ran against the export of that regeneration (butane's grid is unchanged
+>   by the branch fix; only the export decimals moved, 4 → 7/6).
+> - Result: the `fitted` leg **survives every target, 1 to 300 K**, with mean
+>   kinetic temperature 1.0 / 8.5 / 22.6 / 103.2 / 207.7 / 304.2 K, against
+>   GAFF2's 0.8 / 8.4 / 25.6 / 120.5 / 172.3 / 298.8 K.
+> - Its minimisation from a stored relaxed geometry converges in 8 steps
+>   with every bond intact (max ratio 1.001).
+> - So the verdict **did** change sign, from "fails at 1 K" to "integrable".
+>
+> The superseded record is kept as
+> `reports/data/md_populations_butane_stability_preAP1.json`, which
+> `benchmarks/validation/cancellation_invariance.py` reads for its
+> `butane/raw_preAP1` row. The new record is
+> `reports/data/md_populations_butane_stability.json`. Detail is in
+> `reports/changes/branch_consistent_emm.md`.
+>
+> The butanol and ccssco stability records were re-run in the same pass.
+> Their verdicts did not change sign: butanol's unregularised `fitted` still
+> fails at every target, and ccssco's legs all survive. `item9d_*` and
+> `item9e_*` are acetanilide, whose identity sidecar A-P1 did not touch, so
+> for them the row was right.
+
 > **The MD/export cluster WAS regenerated, and it had to be.** The first
 > attempt at this change left it at the old definition on the argument that
 > `cancellation_table.py` cross-checks three artefacts against each other and a

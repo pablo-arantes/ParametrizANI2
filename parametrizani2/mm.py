@@ -81,12 +81,56 @@ single point at the reference-relaxed geometry - which removes the two-geometry
 inconsistency but leaves ``E_MM`` off an MM minimum, so the fit absorbs MM
 strain.  It is **not** the default.
 
+Which minimum
+-------------
+
+A relaxed ``E_MM`` is meant to be the **lowest** restrained MM minimum at the
+point's target angles.  A local minimiser returns the minimum of the basin its
+start is in, and on the zeroed-torsion MM surface a coordinate nothing drives
+(a hydroxyl or methyl rotor, a second torsion about the same bond) can have
+several.  Until 2026-12-09 the MM side was minimised from **one** start, the
+geometry the multi-start generator chose for its *reference* energy, so where
+that start sat in a higher MM basin the point kept it.  The other generator
+candidates and the reference-relaxed geometry were computed and discarded.
+
+On the ground-truth grids this was measured and fixed by neighbour-seeded
+multi-start (``benchmarks/ground_truth/branch_consistent_emm.py``,
+``reports/data/branch_consistent_emm.json``): 254 of 576 1-butanol nodes
+(median 0.15, max 1.00 kcal/mol) and 1398 of 5832 ccssco nodes (median 3.21,
+max 5.00) were above the lowest minimum, and ccssco's ``E_MM``
+mirror-symmetry violation was 0.543 kcal/mol RMS, 0.002 after the fix.
+
+``mm_starts = "all_available"`` is the same remedy in production: every
+start the driver has -- the generator's chosen one, the reference-relaxed
+geometry, and every other usable generator candidate -- is minimised with
+the same restraint, and the lowest restrained objective that passes every
+check is kept (ties go to the generator's start).  Each start is a full
+minimisation, so the MM side costs up to ``n_starts + 1`` times as much; the
+reference side, which dominates a point's cost, is untouched.  It is opt-in:
+``mm_starts = "single"`` stays the default, and the measurement behind that
+choice is ``benchmarks/validation/mm_starts_production.py`` ->
+``reports/data/mm_starts_production.json``.  ``"all_available"`` does not
+search for minima the starts do not reach: it is the best of the starts the
+point already has, not a global optimum.
+
+The starts come from the caller, not from the minimiser: ``run`` and
+``minimize`` take ``extra_starts`` and only ``driver.PointComputer`` supplies
+them.  A second minimiser built from the same settings -- the CLI's
+default-GAFF2 twin (``cli._gaff2_twin``, ``zero_driven=False``) -- inherits
+``mm_starts`` but is called with one start (the point's ``geom_mm``), so
+under ``"all_available"`` its ``E_GAFF2`` would *not* get the same branch
+selection as ``E_MM`` and the reported improvement over GAFF2 would be biased
+upward.  The result's ``meta["n_starts_tried"]`` says how many it used.  With
+the default ``"single"`` neither side multi-starts.
+
 Known, unresolved: **the MM side has its own hysteresis and it is larger than
 the reference side's.**  At ``d = 3`` warm start showed ``E_ref`` hysteresis
 0.001 kcal/mol and ``E_MM`` hysteresis **2.70 at p95**, giving 1.06 kcal/mol in
 ``delta``.  Reference-degenerate geometries relax to different minima on the
-*zeroed-torsion* MM surface, which has less structure to hold them.
-Independent relaxation does not address this; it is flagged for Phase 3.
+*zeroed-torsion* MM surface, which has less structure to hold them.  That is
+the branch inconsistency of "Which minimum" seen from a warm start; the grids'
+ccssco instance of it was removed by the 2026-12-09 fix.  In production the
+default ``mm_starts = "single"`` still has it.
 
 Guards
 ------
@@ -127,6 +171,8 @@ __all__ = [
     "DEFAULT_MAX_ITERATIONS",
     "DEFAULT_ANGLE_TOL_DEG",
     "DEFAULT_PENALTY_WARN_KCAL",
+    "MM_STARTS_CHOICES",
+    "DEFAULT_MM_STARTS",
     "RESTRAINT_FORCE_GROUP",
     "RESTRAINT_EXPRESSION",
     "MMError",
@@ -167,6 +213,15 @@ DEFAULT_ANGLE_TOL_DEG = 10.0
 
 #: Restraint penalty above which the point is flagged in ``meta``, kcal/mol.
 DEFAULT_PENALTY_WARN_KCAL = 0.5
+
+#: Which starting geometries the ``"relaxed"`` MM side is minimised from
+#: (:attr:`MMSettings.mm_starts`; see "Which minimum" in the module docstring).
+#: ``"single"`` is the generator's chosen start only, the behaviour before
+#: 2026-12-09; ``"all_available"`` adds the reference-relaxed geometry and
+#: every other usable generator candidate and keeps the lowest restrained
+#: minimum.
+MM_STARTS_CHOICES = ("single", "all_available")
+DEFAULT_MM_STARTS = "single"
 
 #: Force group the restraint lives in, so its energy can be read alone.
 RESTRAINT_FORCE_GROUP = 31
@@ -258,6 +313,17 @@ class MMSettings:
     mm_mode
         ``"relaxed"`` (default, DESIGN.md 11.1) or
         ``"single_point_at_reference"``; see the module docstring.
+    mm_starts
+        ``"single"`` or ``"all_available"`` (:data:`MM_STARTS_CHOICES`):
+        which starting geometries a ``"relaxed"`` point is minimised from.
+        ``"all_available"`` minimises from the generator's chosen start, the
+        reference-relaxed geometry and every other usable generator
+        candidate, and keeps the **lowest restrained objective** (``E_MM``
+        plus the restraint penalty, the function the minimiser minimises)
+        among the starts that pass every check.  The driver supplies the
+        extra starts (:attr:`RestrainedMinimizer.accepts_extra_starts`).
+        Ignored by ``"single_point_at_reference"``, which minimises nothing.
+        See "Which minimum" in the module docstring.
     zeroing
         ``"atom_types"`` (default, satisfies the DESIGN.md 6.1 invariant) or
         ``"atom_indices"`` (v1 / Phase 1 benchmark behaviour, for comparison).
@@ -284,6 +350,7 @@ class MMSettings:
     max_iterations: int = DEFAULT_MAX_ITERATIONS
     restraint_group: int = RESTRAINT_FORCE_GROUP
     mm_mode: str = "relaxed"
+    mm_starts: str = DEFAULT_MM_STARTS
     zeroing: str = "atom_types"
     on_zeroing_mismatch: str = "raise"
     angle_tol_deg: float = DEFAULT_ANGLE_TOL_DEG
@@ -301,6 +368,11 @@ class MMSettings:
             raise ValueError(
                 "mm_mode must be 'relaxed' or 'single_point_at_reference', got "
                 f"{self.mm_mode!r}"
+            )
+        if self.mm_starts not in MM_STARTS_CHOICES:
+            raise ValueError(
+                f"mm_starts must be one of {MM_STARTS_CHOICES}, got "
+                f"{self.mm_starts!r}"
             )
         if self.zeroing not in ("atom_types", "atom_indices"):
             raise ValueError(
@@ -814,6 +886,7 @@ class RestrainedMinimizer:
         positions: np.ndarray,
         *,
         reference_positions: Optional[np.ndarray] = None,
+        extra_starts: Optional[Sequence[Tuple[str, np.ndarray]]] = None,
     ) -> MMResult:
         """Minimize (or single-point) at ``target``; failures come back as data.
 
@@ -829,7 +902,90 @@ class RestrainedMinimizer:
             minimizer looks it up in the ``reference`` optimizer's memo and
             raises if it is not there, rather than silently evaluating at the
             wrong geometry.
+        extra_starts
+            ``(label, positions)`` pairs: further starting geometries for the
+            same target.  Used only with ``mm_mode = "relaxed"`` and
+            ``mm_starts = "all_available"``, and otherwise ignored (and
+            recorded as ignored).  Every start is minimised and checked
+            exactly as ``positions`` is, and the result with the lowest
+            restrained objective among those that pass is returned; ties go to
+            the earlier start, so ``positions`` wins any tie.  When no start
+            passes, the result of ``positions`` is returned with its reason.
         """
+        mode = self.settings.mm_mode
+        use_extra = (
+            mode == "relaxed"
+            and self.settings.mm_starts == "all_available"
+            and bool(extra_starts)
+        )
+        if not use_extra:
+            res = self._run_one(target, positions, reference_positions)
+            # the default path records nothing new unless there was something
+            # to say, so its output is exactly what it was before the knob
+            if extra_starts or self.settings.mm_starts != DEFAULT_MM_STARTS:
+                res.meta.update(
+                    mm_starts=self.settings.mm_starts,
+                    n_starts_tried=1,
+                    selected_start="generator",
+                    n_extra_starts_ignored=len(extra_starts or ()),
+                )
+            return res
+
+        t0 = time.time()
+        starts: List[Tuple[str, np.ndarray]] = [("generator", positions)]
+        for label, P in extra_starts or ():
+            if P is None:
+                continue
+            P = np.asarray(P, dtype=float)
+            # the same geometry twice is the same minimisation twice
+            if any(P.shape == Q.shape and np.array_equal(P, Q) for _l, Q in starts):
+                continue
+            starts.append((str(label), P))
+        results = [(label, self._run_one(target, P, None)) for label, P in starts]
+        good = [
+            (r.e_total, k, label, r)
+            for k, (label, r) in enumerate(results)
+            if r.ok and math.isfinite(r.e_total)
+        ]
+        if good:
+            good.sort(key=lambda g: (g[0], g[1]))
+            _obj, _k, label, best = good[0]
+        else:
+            label, best = results[0]
+        objectives = {
+            lab: (float(r.e_total) if math.isfinite(r.e_total) else None)
+            for lab, r in results
+        }
+        primary = results[0][1]
+        best.meta.update(
+            mm_starts=self.settings.mm_starts,
+            n_starts_tried=len(results),
+            n_starts_ok=len(good),
+            selected_start=label,
+            start_objectives=objectives,
+            start_reasons={lab: r.reason for lab, r in results if not r.ok},
+            # how much lower than the single-start answer this point is, in
+            # the objective and in E_MM (positive = lower); NaN if the
+            # generator's own start failed
+            objective_gain_over_generator=(
+                float(primary.e_total - best.e_total)
+                if primary.ok and math.isfinite(primary.e_total) else float("nan")
+            ),
+            e_mm_gain_over_generator=(
+                float(primary.e_mm - best.e_mm)
+                if primary.ok and math.isfinite(primary.e_mm) else float("nan")
+            ),
+        )
+        best.wall_time = time.time() - t0
+        return best
+
+    def _run_one(
+        self,
+        target: Sequence[float],
+        positions: np.ndarray,
+        reference_positions: Optional[np.ndarray],
+    ) -> MMResult:
+        """One start: minimise (or single-point) and run every check."""
         t0 = time.time()
         mode = self.settings.mm_mode
         res = MMResult(mode=mode)
@@ -1043,11 +1199,30 @@ class RestrainedMinimizer:
 
     # -- adapter ---------------------------------------------------------
 
-    def minimize(self, target: Sequence[float], positions: np.ndarray):
+    @property
+    def accepts_extra_starts(self) -> bool:
+        """Whether :meth:`minimize` will use ``extra_starts``.
+
+        The driver builds the extra starts only when this is true, so the
+        ``"single"`` default costs nothing and an engine without the attribute
+        (``generate.OpenMMEngine``, the synthetic surface) is never handed a
+        keyword it does not take.
+        """
+        return (
+            self.settings.mm_mode == "relaxed"
+            and self.settings.mm_starts == "all_available"
+        )
+
+    def minimize(
+        self,
+        target: Sequence[float],
+        positions: np.ndarray,
+        extra_starts: Optional[Sequence[Tuple[str, np.ndarray]]] = None,
+    ):
         """:class:`parametrizani2.driver.MMEngine` adapter."""
         from .driver import MMOutcome
 
-        res = self.run(target, positions)
+        res = self.run(target, positions, extra_starts=extra_starts)
         return MMOutcome(
             ok=res.ok,
             e_mm=None if not math.isfinite(res.e_mm) else res.e_mm,
@@ -1104,6 +1279,7 @@ def make_mm_engine(
     fmax: float = 0.01,
     steps: int = 500,
     n_starts: int = 1,
+    mm_starts: str = DEFAULT_MM_STARTS,
     **_unused: Any,
 ) -> "RestrainedMinimizer":
     """The ``mm`` stage factory the CLI discovers (DESIGN 6, 6.1).
@@ -1112,6 +1288,10 @@ def make_mm_engine(
     bonds zeroed, a ``k*(1 - cos(theta - theta0))`` restraint on all ``d``
     driven torsions, the penalty reported separately and removed from
     ``e_mm``.
+
+    ``mm_starts`` is :attr:`MMSettings.mm_starts`.  The CLI has no flag for it
+    yet, so a CLI run gets :data:`DEFAULT_MM_STARTS`; a caller that builds the
+    stage itself can pass ``"all_available"``.
 
     Raises
     ------
@@ -1168,6 +1348,7 @@ def make_mm_engine(
         force_constant_kj=float(force_constant),
         tolerance_kj_nm=float(tolerance),
         mm_mode=_CLI_MM_MODES[mode],
+        mm_starts=str(mm_starts),
         zeroing=_CLI_ZERO_SCOPES[scope],
         check_structure=ctx is not None,
     )

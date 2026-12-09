@@ -94,13 +94,14 @@ def _series_total(parameter_sets, blocks) -> np.ndarray:
     return total
 
 
-#: decimal counts to sweep.  4 is `topology.DEFAULT_PK_DECIMALS`, the path
-#: that writes the shipped exports; 7 (with 6 phase decimals) is what
-#: `fitting.frcmod_dihe_lines` already writes, whose docstring says it uses
-#: "more digits than a hand-made frcmod so that a text round trip costs
-#: ~1e-7 kcal/mol rather than ~1e-5".  The sweep measures whether that second
-#: writer's claim holds, and so how much of the gap to 6e-05 is recoverable
-#: by writing more digits on the path that ships.
+#: decimal counts to sweep (PHASE at ``max(4, PK - 1)``).  4 was
+#: `topology.DEFAULT_PK_DECIMALS`, the path that writes the shipped exports,
+#: until 2026-12-09; 7 (with 6 phase decimals) is what
+#: `fitting.frcmod_dihe_lines` writes, whose docstring says it uses "more
+#: digits than a hand-made frcmod so that a text round trip costs ~1e-7
+#: kcal/mol rather than ~1e-5", and what the shipping path writes now (owner
+#: decision of 2026-12-09, DESIGN 3.8h).  The sweep keeps both ends, so the
+#: decimals change can be read off a row on its own.
 DECIMAL_SWEEP = (4, 5, 6, 7, 8)
 
 
@@ -151,7 +152,7 @@ def measure(label: str, molecule: str, builder: str, frcmod: str,
     d = d[finite]
 
     # the representable quantum of the text format, for attribution
-    from parametrizani2.topology import DEFAULT_PK_DECIMALS
+    from parametrizani2.topology import DEFAULT_PHASE_DECIMALS, DEFAULT_PK_DECIMALS
 
     n_terms = sum(len(ps.terms) for ps in written.values())
     max_pk = max(
@@ -167,13 +168,21 @@ def measure(label: str, molecule: str, builder: str, frcmod: str,
 
     sweep = {str(dec): err_at(dec, max(4, dec - 1)) for dec in DECIMAL_SWEEP}
 
-    # Which of the two roundings dominates?  `PK` and `PHASE` are written to
-    # the same 4 decimals, but a 1e-4 deg phase error on a 1633 kcal/mol
-    # amplitude is not the same size as a 1e-4 kcal/mol amplitude error.
+    # Which of the two roundings dominates?  A 1e-4 deg phase error on a
+    # 1633 kcal/mol amplitude is not the same size as a 1e-4 kcal/mol
+    # amplitude error.  Measured at the precision the shipping writer uses
+    # (`topology.DEFAULT_PK_DECIMALS` / `DEFAULT_PHASE_DECIMALS`, 7 / 6 since
+    # the owner decision of 2026-12-09) and, separately, at the superseded
+    # 4 / 4, so the decimals change can be read off on its own.
     attribution = {
         "pk_only": err_at(DEFAULT_PK_DECIMALS, 12),
-        "phase_only": err_at(12, DEFAULT_PK_DECIMALS),
-        "both": sweep[str(DEFAULT_PK_DECIMALS)],
+        "phase_only": err_at(12, DEFAULT_PHASE_DECIMALS),
+        "both": err_at(DEFAULT_PK_DECIMALS, DEFAULT_PHASE_DECIMALS),
+    }
+    attribution_at_4 = {
+        "pk_only": err_at(4, 12),
+        "phase_only": err_at(12, 4),
+        "both": err_at(4, 4),
     }
 
     return {
@@ -185,13 +194,17 @@ def measure(label: str, molecule: str, builder: str, frcmod: str,
         "rmse": float(rmse),
         "decimal_sweep": sweep,
         "attribution": attribution,
+        "attribution_at_4_decimals": attribution_at_4,
         "sum_abs_pk": float(res.sum_abs_pk),
         "max_abs_pk": float(res.max_abs_pk),
         "n_terms": int(n_terms),
         "max_pk_written": float(max_pk),
         "pk_decimals": int(DEFAULT_PK_DECIMALS),
-        # the number the documents claim
+        "phase_decimals": int(DEFAULT_PHASE_DECIMALS),
+        # the number the documents claim: the committed frcmod, read back
         "nonconstant_error": float(np.max(np.abs(d - np.mean(d)))),
+        # the same fit had it been written at the superseded 4 / 4
+        "nonconstant_error_at_4_decimals": attribution_at_4["both"],
         "constant_offset": float(np.mean(d)),
         "offset_spread": float(np.max(d) - np.min(d)),
         "n_nodes": int(d.size),
@@ -237,7 +250,10 @@ def main(argv=None) -> int:
         print(f"{r['label']:<34s} {r['sum_abs_pk']:11.2f} "
               f"{r['max_abs_pk']:10.2f} {r['nonconstant_error']:10.2e} "
               f"{TARGET / r['nonconstant_error']:8.0f}x")
-    print("\nwhich rounding dominates (at the shipped 4 decimals):")
+    from parametrizani2.topology import DEFAULT_PHASE_DECIMALS, DEFAULT_PK_DECIMALS
+
+    print(f"\nwhich rounding dominates (at the shipped {DEFAULT_PK_DECIMALS} PK / "
+          f"{DEFAULT_PHASE_DECIMALS} PHASE decimals):")
     print(f"{'configuration':<34s} {'PK only':>10s} {'PHASE only':>11s} {'both':>10s}")
     for r in result["rows"]:
         if "error" in r:

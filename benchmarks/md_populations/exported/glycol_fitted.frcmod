@@ -6,17 +6,17 @@ BOND
 ANGLE
 
 DIHE
-c3-c3-oh-ho   1   0.5034      359.9963          -2.000      PANI2 fit (relative E only)
-c3-c3-oh-ho   1   0.0320        0.1096          -4.000      PANI2 fit (relative E only)
-c3-c3-oh-ho   1   0.0311        2.1473           6.000      PANI2 fit (relative E only)
-h1-c3-c3-h1   1 2984.7369      179.9371          -1.000      PANI2 fit (relative E only)
-h1-c3-c3-h1   1   1.5931      359.9217           3.000      PANI2 fit (relative E only)
-h1-c3-c3-oh   1 3131.5894      179.9374           1.000      PANI2 fit (relative E only)
-h1-c3-oh-ho   1   0.4133      179.9999          -1.000      PANI2 fit (relative E only)
-h1-c3-oh-ho   1   0.3564        0.0064           3.000      PANI2 fit (relative E only)
-oh-c3-c3-oh   1 3285.3897      179.9376          -1.000      PANI2 fit (relative E only)
-oh-c3-c3-oh   1   0.0993        0.1152          -2.000      PANI2 fit (relative E only)
-oh-c3-c3-oh   1   4.6171      179.8913           3.000      PANI2 fit (relative E only)
+c3-c3-oh-ho   1 0.5034274    359.996307          -2.000      PANI2 fit (relative E only)
+c3-c3-oh-ho   1 0.0319878      0.109648          -4.000      PANI2 fit (relative E only)
+c3-c3-oh-ho   1 0.0310953      2.147326           6.000      PANI2 fit (relative E only)
+h1-c3-c3-h1   1 2984.7369301    179.937078          -1.000      PANI2 fit (relative E only)
+h1-c3-c3-h1   1 1.5931043    359.921664           3.000      PANI2 fit (relative E only)
+h1-c3-c3-oh   1 3131.5894436    179.937366           1.000      PANI2 fit (relative E only)
+h1-c3-oh-ho   1 0.4133045    179.999918          -1.000      PANI2 fit (relative E only)
+h1-c3-oh-ho   1 0.3563684      0.006368           3.000      PANI2 fit (relative E only)
+oh-c3-c3-oh   1 3285.3897443    179.937647          -1.000      PANI2 fit (relative E only)
+oh-c3-c3-oh   1 0.0993446      0.115222          -2.000      PANI2 fit (relative E only)
+oh-c3-c3-oh   1 4.6170824    179.891312           3.000      PANI2 fit (relative E only)
 
 IMPROPER
 

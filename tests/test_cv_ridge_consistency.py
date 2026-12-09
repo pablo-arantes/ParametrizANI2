@@ -89,16 +89,35 @@ def test_the_reported_cv_is_scored_at_the_penalty_the_fit_used():
     On 1-butanol in the shipped configuration the penalty is 1e-4; the
     reported CV moves 0.2485 -> 0.2832 and is now correctly **worse** than the
     training RMSE, while the unpenalised score is kept for reference.
+
+    **Re-measured 2026-12-09** (branch-consistency fix,
+    ``reports/changes/branch_consistent_emm.md``).  On the branch-consistent
+    1-butanol grid the shipped index-level fit stops at a penalty of **1e-7**,
+    with 29 parameters instead of 47: train 0.2660 -> **0.2325**, CV
+    0.2832 -> **0.2442**, unpenalised CV 0.2485 -> **0.2442**.  At 1e-7 the
+    re-scoring moves the CV by only 1e-5, so 1-butanol no longer shows the
+    effect at a visible size -- the direction still holds and is asserted.
+    ccssco is added as the molecule where the ridge engages at 1e-4 and the
+    two scores differ by 0.036 (1.0782 against 1.0421).
     """
     res = _production_fit("butanol")
     assert res.ridge_used > 0.0, "this test needs a run where the ridge engages"
-    assert res.rmse_train == pytest.approx(0.2660, abs=2e-4)
-    assert res.rmse_cv == pytest.approx(0.2832, abs=2e-4)
-    assert res.rmse_cv_unridged == pytest.approx(0.2485, abs=2e-4)
+    assert res.ridge_used == pytest.approx(1e-7, rel=1e-6)
+    assert res.rmse_train == pytest.approx(0.2325, abs=2e-4)
+    assert res.rmse_cv == pytest.approx(0.2442, abs=2e-4)
+    assert res.rmse_cv_unridged == pytest.approx(0.2442, abs=2e-4)
     # the inversion is gone: a held-out score must not beat the training score
     assert res.rmse_cv > res.rmse_train
     # and the penalised score is the worse of the two, which is the whole point
     assert res.rmse_cv > res.rmse_cv_unridged
+
+    res = _production_fit("ccssco")
+    assert res.ridge_used == pytest.approx(1e-4, rel=1e-6)
+    assert res.rmse_train == pytest.approx(1.0664, abs=2e-4)
+    assert res.rmse_cv == pytest.approx(1.0782, abs=2e-4)
+    assert res.rmse_cv_unridged == pytest.approx(1.0421, abs=2e-4)
+    assert res.rmse_cv > res.rmse_train
+    assert res.rmse_cv - res.rmse_cv_unridged > 0.03
 
 
 def test_an_unpenalised_fit_reports_the_same_number_twice():

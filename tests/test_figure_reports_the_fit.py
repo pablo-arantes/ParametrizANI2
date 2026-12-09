@@ -117,8 +117,11 @@ def test_evaluating_only_the_driven_quartets_gives_a_different_model():
         return float(np.sqrt(np.mean((da - db) ** 2)))
 
     old_rms = centred_rms(e_ref, e_fig_old)
-    # the fit's own residual, which is what the panel claims to show
-    assert res.rmse_train == pytest.approx(0.2660, abs=2e-4)
+    # the fit's own residual, which is what the panel claims to show.
+    # 0.2660 -> 0.2325 on 2026-12-09: the branch-consistency fix lowered
+    # 1-butanol's E_MM at 254 nodes and the shipped fit stops at 1e-7
+    # (reports/changes/branch_consistent_emm.md)
+    assert res.rmse_train == pytest.approx(0.2325, abs=2e-4)
     assert old_rms > 2.0 * res.rmse_train, (
         f"the driven-only evaluation gives {old_rms:.4f} against the fit's "
         f"{res.rmse_train:.4f}; if these agreed, G-5 would not be a bug"

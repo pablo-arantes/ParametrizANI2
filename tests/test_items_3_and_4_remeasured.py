@@ -30,7 +30,11 @@ side gets 12 points instead of 48.
 **Finding 9** is the same defect as finding 2, from the other side: ccssco's
 non-driven hydroxyl rotamer fails its mirror antisymmetry 2.7x more often on
 `geom_mm` (250 of 5824 pairs) than on `geom_ref` (92), which is `E_MM` making
-its own branch choice.
+its own branch choice.  **Fixed 2026-12-09** by making every grid's `E_MM` the
+lowest restrained MM minimum at its node
+(`benchmarks/ground_truth/branch_consistent_emm.py`): on the current
+`geom_mm` it fails 2 times.  The 250 is asserted on the superseded `geom_mm`,
+kept in `benchmarks/ground_truth/superseded/pre_branch_fix/`.
 """
 
 from __future__ import annotations
@@ -254,14 +258,14 @@ def test_the_two_contested_ccssco_cells_are_unresolved_either_way():
 # --------------------------------------------------------------------------
 
 
-def test_ccsscos_mm_geometry_makes_its_own_branch_choice():
-    """Finding 9's mechanism, measured grid-wide with no chemistry.
+SUPERSEDED_CCSSCO = os.path.join(
+    REPO, "benchmarks", "ground_truth", "superseded", "pre_branch_fix",
+    "ccssco_mm_side.npz",
+)
 
-    The non-driven hydroxyl rotamer (3,4,5,13) must anti-mirror for an achiral
-    molecule. It fails 2.7x more often on `geom_mm`, where `E_MM` is
-    minimised, than on `geom_ref`, where the start was selected -- which is
-    `E_MM` choosing a branch independently.
-    """
+
+def _rotamer_mirror_failures(superseded):
+    """``{"geom_mm": (bad, pairs), "geom_ref": (bad, pairs)}`` on ccssco."""
     pytest.importorskip("rdkit")
     import numpy as np
 
@@ -276,10 +280,20 @@ def test_ccsscos_mm_geometry_makes_its_own_branch_choice():
     mask = np.asarray(gt.mask(), dtype=bool)
     row = {tuple(np.round(t, 3)): i for i, t in enumerate(target)}
     rotamer = (3, 4, 5, 13)
+    geometries = dict(gt.geometries)
+    if superseded:
+        if not os.path.isfile(SUPERSEDED_CCSSCO):
+            pytest.skip("no superseded ccssco MM side in this checkout")
+        with np.load(SUPERSEDED_CCSSCO, allow_pickle=True) as z:
+            assert np.array_equal(z["point_id"], gt.arrays["point_id"])
+            geometries["geom_mm"] = z["geom_mm"]
+            mask = (np.asarray(z["ok"], dtype=bool)
+                    & np.isfinite(gt.arrays["e_ref"])
+                    & np.isfinite(z["e_mm"]))
 
     counts = {}
     for key in ("geom_mm", "geom_ref"):
-        geoms = np.asarray(gt.geometries[key], dtype=float)
+        geoms = np.asarray(geometries[key], dtype=float)
         phi = np.array([
             measure_dihedrals(geoms[i], [rotamer])[0]
             for i in range(geoms.shape[0])
@@ -295,7 +309,19 @@ def test_ccsscos_mm_geometry_makes_its_own_branch_choice():
             if err > 10.0:
                 bad += 1
         counts[key] = (bad, pairs)
+    return counts
 
+
+def test_ccsscos_mm_geometry_makes_its_own_branch_choice():
+    """Finding 9's mechanism, measured grid-wide with no chemistry.
+
+    The non-driven hydroxyl rotamer (3,4,5,13) must anti-mirror for an achiral
+    molecule. It failed 2.7x more often on `geom_mm`, where `E_MM` is
+    minimised, than on `geom_ref`, where the start was selected -- which is
+    `E_MM` choosing a branch independently.  Measured on the pre-fix
+    `geom_mm`, which is what the finding was about.
+    """
+    counts = _rotamer_mirror_failures(superseded=True)
     mm_bad, mm_pairs = counts["geom_mm"]
     ref_bad, _ = counts["geom_ref"]
     assert mm_pairs > 5000
@@ -307,17 +333,46 @@ def test_ccsscos_mm_geometry_makes_its_own_branch_choice():
     )
 
 
+def test_the_branch_fix_removed_finding_9():
+    """On the current `geom_mm` the rotamer anti-mirrors at all but 2 pairs.
+
+    `E_MM` is the lowest restrained minimum at every node since 2026-12-09,
+    so it no longer makes a branch choice of its own: 250 -> 2 failures, now
+    far *fewer* than `geom_ref`'s 92 (which is untouched -- the reference side
+    has not been made branch-consistent).
+    """
+    counts = _rotamer_mirror_failures(superseded=False)
+    mm_bad, mm_pairs = counts["geom_mm"]
+    ref_bad, _ = counts["geom_ref"]
+    assert mm_pairs > 5000
+    assert mm_bad == 2
+    assert ref_bad == pytest.approx(92, abs=15)
+    assert mm_bad < ref_bad
+
+
 def test_finding_9_and_finding_2_are_the_same_defect():
     """Two auditors, two symptoms, one mechanism.
 
     Finding 2 measured ccssco's `e_mm` violating mirror symmetry by 0.5436
-    against `e_ref`'s 0.1249; finding 9 measured the rotamer behind it. The
-    per-surface numbers are recorded in `mirror_by_surface.json`, so the link
-    is checkable rather than asserted.
+    against `e_ref`'s 0.1249; finding 9 measured the rotamer behind it.  The
+    per-surface numbers are produced by
+    `benchmarks/validation/mirror_by_surface.py`, so the link is checkable
+    rather than asserted: on the pre-fix MM side (`--superseded`) both
+    symptoms are there, and on the committed record -- written after the
+    2026-12-09 fix -- both are gone together.
     """
-    surfaces = _json("mirror_by_surface.json")["ccssco"]
-    assert surfaces["e_mm"]["rms"] == pytest.approx(0.5436, abs=5e-3)
-    assert surfaces["e_ref"]["rms"] == pytest.approx(0.1249, abs=5e-3)
-    assert surfaces["e_mm"]["rms"] > 4.0 * surfaces["e_ref"]["rms"]
-    # and the molecule's other grids do not have it, so it is not generic
-    assert surfaces["delta"]["rms"] == pytest.approx(0.5442, abs=5e-3)
+    pytest.importorskip("rdkit")
+    from benchmarks.validation.mirror_by_surface import mirror_stats
+
+    if not os.path.isfile(SUPERSEDED_CCSSCO):
+        pytest.skip("no superseded ccssco MM side in this checkout")
+    before = mirror_stats("ccssco", superseded=True)
+    assert before["e_mm"]["rms"] == pytest.approx(0.5436, abs=5e-3)
+    assert before["e_ref"]["rms"] == pytest.approx(0.1249, abs=5e-3)
+    assert before["e_mm"]["rms"] > 4.0 * before["e_ref"]["rms"]
+    assert before["delta"]["rms"] == pytest.approx(0.5442, abs=5e-3)
+
+    after = _json("mirror_by_surface.json")["ccssco"]
+    assert after["e_mm"]["rms"] == pytest.approx(0.0021, abs=5e-4)
+    assert after["e_ref"]["rms"] == pytest.approx(0.1249, abs=5e-4)
+    assert after["delta"]["rms"] == pytest.approx(0.1249, abs=5e-4)

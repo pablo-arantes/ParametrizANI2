@@ -1,37 +1,37 @@
 {
- "generated_by": "benchmarks/md_populations/forcefield.py via the audit remediation",
+ "generated_by": "benchmarks/md_populations/auto_ridge_table.py",
  "what": "the auto-ridge table of SUMMARY section 0 / DESIGN section 3.8b, archived so every cell has data behind it (audit M 5.1)",
- "note": "re-archived 2026-12-08 after the type-level E_MM sidecar became a single point at geom_mm (audit A-P1, reports/changes/ap1_sidecar.md). On butane the automatic ridge no longer engages, so ridge_used is 0 and shared_ridged_rmse equals shared_raw_rmse: they are one fit.",
+ "note": "re-archived 2026-12-09 after the branch-consistency fix to the MM side (reports/changes/branch_consistent_emm.md): every grid's E_MM is now the lowest restrained minimum at its node. butanol and ccssco moved, and on both the automatic ridge stops a decade earlier (1e-4 -> 1e-5, 1e-3 -> 1e-4). Butane moved only by the type-level sidecar's platform switch (OpenCL single -> CPU, 2e-7); its ridge still does not engage, so ridge_used is 0 and shared_ridged_rmse equals shared_raw_rmse: they are one fit.",
  "molecules": {
   "butane": {
    "gaff2_baseline_rmse": 0.06925761867867741,
-   "nominal_export_rmse": 0.017284473137993354,
-   "shared_ridged_rmse": 0.015393557917603825,
+   "nominal_export_rmse": 0.017284708219131455,
+   "shared_ridged_rmse": 0.015393735761003923,
    "ridge_used": 0.0,
-   "cancellation_ratio_ridged": 8.328946380984858,
-   "max_abs_pk_ridged": 17.511490670170392,
-   "shared_raw_rmse": 0.015393557917603825,
-   "cancellation_ratio_raw": 8.328946380984858
+   "cancellation_ratio_ridged": 8.3288560405666,
+   "max_abs_pk_ridged": 17.51128715256209,
+   "shared_raw_rmse": 0.015393735761003923,
+   "cancellation_ratio_raw": 8.3288560405666
   },
   "butanol": {
    "gaff2_baseline_rmse": 0.7615269946856278,
-   "nominal_export_rmse": 0.3219793324535866,
-   "shared_ridged_rmse": 0.25794633717353593,
-   "ridge_used": 0.0001,
-   "cancellation_ratio_ridged": 4.433119056171524,
-   "max_abs_pk_ridged": 5.631086972821332,
-   "shared_raw_rmse": 0.21822859498304897,
-   "cancellation_ratio_raw": 558.6820605535678
+   "nominal_export_rmse": 0.2796448546196399,
+   "shared_ridged_rmse": 0.22678449663740696,
+   "ridge_used": 1e-05,
+   "cancellation_ratio_ridged": 8.539104219893646,
+   "max_abs_pk_ridged": 9.770177263025163,
+   "shared_raw_rmse": 0.20870162323348093,
+   "cancellation_ratio_raw": 590.4254662574458
   },
   "ccssco": {
    "gaff2_baseline_rmse": 2.6768904916791554,
-   "nominal_export_rmse": 1.7545908356504294,
-   "shared_ridged_rmse": 1.6885804961572102,
-   "ridge_used": 0.001,
-   "cancellation_ratio_ridged": 3.228759561322501,
-   "max_abs_pk_ridged": 6.195525668932883,
-   "shared_raw_rmse": 1.5006454442526098,
-   "cancellation_ratio_raw": 18.242892331617583
+   "nominal_export_rmse": 1.2388408643829163,
+   "shared_ridged_rmse": 1.0664459468946528,
+   "ridge_used": 0.0001,
+   "cancellation_ratio_ridged": 8.62774304915114,
+   "max_abs_pk_ridged": 25.36519103235423,
+   "shared_raw_rmse": 1.029505169598447,
+   "cancellation_ratio_raw": 13.743976592738287
   }
  }
 }

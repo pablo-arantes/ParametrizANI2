@@ -324,6 +324,17 @@ The audit's "ccssco raw: 204 kcal/mol/Å" reproduces here as 205.2.
 
 ### How each diagnostic predicts the two recorded outcomes
 
+> **Re-measured 2026-12-09.** The grids were made branch-consistent and the
+> exports moved to 7/6 decimals, and the tables in this section are the
+> record from before that. The new values, old → new, are in
+> `reports/changes/branch_consistent_emm.md` § "`cancellation_invariance.json`".
+> The ratio's verdict holds, with a 37.0x gap and ρ 0.82. Two statements below
+> do not:
+>
+> * The recorded bond strain no longer separates the blow-ups. Glycol's raw
+>   0.1544 was 4-decimal rounding, and at 7/6 decimals it is 3.3e-5.
+> * The recorded node force now separates them, by 1.06x.
+
 The outcomes are:
 - **blow-up:** 3 positive exports, 13 negative;
 - **0.5 ps excess:** a start-geometry transient, 9 legs, Spearman ρ.

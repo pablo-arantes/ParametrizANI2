@@ -102,20 +102,31 @@ SUSTAINED_PS = 10.0
 #: *separate* restrained GAFF2 minimisation that makes its own branch choice
 #: (``driver.PointComputer`` hands it ``positions``, not ``geom_ref``, and the
 #: start was selected for lowest ``e_ref``).  Where ``e_mm`` is mirror-clean
-#: the two agree; on ccssco it is not, and the floor is **4.4x** what was
-#: quoted.  Measured per surface in ``reports/data/mirror_by_surface.json``:
+#: the two agree; on ccssco it was not, and the floor was **4.4x** what was
+#: quoted.  Measured per surface by
+#: ``benchmarks/validation/mirror_by_surface.py`` into
+#: ``reports/data/mirror_by_surface.json``:
 #:
-#: =============== ======= ======= =======
-#: molecule        e_ref   e_mm    delta
-#: =============== ======= ======= =======
-#: butane          0.0000  0.0002  0.0002
-#: butanol         0.0076  0.0013  0.0078
-#: **ccssco**      0.1249  0.5436  **0.5442**
-#: acetanilide     0.4873  0.0006  0.4872
-#: acetanilide24   1.0071  0.0006  1.0071
-#: acetanilide24s8 0.4015  0.0055  0.4016
-#: **glycol**      0.0001  0.0002  **0.0002**
-#: =============== ======= ======= =======
+#: =============== ======= =============== =================
+#: molecule        e_ref   e_mm            delta
+#: =============== ======= =============== =================
+#: butane          0.0000  0.0006          0.0006
+#: butanol         0.0076  0.0011          0.0075
+#: **ccssco**      0.1249  0.0021 (0.5436) **0.1249** (0.5442)
+#: acetanilide     0.4873  0.0006          0.4872
+#: acetanilide24   1.0071  0.0006          1.0071
+#: acetanilide24s8 0.4015  0.0007 (0.0055) 0.4015 (0.4016)
+#: **glycol**      0.0001  0.0002          **0.0002**
+#: =============== ======= =============== =================
+#:
+#: Parenthesised: before the branch-consistency fix of 2026-12-09
+#: (``benchmarks/ground_truth/branch_consistent_emm.py``,
+#: ``reports/changes/branch_consistent_emm.md``), which made every grid's
+#: ``e_mm`` the lowest restrained MM minimum at its node.  That removed
+#: ccssco's ``e_mm`` violation outright (0.5436 -> 0.0021), so its ``delta``
+#: floor is now the ``e_ref`` one, 0.1249: the 4.4x was the MM side's defect,
+#: not the reference's.  (The butane and butanol rows moved earlier, at the
+#: A-P1 sidecar change, by <= 4e-4; the table was last written before it.)
 #:
 #: Two of these entries were wrong, in opposite directions: ccssco's was 4.4x
 #: too small, and glycol's had ccssco's number assigned to it by analogy when
@@ -128,16 +139,17 @@ SUSTAINED_PS = 10.0
 #: allowed below 0.05 however clean the mirror test is.
 NOISE_FLOORS: Dict[str, Dict[str, Any]] = {
     "ccssco": {
-        "reference_noise_kcal": 0.5442,
+        "reference_noise_kcal": 0.1249,
         "source": "mirror-symmetry violation of the FITTED quantity "
-                  "delta = e_ref - e_mm on the shipped d=3 grid (0.5442 RMS, "
-                  "max 4.776, 276 of 5832 entries above 0.05). e_ref alone "
-                  "violates by only 0.1249 -- the figure this entry used to "
-                  "quote -- but e_mm violates by 0.5436 because it is a "
-                  "separate restrained minimisation making its own branch "
-                  "choice. Not prunable: 113 entries carry 90% of the "
-                  "variance. n_starts=4 is unvalidated at d=3",
-        "do_not_resolve_below_kcal": 0.54,
+                  "delta = e_ref - e_mm on the shipped d=3 grid (0.1249 RMS, "
+                  "max 4.054, 90 of 5824 mirror pairs above 0.05; 24 entries "
+                  "carry 90% of the variance). Since the branch-consistency "
+                  "fix of 2026-12-09 e_mm is mirror-clean (0.0021), so this "
+                  "is e_ref's own violation; before it, e_mm's separate "
+                  "branch choice made delta 0.5442 (max 4.776, 276 above "
+                  "0.05, 113 entries for 90% of the variance). n_starts=4 is "
+                  "unvalidated at d=3",
+        "do_not_resolve_below_kcal": 0.12,
     },
     "glycol": {
         "reference_noise_kcal": 0.0002,

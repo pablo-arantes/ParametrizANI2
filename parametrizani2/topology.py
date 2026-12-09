@@ -199,11 +199,17 @@ DEFAULT_FORCE_FIELD = "gaff2"
 #: *not* refitted by ParametrizANI2 (DESIGN.md 11.6).
 DEFAULT_CHARGE_METHOD = "bcc"
 
-#: Decimals written for ``PK`` and ``PHASE``.  ``gaff2.dat``/``parmchk2`` use 3;
-#: 4 keeps the classic 54-column layout while giving 1e-4 kcal/mol resolution,
-#: which is the end-to-end round-trip tolerance Phase 3 asks for.
-DEFAULT_PK_DECIMALS = 4
-DEFAULT_PHASE_DECIMALS = 4
+#: Decimals written for ``PK`` and ``PHASE``.  ``gaff2.dat``/``parmchk2`` use 3.
+#: 7 and 6 are what ``fitting.frcmod_dihe_lines`` writes: at 4/4 the export's
+#: own text rounding cost up to ~1e-3 kcal/mol over a grid (``n_terms`` x half
+#: a 1e-4 quantum; ``benchmarks/validation/export_faithfulness.py``), at 7/6 it
+#: is ~1e-6..1e-5.  Everything after the 11-character type field is
+#: free-format, so the wider numbers only widen the line: ``tleap`` reads them
+#: back with 0 errors and 0 warnings, every DIHE record recovered, worst PK
+#: difference 4.6e-08 (``benchmarks/validation/export_tleap_roundtrip.py``).
+#: Owner decision of 2026-12-09 (DESIGN 3.8h).
+DEFAULT_PK_DECIMALS = 7
+DEFAULT_PHASE_DECIMALS = 6
 
 #: Written as the frcmod title line.  The frcmod format has exactly one free
 #: text line (line 1): anything else before the first section header is parsed

@@ -151,13 +151,34 @@ def test_the_curve_crosses_the_threshold_well_inside_the_grid():
     N = 480 is still beaten by a uniform draw, so the probe was still
     pessimistic about its own stopping point; and the crossing happens at 10%
     of the grid, which is nowhere near "any budget".
+
+    **RE-MEASURED 2026-12-09, after the branch-consistency fix to ccssco's MM
+    side** (`reports/changes/branch_consistent_emm.md`).  1398 of 5832 nodes
+    had sat on a higher MM branch than their neighbours; with them on the
+    lowest one the floor is 1.0258 and the whole curve moved:
+
+    * the crossing moved back, **600 -> 480**, to the probe's own stopping
+      point.  N = 480 now gives `rmse_best` 1.1124, gap **+0.0865**, so
+      "never within 0.1 at any budget tested" is again **not** literally true
+      at the budget the probe stopped at;
+    * the comparison with the published 1.6485 is no longer like-for-like
+      (that number was measured on the superseded MM side), so it is now
+      trivially satisfied.  It is kept, because it still has to hold, but the
+      assertion that carries the finding is the gap at N = 480.
+
+    Pins old -> new: crossing 600 -> 480; `rows[480]["rmse_best"]`
+    1.6086 -> 1.1124.
     """
     data = _curve()
     assert data["first_budget_within_0.1"] is not None
-    assert data["first_budget_within_0.1"] == 600
+    assert data["first_budget_within_0.1"] == 480
     assert data["first_budget_within_0.1"] < 0.15 * data["n_grid_nodes"]
     rows = {r["N"]: r for r in data["rows"]}
-    assert rows[480]["rmse_best"] == pytest.approx(1.6086, abs=0.02)
+    assert rows[480]["rmse_best"] == pytest.approx(1.1124, abs=0.02)
+    assert rows[480]["gap_best"] < 0.1, (
+        "at the probe's own stopping point a uniform draw is within 0.1 of "
+        "the floor; 'never at any budget tested' does not hold"
+    )
     assert rows[480]["rmse_best"] < 1.6485, (
         "the published 1.6485 at N=480 should be beatable by a different "
         "subset draw; if it is not, the sampler is not the explanation"
@@ -195,9 +216,13 @@ def test_the_floor_it_is_measured_against_is_the_published_one():
     assertion is otherwise unchanged, and it is also what forces the subset
     fits to move with it, since both sides read
     `gtfit.FLOOR_SETTINGS_OVERRIDES`.
+
+    **Pinned 1.4986 until 2026-12-09**; it is 1.0258 since ccssco's MM side
+    was made branch-consistent (`reports/changes/branch_consistent_emm.md`).
+    The definition did not change; the data under it did.
     """
     data = _curve()
-    assert data["floor"] == pytest.approx(1.4986, abs=5e-4)
+    assert data["floor"] == pytest.approx(1.0258, abs=5e-4)
     assert data["ridge"] is False, (
         "the published floor is unregularised, so the curve must be too or "
         "the comparison inherits finding 21"

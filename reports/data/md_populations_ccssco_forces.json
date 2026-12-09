@@ -2,102 +2,102 @@
   "molecule": "ccssco",
   "n_nodes": 5832,
   "what": "energy RMSE and force error against ANI-2x, both evaluated at the SAME 576 stored relaxed geometries.  The fit saw the energies and never a gradient.",
-  "ani2x_force_rms_kcal_per_A": 7.10090318236755,
+  "ani2x_force_rms_kcal_per_A": 7.241398435428207,
   "ani2x_force_max_abs_kcal_per_A": 54.730949909507444,
   "legs": {
     "gaff2": {
       "description": "default GAFF2 (unmodified parmchk2/tleap topology)",
       "energy_rmse_vs_ani_kcal": 2.6768904916791554,
-      "force_rms_error_kcal_per_A": 6.932262725220035,
+      "force_rms_error_kcal_per_A": 7.086249266525307,
       "force_max_abs_error_kcal_per_A": 54.56902631763292,
-      "force_rms_kcal_per_A": 2.1099361382815895,
-      "force_max_abs_kcal_per_A": 34.00510866857356,
-      "torsion_only_force_rms_kcal_per_A": 1.032155849826903,
-      "torsion_only_force_max_abs_kcal_per_A": 9.380117458716542
+      "force_rms_kcal_per_A": 2.114472447622761,
+      "force_max_abs_kcal_per_A": 33.778771918914636,
+      "torsion_only_force_rms_kcal_per_A": 1.0399871888907202,
+      "torsion_only_force_max_abs_kcal_per_A": 9.057154273661254
     },
     "fitted": {
       "description": "fitted, reference configuration: consistent `shared` fit (type-level zeroing + type-level instance list)",
-      "energy_rmse_vs_ani_kcal": 1.5006454442526098,
-      "force_rms_error_kcal_per_A": 28.4767439134223,
-      "force_max_abs_error_kcal_per_A": 199.64933842694222,
-      "force_rms_kcal_per_A": 29.39163458567024,
-      "force_max_abs_kcal_per_A": 206.78858764278417,
-      "torsion_only_force_rms_kcal_per_A": 29.15532747228334,
-      "torsion_only_force_max_abs_kcal_per_A": 198.94693273063214
+      "energy_rmse_vs_ani_kcal": 1.029505169598447,
+      "force_rms_error_kcal_per_A": 18.380215866679762,
+      "force_max_abs_error_kcal_per_A": 119.85716445296647,
+      "force_rms_kcal_per_A": 18.808477254485496,
+      "force_max_abs_kcal_per_A": 117.2689958024025,
+      "torsion_only_force_rms_kcal_per_A": 18.546714789023767,
+      "torsion_only_force_max_abs_kcal_per_A": 111.94250605492691
     },
     "fitted_nominal": {
       "description": "fitted, `nominal` design mode -- NOT the project's reference configuration; included only because the reference export is not integrable",
-      "energy_rmse_vs_ani_kcal": 1.7545908356504294,
-      "force_rms_error_kcal_per_A": 6.977843700862881,
-      "force_max_abs_error_kcal_per_A": 54.855817874183366,
-      "force_rms_kcal_per_A": 2.0931375216634573,
-      "force_max_abs_kcal_per_A": 30.495706381505,
-      "torsion_only_force_rms_kcal_per_A": 1.293643062821385,
-      "torsion_only_force_max_abs_kcal_per_A": 10.023746130309405
+      "energy_rmse_vs_ani_kcal": 1.2388408643829163,
+      "force_rms_error_kcal_per_A": 7.111030661424625,
+      "force_max_abs_error_kcal_per_A": 54.38142504893991,
+      "force_rms_kcal_per_A": 1.958361708639406,
+      "force_max_abs_kcal_per_A": 29.141583800763847,
+      "torsion_only_force_rms_kcal_per_A": 1.1120590406917323,
+      "torsion_only_force_max_abs_kcal_per_A": 7.9317382431936725
     }
   },
   "cancellation": {
     "fitted": {
       "c3-c3-ss-ss": {
-        "sum_abs_pk": 52.30916233254126,
+        "sum_abs_pk": 61.82381528085099,
         "n_instances": 1,
-        "energy_range_over_grid": 90.41449452497602,
-        "cancellation_ratio": 0.5785484131428885
+        "energy_range_over_grid": 107.94568124593701,
+        "cancellation_ratio": 0.5727307898497143
       },
       "c3-ss-ss-c3": {
-        "sum_abs_pk": 5.077230777108284,
+        "sum_abs_pk": 5.580530041036942,
         "n_instances": 1,
-        "energy_range_over_grid": 7.813446393290613,
-        "cancellation_ratio": 0.6498068229492288
+        "energy_range_over_grid": 8.071094904806618,
+        "cancellation_ratio": 0.6914216852677005
       },
       "h1-c3-ss-ss": {
-        "sum_abs_pk": 46.248106876741346,
+        "sum_abs_pk": 55.93218655548887,
         "n_instances": 2,
-        "energy_range_over_grid": 92.83530692371804,
-        "cancellation_ratio": 0.49817368422924496
+        "energy_range_over_grid": 111.14930071535935,
+        "cancellation_ratio": 0.5032167201728494
       },
       "h2-c3-ss-ss": {
-        "sum_abs_pk": 89.24650626827017,
+        "sum_abs_pk": 35.80960781036827,
         "n_instances": 2,
-        "energy_range_over_grid": 191.2205739400362,
-        "cancellation_ratio": 0.4667202091771594
+        "energy_range_over_grid": 81.76358140902623,
+        "cancellation_ratio": 0.43796525535285685
       },
       "oh-c3-ss-ss": {
-        "sum_abs_pk": 98.85251501482367,
+        "sum_abs_pk": 40.643157237111,
         "n_instances": 1,
-        "energy_range_over_grid": 186.781794389633,
-        "cancellation_ratio": 0.5292406325672943
+        "energy_range_over_grid": 80.77418144982019,
+        "cancellation_ratio": 0.5031701529821132
       },
       "__total__": {
-        "sum_abs_pk": 291.73352126948475,
-        "energy_range_over_grid": 15.991626545269014,
-        "cancellation_ratio": 18.242892331411504,
+        "sum_abs_pk": 199.78929692485605,
+        "energy_range_over_grid": 14.536498631100244,
+        "cancellation_ratio": 13.743976592644877,
         "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
       }
     },
     "fitted_nominal": {
       "c3-c3-ss-ss": {
-        "sum_abs_pk": 1.7472129546844055,
+        "sum_abs_pk": 1.782417700767835,
         "n_instances": 1,
-        "energy_range_over_grid": 2.6282252758221434,
-        "cancellation_ratio": 0.664788125568062
+        "energy_range_over_grid": 2.6911069039018307,
+        "cancellation_ratio": 0.6623362669775441
       },
       "c3-ss-ss-c3": {
-        "sum_abs_pk": 5.856690052676661,
+        "sum_abs_pk": 6.110107437494462,
         "n_instances": 1,
-        "energy_range_over_grid": 8.00821900258542,
-        "cancellation_ratio": 0.7313349011541583
+        "energy_range_over_grid": 8.29297025656892,
+        "cancellation_ratio": 0.7367815449060129
       },
       "oh-c3-ss-ss": {
-        "sum_abs_pk": 3.6339405341507534,
+        "sum_abs_pk": 1.8634476806234996,
         "n_instances": 1,
-        "energy_range_over_grid": 4.582855592158683,
-        "cancellation_ratio": 0.7929424048116345
+        "energy_range_over_grid": 2.7603097943531862,
+        "cancellation_ratio": 0.6750864285000137
       },
       "__total__": {
-        "sum_abs_pk": 11.23784354151182,
-        "energy_range_over_grid": 15.037831569393251,
-        "cancellation_ratio": 0.7473047885696759,
+        "sum_abs_pk": 9.755972818885796,
+        "energy_range_over_grid": 13.661830667411554,
+        "cancellation_ratio": 0.7141043580753309,
         "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
       }
     }
@@ -127,8 +127,8 @@
           ],
           "quartet_key": "h1-c3-ss-ss",
           "nominal_offset_deg": 120.0,
-          "deviation_sd_deg": 1.5132298725078714,
-          "deviation_max_abs_deg": 8.426884109881797
+          "deviation_sd_deg": 1.4106088867937094,
+          "deviation_max_abs_deg": 9.679414908267177
         },
         {
           "quartet": [
@@ -139,8 +139,8 @@
           ],
           "quartet_key": "h1-c3-ss-ss",
           "nominal_offset_deg": -120.0,
-          "deviation_sd_deg": 1.5387521452183046,
-          "deviation_max_abs_deg": 9.487789775706887
+          "deviation_sd_deg": 1.378891992029666,
+          "deviation_max_abs_deg": 9.523793499824649
         }
       ]
     },
@@ -185,7 +185,7 @@
           ],
           "quartet_key": "h2-c3-ss-ss",
           "nominal_offset_deg": -120.0,
-          "deviation_sd_deg": 1.02107109302698,
+          "deviation_sd_deg": 0.9708962176849588,
           "deviation_max_abs_deg": 6.825304125610103
         },
         {
@@ -197,18 +197,18 @@
           ],
           "quartet_key": "h2-c3-ss-ss",
           "nominal_offset_deg": 120.0,
-          "deviation_sd_deg": 1.0009176824905381,
+          "deviation_sd_deg": 0.9483164619761268,
           "deviation_max_abs_deg": 6.826707940676272
         }
       ]
     },
     "__summary__": {
-      "worst_deviation_sd_deg": 1.5387521452183046,
+      "worst_deviation_sd_deg": 1.4106088867937094,
       "note": "the torsions on one central bond hold their ideal 0/+-120 degree offsets to this spread on the geometries the fit was trained on, which is why the shared design matrix is near-collinear while remaining formally full rank"
     }
   },
   "condition_numbers": {
-    "fitted": 175.9482813279488,
-    "fitted_nominal": 1.0592640896985905
+    "fitted": 185.49568934751193,
+    "fitted_nominal": 1.0618825284239597
   }
 }

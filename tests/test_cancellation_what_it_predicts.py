@@ -9,8 +9,10 @@ set the ratio beside direct force diagnostics.  What it found, and what these
 tests hold the record to:
 
 * **The severe tier (> 100) separates every recorded blow-up from every
-  integrable export**, 3 of 3 and 0 false alarms in 13, with a 30x gap
-  (18.4 is the worst integrable, 559 the mildest blow-up).
+  integrable export**, 3 of 3 and 0 false alarms in 14, with a 37x gap
+  (16.0 is the worst integrable, 590 the mildest blow-up; 13 / 30x / 18.4 /
+  559 before the 2026-12-09 regeneration, which also gave butane's current
+  export a recorded outcome).
 * **The warn tier (10-100) has no recorded failure in it.**  Its four
   members -- all *unregularised* fits production never ships -- integrate
   and are thermally faithful at the corrected 5 ps equilibration.
@@ -19,7 +21,9 @@ tests hold the record to:
 * **Force magnitude at the sampled geometries does not predict blow-up at
   all** -- acetanilide's raw exports put ~500 kcal/mol/A on an atom and
   integrate; glycol's puts 133 and explodes -- so the audit's observation is
-  true and is not a defect of the ratio.  No fit-time force diagnostic
+  true and is not a defect of the ratio.  (Since 2026-12-09 the *recorded*
+  force at the MD start node separates the three blow-ups, by 1.06x; see
+  the test.)  No fit-time force diagnostic
   separates the blow-ups as widely as the ratio does, which is why none was
   added to ``FitResult``.
 
@@ -206,11 +210,27 @@ def test_force_magnitude_does_not_predict_blowup():
     geometry *fails* to separate the blow-ups: integrable exports exceed
     them.  Cancellation is precisely what keeps forces small at the
     geometries a fit saw; what kills a run is what happens off them.
+
+    **Re-read on 2026-12-09**, after the branch-consistency regeneration
+    (``reports/changes/branch_consistent_emm.md``).  The two fit-time force
+    diagnostics still fail to separate (gaps 0.23 and 0.86).  The *recorded*
+    total force at the MD start node -- which needs a built topology, so is
+    not a fit-time quantity -- now separates the three blow-ups **by 1.06x**:
+    1-butanol's raw export, the mildest blow-up, rose 15.5 -> 39.4
+    kcal/mol/A and ccssco's raw export, the strongest integrable one, fell
+    65.0 -> 37.1.  It used to fail at 0.24.  A 6% margin over three positives
+    is not a predictor, and it is 35x narrower than the ratio's; both are
+    asserted rather than the old "does not separate", which the record no
+    longer says.
     """
     ev = _data()["force"]["evaluation"]
-    for key in ("cartesian_force_max_kcal_per_A", "cartesian_force_node0_kcal_per_A",
-                "node_force_recorded"):
+    for key in ("cartesian_force_max_kcal_per_A", "cartesian_force_node0_kcal_per_A"):
         assert not ev[key]["blowup_perfectly_separated"], key
+    node = ev["node_force_recorded"]
+    assert node["blowup_perfectly_separated"]
+    assert node["blowup_separation_min_pos_over_max_neg"] == pytest.approx(1.0637, abs=1e-3)
+    assert (ev["ratio"]["blowup_separation_min_pos_over_max_neg"]
+            > 30.0 * node["blowup_separation_min_pos_over_max_neg"])
     worst_held = max(r["cartesian_force_max_kcal_per_A"] for r in _rows()
                      if r.get("blew_up") is False)
     mildest_blown = min(r["cartesian_force_max_kcal_per_A"] for r in _rows()

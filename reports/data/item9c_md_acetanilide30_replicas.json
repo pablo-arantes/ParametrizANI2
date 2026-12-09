@@ -50,8 +50,8 @@
     "gaff2": {
       "name": "gaff2",
       "description": "default GAFF2 (unmodified parmchk2/tleap topology)",
-      "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-ad81d0b2c9d174dd6/benchmarks/ground_truth/topology/acetanilide.prmtop",
-      "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-ad81d0b2c9d174dd6/benchmarks/ground_truth/topology/acetanilide.frcmod",
+      "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-a2f71b048cb441feb/benchmarks/ground_truth/topology/acetanilide.prmtop",
+      "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-a2f71b048cb441feb/benchmarks/ground_truth/topology/acetanilide.frcmod",
       "fit_rmse": 1.910350855963304,
       "diagnostics": {
         "source": "unmodified parmchk2/tleap GAFF2 topology"
@@ -60,136 +60,130 @@
     "fitted": {
       "name": "fitted",
       "description": "fitted, reference configuration: consistent `shared` fit (type-level zeroing + type-level instance list)",
-      "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-ad81d0b2c9d174dd6/benchmarks/md_populations/work/acetanilide/amber_fitted/acetanilide_fitted.prmtop",
-      "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-ad81d0b2c9d174dd6/benchmarks/md_populations/exported/acetanilide_fitted.frcmod",
-      "fit_rmse": 0.780622753477404,
+      "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-a2f71b048cb441feb/benchmarks/md_populations/work/acetanilide/amber_fitted/acetanilide_fitted.prmtop",
+      "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-a2f71b048cb441feb/benchmarks/md_populations/exported/acetanilide_fitted.frcmod",
+      "fit_rmse": 0.8497501810882936,
       "diagnostics": {
         "design_mode": "shared",
         "fit": {
-          "rmse_train": 0.7806227534772704,
-          "rmse_cv": 1.0777935682473876,
-          "n_params": 33,
-          "rank": 33,
-          "condition_number": 455.6648057992408,
+          "rmse_train": 0.8497501810864135,
+          "rmse_cv": 1.0631514675821796,
+          "n_params": 31,
+          "rank": 31,
+          "condition_number": 843.5941089623445,
           "rank_deficient": false,
-          "constant": -276160.59286693746,
-          "n_terms": 16,
-          "sum_abs_pk": 257.2497329371021,
-          "max_abs_pk": 68.13729759842428,
-          "sum_abs_pk_per_instance": 257.2497329371022,
-          "max_abs_pk_per_instance": 68.13729759842428,
-          "correction_range": 22.01554838300217,
-          "cancellation_ratio": 11.684911429947405,
+          "constant": -276160.76373150124,
+          "n_terms": 15,
+          "sum_abs_pk": 240.42940452967795,
+          "max_abs_pk": 49.64598525094066,
+          "sum_abs_pk_per_instance": 240.42940452967795,
+          "max_abs_pk_per_instance": 49.64598525094066,
+          "correction_range": 22.214160720584914,
+          "cancellation_ratio": 10.82324952780603,
           "ridge_used": 0.0,
           "warnings": [
-            "the exported torsion series shows 11.7x cancellation (sum|PK|/IDIVF = 257.25 kcal/mol for a correction range of 22.02), above cancellation_warn=10. The energies may be accurate while the gradients are not; check forces before using this force field for dynamics"
+            "the exported torsion series shows 10.8x cancellation (sum|PK|/IDIVF = 240.43 kcal/mol for a correction range of 22.21), above cancellation_warn=10. Amplitudes this large are fixed by cancellation, not by the data: they move with n_starts and with the geometry set, so do not trust the series off the sampled geometries. This is not a predicted MD failure (every recorded export between 10 and 100 integrated and was thermally faithful), but nothing between 18.4 and 559 has been run; ridge_auto brings a fit under this threshold"
           ],
           "parameter_sets": {
             "c-ns-ca-ca": [
               {
                 "periodicity": 2,
-                "pk": 1.021484372909933,
-                "phase_deg": 180.783686569301,
-                "idivf": 1
-              },
-              {
-                "periodicity": 4,
-                "pk": 0.11454461343845763,
-                "phase_deg": 3.6444652084372784,
+                "pk": 1.205263785741127,
+                "phase_deg": 180.5443344086626,
                 "idivf": 1
               }
             ],
             "c3-c-ns-ca": [
               {
                 "periodicity": 2,
-                "pk": 9.459248659314138,
-                "phase_deg": 358.75349617934467,
+                "pk": 47.4845519018655,
+                "phase_deg": 180.73047502064256,
                 "idivf": 1
               },
               {
                 "periodicity": 4,
-                "pk": 11.57895386916135,
-                "phase_deg": 180.65818039239952,
-                "idivf": 1
-              },
-              {
-                "periodicity": 6,
-                "pk": 16.53079254124718,
-                "phase_deg": 182.48818899364716,
+                "pk": 7.915555259672721,
+                "phase_deg": 185.80672892030114,
                 "idivf": 1
               }
             ],
             "c3-c-ns-hn": [
               {
                 "periodicity": 1,
-                "pk": 66.34118889022851,
-                "phase_deg": 178.00265374515126,
+                "pk": 24.96686481545752,
+                "phase_deg": 178.88590185314067,
                 "idivf": 1
               },
               {
                 "periodicity": 2,
-                "pk": 6.294331645598617,
-                "phase_deg": 356.75595768821546,
+                "pk": 49.64598525094066,
+                "phase_deg": 0.1181819539210993,
                 "idivf": 1
               },
               {
                 "periodicity": 6,
-                "pk": 10.466431062750985,
-                "phase_deg": 356.45612258893317,
+                "pk": 2.6174286706992356,
+                "phase_deg": 2.46938646335472,
                 "idivf": 1
               }
             ],
             "ca-ca-ns-hn": [
               {
                 "periodicity": 4,
-                "pk": 0.28427781461112794,
-                "phase_deg": 189.46557813478844,
+                "pk": 0.33345746078191096,
+                "phase_deg": 187.4663750887824,
                 "idivf": 1
               },
               {
                 "periodicity": 6,
-                "pk": 0.1558376847699735,
-                "phase_deg": 179.29735397088172,
+                "pk": 0.19787379343919276,
+                "phase_deg": 178.4875272168602,
                 "idivf": 1
               }
             ],
             "ca-ns-c-o": [
               {
                 "periodicity": 2,
-                "pk": 25.536117630800447,
-                "phase_deg": 178.30954156135715,
+                "pk": 26.118314839806917,
+                "phase_deg": 2.210313792842305,
+                "idivf": 1
+              },
+              {
+                "periodicity": 3,
+                "pk": 5.8856588281389435,
+                "phase_deg": 178.33048777392983,
                 "idivf": 1
               },
               {
                 "periodicity": 4,
-                "pk": 12.650019166109722,
-                "phase_deg": 0.012030375168259935,
+                "pk": 7.121065714887176,
+                "phase_deg": 6.375940060003535,
                 "idivf": 1
               },
               {
                 "periodicity": 6,
-                "pk": 16.04737021586994,
-                "phase_deg": 1.6345943404125542,
+                "pk": 0.2560815000083796,
+                "phase_deg": 320.59856330692736,
                 "idivf": 1
               }
             ],
             "hn-ns-c-o": [
               {
                 "periodicity": 1,
-                "pk": 68.13729759842428,
-                "phase_deg": 177.97063644146172,
+                "pk": 29.137492026618723,
+                "phase_deg": 178.93255218184473,
+                "idivf": 1
+              },
+              {
+                "periodicity": 2,
+                "pk": 37.46140690011576,
+                "phase_deg": 180.7719943924724,
                 "idivf": 1
               },
               {
                 "periodicity": 3,
-                "pk": 3.7198829682343773,
-                "phase_deg": 355.9109226915618,
-                "idivf": 1
-              },
-              {
-                "periodicity": 6,
-                "pk": 8.91195420363311,
-                "phase_deg": 175.9463929917538,
+                "pk": 0.08240378150418519,
+                "phase_deg": 290.5985616704529,
                 "idivf": 1
               }
             ]
@@ -214,145 +208,139 @@
         },
         "grid_export_check": {
           "n_nodes": 144,
-          "export_loss_rmse": 0.0001734086455992692,
-          "rmse_vs_ani_analytic": 0.780622753477404,
-          "rmse_vs_ani_prmtop": 0.7806220982834123
+          "export_loss_rmse": 7.569557031030595e-05,
+          "rmse_vs_ani_analytic": 0.8497501810882936,
+          "rmse_vs_ani_prmtop": 0.8497497430457225
         }
       }
     },
     "fitted_ridge": {
       "name": "fitted_ridge",
       "description": "the shared fit WITH the production automatic ridge penalty (FitSettings.ridge_auto), i.e. the force field the package now ships. The unregularised shared export reproduces the surface to 0.2158 kcal/mol and is not integrable; this one trades 0.05 kcal/mol of accuracy for amplitudes that are not 1,000x cancelling",
-      "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-ad81d0b2c9d174dd6/benchmarks/md_populations/work/acetanilide/amber_fitted_ridge/acetanilide_fitted_ridge.prmtop",
-      "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-ad81d0b2c9d174dd6/benchmarks/md_populations/exported/acetanilide_fitted_ridge.frcmod",
-      "fit_rmse": 0.7875109364852642,
+      "prmtop": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-a2f71b048cb441feb/benchmarks/md_populations/work/acetanilide/amber_fitted_ridge/acetanilide_fitted_ridge.prmtop",
+      "frcmod": "/Users/pabloarantes/Downloads/ParametrizANI2/.claude/worktrees/agent-a2f71b048cb441feb/benchmarks/md_populations/exported/acetanilide_fitted_ridge.frcmod",
+      "fit_rmse": 0.8524437886307742,
       "diagnostics": {
         "design_mode": "shared",
         "fit": {
-          "rmse_train": 0.7875109364935834,
-          "rmse_cv": 1.0777935682473876,
-          "n_params": 33,
-          "rank": 33,
-          "condition_number": 455.6648057992408,
+          "rmse_train": 0.8524437886417813,
+          "rmse_cv": 1.0478370856506554,
+          "n_params": 31,
+          "rank": 31,
+          "condition_number": 843.5941089623445,
           "rank_deficient": false,
-          "constant": -276161.1422967184,
-          "n_terms": 16,
-          "sum_abs_pk": 211.87109661159295,
-          "max_abs_pk": 48.46142145097705,
-          "sum_abs_pk_per_instance": 211.87109661159292,
-          "max_abs_pk_per_instance": 48.46142145097705,
-          "correction_range": 22.010814428445883,
-          "cancellation_ratio": 9.62577269915916,
+          "constant": -276160.9096204537,
+          "n_terms": 15,
+          "sum_abs_pk": 211.78359116388447,
+          "max_abs_pk": 41.10903352774715,
+          "sum_abs_pk_per_instance": 211.78359116388444,
+          "max_abs_pk_per_instance": 41.10903352774715,
+          "correction_range": 22.132144989154767,
+          "cancellation_ratio": 9.569049510007412,
           "ridge_used": 1e-05,
           "warnings": [
-            "ridge=1e-05 was selected automatically: the unregularized shared fit had a cancellation ratio of 12 (not integrable) and this is the smallest penalty on the ladder bringing it to 9.63. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
+            "ridge=1e-05 was selected automatically: the unregularized shared fit had a cancellation ratio of 11 (not integrable) and this is the smallest penalty on the ladder bringing it to 9.57. The degenerate directions of a shared design matrix carry no signal, so this selects the minimum-norm member of a family the data cannot distinguish - the only member that transfers. Set ridge_auto=False to disable"
           ],
           "parameter_sets": {
             "c-ns-ca-ca": [
               {
                 "periodicity": 2,
-                "pk": 0.9951545161936737,
-                "phase_deg": 180.75970255233773,
-                "idivf": 1
-              },
-              {
-                "periodicity": 4,
-                "pk": 0.11143811039558127,
-                "phase_deg": 3.851989108705388,
+                "pk": 1.1833523940835458,
+                "phase_deg": 180.56794467785812,
                 "idivf": 1
               }
             ],
             "c3-c-ns-ca": [
               {
                 "periodicity": 2,
-                "pk": 5.528562539624334,
-                "phase_deg": 359.6556525955701,
+                "pk": 39.41265296193475,
+                "phase_deg": 180.30968668525435,
                 "idivf": 1
               },
               {
                 "periodicity": 4,
-                "pk": 11.866342722921638,
-                "phase_deg": 180.63857937146463,
-                "idivf": 1
-              },
-              {
-                "periodicity": 6,
-                "pk": 15.474509278150459,
-                "phase_deg": 182.58041985297874,
+                "pk": 7.748820997184125,
+                "phase_deg": 185.38687172270676,
                 "idivf": 1
               }
             ],
             "c3-c-ns-hn": [
               {
                 "periodicity": 1,
-                "pk": 46.01146647644621,
-                "phase_deg": 178.1120228082292,
+                "pk": 27.438865007376986,
+                "phase_deg": 179.89565309560265,
                 "idivf": 1
               },
               {
                 "periodicity": 2,
-                "pk": 7.455471618907073,
-                "phase_deg": 357.19961713539425,
+                "pk": 41.10903352774715,
+                "phase_deg": 359.71922222962525,
                 "idivf": 1
               },
               {
                 "periodicity": 6,
-                "pk": 10.896842026352346,
-                "phase_deg": 356.6699090333872,
+                "pk": 2.686298897619627,
+                "phase_deg": 2.340114465589692,
                 "idivf": 1
               }
             ],
             "ca-ca-ns-hn": [
               {
                 "periodicity": 4,
-                "pk": 0.26030607619308677,
-                "phase_deg": 190.21097828140574,
+                "pk": 0.32277455292138196,
+                "phase_deg": 187.59315084852142,
                 "idivf": 1
               },
               {
                 "periodicity": 6,
-                "pk": 0.15751835214857027,
-                "phase_deg": 178.9922807649052,
+                "pk": 0.193009249765457,
+                "phase_deg": 178.40608452759392,
                 "idivf": 1
               }
             ],
             "ca-ns-c-o": [
               {
                 "periodicity": 2,
-                "pk": 22.46037005535803,
-                "phase_deg": 178.55010910064826,
+                "pk": 18.09638035927233,
+                "phase_deg": 1.945617268436912,
+                "idivf": 1
+              },
+              {
+                "periodicity": 3,
+                "pk": 5.673205505137548,
+                "phase_deg": 178.33231767670048,
                 "idivf": 1
               },
               {
                 "periodicity": 4,
-                "pk": 13.434785052212758,
-                "phase_deg": 359.99239347743065,
+                "pk": 6.849659569668175,
+                "phase_deg": 5.93229819580851,
                 "idivf": 1
               },
               {
                 "periodicity": 6,
-                "pk": 14.852181102341085,
-                "phase_deg": 1.726437454632755,
+                "pk": 0.2569958246578831,
+                "phase_deg": 318.0245737184969,
                 "idivf": 1
               }
             ],
             "hn-ns-c-o": [
               {
                 "periodicity": 1,
-                "pk": 48.46142145097705,
-                "phase_deg": 178.08424775793603,
+                "pk": 31.695441452971508,
+                "phase_deg": 179.80225659907188,
+                "idivf": 1
+              },
+              {
+                "periodicity": 2,
+                "pk": 28.774511984434426,
+                "phase_deg": 180.39174489585966,
                 "idivf": 1
               },
               {
                 "periodicity": 3,
-                "pk": 4.424747470669917,
-                "phase_deg": 356.46272839997283,
-                "idivf": 1
-              },
-              {
-                "periodicity": 6,
-                "pk": 9.479979762701129,
-                "phase_deg": 176.26934057228635,
+                "pk": 0.34258887910956737,
+                "phase_deg": 346.76906964138186,
                 "idivf": 1
               }
             ]
@@ -377,9 +365,9 @@
         },
         "grid_export_check": {
           "n_nodes": 144,
-          "export_loss_rmse": 0.00012019681761387595,
-          "rmse_vs_ani_analytic": 0.7875109364852642,
-          "rmse_vs_ani_prmtop": 0.7875102299159762
+          "export_loss_rmse": 2.422692835997861e-05,
+          "rmse_vs_ani_analytic": 0.8524437886307742,
+          "rmse_vs_ani_prmtop": 0.8524433212155709
         }
       }
     }
@@ -397,56 +385,38 @@
         6
       ],
       "grid_step_deg": 30.0,
-      "n_terms": 5,
+      "n_terms": 3,
       "terms": [
-        {
-          "quartet_key": "c3-c-ns-ca",
-          "periodicity": 6,
-          "pk_over_idivf": 16.5308,
-          "phase_deg": 182.4882,
-          "on_node_amplitude": 16.515214493254444,
-          "unconstrained_amplitude": 0.717662094441685,
-          "node_torque_kcal_per_rad": 4.3059725666501105
-        },
         {
           "quartet_key": "c3-c-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 10.4664,
-          "phase_deg": 356.4561,
-          "on_node_amplitude": 10.446385418110095,
-          "unconstrained_amplitude": 0.6469626390269795,
-          "node_torque_kcal_per_rad": 3.8817758341618767
+          "pk_over_idivf": 2.6174287,
+          "phase_deg": 2.469386,
+          "on_node_amplitude": 2.6149981176714068,
+          "unconstrained_amplitude": 0.1127734195574845,
+          "node_torque_kcal_per_rad": 0.676640517344907
         },
         {
           "quartet_key": "ca-ca-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 0.1558,
-          "phase_deg": 179.2974,
-          "on_node_amplitude": 0.15578828605874934,
-          "unconstrained_amplitude": 0.0019104781802682825,
-          "node_torque_kcal_per_rad": 0.011462869081609695
+          "pk_over_idivf": 0.1978738,
+          "phase_deg": 178.487527,
+          "on_node_amplitude": 0.19780486130225589,
+          "unconstrained_amplitude": 0.005222793470481527,
+          "node_torque_kcal_per_rad": 0.031336760822889165
         },
         {
           "quartet_key": "ca-ns-c-o",
           "periodicity": 6,
-          "pk_over_idivf": 16.0474,
-          "phase_deg": 1.6346,
-          "on_node_amplitude": 16.040869853116227,
-          "unconstrained_amplitude": 0.45775661151641434,
-          "node_torque_kcal_per_rad": 2.7465396690984862
-        },
-        {
-          "quartet_key": "hn-ns-c-o",
-          "periodicity": 6,
-          "pk_over_idivf": 8.912,
-          "phase_deg": 175.9464,
-          "on_node_amplitude": 8.889705356005493,
-          "unconstrained_amplitude": 0.6299862565225124,
-          "node_torque_kcal_per_rad": 3.7799175391350746
+          "pk_over_idivf": 0.2560815,
+          "phase_deg": 320.598563,
+          "on_node_amplitude": 0.19787869590537252,
+          "unconstrained_amplitude": 0.16254770484088393,
+          "node_torque_kcal_per_rad": 0.9752862290453036
         }
       ],
-      "total_unconstrained_amplitude_kcal": 2.4542780796878594,
-      "node_torque_kcal_per_rad": 14.725668478127158,
+      "total_unconstrained_amplitude_kcal": 0.28054391786884997,
+      "node_torque_kcal_per_rad": 1.6832635072130997,
       "note": "unconstrained_amplitude = PK|sin(PHASE)|/IDIVF, the half of each aliased term (n in [6, 12, 18, 24]) that is identically zero at every node of a 30 deg grid. node_torque is n times it: at a node the term's entire contribution to dE/dphi comes from exactly that unscored half, so the alias costs nothing in the reported RMSE and everything in the forces MD integrates. No aliased term in the basis means the step costs nothing here."
     },
     "fitted_ridge": {
@@ -461,56 +431,38 @@
         6
       ],
       "grid_step_deg": 30.0,
-      "n_terms": 5,
+      "n_terms": 3,
       "terms": [
-        {
-          "quartet_key": "c3-c-ns-ca",
-          "periodicity": 6,
-          "pk_over_idivf": 15.4745,
-          "phase_deg": 182.5804,
-          "on_node_amplitude": 15.458809310655997,
-          "unconstrained_amplitude": 0.6966813811029238,
-          "node_torque_kcal_per_rad": 4.180088286617543
-        },
         {
           "quartet_key": "c3-c-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 10.8968,
-          "phase_deg": 356.6699,
-          "on_node_amplitude": 10.878400076822675,
-          "unconstrained_amplitude": 0.6329786794074622,
-          "node_torque_kcal_per_rad": 3.797872076444773
+          "pk_over_idivf": 2.6862989,
+          "phase_deg": 2.340114,
+          "on_node_amplitude": 2.684058669369025,
+          "unconstrained_amplitude": 0.1096851837131664,
+          "node_torque_kcal_per_rad": 0.6581111022789985
         },
         {
           "quartet_key": "ca-ca-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 0.1575,
-          "phase_deg": 178.9923,
-          "on_node_amplitude": 0.15747564115904336,
-          "unconstrained_amplitude": 0.0027699172457322325,
-          "node_torque_kcal_per_rad": 0.016619503474393393
+          "pk_over_idivf": 0.1930092,
+          "phase_deg": 178.406085,
+          "on_node_amplitude": 0.19293451987142543,
+          "unconstrained_amplitude": 0.0053686429032433385,
+          "node_torque_kcal_per_rad": 0.03221185741946003
         },
         {
           "quartet_key": "ca-ns-c-o",
           "periodicity": 6,
-          "pk_over_idivf": 14.8522,
-          "phase_deg": 1.7264,
-          "on_node_amplitude": 14.845458360510959,
-          "unconstrained_amplitude": 0.4474493338192338,
-          "node_torque_kcal_per_rad": 2.684696002915403
-        },
-        {
-          "quartet_key": "hn-ns-c-o",
-          "periodicity": 6,
-          "pk_over_idivf": 9.48,
-          "phase_deg": 176.2693,
-          "on_node_amplitude": 9.459910909012402,
-          "unconstrained_amplitude": 0.6168351429256836,
-          "node_torque_kcal_per_rad": 3.7010108575541016
+          "pk_over_idivf": 0.2569958,
+          "phase_deg": 318.024574,
+          "on_node_amplitude": 0.19105883614605393,
+          "unconstrained_amplitude": 0.17188182669542268,
+          "node_torque_kcal_per_rad": 1.031290960172536
         }
       ],
-      "total_unconstrained_amplitude_kcal": 2.3967144545010357,
-      "node_torque_kcal_per_rad": 14.380286727006215,
+      "total_unconstrained_amplitude_kcal": 0.2869356533118324,
+      "node_torque_kcal_per_rad": 1.7216139198709945,
       "note": "unconstrained_amplitude = PK|sin(PHASE)|/IDIVF, the half of each aliased term (n in [6, 12, 18, 24]) that is identically zero at every node of a 30 deg grid. node_torque is n times it: at a node the term's entire contribution to dE/dphi comes from exactly that unscored half, so the alias costs nothing in the reported RMSE and everything in the forces MD integrates. No aliased term in the basis means the step costs nothing here."
     }
   },
@@ -520,52 +472,36 @@
       "periodicities": [
         6
       ],
-      "n_terms": 5,
+      "n_terms": 3,
       "terms": [
-        {
-          "quartet_key": "c3-c-ns-ca",
-          "periodicity": 6,
-          "pk_over_idivf": 16.5308,
-          "phase_deg": 182.4882,
-          "sin_amplitude": 0.717662094441685,
-          "torque_amplitude_kcal_per_rad": 99.1848
-        },
         {
           "quartet_key": "c3-c-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 10.4664,
-          "phase_deg": 356.4561,
-          "sin_amplitude": 0.6469626390269795,
-          "torque_amplitude_kcal_per_rad": 62.7984
+          "pk_over_idivf": 2.6174287,
+          "phase_deg": 2.469386,
+          "sin_amplitude": 0.1127734195574845,
+          "torque_amplitude_kcal_per_rad": 15.704572200000001
         },
         {
           "quartet_key": "ca-ca-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 0.1558,
-          "phase_deg": 179.2974,
-          "sin_amplitude": 0.0019104781802682825,
-          "torque_amplitude_kcal_per_rad": 0.9348
+          "pk_over_idivf": 0.1978738,
+          "phase_deg": 178.487527,
+          "sin_amplitude": 0.005222793470481527,
+          "torque_amplitude_kcal_per_rad": 1.1872428
         },
         {
           "quartet_key": "ca-ns-c-o",
           "periodicity": 6,
-          "pk_over_idivf": 16.0474,
-          "phase_deg": 1.6346,
-          "sin_amplitude": 0.45775661151641434,
-          "torque_amplitude_kcal_per_rad": 96.2844
-        },
-        {
-          "quartet_key": "hn-ns-c-o",
-          "periodicity": 6,
-          "pk_over_idivf": 8.912,
-          "phase_deg": 175.9464,
-          "sin_amplitude": 0.6299862565225124,
-          "torque_amplitude_kcal_per_rad": 53.47200000000001
+          "pk_over_idivf": 0.2560815,
+          "phase_deg": 320.598563,
+          "sin_amplitude": 0.16254770484088393,
+          "torque_amplitude_kcal_per_rad": 1.536489
         }
       ],
-      "sum_abs_pk": 52.1124,
-      "max_abs_pk": 16.5308,
-      "sum_sin_amplitude": 2.4542780796878594,
+      "sum_abs_pk": 3.071384,
+      "max_abs_pk": 2.6174287,
+      "sum_sin_amplitude": 0.28054391786884997,
       "note": "PK/IDIVF and PHASE of every exported term at these periodicities, whatever the grid step. torque_amplitude is n*PK/IDIVF, the largest |dE/dphi| the term can exert."
     },
     "fitted_ridge": {
@@ -573,52 +509,36 @@
       "periodicities": [
         6
       ],
-      "n_terms": 5,
+      "n_terms": 3,
       "terms": [
-        {
-          "quartet_key": "c3-c-ns-ca",
-          "periodicity": 6,
-          "pk_over_idivf": 15.4745,
-          "phase_deg": 182.5804,
-          "sin_amplitude": 0.6966813811029238,
-          "torque_amplitude_kcal_per_rad": 92.84700000000001
-        },
         {
           "quartet_key": "c3-c-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 10.8968,
-          "phase_deg": 356.6699,
-          "sin_amplitude": 0.6329786794074622,
-          "torque_amplitude_kcal_per_rad": 65.38080000000001
+          "pk_over_idivf": 2.6862989,
+          "phase_deg": 2.340114,
+          "sin_amplitude": 0.1096851837131664,
+          "torque_amplitude_kcal_per_rad": 16.1177934
         },
         {
           "quartet_key": "ca-ca-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 0.1575,
-          "phase_deg": 178.9923,
-          "sin_amplitude": 0.0027699172457322325,
-          "torque_amplitude_kcal_per_rad": 0.9450000000000001
+          "pk_over_idivf": 0.1930092,
+          "phase_deg": 178.406085,
+          "sin_amplitude": 0.0053686429032433385,
+          "torque_amplitude_kcal_per_rad": 1.1580552
         },
         {
           "quartet_key": "ca-ns-c-o",
           "periodicity": 6,
-          "pk_over_idivf": 14.8522,
-          "phase_deg": 1.7264,
-          "sin_amplitude": 0.4474493338192338,
-          "torque_amplitude_kcal_per_rad": 89.1132
-        },
-        {
-          "quartet_key": "hn-ns-c-o",
-          "periodicity": 6,
-          "pk_over_idivf": 9.48,
-          "phase_deg": 176.2693,
-          "sin_amplitude": 0.6168351429256836,
-          "torque_amplitude_kcal_per_rad": 56.88
+          "pk_over_idivf": 0.2569958,
+          "phase_deg": 318.024574,
+          "sin_amplitude": 0.17188182669542268,
+          "torque_amplitude_kcal_per_rad": 1.5419748
         }
       ],
-      "sum_abs_pk": 50.861000000000004,
-      "max_abs_pk": 15.4745,
-      "sum_sin_amplitude": 2.3967144545010357,
+      "sum_abs_pk": 3.1363039,
+      "max_abs_pk": 2.6862989,
+      "sum_sin_amplitude": 0.2869356533118324,
       "note": "PK/IDIVF and PHASE of every exported term at these periodicities, whatever the grid step. torque_amplitude is n*PK/IDIVF, the largest |dE/dphi| the term can exert."
     }
   },
@@ -631,14 +551,14 @@
         "energy_kcal": -20.86388903353334
       },
       "fitted": {
-        "max_abs_force_kcal_per_A": 14.42609511927014,
-        "rms_force_kcal_per_A": 2.761250076614265,
-        "energy_kcal": 222.9099374956626
+        "max_abs_force_kcal_per_A": 7.452023039136522,
+        "rms_force_kcal_per_A": 1.450501594279642,
+        "energy_kcal": 206.09482887017703
       },
       "fitted_ridge": {
-        "max_abs_force_kcal_per_A": 15.152304189339533,
-        "rms_force_kcal_per_A": 2.9018967937536817,
-        "energy_kcal": 178.04539784975154
+        "max_abs_force_kcal_per_A": 7.090714027736733,
+        "rms_force_kcal_per_A": 1.3762672234385136,
+        "energy_kcal": 177.64149104384236
       }
     }
   },
@@ -660,27 +580,29 @@
       "fitted": {
         "converged": true,
         "error": "",
-        "n_steps": 9,
-        "energy_drop_kcal": 0.007010648620308757,
-        "final_max_force_kcal_per_A": 0.34436218627152587,
-        "max_bond_ratio": 1.0003288947446514,
+        "n_steps": 90,
+        "energy_drop_kcal": 76.13601450860966,
+        "final_max_force_kcal_per_A": 0.7918024169130641,
+        "max_bond_ratio": 1.0038568634281273,
         "intact": true
       },
       "fitted_ridge": {
         "converged": true,
         "error": "",
-        "n_steps": 42,
-        "energy_drop_kcal": 52.03983050316724,
-        "final_max_force_kcal_per_A": 0.7464266998193211,
-        "max_bond_ratio": 1.0010448276769055,
+        "n_steps": 87,
+        "energy_drop_kcal": 48.48905266280522,
+        "final_max_force_kcal_per_A": 0.8130965142601656,
+        "max_bond_ratio": 1.0070107497055145,
         "intact": true
       }
     }
   },
+  "equilibration_ps": 0.5,
   "ladder": {
     "what": "the production Langevin protocol (dt = 1 fs, gamma = 1 ps^-1, fixcm=False) at a ladder of targets; failure is the SAME absolute cap at every target, 6000 K, so the criterion does not get stricter as the target falls",
     "cap_K": 6000.0,
     "production_ps": 0.5,
+    "equilibration_ps": 0.5,
     "legs": {
       "gaff2": {
         "ladder": [
@@ -719,24 +641,24 @@
             "ok": true,
             "reason": "",
             "n_frames": 26,
-            "mean_temperature_K": 321.14423743546956,
-            "max_temperature_K": 455.76411570497413
+            "mean_temperature_K": 313.5100299885411,
+            "max_temperature_K": 493.64877881188966
           },
           {
             "temperature_K": 100.0,
             "ok": true,
             "reason": "",
             "n_frames": 26,
-            "mean_temperature_K": 478.5715995678608,
-            "max_temperature_K": 701.261867571463
+            "mean_temperature_K": 396.47955060169784,
+            "max_temperature_K": 530.872553178136
           },
           {
             "temperature_K": 300.0,
             "ok": true,
             "reason": "",
             "n_frames": 26,
-            "mean_temperature_K": 610.7787297759224,
-            "max_temperature_K": 820.4373835737048
+            "mean_temperature_K": 619.2468211443572,
+            "max_temperature_K": 777.6966840608903
           }
         ],
         "highest_ok_K": 300.0,
@@ -749,24 +671,24 @@
             "ok": true,
             "reason": "",
             "n_frames": 26,
-            "mean_temperature_K": 229.41050263325698,
-            "max_temperature_K": 492.01039256108425
+            "mean_temperature_K": 209.96950533175917,
+            "max_temperature_K": 275.4271770222834
           },
           {
             "temperature_K": 100.0,
             "ok": true,
             "reason": "",
             "n_frames": 26,
-            "mean_temperature_K": 356.72784402287147,
-            "max_temperature_K": 515.3540432373594
+            "mean_temperature_K": 328.4000828620204,
+            "max_temperature_K": 450.92501642714103
           },
           {
             "temperature_K": 300.0,
             "ok": true,
             "reason": "",
             "n_frames": 26,
-            "mean_temperature_K": 509.0424957728035,
-            "max_temperature_K": 709.209354310869
+            "mean_temperature_K": 497.84052643123687,
+            "max_temperature_K": 793.0374827706764
           }
         ],
         "highest_ok_K": 300.0,
@@ -790,6 +712,7 @@
         "temperature_K": 300.0,
         "production_ps": 10.0,
         "replica": 0,
+        "equilibration_ps": 0.5,
         "settings": {
           "temperature_K": 300.0,
           "timestep_fs": 1.0,
@@ -838,6 +761,7 @@
         "temperature_K": 300.0,
         "production_ps": 10.0,
         "replica": 0,
+        "equilibration_ps": 0.5,
         "settings": {
           "temperature_K": 300.0,
           "timestep_fs": 1.0,
@@ -856,26 +780,26 @@
         "ok": true,
         "reason": "",
         "n_frames": 501,
-        "mean_temperature_K": 352.036394783504,
-        "max_temperature_K": 820.4373835737048,
-        "mean_potential_energy_kcal": 165.66082371684737,
+        "mean_temperature_K": 322.0834581563948,
+        "max_temperature_K": 777.6966840608903,
+        "mean_potential_energy_kcal": 146.42955746543447,
         "torsions": {
           "C-C-N-C": {
-            "min_deg": -179.98269214362145,
-            "max_deg": 179.98919828188832,
-            "std_deg": 147.85214865670463,
+            "min_deg": -179.9477212089031,
+            "max_deg": 179.97824572642526,
+            "std_deg": 155.73654742314153,
             "core_to_core": 0,
             "nearest_centre": 0,
             "frames_in_core": 501,
             "frames": 501
           },
           "C-N-C-C": {
-            "min_deg": -176.87857908920324,
-            "max_deg": 176.31485465399277,
-            "std_deg": 69.98039405905072,
+            "min_deg": -179.7561486513959,
+            "max_deg": 179.8767973397803,
+            "std_deg": 133.75657781167664,
             "core_to_core": 0,
-            "nearest_centre": 16,
-            "frames_in_core": 87,
+            "nearest_centre": 0,
+            "frames_in_core": 482,
             "frames": 501
           }
         },
@@ -886,6 +810,7 @@
         "temperature_K": 300.0,
         "production_ps": 10.0,
         "replica": 0,
+        "equilibration_ps": 0.5,
         "settings": {
           "temperature_K": 300.0,
           "timestep_fs": 1.0,
@@ -904,26 +829,26 @@
         "ok": true,
         "reason": "",
         "n_frames": 501,
-        "mean_temperature_K": 354.11648064795327,
-        "max_temperature_K": 709.209354310869,
-        "mean_potential_energy_kcal": 144.37195092166436,
+        "mean_temperature_K": 309.52540013023923,
+        "max_temperature_K": 793.0374827706764,
+        "mean_potential_energy_kcal": 142.72625717004235,
         "torsions": {
           "C-C-N-C": {
-            "min_deg": -179.9970704085419,
-            "max_deg": 179.93041048623343,
-            "std_deg": 164.6947157756853,
+            "min_deg": -179.99844423052923,
+            "max_deg": 179.9782564822126,
+            "std_deg": 156.3439368632968,
             "core_to_core": 0,
             "nearest_centre": 0,
             "frames_in_core": 501,
             "frames": 501
           },
           "C-N-C-C": {
-            "min_deg": -178.18969577859082,
-            "max_deg": 179.7576338160734,
-            "std_deg": 120.60097821214828,
+            "min_deg": -179.95992941309757,
+            "max_deg": 179.8704933926697,
+            "std_deg": 140.0212517310696,
             "core_to_core": 0,
-            "nearest_centre": 16,
-            "frames_in_core": 227,
+            "nearest_centre": 0,
+            "frames_in_core": 411,
             "frames": 501
           }
         },
@@ -932,6 +857,7 @@
     }
   },
   "sustained_spread": {
+    "equilibration_ps": 0.5,
     "what": "48 independent 10 ps Langevin replicas at 300 K per leg (RNG stream = seed + 1000*r, same start geometry), so that a difference between two means can be read against the spread of each",
     "temperature_K": 300.0,
     "production_ps": 10.0,
@@ -1242,299 +1168,299 @@
           {
             "replica": 0,
             "ok": true,
-            "mean_temperature_K": 352.036394783504,
-            "max_temperature_K": 820.4373835737048
+            "mean_temperature_K": 322.0834581563948,
+            "max_temperature_K": 777.6966840608903
           },
           {
             "replica": 1,
             "ok": true,
-            "mean_temperature_K": 355.95999212750115,
-            "max_temperature_K": 891.0079076563511
+            "mean_temperature_K": 340.2433972172962,
+            "max_temperature_K": 889.9722828407453
           },
           {
             "replica": 2,
             "ok": true,
-            "mean_temperature_K": 334.00747368976255,
-            "max_temperature_K": 816.1264591977971
+            "mean_temperature_K": 333.27924304443843,
+            "max_temperature_K": 626.710377360645
           },
           {
             "replica": 3,
             "ok": true,
-            "mean_temperature_K": 347.05807460525597,
-            "max_temperature_K": 949.0972360844122
+            "mean_temperature_K": 308.27182957606226,
+            "max_temperature_K": 714.4076337876767
           },
           {
             "replica": 4,
             "ok": true,
-            "mean_temperature_K": 341.0327821651667,
-            "max_temperature_K": 869.6955330997505
+            "mean_temperature_K": 340.3503698062239,
+            "max_temperature_K": 729.7326253126386
           },
           {
             "replica": 5,
             "ok": true,
-            "mean_temperature_K": 306.26449680464316,
-            "max_temperature_K": 626.0978274738287
+            "mean_temperature_K": 309.0765862731389,
+            "max_temperature_K": 786.855181997513
           },
           {
             "replica": 6,
             "ok": true,
-            "mean_temperature_K": 334.6651852107602,
-            "max_temperature_K": 779.205288156074
+            "mean_temperature_K": 330.92032001436917,
+            "max_temperature_K": 779.9387444144778
           },
           {
             "replica": 7,
             "ok": true,
-            "mean_temperature_K": 335.4425834573702,
-            "max_temperature_K": 736.3599652490291
+            "mean_temperature_K": 348.0694525428438,
+            "max_temperature_K": 804.0921482072301
           },
           {
             "replica": 8,
             "ok": true,
-            "mean_temperature_K": 328.35805247198806,
-            "max_temperature_K": 900.123120805141
+            "mean_temperature_K": 334.7294194522791,
+            "max_temperature_K": 735.3638881233297
           },
           {
             "replica": 9,
             "ok": true,
-            "mean_temperature_K": 320.98303197190063,
-            "max_temperature_K": 750.0798662524423
+            "mean_temperature_K": 306.41537612012627,
+            "max_temperature_K": 787.1314527322187
           },
           {
             "replica": 10,
             "ok": true,
-            "mean_temperature_K": 308.3179464754139,
-            "max_temperature_K": 625.9233637451757
+            "mean_temperature_K": 350.94562816236424,
+            "max_temperature_K": 701.1924714998855
           },
           {
             "replica": 11,
             "ok": true,
-            "mean_temperature_K": 304.6935971373212,
-            "max_temperature_K": 562.8773420118682
+            "mean_temperature_K": 323.1154112289013,
+            "max_temperature_K": 633.1830348650393
           },
           {
             "replica": 12,
             "ok": true,
-            "mean_temperature_K": 354.9991935771564,
-            "max_temperature_K": 886.9658840692829
+            "mean_temperature_K": 344.5148098239948,
+            "max_temperature_K": 829.3283735058693
           },
           {
             "replica": 13,
             "ok": true,
-            "mean_temperature_K": 331.05640921400095,
-            "max_temperature_K": 756.4973958203803
+            "mean_temperature_K": 306.2235172107912,
+            "max_temperature_K": 774.8117495571336
           },
           {
             "replica": 14,
             "ok": true,
-            "mean_temperature_K": 357.1256623860965,
-            "max_temperature_K": 879.3359020716482
+            "mean_temperature_K": 323.06410135686565,
+            "max_temperature_K": 676.996918143116
           },
           {
             "replica": 15,
             "ok": true,
-            "mean_temperature_K": 348.14616744697446,
-            "max_temperature_K": 850.3330783478642
+            "mean_temperature_K": 311.9325392228762,
+            "max_temperature_K": 698.57004287089
           },
           {
             "replica": 16,
             "ok": true,
-            "mean_temperature_K": 341.4778491312335,
-            "max_temperature_K": 851.0053479359216
+            "mean_temperature_K": 323.51762046953615,
+            "max_temperature_K": 611.102290835505
           },
           {
             "replica": 17,
             "ok": true,
-            "mean_temperature_K": 315.65699059451475,
-            "max_temperature_K": 599.5495333446438
+            "mean_temperature_K": 337.7366820520791,
+            "max_temperature_K": 752.778555020819
           },
           {
             "replica": 18,
             "ok": true,
-            "mean_temperature_K": 308.4500261354792,
-            "max_temperature_K": 690.9929535912564
+            "mean_temperature_K": 318.58703124164856,
+            "max_temperature_K": 742.1806171061893
           },
           {
             "replica": 19,
             "ok": true,
-            "mean_temperature_K": 319.1689760030668,
-            "max_temperature_K": 701.1525270989948
+            "mean_temperature_K": 304.61276765276483,
+            "max_temperature_K": 827.4995863797313
           },
           {
             "replica": 20,
             "ok": true,
-            "mean_temperature_K": 311.3646636827294,
-            "max_temperature_K": 773.2814706181767
+            "mean_temperature_K": 332.5609242712859,
+            "max_temperature_K": 767.3855047095952
           },
           {
             "replica": 21,
             "ok": true,
-            "mean_temperature_K": 329.1865756230377,
-            "max_temperature_K": 897.7251797360669
+            "mean_temperature_K": 336.1492649877102,
+            "max_temperature_K": 781.2121115803686
           },
           {
             "replica": 22,
             "ok": true,
-            "mean_temperature_K": 313.45077812291396,
-            "max_temperature_K": 731.3128144172489
+            "mean_temperature_K": 334.35158406166386,
+            "max_temperature_K": 676.0370692480196
           },
           {
             "replica": 23,
             "ok": true,
-            "mean_temperature_K": 344.1145048694944,
-            "max_temperature_K": 799.8119469100097
+            "mean_temperature_K": 328.2197298437856,
+            "max_temperature_K": 667.1196071776457
           },
           {
             "replica": 24,
             "ok": true,
-            "mean_temperature_K": 348.3121814638806,
-            "max_temperature_K": 949.1293140073292
+            "mean_temperature_K": 316.77049119526146,
+            "max_temperature_K": 729.9983009220991
           },
           {
             "replica": 25,
             "ok": true,
-            "mean_temperature_K": 322.19051320854976,
-            "max_temperature_K": 714.0917570945162
+            "mean_temperature_K": 310.3499333025352,
+            "max_temperature_K": 711.2291817302809
           },
           {
             "replica": 26,
             "ok": true,
-            "mean_temperature_K": 331.22298864362654,
-            "max_temperature_K": 661.3777005687397
+            "mean_temperature_K": 343.4034605067881,
+            "max_temperature_K": 739.607596978038
           },
           {
             "replica": 27,
             "ok": true,
-            "mean_temperature_K": 347.0093890962804,
-            "max_temperature_K": 843.3957844263648
+            "mean_temperature_K": 359.9760330870847,
+            "max_temperature_K": 771.9882942450106
           },
           {
             "replica": 28,
             "ok": true,
-            "mean_temperature_K": 357.6522954685407,
-            "max_temperature_K": 798.2264071213696
+            "mean_temperature_K": 327.5030262351877,
+            "max_temperature_K": 681.1945577217883
           },
           {
             "replica": 29,
             "ok": true,
-            "mean_temperature_K": 340.2814682523343,
-            "max_temperature_K": 718.4254744172724
+            "mean_temperature_K": 302.64312734968973,
+            "max_temperature_K": 697.228784965084
           },
           {
             "replica": 30,
             "ok": true,
-            "mean_temperature_K": 322.94554373709207,
-            "max_temperature_K": 788.6655025149273
+            "mean_temperature_K": 357.7549472544812,
+            "max_temperature_K": 832.3025350350647
           },
           {
             "replica": 31,
             "ok": true,
-            "mean_temperature_K": 324.80139888833685,
-            "max_temperature_K": 685.9199900376337
+            "mean_temperature_K": 340.67346347844114,
+            "max_temperature_K": 787.1063318919612
           },
           {
             "replica": 32,
             "ok": true,
-            "mean_temperature_K": 315.13060125085576,
-            "max_temperature_K": 854.6069996837011
+            "mean_temperature_K": 344.4472804124549,
+            "max_temperature_K": 835.321984252163
           },
           {
             "replica": 33,
             "ok": true,
-            "mean_temperature_K": 339.40732497759006,
-            "max_temperature_K": 623.2429143089125
+            "mean_temperature_K": 351.1301417245561,
+            "max_temperature_K": 779.5011750558056
           },
           {
             "replica": 34,
             "ok": true,
-            "mean_temperature_K": 362.14198035493814,
-            "max_temperature_K": 724.0804474510227
+            "mean_temperature_K": 342.88077408393855,
+            "max_temperature_K": 716.7022652331544
           },
           {
             "replica": 35,
             "ok": true,
-            "mean_temperature_K": 339.7505228876199,
-            "max_temperature_K": 763.6986681085065
+            "mean_temperature_K": 329.8154623903398,
+            "max_temperature_K": 699.5276883091958
           },
           {
             "replica": 36,
             "ok": true,
-            "mean_temperature_K": 318.2500281700904,
-            "max_temperature_K": 738.2444336453037
+            "mean_temperature_K": 346.8309495356388,
+            "max_temperature_K": 895.1901207598046
           },
           {
             "replica": 37,
             "ok": true,
-            "mean_temperature_K": 339.56151899585694,
-            "max_temperature_K": 823.7201904200458
+            "mean_temperature_K": 343.1931720892203,
+            "max_temperature_K": 735.830140303933
           },
           {
             "replica": 38,
             "ok": true,
-            "mean_temperature_K": 332.5276693254519,
-            "max_temperature_K": 723.1468087583916
+            "mean_temperature_K": 352.873856269105,
+            "max_temperature_K": 752.7579728982284
           },
           {
             "replica": 39,
             "ok": true,
-            "mean_temperature_K": 340.97498083151197,
-            "max_temperature_K": 812.1956178524179
+            "mean_temperature_K": 291.68734972586117,
+            "max_temperature_K": 644.3666059160397
           },
           {
             "replica": 40,
             "ok": true,
-            "mean_temperature_K": 324.8788433140095,
-            "max_temperature_K": 735.1229109005451
+            "mean_temperature_K": 319.15446477786867,
+            "max_temperature_K": 769.18936876471
           },
           {
             "replica": 41,
             "ok": true,
-            "mean_temperature_K": 328.97044985258844,
-            "max_temperature_K": 903.1795356815128
+            "mean_temperature_K": 343.9287742757235,
+            "max_temperature_K": 731.9008288281766
           },
           {
             "replica": 42,
             "ok": true,
-            "mean_temperature_K": 339.1894924552051,
-            "max_temperature_K": 749.8242974666955
+            "mean_temperature_K": 336.84669408573416,
+            "max_temperature_K": 781.1816353039309
           },
           {
             "replica": 43,
             "ok": true,
-            "mean_temperature_K": 358.76645364672584,
-            "max_temperature_K": 885.6980191378981
+            "mean_temperature_K": 317.28327071451287,
+            "max_temperature_K": 636.9223523870743
           },
           {
             "replica": 44,
             "ok": true,
-            "mean_temperature_K": 309.1463301328937,
-            "max_temperature_K": 719.251771407712
+            "mean_temperature_K": 297.40119875870903,
+            "max_temperature_K": 678.0928530636346
           },
           {
             "replica": 45,
             "ok": true,
-            "mean_temperature_K": 312.2358860594099,
-            "max_temperature_K": 522.2372674396581
+            "mean_temperature_K": 333.2412861878916,
+            "max_temperature_K": 746.3078201017868
           },
           {
             "replica": 46,
             "ok": true,
-            "mean_temperature_K": 315.88966900671414,
-            "max_temperature_K": 523.677951945754
+            "mean_temperature_K": 329.276527322064,
+            "max_temperature_K": 653.1000252439976
           },
           {
             "replica": 47,
             "ok": true,
-            "mean_temperature_K": 344.05019969137896,
-            "max_temperature_K": 802.8436936094106
+            "mean_temperature_K": 356.5038330739454,
+            "max_temperature_K": 727.9308927423345
           }
         ],
         "n_ok": 48,
-        "mean_of_means_K": 332.4646903624743,
-        "std_of_means_K": 16.013248229784693,
-        "min_mean_K": 304.6935971373212,
-        "max_mean_K": 362.14198035493814,
-        "worst_max_temperature_K": 949.1293140073292,
-        "mean_of_means_over_target": 1.108215634541581,
+        "mean_of_means_K": 330.09459545055154,
+        "std_of_means_K": 16.963605942904753,
+        "min_mean_K": 291.68734972586117,
+        "max_mean_K": 359.9760330870847,
+        "worst_max_temperature_K": 895.1901207598046,
+        "mean_of_means_over_target": 1.100315318168505,
         "every_replica_faithful_vs_target": false
       },
       "fitted_ridge": {
@@ -1542,299 +1468,299 @@
           {
             "replica": 0,
             "ok": true,
-            "mean_temperature_K": 354.11648064795327,
-            "max_temperature_K": 709.209354310869
+            "mean_temperature_K": 309.52540013023923,
+            "max_temperature_K": 793.0374827706764
           },
           {
             "replica": 1,
             "ok": true,
-            "mean_temperature_K": 314.4579843745443,
-            "max_temperature_K": 645.7501185103849
+            "mean_temperature_K": 356.79820591719425,
+            "max_temperature_K": 691.9824130144092
           },
           {
             "replica": 2,
             "ok": true,
-            "mean_temperature_K": 366.34384459594173,
-            "max_temperature_K": 919.2027852444006
+            "mean_temperature_K": 302.78338491084537,
+            "max_temperature_K": 569.4152752894053
           },
           {
             "replica": 3,
             "ok": true,
-            "mean_temperature_K": 294.2481307758045,
-            "max_temperature_K": 604.6555358682733
+            "mean_temperature_K": 331.3103766012257,
+            "max_temperature_K": 560.8787332075868
           },
           {
             "replica": 4,
             "ok": true,
-            "mean_temperature_K": 330.4645903291716,
-            "max_temperature_K": 740.8989973981063
+            "mean_temperature_K": 322.86756284673726,
+            "max_temperature_K": 567.7260684521797
           },
           {
             "replica": 5,
             "ok": true,
-            "mean_temperature_K": 313.9685984366937,
-            "max_temperature_K": 566.2923096353785
+            "mean_temperature_K": 291.937335178421,
+            "max_temperature_K": 483.0529933846272
           },
           {
             "replica": 6,
             "ok": true,
-            "mean_temperature_K": 320.7866560715468,
-            "max_temperature_K": 560.6312033189614
+            "mean_temperature_K": 321.12940753874756,
+            "max_temperature_K": 671.6769311895506
           },
           {
             "replica": 7,
             "ok": true,
-            "mean_temperature_K": 335.5311420566472,
-            "max_temperature_K": 545.0097092461149
+            "mean_temperature_K": 333.8135572440191,
+            "max_temperature_K": 594.9083496119476
           },
           {
             "replica": 8,
             "ok": true,
-            "mean_temperature_K": 329.5297420881495,
-            "max_temperature_K": 551.61838940359
+            "mean_temperature_K": 319.0233642975391,
+            "max_temperature_K": 556.4065559650431
           },
           {
             "replica": 9,
             "ok": true,
-            "mean_temperature_K": 309.3342990351496,
-            "max_temperature_K": 770.9573461497438
+            "mean_temperature_K": 341.4280226362204,
+            "max_temperature_K": 596.426952329343
           },
           {
             "replica": 10,
             "ok": true,
-            "mean_temperature_K": 293.01968427919036,
-            "max_temperature_K": 486.8512265015494
+            "mean_temperature_K": 314.4322587001573,
+            "max_temperature_K": 570.2818077614578
           },
           {
             "replica": 11,
             "ok": true,
-            "mean_temperature_K": 306.50866639751644,
-            "max_temperature_K": 533.7278305263291
+            "mean_temperature_K": 315.14216785976953,
+            "max_temperature_K": 596.556853147618
           },
           {
             "replica": 12,
             "ok": true,
-            "mean_temperature_K": 351.1896065968859,
-            "max_temperature_K": 704.9379954149185
+            "mean_temperature_K": 330.87655460875436,
+            "max_temperature_K": 604.7776641452521
           },
           {
             "replica": 13,
             "ok": true,
-            "mean_temperature_K": 295.82472994104285,
-            "max_temperature_K": 650.8288548787274
+            "mean_temperature_K": 277.0926100273146,
+            "max_temperature_K": 503.2771634536409
           },
           {
             "replica": 14,
             "ok": true,
-            "mean_temperature_K": 356.03978210319616,
-            "max_temperature_K": 764.7595820144284
+            "mean_temperature_K": 350.18936207076166,
+            "max_temperature_K": 586.9297381536296
           },
           {
             "replica": 15,
             "ok": true,
-            "mean_temperature_K": 330.3919346954009,
-            "max_temperature_K": 594.9062121162436
+            "mean_temperature_K": 315.4784942352302,
+            "max_temperature_K": 569.4154275507806
           },
           {
             "replica": 16,
             "ok": true,
-            "mean_temperature_K": 303.85109544936506,
-            "max_temperature_K": 640.1916928702798
+            "mean_temperature_K": 283.04631559090075,
+            "max_temperature_K": 541.5042787503484
           },
           {
             "replica": 17,
             "ok": true,
-            "mean_temperature_K": 350.659769395068,
-            "max_temperature_K": 750.6755696400005
+            "mean_temperature_K": 326.09066737582606,
+            "max_temperature_K": 628.1682357344674
           },
           {
             "replica": 18,
             "ok": true,
-            "mean_temperature_K": 310.4787558602806,
-            "max_temperature_K": 602.1421502250487
+            "mean_temperature_K": 306.3222362263052,
+            "max_temperature_K": 605.8959470893276
           },
           {
             "replica": 19,
             "ok": true,
-            "mean_temperature_K": 315.0300929196082,
-            "max_temperature_K": 730.2428551311166
+            "mean_temperature_K": 315.89044619591857,
+            "max_temperature_K": 576.355853221822
           },
           {
             "replica": 20,
             "ok": true,
-            "mean_temperature_K": 314.74817305470833,
-            "max_temperature_K": 729.0627286480116
+            "mean_temperature_K": 335.8694060142036,
+            "max_temperature_K": 673.4587360543675
           },
           {
             "replica": 21,
             "ok": true,
-            "mean_temperature_K": 337.42751249285396,
-            "max_temperature_K": 519.6826833075677
+            "mean_temperature_K": 296.78004343745255,
+            "max_temperature_K": 625.8181531742488
           },
           {
             "replica": 22,
             "ok": true,
-            "mean_temperature_K": 295.32740273740797,
-            "max_temperature_K": 670.6820858288612
+            "mean_temperature_K": 335.0943471420525,
+            "max_temperature_K": 510.26388091253006
           },
           {
             "replica": 23,
             "ok": true,
-            "mean_temperature_K": 318.44923574162016,
-            "max_temperature_K": 669.3082762533344
+            "mean_temperature_K": 295.28292620669544,
+            "max_temperature_K": 535.4656330062824
           },
           {
             "replica": 24,
             "ok": true,
-            "mean_temperature_K": 332.67148408270384,
-            "max_temperature_K": 695.9779447625218
+            "mean_temperature_K": 310.9658440011255,
+            "max_temperature_K": 596.1047145055577
           },
           {
             "replica": 25,
             "ok": true,
-            "mean_temperature_K": 322.7381787332498,
-            "max_temperature_K": 603.968242144949
+            "mean_temperature_K": 309.8583402403148,
+            "max_temperature_K": 457.94460806030173
           },
           {
             "replica": 26,
             "ok": true,
-            "mean_temperature_K": 339.8810756718602,
-            "max_temperature_K": 666.6248360892349
+            "mean_temperature_K": 348.5736194398605,
+            "max_temperature_K": 542.2792027188779
           },
           {
             "replica": 27,
             "ok": true,
-            "mean_temperature_K": 295.0211446142589,
-            "max_temperature_K": 501.841663128387
+            "mean_temperature_K": 330.7721348614965,
+            "max_temperature_K": 550.6228389729331
           },
           {
             "replica": 28,
             "ok": true,
-            "mean_temperature_K": 309.88338129278407,
-            "max_temperature_K": 530.7479351019277
+            "mean_temperature_K": 313.06035188558644,
+            "max_temperature_K": 556.5652627473432
           },
           {
             "replica": 29,
             "ok": true,
-            "mean_temperature_K": 303.8443668228792,
-            "max_temperature_K": 747.317024000325
+            "mean_temperature_K": 278.4722189428935,
+            "max_temperature_K": 462.5271683136391
           },
           {
             "replica": 30,
             "ok": true,
-            "mean_temperature_K": 323.8127018976646,
-            "max_temperature_K": 667.7195942191469
+            "mean_temperature_K": 323.7046510253516,
+            "max_temperature_K": 693.6382304289737
           },
           {
             "replica": 31,
             "ok": true,
-            "mean_temperature_K": 318.76478854600356,
-            "max_temperature_K": 712.2017187653688
+            "mean_temperature_K": 332.2678232184988,
+            "max_temperature_K": 591.9221599572393
           },
           {
             "replica": 32,
             "ok": true,
-            "mean_temperature_K": 339.9137269021641,
-            "max_temperature_K": 743.5502529115912
+            "mean_temperature_K": 357.00419060785146,
+            "max_temperature_K": 674.8541489104397
           },
           {
             "replica": 33,
             "ok": true,
-            "mean_temperature_K": 331.0379281484166,
-            "max_temperature_K": 812.8538971795521
+            "mean_temperature_K": 315.22210422754273,
+            "max_temperature_K": 525.7438270661083
           },
           {
             "replica": 34,
             "ok": true,
-            "mean_temperature_K": 363.2303609582303,
-            "max_temperature_K": 952.2968905916392
+            "mean_temperature_K": 308.59774256576924,
+            "max_temperature_K": 530.4531213785328
           },
           {
             "replica": 35,
             "ok": true,
-            "mean_temperature_K": 300.7799636677142,
-            "max_temperature_K": 704.793762222534
+            "mean_temperature_K": 321.8490835905473,
+            "max_temperature_K": 533.1772173858747
           },
           {
             "replica": 36,
             "ok": true,
-            "mean_temperature_K": 341.5140408234855,
-            "max_temperature_K": 669.4324420302597
+            "mean_temperature_K": 306.26615691279045,
+            "max_temperature_K": 671.5167808170521
           },
           {
             "replica": 37,
             "ok": true,
-            "mean_temperature_K": 352.75864017397635,
-            "max_temperature_K": 871.925148076382
+            "mean_temperature_K": 309.96762056247064,
+            "max_temperature_K": 588.1591708737237
           },
           {
             "replica": 38,
             "ok": true,
-            "mean_temperature_K": 300.6775939962945,
-            "max_temperature_K": 547.7874239473612
+            "mean_temperature_K": 339.6000068372071,
+            "max_temperature_K": 604.5912519513012
           },
           {
             "replica": 39,
             "ok": true,
-            "mean_temperature_K": 345.4774347269123,
-            "max_temperature_K": 695.2854692668658
+            "mean_temperature_K": 295.5836254215172,
+            "max_temperature_K": 504.96516672991413
           },
           {
             "replica": 40,
             "ok": true,
-            "mean_temperature_K": 304.46505736659407,
-            "max_temperature_K": 515.1326509180739
+            "mean_temperature_K": 288.1861330661641,
+            "max_temperature_K": 460.564403062025
           },
           {
             "replica": 41,
             "ok": true,
-            "mean_temperature_K": 308.50851846482095,
-            "max_temperature_K": 696.2439609204531
+            "mean_temperature_K": 319.2627448626913,
+            "max_temperature_K": 639.854032774212
           },
           {
             "replica": 42,
             "ok": true,
-            "mean_temperature_K": 326.24045794406146,
-            "max_temperature_K": 622.6523946706899
+            "mean_temperature_K": 313.87634364448337,
+            "max_temperature_K": 513.0586700546371
           },
           {
             "replica": 43,
             "ok": true,
-            "mean_temperature_K": 304.0509129437337,
-            "max_temperature_K": 469.9298062452719
+            "mean_temperature_K": 294.5186735194609,
+            "max_temperature_K": 491.4925137280038
           },
           {
             "replica": 44,
             "ok": true,
-            "mean_temperature_K": 303.6341948828516,
-            "max_temperature_K": 654.6857170020996
+            "mean_temperature_K": 297.90926450050574,
+            "max_temperature_K": 510.69927909925656
           },
           {
             "replica": 45,
             "ok": true,
-            "mean_temperature_K": 340.0606809652365,
-            "max_temperature_K": 618.6749443563469
+            "mean_temperature_K": 321.30732170851127,
+            "max_temperature_K": 568.0944631631728
           },
           {
             "replica": 46,
             "ok": true,
-            "mean_temperature_K": 297.03804765688375,
-            "max_temperature_K": 563.4843493810176
+            "mean_temperature_K": 313.05258630016647,
+            "max_temperature_K": 505.3146210649202
           },
           {
             "replica": 47,
             "ok": true,
-            "mean_temperature_K": 308.8847261625669,
-            "max_temperature_K": 527.5770978636493
+            "mean_temperature_K": 306.04710062222387,
+            "max_temperature_K": 595.8560537540737
           }
         ],
         "n_ok": 48,
-        "mean_of_means_K": 322.1378607816894,
-        "std_of_means_K": 20.30652349893061,
-        "min_mean_K": 293.01968427919036,
-        "max_mean_K": 366.34384459594173,
-        "worst_max_temperature_K": 952.2968905916392,
-        "mean_of_means_over_target": 1.073792869272298,
+        "mean_of_means_K": 316.3360444907825,
+        "std_of_means_K": 19.105029484273185,
+        "min_mean_K": 277.0926100273146,
+        "max_mean_K": 357.00419060785146,
+        "worst_max_temperature_K": 793.0374827706764,
+        "mean_of_means_over_target": 1.0544534816359417,
         "every_replica_faithful_vs_target": false
       }
     }
@@ -1843,29 +1769,17 @@
     "applicable": true,
     "what": "the same exported force field with every aliased term's phase snapped onto the identifiable axis: PK cos(PHASE) preserved exactly, PK sin(PHASE) set to zero. A DIAGNOSTIC, not a fix.",
     "frcmod": "benchmarks/md_populations/work/acetanilide/acetanilide_fitted_ridge_dealiased.frcmod",
-    "n_terms_snapped": 5,
+    "n_terms_snapped": 3,
     "snapped": [
-      {
-        "quartet_key": "c3-c-ns-ca",
-        "periodicity": 6,
-        "before": {
-          "pk": 15.474509278150459,
-          "phase_deg": 182.58041985297874
-        },
-        "after": {
-          "pk": 15.458818337997618,
-          "phase_deg": 180.0
-        }
-      },
       {
         "quartet_key": "c3-c-ns-hn",
         "periodicity": 6,
         "before": {
-          "pk": 10.896842026352346,
-          "phase_deg": 356.6699090333872
+          "pk": 2.686298897619627,
+          "phase_deg": 2.340114465589692
         },
         "after": {
-          "pk": 10.878442132008072,
+          "pk": 2.6840586660993266,
           "phase_deg": 0.0
         }
       },
@@ -1873,35 +1787,23 @@
         "quartet_key": "ca-ns-c-o",
         "periodicity": 6,
         "before": {
-          "pk": 14.852181102341085,
-          "phase_deg": 1.726437454632755
+          "pk": 0.2569958246578831,
+          "phase_deg": 318.0245737184969
         },
         "after": {
-          "pk": 14.845439178926569,
+          "pk": 0.19105885363302483,
           "phase_deg": 0.0
-        }
-      },
-      {
-        "quartet_key": "hn-ns-c-o",
-        "periodicity": 6,
-        "before": {
-          "pk": 9.479979762701129,
-          "phase_deg": 176.26934057228635
-        },
-        "after": {
-          "pk": 9.459891151388426,
-          "phase_deg": 180.0
         }
       },
       {
         "quartet_key": "ca-ca-ns-hn",
         "periodicity": 6,
         "before": {
-          "pk": 0.15751835214857027,
-          "phase_deg": 178.9922807649052
+          "pk": 0.193009249765457,
+          "phase_deg": 178.40608452759392
         },
         "after": {
-          "pk": 0.157493989539261,
+          "pk": 0.19293456957336222,
           "phase_deg": 180.0
         }
       }
@@ -1918,64 +1820,46 @@
         6
       ],
       "grid_step_deg": 30.0,
-      "n_terms": 5,
+      "n_terms": 3,
       "terms": [
-        {
-          "quartet_key": "c3-c-ns-ca",
-          "periodicity": 6,
-          "pk_over_idivf": 15.4588,
-          "phase_deg": 180.0,
-          "on_node_amplitude": 15.4588,
-          "unconstrained_amplitude": 1.8931569938659102e-15,
-          "node_torque_kcal_per_rad": 1.135894196319546e-14
-        },
         {
           "quartet_key": "c3-c-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 10.8784,
+          "pk_over_idivf": 2.6840587,
           "phase_deg": 0.0,
-          "on_node_amplitude": 10.8784,
+          "on_node_amplitude": 2.6840587,
           "unconstrained_amplitude": 0.0,
           "node_torque_kcal_per_rad": 0.0
         },
         {
           "quartet_key": "ca-ca-ns-hn",
           "periodicity": 6,
-          "pk_over_idivf": 0.1575,
+          "pk_over_idivf": 0.1929346,
           "phase_deg": 180.0,
-          "on_node_amplitude": 0.1575,
-          "unconstrained_amplitude": 1.9288187086570813e-17,
-          "node_torque_kcal_per_rad": 1.1572912251942488e-16
+          "on_node_amplitude": 0.1929346,
+          "unconstrained_amplitude": 2.3627674033477494e-17,
+          "node_torque_kcal_per_rad": 1.4176604420086498e-16
         },
         {
           "quartet_key": "ca-ns-c-o",
           "periodicity": 6,
-          "pk_over_idivf": 14.8454,
+          "pk_over_idivf": 0.1910589,
           "phase_deg": 0.0,
-          "on_node_amplitude": 14.8454,
+          "on_node_amplitude": 0.1910589,
           "unconstrained_amplitude": 0.0,
           "node_torque_kcal_per_rad": 0.0
-        },
-        {
-          "quartet_key": "hn-ns-c-o",
-          "periodicity": 6,
-          "pk_over_idivf": 9.4599,
-          "phase_deg": 180.0,
-          "on_node_amplitude": 9.4599,
-          "unconstrained_amplitude": 1.1585036255254046e-15,
-          "node_torque_kcal_per_rad": 6.951021753152427e-15
         }
       ],
-      "total_unconstrained_amplitude_kcal": 3.0709488064778857e-15,
-      "node_torque_kcal_per_rad": 1.8425692838867312e-14,
+      "total_unconstrained_amplitude_kcal": 2.3627674033477494e-17,
+      "node_torque_kcal_per_rad": 1.4176604420086498e-16,
       "note": "unconstrained_amplitude = PK|sin(PHASE)|/IDIVF, the half of each aliased term (n in [6, 12, 18, 24]) that is identically zero at every node of a 30 deg grid. node_torque is n times it: at a node the term's entire contribution to dE/dphi comes from exactly that unscored half, so the alias costs nothing in the reported RMSE and everything in the forces MD integrates. No aliased term in the basis means the step costs nothing here."
     },
-    "grid_rmse_before": 0.7875109364852642,
-    "grid_rmse_after": 0.7908883726216118,
+    "grid_rmse_before": 0.8524437886307742,
+    "grid_rmse_after": 0.8539194175564433,
     "node_forces": {
-      "max_abs_force_kcal_per_A": 1.7624790353821038,
-      "rms_force_kcal_per_A": 0.3520208626581934,
-      "energy_kcal": 177.98384449118416
+      "max_abs_force_kcal_per_A": 9.559529247601745,
+      "rms_force_kcal_per_A": 1.948050162446246,
+      "energy_kcal": 177.5721810251417
     },
     "ladder": [
       {
@@ -1983,16 +1867,16 @@
         "ok": true,
         "reason": "",
         "n_frames": 26,
-        "mean_temperature_K": 161.18971756045357,
-        "max_temperature_K": 219.08597903841905
+        "mean_temperature_K": 1.299952740589806,
+        "max_temperature_K": 1.5464998441305047
       },
       {
         "temperature_K": 300.0,
         "ok": true,
         "reason": "",
         "n_frames": 26,
-        "mean_temperature_K": 567.5567955738552,
-        "max_temperature_K": 700.4241019366376
+        "mean_temperature_K": 366.5433411455425,
+        "max_temperature_K": 461.48598193570876
       }
     ]
   },
@@ -2022,53 +1906,53 @@
       "thermostat_band": 0.15
     },
     "fitted": {
-      "fit_rmse": 0.780622753477404,
-      "cancellation_ratio": 11.684911429947405,
-      "max_abs_pk": 68.13729759842428,
+      "fit_rmse": 0.8497501810882936,
+      "cancellation_ratio": 10.82324952780603,
+      "max_abs_pk": 49.64598525094066,
       "ridge_used": 0.0,
-      "max_abs_force_at_node_kcal_per_A": 14.42609511927014,
-      "bond_strain": 1.0003288947446514,
+      "max_abs_force_at_node_kcal_per_A": 7.452023039136522,
+      "bond_strain": 1.0038568634281273,
       "intact": true,
       "ladder_all_ok": true,
       "ladder_max_temperature_K": {
-        "1": 455.76411570497413,
-        "100": 701.261867571463,
-        "300": 820.4373835737048
+        "1": 493.64877881188966,
+        "100": 530.872553178136,
+        "300": 777.6966840608903
       },
-      "sustained_mean_K": 352.036394783504,
-      "sustained_max_K": 820.4373835737048,
-      "sustained_mean_over_gaff2": 1.1536769445251716,
-      "sustained_mean_over_target": 1.1734546492783466,
-      "thermostat_faithful_vs_target": false,
+      "sustained_mean_K": 322.0834581563948,
+      "sustained_max_K": 777.6966840608903,
+      "sustained_mean_over_gaff2": 1.0555166039479684,
+      "sustained_mean_over_target": 1.0736115271879827,
+      "thermostat_faithful_vs_target": true,
       "sustained_target_K": 300.0,
       "integrable": true,
-      "thermostat_faithful": false,
+      "thermostat_faithful": true,
       "thermostat_band": 0.15
     },
     "fitted_ridge": {
-      "fit_rmse": 0.7875109364852642,
-      "cancellation_ratio": 9.62577269915916,
-      "max_abs_pk": 48.46142145097705,
+      "fit_rmse": 0.8524437886307742,
+      "cancellation_ratio": 9.569049510007412,
+      "max_abs_pk": 41.10903352774715,
       "ridge_used": 1e-05,
-      "max_abs_force_at_node_kcal_per_A": 15.152304189339533,
-      "bond_strain": 1.0010448276769055,
+      "max_abs_force_at_node_kcal_per_A": 7.090714027736733,
+      "bond_strain": 1.0070107497055145,
       "intact": true,
       "ladder_all_ok": true,
       "ladder_max_temperature_K": {
-        "1": 492.01039256108425,
-        "100": 515.3540432373594,
-        "300": 709.209354310869
+        "1": 275.4271770222834,
+        "100": 450.92501642714103,
+        "300": 793.0374827706764
       },
-      "sustained_mean_K": 354.11648064795327,
-      "sustained_max_K": 709.209354310869,
-      "sustained_mean_over_gaff2": 1.1604937030762967,
-      "sustained_mean_over_target": 1.1803882688265108,
-      "thermostat_faithful_vs_target": false,
+      "sustained_mean_K": 309.52540013023923,
+      "sustained_max_K": 793.0374827706764,
+      "sustained_mean_over_gaff2": 1.0143619329325049,
+      "sustained_mean_over_target": 1.0317513337674642,
+      "thermostat_faithful_vs_target": true,
       "sustained_target_K": 300.0,
       "integrable": true,
-      "thermostat_faithful": false,
+      "thermostat_faithful": true,
       "thermostat_band": 0.15
     }
   },
-  "elapsed_s": 80.6
+  "elapsed_s": 226.9
 }
