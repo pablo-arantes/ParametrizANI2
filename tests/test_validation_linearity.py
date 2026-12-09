@@ -228,6 +228,21 @@ def test_leave_one_out_lifts_the_cap_and_over_selects():
     3.1093, LOO 3.3697) and is checked there.  Pins old -> new: ``loo rmse >
     k5 rmse`` on the current grid -> medians pinned at 2.0620 / 2.0357 and
     their difference under a quarter of the smaller sd.
+
+    **Re-measured 2026-12-10, and the "wider model" half did not survive on
+    the current grid either.**  The 5-fold CV folds are now keyed on the
+    points rather than on their row positions (audit items 5/13,
+    ``reports/changes/row_order_invariance.md``; provisional: re-derived by
+    the reference-side regeneration).  Leave-one-out is unchanged -- its
+    folds are single points, which no ordering can rearrange -- but 5-fold
+    now keeps a median of **13** columns (was 12), the same as LOO, and its
+    median RMSE is 2.0620 -> **1.9285**.  The two are still within noise
+    (difference 0.107 against a quarter-sd of 0.118).  So on the current grid
+    LOO lifts the cap and nothing else; on the superseded MM side it still
+    takes the wider model (15 against 11) and fits the worse surface (3.3697
+    against 5-fold's 3.1093 -> 3.0631).  Pins old -> new: 5-fold median
+    2.0620 -> 1.9285; ``loo columns > k5 columns`` on the current grid ->
+    both pinned at 13.
     """
     from benchmarks.validation.linearity import fold_sensitivity
 
@@ -239,10 +254,11 @@ def test_leave_one_out_lifts_the_cap_and_over_selects():
     # the ceiling really is lifted
     assert loo["cv_column_cap"] > k5["cv_column_cap"]
     assert loo["cv_column_cap"] == 29
-    # and the search takes the room: a wider model
-    assert loo["selected_columns_median"] > k5["selected_columns_median"]
-    # ...but not, any more, a worse surface: the two are within noise
-    assert k5["rmse_median"] == pytest.approx(2.0620, abs=1e-3)
+    # ...but no longer takes the room: the same median width as 5-fold
+    assert loo["selected_columns_median"] == 13
+    assert k5["selected_columns_median"] == 13
+    # ...and not, any more, a worse surface: the two are within noise
+    assert k5["rmse_median"] == pytest.approx(1.9285, abs=1e-3)
     assert loo["rmse_median"] == pytest.approx(2.0357, abs=1e-3)
     assert abs(loo["rmse_median"] - k5["rmse_median"]) < 0.25 * min(
         k5["rmse_sd"], loo["rmse_sd"]

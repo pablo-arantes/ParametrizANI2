@@ -173,6 +173,15 @@ def test_the_refit_output_block_matches_a_real_refit():
     (``docs/quickstart.md``) is not this change's to edit; the replacement
     block is in the fragment, and until it is applied this test fails on the
     page, not on the fit.
+
+    Re-pinned 2026-12-10, when the CV folds became a function of the points
+    rather than of their row positions (audit items 5/13,
+    ``reports/changes/row_order_invariance.md``; provisional: re-derived by
+    the reference-side regeneration): free parameters 29 (unchanged),
+    training RMSE 0.2325 -> 0.2335, CV 0.2442 -> 0.2454, unridged CV
+    0.2442 -> 0.2455, constant -146583.5086 -> -146583.4985, penalty
+    1e-7 -> 1e-8.  The page is again not this change's to edit; the
+    replacement block is in that fragment.
     """
     pytest.importorskip("rdkit")
     from benchmarks.ground_truth.loader import load_ground_truth
@@ -191,23 +200,25 @@ def test_the_refit_output_block_matches_a_real_refit():
     )
     # the documented block
     assert "free parameters   29" in text
-    assert "training RMSE     0.2325" in text
-    assert "CV RMSE           0.2442" in text
-    assert "-146583.5086" in text
+    assert "training RMSE     0.2335" in text
+    assert "CV RMSE           0.2454" in text
+    assert "-146583.4985" in text
     assert "points            576" in text
     # ... and what the fit actually produces
     assert int(res.n_params) == 29
-    assert float(res.rmse_train) == pytest.approx(0.2325, abs=2e-4)
+    assert float(res.rmse_train) == pytest.approx(0.2335, abs=2e-4)
     # scored at the penalty the fit used, so it is comparable with the
     # training RMSE and is correctly WORSE than it (audit finding G 3.8)
-    assert float(res.rmse_cv) == pytest.approx(0.2442, abs=2e-4)
+    assert float(res.rmse_cv) == pytest.approx(0.2454, abs=2e-4)
     assert float(res.rmse_cv) > float(res.rmse_train)
-    assert float(res.rmse_cv_unridged) == pytest.approx(0.2442, abs=2e-4)
-    assert float(res.constant) == pytest.approx(-146583.5086, abs=5e-3)
+    assert float(res.rmse_cv_unridged) == pytest.approx(0.2455, abs=2e-4)
+    assert float(res.constant) == pytest.approx(-146583.4985, abs=5e-3)
     # the superseded numbers are gone (the first four before 2026-12-08's
-    # A-P1, the last four before 2026-12-09's branch-consistency fix)
+    # A-P1, the next four before 2026-12-09's branch-consistency fix, the
+    # last three before 2026-12-10's keyed CV folds)
     for stale in ("0.3254", "0.3483", "-146583.3330", "37 / 3.34e+04",
-                  "0.2660", "0.2832", "-146583.7268", "47 / 4.5e+04"):
+                  "0.2660", "0.2832", "-146583.7268", "47 / 4.5e+04",
+                  "0.2325", "0.2442", "-146583.5086"):
         assert stale not in text, f"stale refit number {stale} still on the page"
 
 

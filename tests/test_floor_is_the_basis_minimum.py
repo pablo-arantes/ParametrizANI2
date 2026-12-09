@@ -210,46 +210,85 @@ def test_the_basis_minimum_does_not_move_with_the_row_order(name):
     """**The point of the change**, measured on two molecules, live.
 
     10 permutations of the stored row order with a fixed seed.  The basis
-    minimum must be the same number every time; the greedy search at the same
-    orders must not be, or the contrast is untested and the permutation
-    machinery could be silently doing nothing.
+    minimum must be the same number every time.
 
     acetanilide is included because it is where the lottery was worst: its
-    greedy spread over 50 orders is 0.4379 kcal/mol, more than half the
+    greedy spread over 50 orders was 0.4379 kcal/mol, more than half the
     published floor it was quoted as.
+
+    **The control changed on 2026-12-10 (audit items 5 and 13,
+    ``reports/changes/row_order_invariance.md``).**  As written, the test
+    proved the permutations reached the fitter by requiring the *greedy*
+    value to move with the row order -- i.e. by asserting the defect.  The CV
+    folds are now keyed on the points (``fitting._fold_order``), so the greedy
+    value no longer moves (butane spread 3.5e-18, acetanilide 0), and that
+    assertion would now be asserting a bug back.  It is replaced by three that
+    are each stronger than it:
+
+    * every permuted grid really is in a different order (checked on its
+      ``e_ref`` column), so the permutation reaches the fitter;
+    * the greedy value is now **invariant** too, to the same tolerance as the
+      basis minimum;
+    * the contrast the old control supplied survives as a **seed** contrast:
+      five ``random_state`` values move the greedy value by more than
+      ``20 * INVARIANT_TOL`` (butane 0.0153-0.0168, acetanilide 0.84-0.96), so
+      the search is still sensitive to its folds and the invariance above is
+      not vacuous.
+
+    Old -> new: ``greedy spread over row orders > 2e-8`` -> ``< 1e-9``, plus
+    the two checks above.  The bound is still asserted at every order and at
+    every seed.
     """
     from benchmarks.validation import gtfit
 
     gt, sysinfo = _live_case(name)
     rng = np.random.default_rng(20261206)
+    stored_e_ref = np.asarray(gt.e_ref, dtype=float)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         _res, floor = gtfit.consistent_full_grid_fit(gt, sysinfo)
+        _res, greedy_stored = gtfit.consistent_full_grid_fit(
+            gt, sysinfo, term_search="greedy")
         basis, greedy = [], []
         for _ in range(10):
             shuffled = gtfit.permute_grid(gt, rng.permutation(int(gt.n_points)))
+            assert not np.array_equal(
+                np.asarray(shuffled.e_ref, dtype=float), stored_e_ref
+            ), f"{name}: a 'permutation' left the rows in the stored order"
             basis.append(
                 float(gtfit.consistent_full_grid_fit(shuffled, sysinfo)[1])
             )
             greedy.append(float(gtfit.consistent_full_grid_fit(
                 shuffled, sysinfo, term_search="greedy"
             )[1]))
+        by_seed = [
+            float(gtfit.consistent_full_grid_fit(
+                gt, sysinfo, term_search="greedy", random_state=seed)[1])
+            for seed in range(5)
+        ]
 
     moved = float(np.max(np.abs(np.asarray(basis) - float(floor))))
     assert moved < INVARIANT_TOL, (
         f"{name}: the floor moved by {moved:.3g} kcal/mol under a row "
         "permutation, so it is a draw again and not a bound"
     )
-    greedy_spread = float(np.max(greedy) - np.min(greedy))
-    assert greedy_spread > 20.0 * INVARIANT_TOL, (
-        f"{name}: the greedy floor did not move either (spread "
-        f"{greedy_spread:.3g}), so this test is not exercising the row order "
-        "it claims to permute"
+    greedy_moved = float(np.max(np.abs(np.asarray(greedy) - greedy_stored)))
+    assert greedy_moved < INVARIANT_TOL, (
+        f"{name}: the greedy fit moved by {greedy_moved:.3g} kcal/mol under a "
+        "row permutation; the CV folds depend on row positions again "
+        "(audit items 5 and 13)"
     )
-    # and the bound holds at every one of those orders
-    assert min(greedy) >= float(floor) - INVARIANT_TOL, (
-        f"{name}: a row order put the greedy fit {float(floor) - min(greedy):.4g} "
-        "below the basis minimum, which is impossible for a bound"
+    seed_spread = float(np.max(by_seed) - np.min(by_seed))
+    assert seed_spread > 20.0 * INVARIANT_TOL, (
+        f"{name}: the greedy fit did not move with random_state either (spread "
+        f"{seed_spread:.3g}), so the folds are not reaching the search and the "
+        "row-order invariance above is untested"
+    )
+    # and the bound holds at every one of those orders and seeds
+    assert min(greedy + by_seed) >= float(floor) - INVARIANT_TOL, (
+        f"{name}: a greedy fit came in "
+        f"{float(floor) - min(greedy + by_seed):.4g} below the basis minimum, "
+        "which is impossible for a bound"
     )
 
 
