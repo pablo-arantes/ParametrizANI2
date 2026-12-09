@@ -216,8 +216,9 @@ the synthetic surface. Documented in `docs/limitations.md`. Test:
 - d = 1 v1 regression: `benchmarks/validation/v1_regression.py` worst
   |delta| **5.556e-07**, and element by element identical to
   `reports/data/v1_regression.json` (180 leaves, 0 differences).
-- Test suite: see the commit that adds this file for the count; no test
-  skipped, weakened or deleted.
+- Test suite: **1406 passed, 4 skipped, 0 failed** (`-q -p no:randomly`,
+  `OMP_NUM_THREADS=1`), against 1383 / 4 / 0 on `audit`: the 23 new tests
+  are 15 + 3 + 5 in the three new files. No test skipped, weakened or deleted.
 
 ## 5. Rerun
 
