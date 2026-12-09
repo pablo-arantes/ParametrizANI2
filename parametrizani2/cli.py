@@ -10,13 +10,19 @@ Sub-commands
 ``fit``
     The whole pipeline: prepare the molecule, sample the ``d``-dimensional
     dihedral surface sparsely, compute reference and MM energies at each
-    point, refit after every batch until convergence, then export.
+    point, refit after every batch until convergence, then export.  With
+    ``--full-grid`` it computes every node instead: the ground-truth grid for
+    a new molecule.
 ``refit``
     Re-fit a **stored** results table with different fitting settings.  Costs
     no chemistry at all -- ``store.py`` exists so that this is free.
 ``ground-truth``
     List, inspect or regenerate the benchmark grids in
     ``benchmarks/ground_truth/``.
+
+Every ``fit`` and ``refit`` reports the **default-GAFF2 RMSE on the same points
+as the fitted RMSE** (audit item 10), in the printed report and in
+``run.json`` under ``fit.gaff2_baseline``.
 ``plot``
     Build figures from a store, a ground-truth grid or a convergence JSON.
 ``info``
@@ -764,6 +770,18 @@ def build_parser() -> argparse.ArgumentParser:
                         "overwrite it")
     g.add_argument("--overwrite", action="store_true",
                    help="discard an existing store in --out")
+    g.add_argument("--full-grid", action="store_true",
+                   help="compute EVERY node of the --grid-step grid instead of "
+                        "sampling it: the reference ground truth for your "
+                        "molecule, built by this same pipeline. Sets --mode "
+                        "grid-random, --max-points = --max-attempts = "
+                        "(360/step)^d and --n-min above that, so neither an "
+                        "in-loop fit nor the convergence test can stop it "
+                        "early. Costs (360/step)^d x --n-starts reference "
+                        "optimizations. run.json then holds the shipped fit "
+                        "and default GAFF2 on the whole grid; `refit --store "
+                        "OUT/store --term-search none --no-ridge-auto` gives "
+                        "its floor")
     p_fit.set_defaults(func=cmd_fit)
 
     # -------------------------------------------------------------- refit
@@ -793,6 +811,10 @@ def build_parser() -> argparse.ArgumentParser:
     src.add_argument("--ground-truth", metavar="NAME",
                      help="a benchmark grid (butane, butanol, ccssco): refit it "
                           "as if it had been sampled")
+    p_re.add_argument("--root", default=None, metavar="DIR",
+                      help="directory holding NAME_grid.npz for --ground-truth "
+                           "(default: benchmarks/ground_truth/ of the checkout; "
+                           "the unseen molecules are in its unseen/ subdirectory)")
     p_re.add_argument("--dihedrals", type=parse_dihedrals, default=None,
                       help="override the stored dihedral indices (rarely needed)")
     p_re.add_argument("--mol2", default=None,
@@ -825,6 +847,16 @@ def build_parser() -> argparse.ArgumentParser:
               %(prog)s --list
               %(prog)s --info butanol
               %(prog)s --generate butanol --workers 8     # hours of chemistry
+
+            a grid for YOUR molecule is not built here: --generate knows only
+            the three development grids. Use
+              parametrizani2 fit --smiles ... --dihedrals ... --full-grid \\
+                  --grid-step 24 --out mygrid
+            whose run.json holds the shipped fit and default GAFF2 on every
+            node, and
+              parametrizani2 refit --store mygrid/store --term-search none \\
+                  --no-ridge-auto --out myfloor
+            for its floor (docs/quickstart.md section 9).
             """
         ),
     )
@@ -834,10 +866,14 @@ def build_parser() -> argparse.ArgumentParser:
                      help="summary of one grid: nodes, usable points, energy "
                           "spans, the default-GAFF2 RMSE a fit has to beat")
     act.add_argument("--generate", metavar="NAME",
-                     help="(re)generate a grid. This runs the full constrained "
-                          "scan and is expensive")
+                     help="(re)generate one of the three development grids "
+                          "(butane, butanol, ccssco). This runs the full "
+                          "constrained scan and is expensive. For a new "
+                          "molecule use `fit --full-grid`")
     p_gt.add_argument("--root", default=None,
-                      help="directory holding the *_grid.npz files")
+                      help="directory holding the *_grid.npz files. Pointing "
+                           "it at a checkout's benchmarks/ground_truth also "
+                           "lets a non-editable install find the loader")
     p_gt.add_argument("--workers", type=int, default=8,
                       help="worker processes for --generate")
     p_gt.add_argument("--limit", type=int, default=None,
@@ -1357,6 +1393,49 @@ def _build_computer_factory(args: argparse.Namespace, ctx: Dict[str, Any]):
 # ==========================================================================
 
 
+def _apply_full_grid(args: argparse.Namespace) -> int:
+    """Turn ``fit`` into a full-grid ground-truth build; returns the node count.
+
+    **Audit item 10.**  This is the recipe ``benchmarks/unseen/export_grid.py``
+    documents for the two unseen molecules -- ``--mode grid-random`` (draws
+    without replacement), a point cap equal to the node count, and an
+    ``n_min`` above it so no in-loop fit, and therefore no convergence test,
+    can stop the loop early -- as one flag, so that a user does not have to
+    know it.  It changes **which points** are computed and nothing about how
+    any point is computed: the chemistry is ``fit``'s own.
+
+    The four loop/sampling flags it sets are refused if given explicitly with
+    a different value, rather than silently overridden.
+    """
+    _, ss, ls, _ = _defaults()
+    step = float(args.grid_step)
+    per_dim = int(round(360.0 / step))
+    if abs(per_dim * step - 360.0) > 1e-6:
+        raise SystemExit(
+            f"{PROG}: --full-grid needs a --grid-step that divides 360 "
+            f"(got {step:g})")
+    n_nodes = per_dim ** len(args.dihedrals)
+    clashes = []
+    if args.mode not in (ss.mode, "grid-random"):
+        clashes.append(f"--mode {args.mode}")
+    if args.n_min is not None:
+        clashes.append(f"--n-min {args.n_min}")
+    if args.max_points != ls.max_points and args.max_points != n_nodes:
+        clashes.append(f"--max-points {args.max_points}")
+    if args.max_attempts != ls.max_attempts and args.max_attempts != n_nodes:
+        clashes.append(f"--max-attempts {args.max_attempts}")
+    if clashes:
+        raise SystemExit(
+            f"{PROG}: --full-grid sets --mode grid-random, --max-points "
+            f"{n_nodes}, --max-attempts {n_nodes} and --n-min {n_nodes + 1} "
+            "itself; drop " + ", ".join(clashes))
+    args.mode = "grid-random"
+    args.max_points = n_nodes
+    args.max_attempts = n_nodes
+    args.n_min = n_nodes + 1
+    return n_nodes
+
+
 def cmd_fit(args: argparse.Namespace) -> int:
     from . import topology as topo
     from .sampling import Sampler, alias_report
@@ -1365,6 +1444,8 @@ def cmd_fit(args: argparse.Namespace) -> int:
     from .types import DihedralSpec
 
     out = _out_dir(args, "pani2_fit")
+    full_grid_nodes = _apply_full_grid(args) if getattr(
+        args, "full_grid", False) else None
     fs = _fit_settings(args)
     ss = _sampling_settings(args, fs.periodicities)
     ls = _loop_settings(args)
@@ -1377,6 +1458,11 @@ def cmd_fit(args: argparse.Namespace) -> int:
     _print(args, "  torsions   " + "; ".join(
         ",".join(str(i) for i in q) for q in args.dihedrals))
     _print(args, f"  output     {out}")
+    if full_grid_nodes is not None:
+        _print(args, f"  full grid  every one of the {full_grid_nodes} nodes "
+                     f"({full_grid_nodes} x {args.n_starts} start(s) = "
+                     f"{full_grid_nodes * args.n_starts} reference "
+                     "optimizations); no early stop")
 
     # --- the alias check: which periodicities this grid can identify at all
     report = alias_report(ss.grid_step_deg, fs.periodicities)
@@ -1416,6 +1502,11 @@ def cmd_fit(args: argparse.Namespace) -> int:
         alias_report={"clean": report.clean, "message": report.message()},
         guidelines=guide,
         stages=_stage_status(),
+        full_grid=(None if full_grid_nodes is None
+                   else {"n_nodes": full_grid_nodes,
+                         "set": {"mode": args.mode, "n_min": args.n_min,
+                                 "max_points": args.max_points,
+                                 "max_attempts": args.max_attempts}}),
     )
     _write_json(os.path.join(out, "settings.json"), settings_payload)
     _print(args, f"  settings   {os.path.join(out, 'settings.json')}")
@@ -1423,6 +1514,10 @@ def cmd_fit(args: argparse.Namespace) -> int:
     if args.dry_run:
         _print(args, "")
         _print(args, "dry run: nothing was computed.")
+        if full_grid_nodes is not None:
+            _print(args, f"  --full-grid: mode {args.mode}, max_points "
+                         f"{args.max_points}, max_attempts {args.max_attempts}, "
+                         f"n_min {args.n_min}")
         status = _stage_status()
         for name, info in status.items():
             mark = "ok  " if info.get("factory") else "MISSING"
@@ -1532,10 +1627,26 @@ def cmd_fit(args: argparse.Namespace) -> int:
     _print(args, "")
     _print(args, result.report())
 
+    # --- the default-GAFF2 baseline at every usable point (audit item 10)
+    points = store.ok_points()
+    _print(args, "")
+    _print(args, f"  default-GAFF2 baseline at {len(points)} usable point(s) "
+                 "(MM only: the run's E_MM minimizer with GAFF2 left intact) ...")
+    gaff2 = _compute_gaff2_baseline(points, ctx,
+                                    existing=store.meta.get(GAFF2_META_KEY))
+    store.update_meta({GAFF2_META_KEY: gaff2})
+    if gaff2.get("unavailable"):
+        _print(args, f"    not computed: {gaff2['unavailable']}")
+    else:
+        _print(args, f"    {len(gaff2['by_point_id'])} evaluated, "
+                     f"{len(gaff2['failed'])} failed"
+                     + (f", {gaff2['wall_time_s']:.1f} s"
+                        if "wall_time_s" in gaff2 else ""))
+
     return _finish(
-        args, out, fs, specs, inventory, store.ok_points(),
+        args, out, fs, specs, inventory, points,
         loop_result=result, prep=prep, labels=labels,
-        settings_payload=settings_payload,
+        settings_payload=settings_payload, gaff2=gaff2,
     )
 
 
@@ -1611,6 +1722,7 @@ def cmd_refit(args: argparse.Namespace) -> int:
         baseline_frcmod=args.baseline_frcmod or meta.get("baseline_frcmod"),
         mol2=mol2,
         fit_instances=meta_instances,
+        gaff2=meta.get(GAFF2_META_KEY),
     )
 
 
@@ -1720,19 +1832,38 @@ def _load_points(args: argparse.Namespace, *, need_geometries: bool = False):
     name = getattr(args, "ground_truth", None)
     if name:
         gt = _load_ground_truth(name, getattr(args, "root", None))
-        return gt.as_points(), dict(gt.meta), f"ground-truth grid {name}"
+        meta = dict(gt.meta)
+        # the grid's own default-GAFF2 column, so a refit reports the
+        # headline comparison on the same points (audit item 10)
+        meta[GAFF2_META_KEY] = _gaff2_from_grid(gt)
+        return gt.as_points(), meta, f"ground-truth grid {name}"
     raise SystemExit(f"{PROG}: pass --store, --npz or --ground-truth")
 
 
-def _benchmarks_candidates() -> List[str]:
+def _benchmarks_candidates(root: Optional[str] = None) -> List[str]:
     """Directories that might contain an importable ``benchmarks`` package.
 
-    In order: the parent of the installed ``parametrizani2`` package (which is
-    the repository root for ``pip install -e .``), the current working
-    directory, and then each of its parents.  The walk is what lets the
-    command work from a subdirectory of a checkout.
+    In order: the checkout that ``root`` (a ``--root`` grid directory) sits in,
+    found by walking up from it; the parent of the installed ``parametrizani2``
+    package (which is the repository root for ``pip install -e .``); the
+    current working directory, and then each of its parents.  The walk is what
+    lets the command work from a subdirectory of a checkout.
+
+    **Audit item 10, "fails from every directory".**  The first entry is what
+    makes a *non-editable* install (a wheel, ``pip install .``) work from any
+    working directory without shadowing the installed package: pointing
+    ``--root`` at a checkout's ``benchmarks/ground_truth`` is enough for the
+    loader next to the grids to be found.
     """
     out: List[str] = []
+    if root:
+        here = os.path.abspath(root)
+        for _ in range(4):
+            out.append(here)
+            nxt = os.path.dirname(here)
+            if nxt == here:
+                break
+            here = nxt
     pkg_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     out.append(pkg_parent)
     cwd = os.path.abspath(os.getcwd())
@@ -1753,7 +1884,7 @@ def _benchmarks_candidates() -> List[str]:
     return unique
 
 
-def _ensure_benchmarks_importable() -> Optional[str]:
+def _ensure_benchmarks_importable(root: Optional[str] = None) -> Optional[str]:
     """Make ``import benchmarks`` work, or return ``None``.
 
     **Audit finding 14.**  A console script sets ``sys.path[0]`` to the
@@ -1793,7 +1924,7 @@ def _ensure_benchmarks_importable() -> Optional[str]:
             return already
     except Exception:  # noqa: BLE001
         pass
-    for candidate in _benchmarks_candidates():
+    for candidate in _benchmarks_candidates(root):
         marker = os.path.join(candidate, "benchmarks", "ground_truth")
         if not os.path.isdir(marker):
             continue
@@ -1809,17 +1940,20 @@ def _ensure_benchmarks_importable() -> Optional[str]:
     return None
 
 
-def _benchmarks_unavailable(exc: object) -> SystemExit:
+def _benchmarks_unavailable(exc: object, root: Optional[str] = None) -> SystemExit:
     """The honest version of the message audit finding 14 faulted."""
-    tried = "\n".join(f"    {p}" for p in _benchmarks_candidates())
+    tried = "\n".join(f"    {p}" for p in _benchmarks_candidates(root))
     return SystemExit(
         f"{PROG}: the ground-truth grids live in benchmarks/ground_truth/, "
         "which is part of the repository rather than the installed package, "
         f"and it could not be imported ({exc}).\n"
         "  Looked for a 'benchmarks/ground_truth' directory in:\n"
         f"{tried}\n"
-        "  Run the command from a repository checkout, or point PYTHONPATH at "
-        "one:\n"
+        "  An editable install (pip install -e .) finds them from any "
+        "directory. Otherwise point --root at a checkout's grids:\n"
+        f"    {PROG} ... --root /path/to/ParametrizANI2/benchmarks/ground_truth\n"
+        "  or run from inside a checkout, or put one on PYTHONPATH (which then "
+        "also runs that checkout's copy of the package):\n"
         f"    PYTHONPATH=/path/to/ParametrizANI2 {PROG} ...\n"
         "  (A checkout also ships the grids, so no download is needed.)"
     )
@@ -1827,11 +1961,11 @@ def _benchmarks_unavailable(exc: object) -> SystemExit:
 
 def _load_ground_truth(name: str, root: Optional[str] = None):
     """Import the benchmark loader, which lives outside the package."""
-    _ensure_benchmarks_importable()
+    _ensure_benchmarks_importable(root)
     try:
         from benchmarks.ground_truth.loader import load_ground_truth
     except Exception as exc:  # noqa: BLE001
-        raise _benchmarks_unavailable(exc) from None
+        raise _benchmarks_unavailable(exc, root) from None
     try:
         return load_ground_truth(name, root=root)
     except FileNotFoundError as exc:
@@ -2020,6 +2154,242 @@ def _final_fit(args, fs, specs, inventory, points, fit_instances=None):
     return result, data, settings
 
 
+# ==========================================================================
+# the default-GAFF2 baseline, on exactly the points the fit is scored on
+# ==========================================================================
+#
+# Audit item 10: the headline is "beats default GAFF2", and no run output
+# contained the GAFF2 number, so a user could not check it on their own
+# molecule.  Every fit/refit now records it next to the fitted RMSE.
+#
+# One definition, three sources:
+#
+# * ``fit`` computes it with the run's own E_MM minimizer rebuilt with
+#   ``zero_driven=False`` -- the same prmtop, restraint, tolerance, mm_mode
+#   and checks as E_MM, only the GAFF2 torsions left intact.  Nothing about
+#   the minimizer is re-implemented here; ``mm.RestrainedMinimizer`` is the
+#   one implementation and ``zero_driven=False`` is its public switch.
+# * ``refit --ground-truth`` reads the grid's own ``e_gaff2`` column, which is
+#   what ``GroundTruthGrid.gaff2_baseline_rmse`` uses.
+# * ``refit --store`` reads what ``fit`` stored in the store's metadata.
+#
+# Both RMSEs are mean-centred (DESIGN 3.3) and taken over the SAME points --
+# the fit's own scored set after the energy cap and periodic de-duplication.
+
+#: the key under which ``fit`` keeps per-point GAFF2 energies in a store's
+#: ``meta.json``, so ``refit --store`` can report the same comparison
+GAFF2_META_KEY = "gaff2_baseline"
+
+GAFF2_PROTOCOL = (
+    "E_GAFF2: the run's own E_MM minimizer (mm.RestrainedMinimizer, same "
+    "prmtop, restraint, tolerance and mm_mode) rebuilt with "
+    "zero_driven=False, i.e. with every GAFF2 torsion intact. relaxed mode: "
+    "restrained minimization at the same target, started from geom_mm (the "
+    "zeroed-surface minimum; the generator's own start is not stored), the "
+    "protocol of benchmarks/unseen/export_grid.py. single_point_at_reference: "
+    "a single point at geom_ref, as E_MM is. Restraint energy removed, as for "
+    "E_MM."
+)
+
+
+def _gaff2_twin(ctx: Dict[str, Any]):
+    """The run's E_MM engine with GAFF2 left intact, or ``(None, reason)``."""
+    from dataclasses import replace as _replace
+
+    module, reason = _load_optional("mm")
+    if module is None:
+        return None, f"the mm stage is not importable ({reason})"
+    factory, _ = _resolve_factory(module, STAGE_MODULES["mm"]["factories"])
+    if factory is None:
+        return None, "no mm stage factory found"
+    zeroed = _call_with_supported(factory, **ctx)
+    cls = getattr(module, "RestrainedMinimizer", None)
+    if cls is None or not isinstance(zeroed, cls):
+        return None, (f"the mm stage returned a {type(zeroed).__name__}, not a "
+                      "RestrainedMinimizer, so it has no zero_driven=False twin")
+    twin = cls(
+        zeroed.prmtop_path,
+        inventory=zeroed.inventory,
+        ctx=zeroed.ctx,
+        dihedrals=None if zeroed.inventory is not None else zeroed.dihedrals,
+        instances=None if zeroed.inventory is not None else zeroed.instances,
+        settings=_replace(zeroed.settings),
+        zero_driven=False,
+        reference=zeroed.reference,
+    )
+    return twin, ""
+
+
+def _compute_gaff2_baseline(points, ctx: Dict[str, Any],
+                            existing: Optional[Dict[str, Any]] = None
+                            ) -> Dict[str, Any]:
+    """``E_GAFF2`` at every usable point, reusing ``existing`` on a resume."""
+    import math
+
+    import numpy as np
+
+    prior = dict((existing or {}).get("by_point_id") or {})
+    failed = dict((existing or {}).get("failed") or {})
+    if (existing or {}).get("protocol") != GAFF2_PROTOCOL:
+        prior, failed = {}, {}
+    todo = [p for p in points if p.ok and str(p.point_id) not in prior
+            and str(p.point_id) not in failed]
+    payload: Dict[str, Any] = {
+        "protocol": GAFF2_PROTOCOL,
+        "by_point_id": prior,
+        "failed": failed,
+    }
+    if not todo:
+        return payload
+    t0 = time.time()
+    try:
+        twin, reason = _gaff2_twin(ctx)
+    except Exception as exc:  # noqa: BLE001 - recorded, never swallowed
+        twin, reason = None, f"{type(exc).__name__}: {exc}"
+    if twin is None:
+        payload["unavailable"] = reason
+        return payload
+    mode = twin.settings.mm_mode
+    for p in todo:
+        key = str(p.point_id)
+        start = p.geom_ref if mode == "single_point_at_reference" else p.geom_mm
+        if start is None:
+            failed[key] = ("no stored geom_ref" if mode ==
+                           "single_point_at_reference" else "no stored geom_mm")
+            continue
+        start = np.asarray(start, dtype=float)
+        try:
+            res = twin.run(p.target, start, reference_positions=(
+                start if mode == "single_point_at_reference" else None))
+        except Exception as exc:  # noqa: BLE001
+            failed[key] = f"{type(exc).__name__}: {exc}"
+            continue
+        if res.ok and math.isfinite(res.e_mm):
+            prior[key] = float(res.e_mm)
+        else:
+            failed[key] = str(res.reason or "not ok")
+    payload["mm_mode"] = mode
+    payload["wall_time_s"] = time.time() - t0
+    return payload
+
+
+def _gaff2_from_grid(gt) -> Dict[str, Any]:
+    """The grid's own ``e_gaff2`` column in the shape ``fit`` stores."""
+    import numpy as np
+
+    ids = np.asarray(gt.arrays["point_id"]).astype(int)
+    vals = np.asarray(gt.arrays.get("e_gaff2", np.full(ids.shape, np.nan)),
+                      dtype=float)
+    return {
+        "protocol": "the grid's own e_gaff2 column ("
+                    + str((gt.meta.get("mm") or {}).get("gaff2_baseline", ""))
+                    + ")",
+        "by_point_id": {str(int(i)): float(v)
+                        for i, v in zip(ids, vals) if np.isfinite(v)},
+        "failed": {str(int(i)): "no e_gaff2 at this node"
+                   for i, v in zip(ids, vals) if not np.isfinite(v)},
+    }
+
+
+def _scored_set(data, used_settings):
+    """The fit's own scored points: ``data`` after the cap and de-duplication.
+
+    ``fitting.fit`` runs :func:`fitting.preprocess` before it fits, so the
+    points ``rmse_train`` is taken over are the *preprocessed* set.  Run again
+    here, quietly, to learn which ``point_id``\\ s those are.  ``basis="v1"``
+    fits ``data`` as given.
+    """
+    import warnings
+
+    from . import fitting
+
+    if used_settings.basis == "v1":
+        return data
+    log = logging.getLogger("parametrizani2.fitting")
+    old = log.level
+    log.setLevel(logging.ERROR)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            return fitting.preprocess(data, used_settings)
+    finally:
+        log.setLevel(old)
+
+
+def _gaff2_comparison(result, data, used_settings,
+                      baseline: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Fitted and default-GAFF2 RMSE on the same points, for ``run.json``."""
+    import numpy as np
+
+    from .fitting import rmse_relative
+
+    if not baseline or not baseline.get("by_point_id"):
+        reason = (baseline or {}).get("unavailable") or (
+            "no GAFF2 energies for these points: a store written before this "
+            "was recorded, an NPZ, or a grid without e_gaff2"
+            if baseline is None else "every GAFF2 evaluation failed")
+        return {"available": False, "reason": reason}
+    scored = _scored_set(data, used_settings)
+    ids = scored.point_ids
+    fitted = getattr(result, "fitted", None)
+    if ids is None or fitted is None or len(fitted) != scored.n_points \
+            or result.n_points != scored.n_points:
+        return {"available": False,
+                "reason": "the fit's scored points could not be identified "
+                          "(no point ids, or no fitted energies)"}
+    by_id = baseline["by_point_id"]
+    e_g = np.array([by_id.get(str(int(i)), np.nan) for i in ids], dtype=float)
+    have = np.isfinite(e_g)
+    n = int(scored.n_points)
+    k = int(np.sum(have))
+    if k < 2:
+        return {"available": False,
+                "reason": f"GAFF2 energies for only {k} of the {n} scored "
+                          "points"}
+    e_ref = np.asarray(scored.e_ref, dtype=float)
+    fitted = np.asarray(fitted, dtype=float)
+    rmse_fit = rmse_relative(e_ref[have], fitted[have])
+    rmse_gaff2 = rmse_relative(e_ref[have], e_g[have])
+    out: Dict[str, Any] = {
+        "available": True,
+        "rmse_gaff2_kcal_relative": rmse_gaff2,
+        "rmse_fit_kcal_relative": rmse_fit,
+        "improvement_kcal": rmse_gaff2 - rmse_fit,
+        "fit_beats_gaff2": bool(rmse_fit < rmse_gaff2),
+        "n_points": k,
+        "n_points_scored_by_fit": n,
+        "same_points_as_fit": k == n,
+        "metric": "RMSE against the reference, mean-centred (DESIGN 3.3), "
+                  "over the fit's own scored points; in-sample for the fit",
+        "protocol": baseline.get("protocol"),
+    }
+    if k < n:
+        missing = [int(i) for i, h in zip(ids, have) if not h]
+        out["note"] = (
+            f"GAFF2 could not be evaluated at {n - k} of the {n} scored "
+            "points, so BOTH RMSEs above are taken over the remaining "
+            f"{k}; the fit's own rmse_train (all {n}) is not comparable")
+        out["missing_point_ids"] = missing
+        failed = baseline.get("failed") or {}
+        out["missing_reasons"] = {str(i): failed.get(str(i), "not computed")
+                                  for i in missing}
+    return out
+
+
+def _print_gaff2_line(args, cmp: Dict[str, Any]) -> None:
+    if cmp.get("available"):
+        where = (f"the same {cmp['n_points']} points"
+                 if cmp["same_points_as_fit"]
+                 else f"{cmp['n_points']} of the fit's "
+                      f"{cmp['n_points_scored_by_fit']} points")
+        _print(args, f"    default GAFF2     {cmp['rmse_gaff2_kcal_relative']:.4f} "
+                     f"kcal/mol on {where} "
+                     f"(fit {cmp['rmse_fit_kcal_relative']:.4f}, improvement "
+                     f"{cmp['improvement_kcal']:+.4f})")
+    else:
+        _print(args, f"    default GAFF2     not available: {cmp.get('reason')}")
+
+
 def _finish(
     args: argparse.Namespace,
     out: str,
@@ -2035,6 +2405,7 @@ def _finish(
     baseline_frcmod: Optional[str] = None,
     mol2: Optional[str] = None,
     fit_instances=None,
+    gaff2: Optional[Dict[str, Any]] = None,
 ) -> int:
     """Final fit, frcmod, topologies, figures and the run report."""
     from . import fitting
@@ -2058,6 +2429,8 @@ def _finish(
                  "(relative energies)")
     if result.rmse_cv is not None:
         _print(args, f"    CV RMSE           {result.rmse_cv:.4f} kcal/mol")
+    gaff2_cmp = _gaff2_comparison(result, data, used_settings, gaff2)
+    _print_gaff2_line(args, gaff2_cmp)
     _print(args, f"    terms kept        " + ", ".join(
         f"{k}: {sorted(v)}" for k, v in sorted(result.term_sets.items())))
     _print(args, f"    fitted constant   {result.constant:.4f} kcal/mol "
@@ -2131,6 +2504,8 @@ def _finish(
             "rank_deficient": result.rank_deficient,
             "rmse_train_kcal_relative": result.rmse_train,
             "rmse_cv_kcal_relative": result.rmse_cv,
+            # audit item 10: the headline comparison, on the same points
+            "gaff2_baseline": gaff2_cmp,
             # docs/methods.md and docs/limitations.md tell the user to read
             # these two from run.json before trusting an export for
             # dynamics; until now they were not written to it
@@ -2307,11 +2682,11 @@ def _figures_for_fit(args, out, result, settings, specs, points, labels,
 
 def cmd_ground_truth(args: argparse.Namespace) -> int:
     if args.list:
-        _ensure_benchmarks_importable()
+        _ensure_benchmarks_importable(args.root)
         try:
             from benchmarks.ground_truth.loader import available
         except Exception as exc:  # noqa: BLE001
-            raise _benchmarks_unavailable(exc) from None
+            raise _benchmarks_unavailable(exc, args.root) from None
         names = available(args.root)
         if not names:
             print("no ground-truth grids on disk; generate one with "
@@ -2337,11 +2712,11 @@ def cmd_ground_truth(args: argparse.Namespace) -> int:
         return 0
 
     name = args.generate
-    _ensure_benchmarks_importable()
+    _ensure_benchmarks_importable(args.root)
     try:
         from benchmarks.ground_truth import generate as gen
     except Exception as exc:  # noqa: BLE001
-        raise _benchmarks_unavailable(exc) from None
+        raise _benchmarks_unavailable(exc, args.root) from None
     argv = ["--molecule", name, "--workers", str(args.workers)]
     if args.root:
         argv += ["--out-dir", args.root]
