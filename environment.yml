@@ -1,0 +1,34 @@
+# Reproducible environment for ParametrizANI2.
+#
+#   conda env create -f environment.yml      # or: mamba / micromamba
+#   conda activate parametrizani2
+#   pip install -e ".[plots,test]"
+#
+# This mirrors docs/installation.md, steps 1 and 3. AmberTools, OpenMM and
+# RDKit are conda-only. ANI-2x (TorchANI) is the default reference backend.
+#
+# Versions are lower bounds. The project was developed and tested on:
+#   python 3.12.13, numpy 2.4.6, scipy 1.17.1, rdkit 2025.09.5,
+#   openmm 8.5.1, openmmforcefields 0.16.0, parmed 4.3.1, ambertools 24.8,
+#   pytorch 2.8.0, torchani 2.8.0, ase 3.28.0
+# A different numpy/OpenMM build can change last-digit floating-point results.
+# The d=1 regression against ParametrizANI v1 is checked to 1e-6.
+name: parametrizani2
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10,<3.13
+  - numpy>=1.23
+  - scipy>=1.10
+  - ambertools>=23
+  - openmm>=8.0
+  - openmmforcefields
+  - rdkit
+  - parmed
+  - matplotlib
+  - pandas
+  - pip
+  - pip:
+      - ase
+      - torch
+      - torchani
