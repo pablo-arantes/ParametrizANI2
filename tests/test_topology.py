@@ -273,8 +273,29 @@ def test_dihe_line_columns_match_gaff2_dat():
     assert wild == "X -c -na-X    4    5.800       180.000          -2.000"
 
 
-def test_dihe_line_default_precision_keeps_the_layout():
+def test_dihe_line_default_precision_is_seven_pk_and_six_phase_decimals():
+    """7 / 6 since the owner decision of 2026-12-09 (DESIGN 3.8h).
+
+    Was ``test_dihe_line_default_precision_keeps_the_layout``, which pinned
+    4 / 4 and the classic 54-column line.  The wider numbers widen the line by
+    one column here; the type field is untouched and everything after it is
+    free-format, which ``tleap`` reads back cleanly
+    (``benchmarks/validation/export_tleap_roundtrip.py``).
+    """
+    assert T.DEFAULT_PK_DECIMALS == 7
+    assert T.DEFAULT_PHASE_DECIMALS == 6
     line = T.format_dihe_line(("c3", "c3", "c3", "oh"), 1, 0.1234, 30.0, -3.0)
+    assert len(line) == 55
+    assert line[:11] == "c3-c3-c3-oh"
+    assert line.split()[1:] == ["1", "0.1234000", "30.000000", "-3.000"]
+
+
+def test_dihe_line_at_four_decimals_still_keeps_the_classic_layout():
+    """The superseded default is still available explicitly, byte for byte."""
+    line = T.format_dihe_line(
+        ("c3", "c3", "c3", "oh"), 1, 0.1234, 30.0, -3.0,
+        pk_decimals=4, phase_decimals=4,
+    )
     assert len(line) == 54
     assert line[:11] == "c3-c3-c3-oh"
     assert line.split()[1:] == ["1", "0.1234", "30.0000", "-3.000"]
