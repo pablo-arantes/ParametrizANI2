@@ -652,9 +652,15 @@ def _with_arrays(gt, replace: Dict[str, np.ndarray]):
 # ==========================================================================
 
 
-def load_superseded(name: str) -> Dict[str, Any]:
-    """The MM side of ``name`` as it was before the branch-consistency fix."""
-    path = os.path.join(SUPERSEDED_DIR, f"{name}_mm_side.npz")
+def load_superseded(name: str, tag: str = "pre_branch_fix") -> Dict[str, Any]:
+    """The MM side of ``name`` as it was before a branch-consistency pass.
+
+    ``tag="pre_branch_fix"`` (the default) is the MM side as first committed,
+    before ``E_MM`` was made branch-consistent; ``tag="pre_eref_fix"`` is the
+    MM side after that first pass and before it was re-run on the
+    branch-consistent reference geometries (``branch_consistent_eref.py``).
+    """
+    path = os.path.join(HERE, "superseded", tag, f"{name}_mm_side.npz")
     with np.load(path, allow_pickle=True) as z:
         out = {k: z[k] for k in z.files}
     out["meta"] = json.loads(str(out.pop("meta_json").item()))
@@ -665,9 +671,20 @@ MM_KEYS = ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm",
            "mm_angle_error_deg")
 
 
-def write_grid(name: str, result: Dict[str, Any], force: bool = False) -> Dict[str, Any]:
-    """Replace the improved nodes' MM side; keep the superseded one diffable."""
+def write_grid(name: str, result: Dict[str, Any], force: bool = False,
+               superseded_tag: str = "pre_branch_fix") -> Dict[str, Any]:
+    """Replace the improved nodes' MM side; keep the superseded one diffable.
+
+    ``superseded_tag`` names the ``superseded/<tag>/`` directory the MM side
+    being replaced is copied to.  The first application (2026-12-09) used
+    ``pre_branch_fix``; the re-run after the reference side was made
+    branch-consistent (``branch_consistent_eref.py``) uses ``pre_eref_fix``,
+    so the first archive is never overwritten.
+    """
     root = grid_root(name)
+    sup_dir = os.path.join(HERE, "superseded", superseded_tag)
+    meta_key = ("branch_consistent_emm" if superseded_tag == "pre_branch_fix"
+                else f"branch_consistent_emm_{superseded_tag}")
     state = result["_state"]
     improved = np.asarray(state["improved"], dtype=bool)
     if not improved.any():
@@ -682,8 +699,8 @@ def write_grid(name: str, result: Dict[str, Any], force: bool = False) -> Dict[s
     with np.load(side, allow_pickle=True) as z:
         sarrays = {k: z[k] for k in z.files}
 
-    os.makedirs(SUPERSEDED_DIR, exist_ok=True)
-    keep = os.path.join(SUPERSEDED_DIR, f"{name}_mm_side.npz")
+    os.makedirs(sup_dir, exist_ok=True)
+    keep = os.path.join(sup_dir, f"{name}_mm_side.npz")
     if os.path.exists(keep) and not force:
         raise FileExistsError(
             f"{keep} exists: the superseded MM side is already recorded, and "
@@ -702,10 +719,17 @@ def write_grid(name: str, result: Dict[str, Any], force: bool = False) -> Dict[s
            for k in ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm", "ok")},
         meta_json=np.array(json.dumps({
             "molecule": name,
-            "what": "the MM side of this grid BEFORE the branch-consistency fix "
-                    "(benchmarks/ground_truth/branch_consistent_emm.py): one "
-                    "restrained minimisation per node, from the generator's start. "
-                    "typelevel_* is the type-level sidecar as it was.",
+            "what": ("the MM side of this grid BEFORE the branch-consistency fix "
+                     "(benchmarks/ground_truth/branch_consistent_emm.py): one "
+                     "restrained minimisation per node, from the generator's start. "
+                     "typelevel_* is the type-level sidecar as it was."
+                     if superseded_tag == "pre_branch_fix" else
+                     "the MM side of this grid AFTER the first branch-consistency "
+                     "pass and BEFORE it was re-run to its fixed point on the "
+                     "branch-consistent reference geometries "
+                     f"(superseded tag {superseded_tag!r}). "
+                     "typelevel_* is the type-level sidecar as it was."),
+            "superseded_tag": superseded_tag,
             "superseded_on": "2026-12-09",
             "grid_meta_mm": meta.get("mm"),
             "sidecar_meta": json.loads(str(sarrays["meta_json"].item())),
@@ -720,8 +744,9 @@ def write_grid(name: str, result: Dict[str, Any], force: bool = False) -> Dict[s
     g[improved] = np.asarray(state["geom_mm"], dtype=g.dtype)[improved]
     garrays["geom_mm"] = g
 
-    meta["branch_consistent_emm"] = {
+    meta[meta_key] = {
         "applied": "2026-12-09",
+        "superseded_tag": superseded_tag,
         "script": "benchmarks/ground_truth/branch_consistent_emm.py",
         "definition": "E_MM at a node is the LOWEST restrained MM minimum found "
                       "from the node's own geom_mm, its geom_ref and every grid "
@@ -738,8 +763,8 @@ def write_grid(name: str, result: Dict[str, Any], force: bool = False) -> Dict[s
                      "MM side of every other node is byte-identical to before",
         "superseded_mm_side": os.path.relpath(keep, REPO),
     }
-    if name in _unseen_grids():
-        meta["branch_consistent_emm"]["gaff2_note"] = (
+    if name in _unseen_grids() and superseded_tag == "pre_branch_fix":
+        meta[meta_key]["gaff2_note"] = (
             "e_gaff2 was started from the PRE-fix geom_mm (mm.gaff2_started_from) "
             "and is not recomputed here; at the improved nodes it was therefore "
             "started from the superseded geometry"
@@ -753,7 +778,7 @@ def write_grid(name: str, result: Dict[str, Any], force: bool = False) -> Dict[s
     if name in _unseen_grids():
         # the identity sidecar (benchmarks/unseen/export_grid.py), re-copied
         smeta = json.loads(str(sarrays["meta_json"].item()))
-        smeta["branch_consistent_emm"] = "re-copied from the regenerated grid, 2026-12-09"
+        smeta[meta_key] = "re-copied from the regenerated grid, 2026-12-09"
         for k in ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm"):
             sarrays[k] = arrays[k]
         sarrays["meta_json"] = np.array(json.dumps(smeta), dtype=object)
@@ -778,6 +803,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--write", action="store_true",
                     help="regenerate the MM side of every grid with an improved node")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--superseded-tag", default="pre_branch_fix",
+                    help="superseded/<tag>/ receives the MM side being replaced "
+                         "(pre_eref_fix for the re-run after the reference fix)")
     ap.add_argument("--out", default=DEFAULT_OUT)
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -804,7 +832,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if args.write:
             if args.limit is not None:
                 raise SystemExit("--write with --limit would regenerate a partial grid")
-            res["write"] = write_grid(name, res, force=args.force)
+            res["write"] = write_grid(name, res, force=args.force,
+                                      superseded_tag=args.superseded_tag)
         res.pop("_state")
         payload["grids"][name] = res
         logger.info(
