@@ -214,6 +214,14 @@ point. Sweeping **only** the equilibration length, paired on the replica seed:
 | acetanilide 24 deg / 8, ridged | +5.3 (+0.77) | +2.1 | +2.2 | +2.0 |
 | ccssco, raw | **402.6 K (1.34x target)** | 319.0 | **291.6 K (0.97x)** | 297.0 |
 
+> *Re-measured 2026-12-10 on the current grids* (`branch_consistent_eref.md`
+> §9c, 12 paired replicas, minus GAFF2 at 5 ps): acetanilide 30 deg raw -7.5
+> (t -1.05), ridged -2.5 (t -0.41); 24 deg / 4 raw +6.5 (t 1.51), ridged -0.6
+> (t -0.09); 24 deg / 8 raw -12.4 (t -2.07), ridged -8.6 (t -1.16). Nothing
+> is resolved hotter than GAFF2 at 5 ps, and nothing is out of band. The one
+> contrast resolved from zero is colder. At a 1 K target a 1 K run still
+> needs 10 ps.
+
 **The cause is measured, and it is this project's own §7 item 9**: the stored
 node geometry is **not a stationary point of the exported potential**, so the
 run releases that strain. At a 1 K target the successive 5 ps windows for
@@ -1238,7 +1246,9 @@ The 2026-12-06 record, kept for the history (rebuilt grids, before the
 > number it replaced — and no row order, out of 150 permuted fits, put the
 > greedy value below it. Fold keying on row position is still a defect of the
 > *shipped greedy fitter* (§7 item 10's `cv_tol` paragraph); it no longer qualifies a
-> published floor. See `benchmarks/validation/floor_definition.py` and DESIGN
+> published floor. *(Fixed 2026-12-10: the folds are keyed on the points,
+> `fitting._fold_order`, so the shipped fitter is bit-identical under any row
+> permutation; it still depends on `random_state`.)* See `benchmarks/validation/floor_definition.py` and DESIGN
 > 3.2a.
 
 | | butane | 1-butanol | ccssco | acetanilide | glycol |
