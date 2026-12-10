@@ -591,7 +591,11 @@ def test_the_notebook_does_not_repeat_the_withdrawn_linearity_claim():
     text = "\n".join("".join(c["source"]) for c in _notebook()["cells"])
     assert "linearly** in *d*" not in text
     assert "reliably beats default GAFF" not in text
-    assert "12, 14.5 and 21" in text and "not a scaling law" in text
+    # the README headline, re-measured on the current grids (moved
+    # 2026-12-11 from "12, 14.5 and 21", the superseded single-start medians)
+    assert "12, 13 and 16.5" in text and "not a scaling law" in text
+    assert "15, 15 and 19" in text
+    assert "12, 14.5 and 21" not in text
 
 
 # --------------------------------------------------------------------------
