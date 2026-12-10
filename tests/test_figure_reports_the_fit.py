@@ -120,8 +120,13 @@ def test_evaluating_only_the_driven_quartets_gives_a_different_model():
     # the fit's own residual, which is what the panel claims to show.
     # 0.2660 -> 0.2325 on 2026-12-09: the branch-consistency fix lowered
     # 1-butanol's E_MM at 254 nodes and the shipped fit stops at 1e-7
-    # (reports/changes/branch_consistent_emm.md)
-    assert res.rmse_train == pytest.approx(0.2325, abs=2e-4)
+    # (reports/changes/branch_consistent_emm.md).
+    # 0.2325 -> 0.2335 on 2026-12-10: the CV folds are keyed on the points,
+    # not their row positions (audit items 5/13,
+    # reports/changes/row_order_invariance.md); the search keeps 29 columns
+    # and the penalty is 1e-8.  Provisional: re-derived by the reference-side
+    # regeneration.
+    assert res.rmse_train == pytest.approx(0.2335, abs=2e-4)
     assert old_rms > 2.0 * res.rmse_train, (
         f"the driven-only evaluation gives {old_rms:.4f} against the fit's "
         f"{res.rmse_train:.4f}; if these agreed, G-5 would not be a bug"

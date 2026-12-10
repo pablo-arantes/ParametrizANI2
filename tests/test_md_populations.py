@@ -461,7 +461,13 @@ needs_fit_inputs = pytest.mark.skipif(
 #: ``E_MM`` at 254 of 576 nodes to the lowest restrained minimum found there:
 #: 0.2182 -> 0.2087 and 0.3220 -> 0.2796.  ``e_gaff2`` was not touched by that
 #: fix either, so the GAFF2 baseline is still 0.7615.
-REFERENCE_FIT_RMSE = 0.2087
+#:
+#: And again 2026-12-10, when the CV folds became a function of the points
+#: rather than of their row positions (audit items 5/13,
+#: ``reports/changes/row_order_invariance.md``): the greedy ``shared`` fit
+#: 0.2087 -> 0.2098 (43 columns).  ``nominal`` did not move.  Provisional:
+#: re-derived by the reference-side regeneration.
+REFERENCE_FIT_RMSE = 0.2098
 NOMINAL_FIT_RMSE = 0.2796
 GAFF2_BASELINE_RMSE = 0.7615
 
@@ -475,7 +481,8 @@ def test_reference_fit_reproduces_the_published_floor():
     item's numbers are not comparable with the report's -- which is what
     happened on 2026-12-08: A-P1 moved it from 0.2158, and the item 9
     fragment is annotated accordingly.  It moved again on 2026-12-09,
-    0.2182 -> 0.2087, with the branch-consistency fix.
+    0.2182 -> 0.2087, with the branch-consistency fix, and on 2026-12-10,
+    0.2087 -> 0.2098, with the keyed CV folds.
     """
     from benchmarks.md_populations.forcefield import reference_fit
 
@@ -630,20 +637,35 @@ def test_butanes_shared_mode_degeneracy_was_an_artefact_of_the_old_sidecar():
     still shows, and what is asserted here, is the *ordering*: ``shared`` is
     more accurate on energies than ``nominal`` and carries larger amplitudes
     to get there, just no longer by three orders of magnitude.
+
+    **The amplitude half did not survive the keyed CV folds** (2026-12-10,
+    audit items 5/13, ``reports/changes/row_order_invariance.md``;
+    provisional: re-derived by the reference-side regeneration).  With the
+    folds a function of the points, butane's greedy ``shared`` search keeps a
+    different 11-column model: 0.0154 -> **0.0168** kcal/mol, still below
+    ``nominal``'s 0.0173 (by 0.0005 rather than 0.0019), but ``max|PK|`` is
+    now **1.30** against ``nominal``'s **1.49**, cancellation ratio 0.49 and
+    ``cond`` 145.  So on butane ``shared`` no longer needs the larger
+    amplitudes either; the stored-order model it used to report was one of
+    the high-cancellation draws (ratio 8.33) of the row-order lottery.  Pins
+    old -> new: ``shared_rmse`` 0.0154 -> 0.0168; ``max_pk(shared) >
+    max_pk(nominal)`` -> both pinned, ``max_pk(shared) < max_pk(nominal)``.
     """
     from benchmarks.md_populations.forcefield import nominal_fit, reference_fit
 
     _gt, _si, shared, shared_rmse = reference_fit("butane")
     _gt2, _si2, nominal, nominal_rmse = nominal_fit("butane")
-    assert shared_rmse == pytest.approx(0.0154, abs=5e-4)
+    assert shared_rmse == pytest.approx(0.0168, abs=5e-4)
     assert nominal_rmse == pytest.approx(0.0173, abs=5e-4)
     assert shared_rmse < nominal_rmse
 
     def max_pk(res):
         return max(abs(t.pk) for ps in res.parameter_sets.values() for t in ps.terms)
 
-    # the ordering survives: shared still needs the larger amplitudes ...
-    assert max_pk(shared) > max_pk(nominal)
+    # the ordering did NOT survive: shared now carries the SMALLER amplitudes
+    assert max_pk(shared) == pytest.approx(1.30, abs=0.01)
+    assert max_pk(nominal) == pytest.approx(1.49, abs=0.01)
+    assert max_pk(shared) < max_pk(nominal)
     assert max_pk(nominal) < 5.0
     # ... but butane is NO LONGER near-degenerate, and that is the finding.
     # If either bound is ever crossed again the artefact is back and the

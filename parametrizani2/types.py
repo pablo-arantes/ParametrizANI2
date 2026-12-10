@@ -262,8 +262,16 @@ class FitResult:
     #: fitted constant does not affect it, a range being shift-invariant.
     correction_range: float = float("nan")
     #: The ridge penalty actually applied, after any automatic escalation
-    #: (see ``FitSettings.ridge_auto``). 0.0 means none was needed.
+    #: (see ``FitSettings.ridge_auto``). 0.0 means none was needed -- or, when
+    #: :attr:`ridge_failed` is True, that none on the ladder was enough.
     ridge_used: float = 0.0
+    #: True when ``ridge_auto`` walked the whole ``ridge_ladder`` without
+    #: bringing ``cancellation_ratio`` under ``cancellation_warn``.  The fit
+    #: then ships at the starting penalty (unregularised by default), a
+    #: ``RuntimeWarning`` is raised and the reason is in :attr:`warnings`.
+    #: Measured by the auditor on guaiacol at 3 of 6 point budgets, shipping
+    #: ``max|PK|`` = 3.2e7 kcal/mol.
+    ridge_failed: bool = False
     #: ``sum_abs_pk / correction_range``: how much larger the exported
     #: amplitudes are than the surface they produce. Near 1 for a ``nominal``
     #: fit. The numerator is a property of the potential; the denominator is a
@@ -317,6 +325,9 @@ class FitSettings:
     global_constant: bool = True
     model_selection: str = "kfold"       # kfold | holdout | fixed
     n_folds: int = 5
+    #: salts the hash that assigns each point to a CV fold
+    #: (``fitting._fold_order``).  The folds are a function of the points and
+    #: this seed only -- never of the order the points are stored in.
     random_state: int = 0
     dedup_tol_deg: float = 1e-6
 

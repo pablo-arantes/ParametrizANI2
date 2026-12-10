@@ -2911,6 +2911,7 @@ def _finish(
             # these two from run.json before trusting an export for
             # dynamics; until now they were not written to it
             "ridge_used": getattr(result, "ridge_used", None),
+            "ridge_failed": getattr(result, "ridge_failed", None),
             "ridge_auto": bool(used_settings.ridge_auto),
             "cancellation_ratio": getattr(result, "cancellation_ratio", None),
             "max_abs_pk": getattr(result, "max_abs_pk", None),
