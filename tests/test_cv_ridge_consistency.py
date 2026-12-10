@@ -114,13 +114,23 @@ def test_the_reported_cv_is_scored_at_the_penalty_the_fit_used():
     direction is still asserted on ccssco, where the penalty is large enough
     to show it: train 1.0664 -> 1.0666, CV 1.0782 -> 1.0776, unpenalised
     1.0421 -> 1.0430, difference 0.0346.
+
+    **Re-derived 2026-12-10** by the reference-side regeneration (the fourth
+    floor change, ``reports/changes/branch_consistent_eref.md``; the
+    provisional note above is resolved).  1-butanol: penalty still 1e-8,
+    train 0.2335 -> **0.2330**, CV 0.2454 -> **0.2448**, unpenalised CV
+    0.2455 -> **0.2449**; the re-scored CV is still 1.5e-5 better than the
+    unpenalised one.  ccssco: penalty still 1e-4, train 1.0666 -> **1.0443**,
+    CV 1.0776 -> **1.0555**, unpenalised 1.0430 -> **1.0216**, difference
+    0.0346 -> 0.0339.
     """
     res = _production_fit("butanol")
     assert res.ridge_used > 0.0, "this test needs a run where the ridge engages"
     assert res.ridge_used == pytest.approx(1e-8, rel=1e-6)
-    assert res.rmse_train == pytest.approx(0.2335, abs=2e-4)
-    assert res.rmse_cv == pytest.approx(0.2454, abs=2e-4)
-    assert res.rmse_cv_unridged == pytest.approx(0.2455, abs=2e-4)
+    # 2026-12-10 provisional: 0.2335 / 0.2454 / 0.2455
+    assert res.rmse_train == pytest.approx(0.2330, abs=2e-4)
+    assert res.rmse_cv == pytest.approx(0.2448, abs=2e-4)
+    assert res.rmse_cv_unridged == pytest.approx(0.2449, abs=2e-4)
     # the inversion is gone: a held-out score must not beat the training score
     assert res.rmse_cv > res.rmse_train
     # at 1e-8 the re-scoring does not move the CV by anything resolvable
@@ -128,9 +138,10 @@ def test_the_reported_cv_is_scored_at_the_penalty_the_fit_used():
 
     res = _production_fit("ccssco")
     assert res.ridge_used == pytest.approx(1e-4, rel=1e-6)
-    assert res.rmse_train == pytest.approx(1.0666, abs=2e-4)
-    assert res.rmse_cv == pytest.approx(1.0776, abs=2e-4)
-    assert res.rmse_cv_unridged == pytest.approx(1.0430, abs=2e-4)
+    # 2026-12-10 provisional: 1.0666 / 1.0776 / 1.0430
+    assert res.rmse_train == pytest.approx(1.0443, abs=2e-4)
+    assert res.rmse_cv == pytest.approx(1.0555, abs=2e-4)
+    assert res.rmse_cv_unridged == pytest.approx(1.0216, abs=2e-4)
     # and the penalised score is the worse of the two, which is the whole point
     assert res.rmse_cv > res.rmse_cv_unridged
     assert res.rmse_cv > res.rmse_train

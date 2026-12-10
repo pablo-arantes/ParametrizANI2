@@ -242,6 +242,13 @@ def test_leave_one_out_lifts_the_cap_and_over_selects():
     against 5-fold's 3.1093 -> 3.0631).  Pins old -> new: 5-fold median
     2.0620 -> 1.9285; ``loo columns > k5 columns`` on the current grid ->
     both pinned at 13.
+
+    **Re-derived 2026-12-10** by the reference-side regeneration (the fourth
+    floor change, ``reports/changes/branch_consistent_eref.md``; the
+    provisional note above is resolved).  The medians are 5-fold 1.9285 ->
+    **1.9032** and LOO 2.0357 -> **1.9360**, still within noise (difference
+    0.033 against a quarter-sd of 0.078), and both still keep a median of 13
+    columns.  Nothing qualitative moved.
     """
     from benchmarks.validation.linearity import fold_sensitivity
 
@@ -257,8 +264,9 @@ def test_leave_one_out_lifts_the_cap_and_over_selects():
     assert loo["selected_columns_median"] == 13
     assert k5["selected_columns_median"] == 13
     # ...and not, any more, a worse surface: the two are within noise
-    assert k5["rmse_median"] == pytest.approx(1.9285, abs=1e-3)
-    assert loo["rmse_median"] == pytest.approx(2.0357, abs=1e-3)
+    # 2026-12-10 provisional: 1.9285 and 2.0357
+    assert k5["rmse_median"] == pytest.approx(1.9032, abs=1e-3)
+    assert loo["rmse_median"] == pytest.approx(1.9360, abs=1e-3)
     assert abs(loo["rmse_median"] - k5["rmse_median"]) < 0.25 * min(
         k5["rmse_sd"], loo["rmse_sd"]
     )

@@ -50,7 +50,12 @@ DATA = os.path.join(REPO, "reports", "data")
 #: ``reports/changes/branch_consistent_emm.md``) -- from
 #: ``{0.0039, 0.2024, 1.4986}``; butane moved by the sidecar's platform switch
 #: only (2e-7) and is unchanged at this tolerance.
-REFERENCE_FLOORS = {"butane": 0.0039, "butanol": 0.1877, "ccssco": 1.0258}
+#: Updated a fourth time on 2026-12-10, when every grid's ``E_ref`` was made
+#: the lowest restrained ANI-2x minimum at its node (the fourth floor change,
+#: ``reports/changes/branch_consistent_eref.md``) -- from
+#: ``{0.0039, 0.1877, 1.0258}``; butane did not move.  (1-butanol's 0.1872 was
+#: within this tolerance of 0.1877, by 4.7e-4, so only ccssco failed.)
+REFERENCE_FLOORS = {"butane": 0.0039, "butanol": 0.1872, "ccssco": 1.0055}
 
 #: What ``reports/data/heldout_*.json`` was measured against.  Those sweeps
 #: predate the definition change and have **not** been regenerated (they cost

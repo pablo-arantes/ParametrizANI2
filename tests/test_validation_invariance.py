@@ -1570,6 +1570,13 @@ def test_a_non_driven_permutation_is_costly_and_invisible(
     ``rmse_good`` 0.2456 -> 0.2478, ``rmse_bad`` 0.4686 -> 0.4714, damage
     0.2229 -> 0.2236, training move 0.0179 -> 0.0074.  Both invariants still
     hold; ccssco did not move.
+
+    Re-derived 2026-12-10 by the reference-side regeneration (the fourth
+    floor change, ``reports/changes/branch_consistent_eref.md``; the
+    provisional note above is resolved): butanol ``rmse_good`` 0.2478 ->
+    0.2473, ``rmse_bad`` 0.4714 -> 0.4712, damage 0.2236 -> 0.2239,
+    training move 0.0074 (unchanged).  ccssco: damage 55.67 kcal/mol,
+    ``rmse_bad / rmse_good`` 47.0.  Both invariants still hold.
     """
     gt = _grid(name)
     driven, good, bad, rmse_good, rmse_bad = _non_driven_permutation_damage(gt)
@@ -1577,8 +1584,9 @@ def test_a_non_driven_permutation_is_costly_and_invisible(
     damage = rmse_bad - rmse_good
     assert rmse_good < floor
     if name == "butanol":
-        assert rmse_good == pytest.approx(0.2478, abs=1e-3)
-        assert rmse_bad == pytest.approx(0.4714, abs=1e-3)
+        # 2026-12-10 provisional: 0.2478 and 0.4714
+        assert rmse_good == pytest.approx(0.2473, abs=1e-3)
+        assert rmse_bad == pytest.approx(0.4712, abs=1e-3)
         # still several times anything the loop would accept (DESIGN 5: the
         # convergence tolerance is 0.05 kcal/mol)
         assert damage > 4 * 0.05, (
