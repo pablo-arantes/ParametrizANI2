@@ -319,6 +319,28 @@ the GitHub repository. `dihedral_optimizer.py` is byte-identical in both, so
 the `d = 1` *fit* regression is unambiguous; the full-workflow *energies* are
 not, and the baselines were taken against the GitHub copy as the published v1.
 
+## A default `d = 1` run computes the whole grid and never tests convergence
+
+At `d = 1` the defaults are a 15 deg grid, i.e. **24 nodes**, and an `n_min`
+of **22** (`n_min_factor` 2 x 11 free parameters of the `gaff` basis), so the
+first fit comes at 24 points, the sampler has nothing left to draw, and the
+loop stops with `converged: False` and "sampler exhausted". The convergence
+rule needs a window of refits (five changes of the correction, six CV values)
+and the grid runs out after one, so convergence is **not tested**, not failed.
+`fit --full-grid` ends the same way on purpose.
+
+The run says so instead of leaving `converged: False` to be read as a
+failure: the printed report adds *"full grid computed (all 24 nodes of the 15
+deg grid attempted, N usable); convergence not tested …"*, and `run.json`
+carries `loop.full_grid_computed`, `loop.convergence_tested` and
+`loop.outcome` next to the unchanged `converged` and `stop_reason`. Nothing
+is lost by it -- the final fit uses every usable node, which is the full-grid
+fit -- but nothing is *certified* either, and a sparse `d = 1` run is not
+something the defaults give you. No default was changed for this. 10 deg (36
+nodes) is still too coarse -- four refits, three changes -- while 7.5 deg (48
+nodes) leaves room for the six refits the window needs; whether the rule then
+fires depends on the molecule.
+
 ## What is not yet asserted
 
 The type-level zeroing invariant -- that the set of quartets the MM side zeroes

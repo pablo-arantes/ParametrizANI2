@@ -169,45 +169,84 @@ def test_the_refit_output_block_matches_a_real_refit():
     Re-pinned 2026-12-09 after the branch-consistency fix of the grid's MM
     side (``reports/changes/branch_consistent_emm.md``): free parameters
     47 -> 29, training RMSE 0.2660 -> 0.2325, CV 0.2832 -> 0.2442, unridged
-    CV 0.2485 -> 0.2442, constant -146583.7268 -> -146583.5086.  The page
-    (``docs/quickstart.md``) is not this change's to edit; the replacement
-    block is in the fragment, and until it is applied this test fails on the
-    page, not on the fit.
+    CV 0.2485 -> 0.2442, constant -146583.7268 -> -146583.5086.
+
+    **Re-pinned again 2026-12-09, PROVISIONAL** (CLI floor consistency,
+    ``reports/changes/cli_floor_consistency.md``).  ``refit --ground-truth``
+    now fits the published floors' design -- the type-level ``E_MM`` with all
+    27 torsions on the driven central type bonds, built by
+    ``benchmarks.ground_truth.consistent`` -- instead of the index-level
+    ``e_mm`` with the stored 18-instance list, so the documented block is that
+    fit: free parameters 29 -> 43, rank / cond 29 / 4.9e+03 -> 43 / 3.88e+04,
+    training RMSE 0.2325 -> 0.2268, CV 0.2442 -> 0.2448, unridged CV
+    0.2442 -> 0.2283, constant -146583.5086 -> -146582.3404, ridge 1e-7 ->
+    1e-5.  Provisional because the grids' reference side is being regenerated
+    and every published number will be re-derived after it.  It is computed
+    here through ``gtfit.consistent_full_grid_fit`` with the production
+    settings, which is the same computation as the CLI's (the floor test
+    ``tests/test_cli_floor_is_the_published_floor.py`` proves the two routes
+    agree); the CLI itself is run too, so the page is checked against the
+    command it documents.
     """
     pytest.importorskip("rdkit")
-    from benchmarks.ground_truth.loader import load_ground_truth
-    from benchmarks.validation.gtfit import full_grid_fit
+    import json
+    import tempfile
 
+    from benchmarks.ground_truth.consistent import grid_system
+    from benchmarks.ground_truth.loader import load_ground_truth
+    from benchmarks.validation.gtfit import consistent_full_grid_fit
+
+    from parametrizani2 import cli
     from parametrizani2.types import FitSettings
 
     text = _doc(QUICKSTART)
-    gt = load_ground_truth("butanol")
+    gt = load_ground_truth("butanol", zeroing="type", with_geometries=True)
     # explicit settings are respected untouched by gtfit, so this is the
     # PRODUCTION path (ridge_auto on) rather than the floor measurement --
     # which is what `refit --ground-truth` runs and what the page shows
-    res, _rmse = full_grid_fit(
-        gt, design_mode="shared", angle_source="mm",
+    res, _rmse = consistent_full_grid_fit(
+        gt, grid_system("butanol"),
         settings=FitSettings(design_mode="shared", angle_source="mm"),
     )
     # the documented block
-    assert "free parameters   29" in text
-    assert "training RMSE     0.2325" in text
-    assert "CV RMSE           0.2442" in text
-    assert "-146583.5086" in text
+    assert "27 torsions" in text
+    assert "free parameters   43" in text
+    assert "rank / cond       43 / 3.88e+04" in text
+    assert "training RMSE     0.2268" in text
+    assert "CV RMSE           0.2448" in text
+    assert "-146582.3404" in text
     assert "points            576" in text
     # ... and what the fit actually produces
-    assert int(res.n_params) == 29
-    assert float(res.rmse_train) == pytest.approx(0.2325, abs=2e-4)
+    assert int(res.n_params) == 43
+    assert float(res.rmse_train) == pytest.approx(0.2268, abs=2e-4)
     # scored at the penalty the fit used, so it is comparable with the
     # training RMSE and is correctly WORSE than it (audit finding G 3.8)
-    assert float(res.rmse_cv) == pytest.approx(0.2442, abs=2e-4)
+    assert float(res.rmse_cv) == pytest.approx(0.2448, abs=2e-4)
     assert float(res.rmse_cv) > float(res.rmse_train)
-    assert float(res.rmse_cv_unridged) == pytest.approx(0.2442, abs=2e-4)
-    assert float(res.constant) == pytest.approx(-146583.5086, abs=5e-3)
+    assert float(res.rmse_cv_unridged) == pytest.approx(0.2283, abs=2e-4)
+    assert float(res.constant) == pytest.approx(-146582.3404, abs=5e-3)
+    # ... and what the documented command prints, through the CLI itself
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "refit_gt")
+        assert cli.main(["refit", "--ground-truth", "butanol", "--out", out,
+                         "--no-plots", "--no-export", "--log-level", "ERROR",
+                         "--quiet"]) == 0
+        with open(os.path.join(out, "run.json")) as fh:
+            fit = json.load(fh)["fit"]
+    assert fit["n_params"] == int(res.n_params)
+    assert fit["rmse_train_kcal_relative"] == pytest.approx(
+        float(res.rmse_train), abs=1e-9)
+    assert fit["rmse_cv_kcal_relative"] == pytest.approx(
+        float(res.rmse_cv), abs=1e-9)
+    assert fit["ground_truth_design"]["n_instances"] == 27
     # the superseded numbers are gone (the first four before 2026-12-08's
-    # A-P1, the last four before 2026-12-09's branch-consistency fix)
+    # A-P1, the next four before 2026-12-09's branch-consistency fix, the last
+    # three the index-level block this fix replaced -- that one may still be
+    # quoted as history, so its block lines are what is checked)
     for stale in ("0.3254", "0.3483", "-146583.3330", "37 / 3.34e+04",
-                  "0.2660", "0.2832", "-146583.7268", "47 / 4.5e+04"):
+                  "0.2660", "0.2832", "-146583.7268", "47 / 4.5e+04",
+                  "free parameters   29", "29 / 4.9e+03",
+                  "training RMSE     0.2325"):
         assert stale not in text, f"stale refit number {stale} still on the page"
 
 

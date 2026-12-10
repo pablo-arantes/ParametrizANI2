@@ -156,7 +156,15 @@ def test_a_store_carries_its_baseline_into_refit_and_says_when_it_has_none(tmp_p
     store.update_meta({cli.GAFF2_META_KEY: cli._gaff2_from_grid(gt)})
     store.close()
     have = _refit(tmp_path, "have", "--store", root)
-    grid = _refit(tmp_path, "grid", "--ground-truth", "butane")
+    # The store holds the grid's INDEX-level surface and list (it was built
+    # from load_ground_truth("butane") above), so the like-for-like grid refit
+    # is --zeroing index.  Since 2026-12-09 `refit --ground-truth` defaults to
+    # the type-level design the published floors use
+    # (reports/changes/cli_floor_consistency.md); that is a different
+    # surface, and comparing a store of one with a refit of the other at
+    # 1e-12 would test nothing.
+    grid = _refit(tmp_path, "grid", "--ground-truth", "butane",
+                  "--zeroing", "index")
     for key in ("rmse_gaff2_kcal_relative", "rmse_fit_kcal_relative", "n_points"):
         assert have["gaff2_baseline"][key] == pytest.approx(
             grid["gaff2_baseline"][key], abs=1e-12), key

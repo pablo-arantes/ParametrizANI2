@@ -121,13 +121,12 @@ def _load(name: str, zeroing: Optional[str]):
 
 
 def _system(name: str):
-    if MOLECULES.get(name) == "unseen":
-        from benchmarks.unseen.export_grid import unseen_system
+    # one resolver, shared with `parametrizani2 refit --ground-truth`
+    # (benchmarks/ground_truth/consistent.py): dev grids from the cached
+    # topology, unseen grids from unseen_system -- as this function did inline
+    from benchmarks.ground_truth.consistent import grid_system
 
-        return unseen_system(name)
-    from benchmarks.validation.systems import cached_only
-
-    return cached_only(name)
+    return grid_system(name)
 
 
 def _fitter(name: str, mode: str, sysinfo) -> Callable[[Any], Any]:

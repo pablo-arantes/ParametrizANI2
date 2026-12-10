@@ -64,7 +64,7 @@ import platform
 import sys
 import textwrap
 import time
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 __all__ = ["main", "build_parser", "parse_dihedrals"]
@@ -663,6 +663,24 @@ def _add_export_args(p: argparse.ArgumentParser) -> None:
                    help="write the frcmod but do not rebuild any topology")
 
 
+#: ``--zeroing`` choices for ``refit --ground-truth`` and ``plot --ground-truth``
+ZEROING_CHOICES = ("auto", "type", "index")
+
+
+def _add_zeroing_arg(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--zeroing", default="auto", choices=ZEROING_CHOICES,
+        help="which E_MM surface and instance list a --ground-truth grid is "
+             "fitted with. type: the type-level E_MM (NAME_emm_typelevel.npz) "
+             "with every torsion on a driven central TYPE bond -- the set "
+             "E_MM zeroes and the frcmod overwrites -- measured on the stored "
+             "geometries: the design every published floor uses. index: the "
+             "grid's stored index-level e_mm with its stored instance list, "
+             "kept for comparison; NOT a floor. auto (default): type when "
+             "the grid has the sidecar, its geometries and its topology, "
+             "else the grid's own single surface")
+
+
 def _add_plot_args(p: argparse.ArgumentParser) -> None:
     g = p.add_argument_group("figures")
     g.add_argument("--no-plots", dest="plots", action="store_false", default=True,
@@ -815,6 +833,7 @@ def build_parser() -> argparse.ArgumentParser:
                       help="directory holding NAME_grid.npz for --ground-truth "
                            "(default: benchmarks/ground_truth/ of the checkout; "
                            "the unseen molecules are in its unseen/ subdirectory)")
+    _add_zeroing_arg(p_re)
     p_re.add_argument("--dihedrals", type=parse_dihedrals, default=None,
                       help="override the stored dihedral indices (rarely needed)")
     p_re.add_argument("--mol2", default=None,
@@ -918,6 +937,7 @@ def build_parser() -> argparse.ArgumentParser:
                       help="a convergence study JSON "
                            "(benchmarks/preliminary_convergence.py --json)")
     p_pl.add_argument("--root", default=None, help="ground-truth directory")
+    _add_zeroing_arg(p_pl)
     p_pl.add_argument("--mol2", default=None,
                       help="mol2 for the torsion inventory, so the fit used for "
                            "the figures can run in shared design mode")
@@ -1367,7 +1387,10 @@ class _StageFactory:
             chosen[name] = factory
         geometry = _call_with_supported(chosen["conformers"], **self.context)
         reference = _call_with_supported(chosen["reference"], **self.context)
-        mm = _call_with_supported(chosen["mm"], **self.context)
+        # under mm_starts="all_available" E_GAFF2 is computed here, from the
+        # same starts as E_MM (_MMWithGaff2Twin); with "single" the engine
+        # is returned untouched
+        mm = _with_gaff2_twin(_call_with_supported(chosen["mm"], **self.context))
         return PointComputer(
             geometry, reference, mm, strategy=self.context.get("strategy")
         )
@@ -1626,6 +1649,10 @@ def cmd_fit(args: argparse.Namespace) -> int:
 
     _print(args, "")
     _print(args, result.report())
+    outcome = _loop_outcome(result)
+    if outcome["full_grid_computed"]:
+        # right under "converged : False", so it cannot be read as a failure
+        _print(args, f"  outcome            : {outcome['message']}")
 
     # --- the default-GAFF2 baseline at every usable point (audit item 10)
     points = store.ok_points()
@@ -1661,13 +1688,16 @@ def cmd_refit(args: argparse.Namespace) -> int:
 
     out = _out_dir(args, "pani2_refit")
     fs = _fit_settings(args)
-    points, meta, origin = _load_points(
+    points, meta, origin, source = _load_points(
         args, need_geometries=(fs.design_mode == "shared")
     )
     _print(args, f"{PROG} {_version()}  --  refit from {origin}")
     _print(args, f"  {len(points)} stored point(s), "
                  f"{sum(1 for p in points if p.ok)} usable")
     _print(args, "  no chemistry is repeated: this is linear algebra only")
+    if source is not None:
+        for line in source.lines():
+            _print(args, line)
 
     dihedrals = args.dihedrals or [tuple(q) for q in meta.get("dihedrals", [])]
     if not dihedrals:
@@ -1676,6 +1706,56 @@ def cmd_refit(args: argparse.Namespace) -> int:
         )
     d = len(dihedrals)
     labels = list(meta.get("dihedral_labels") or [])
+    specs, inventory, fit_instances, mol2 = _design_inputs(
+        args, fs, meta, dihedrals, labels, source)
+    if not labels:
+        labels = ["-".join(s.atom_types) if s.atom_types else s.quartet_key
+                  for s in specs]
+
+    design = source.describe() if source is not None else None
+    settings_payload = _resolved_settings(
+        args, d=d, origin=origin, dihedrals=[list(q) for q in dihedrals],
+        fit_settings=asdict(fs), source_meta=_jsonable(meta),
+        ground_truth_design=design,
+    )
+    _write_json(os.path.join(out, "settings.json"), settings_payload)
+
+    return _finish(
+        args, out, fs, specs, inventory, points,
+        loop_result=None,
+        prep=None,
+        labels=labels,
+        settings_payload=settings_payload,
+        baseline_frcmod=args.baseline_frcmod or meta.get("baseline_frcmod"),
+        mol2=mol2,
+        fit_instances=fit_instances,
+        gaff2=meta.get(GAFF2_META_KEY),
+        design=design,
+    )
+
+
+def _design_inputs(args, fs, meta, dihedrals, labels, source=None):
+    """``(specs, inventory, fit_instances, mol2)`` for a refit or a figure's fit.
+
+    A ground-truth grid on its type-level design (``source.is_floor_design``)
+    uses the specs and instance list ``consistent_design`` built -- the
+    published floor's -- and nothing else: the list is already the set
+    ``mm.py`` zeroes, so there is nothing to rebuild or reduce.  Every other
+    source (a store, an NPZ, a grid on its index level) resolves them from its
+    stored metadata or ``--mol2``, exactly as before.
+    """
+    from . import topology as topo
+    from .types import DihedralSpec
+
+    if source is not None and source.is_floor_design:
+        if getattr(args, "mol2", None) or getattr(args, "dihedrals", None):
+            _print(args, "  --mol2/--dihedrals are not used by the type-level "
+                         "design (its specs and instance list come from the "
+                         "grid and its topology); --zeroing index uses them")
+        instances = list(source.instances)
+        return (list(source.specs),
+                _InventoryView(instances, consistent_set=True),
+                instances, getattr(args, "mol2", None))
 
     # the instance list the stored angles_instances were keyed by: this is
     # what the fit needs for shared design mode
@@ -1684,7 +1764,7 @@ def cmd_refit(args: argparse.Namespace) -> int:
     if meta_instances:
         _print(args, f"  stored instance list: {len(meta_instances)} torsions")
 
-    mol2 = args.mol2 or meta.get("mol2")
+    mol2 = getattr(args, "mol2", None) or meta.get("mol2")
     if mol2 and os.path.exists(mol2):
         mol2_top = topo.read_mol2(mol2)
         specs = topo.resolve_dihedral_specs(
@@ -1703,27 +1783,7 @@ def cmd_refit(args: argparse.Namespace) -> int:
             _print(args, "  no mol2 and no stored instance list: shared design "
                          "mode needs the torsion instances, so the refit will "
                          "fall back to nominal. Pass --mol2 to avoid that")
-    if not labels:
-        labels = ["-".join(s.atom_types) if s.atom_types else s.quartet_key
-                  for s in specs]
-
-    settings_payload = _resolved_settings(
-        args, d=d, origin=origin, dihedrals=[list(q) for q in dihedrals],
-        fit_settings=asdict(fs), source_meta=_jsonable(meta),
-    )
-    _write_json(os.path.join(out, "settings.json"), settings_payload)
-
-    return _finish(
-        args, out, fs, specs, inventory, points,
-        loop_result=None,
-        prep=None,
-        labels=labels,
-        settings_payload=settings_payload,
-        baseline_frcmod=args.baseline_frcmod or meta.get("baseline_frcmod"),
-        mol2=mol2,
-        fit_instances=meta_instances,
-        gaff2=meta.get(GAFF2_META_KEY),
-    )
+    return specs, inventory, meta_instances, mol2
 
 
 class _InventoryView:
@@ -1734,10 +1794,17 @@ class _InventoryView:
     carries the instances in the **stored order**, which is what
     ``SamplePoint.angles_instances`` is keyed by, so ``shared`` design mode
     works without re-running antechamber.
+
+    ``consistent_set=True`` says the list already **is** every proper torsion
+    on a driven central type bond -- built by
+    ``benchmarks.ground_truth.consistent`` for a grid's type-level design --
+    so :func:`_final_fit` fits it as it stands instead of trying (and, with no
+    topology here, failing) to reduce it.
     """
 
-    def __init__(self, instances) -> None:
+    def __init__(self, instances, consistent_set: bool = False) -> None:
         self.instances = list(instances)
+        self.consistent_set = bool(consistent_set)
 
     @property
     def n_instances(self) -> int:
@@ -1807,6 +1874,11 @@ def _specs_and_instances_from_meta(meta, dihedrals, labels, idivf: int):
 def _load_points(args: argparse.Namespace, *, need_geometries: bool = False):
     """Load SamplePoints from a store, an NPZ or a ground-truth grid.
 
+    Returns ``(points, meta, origin, source)``; ``source`` is the
+    :class:`_GroundTruthSource` of a ``--ground-truth`` grid (which surface and
+    instance list ``--zeroing`` resolved to) and ``None`` otherwise.  A grid's
+    type-level design always carries its geometries.
+
     ``need_geometries`` keeps ``geom_ref``/``geom_mm``.  A ``shared``-mode
     refit wants them: they are what lets
     ``fitting.build_fit_data`` re-measure **every** torsion instance from its
@@ -1820,23 +1892,29 @@ def _load_points(args: argparse.Namespace, *, need_geometries: bool = False):
 
         store = PointStore.open(args.store, load_geometries=bool(need_geometries))
         try:
-            return list(store.points), dict(store.meta), f"store {args.store}"
+            return (list(store.points), dict(store.meta),
+                    f"store {args.store}", None)
         finally:
             store.close()
     if getattr(args, "npz", None):
         from .store import load_npz
 
         bundle = load_npz(args.npz)
-        return list(bundle["points"]), dict(bundle.get("meta") or {}), \
-            f"npz {args.npz}"
+        return (list(bundle["points"]), dict(bundle.get("meta") or {}),
+                f"npz {args.npz}", None)
     name = getattr(args, "ground_truth", None)
     if name:
-        gt = _load_ground_truth(name, getattr(args, "root", None))
+        # --zeroing picks the surface and the instance list; the default
+        # (auto) is the published floors' type-level design wherever the grid
+        # carries it (reports/changes/cli_floor_consistency.md)
+        source = _ground_truth_design(name, getattr(args, "root", None),
+                                      getattr(args, "zeroing", "auto"))
+        gt = source.gt
         meta = dict(gt.meta)
         # the grid's own default-GAFF2 column, so a refit reports the
         # headline comparison on the same points (audit item 10)
         meta[GAFF2_META_KEY] = _gaff2_from_grid(gt)
-        return gt.as_points(), meta, f"ground-truth grid {name}"
+        return source.points, meta, f"ground-truth grid {name}", source
     raise SystemExit(f"{PROG}: pass --store, --npz or --ground-truth")
 
 
@@ -1959,17 +2037,158 @@ def _benchmarks_unavailable(exc: object, root: Optional[str] = None) -> SystemEx
     )
 
 
-def _load_ground_truth(name: str, root: Optional[str] = None):
-    """Import the benchmark loader, which lives outside the package."""
+def _load_ground_truth(name: str, root: Optional[str] = None, **load_kw: Any):
+    """Import the benchmark loader, which lives outside the package.
+
+    ``load_kw`` goes to ``load_ground_truth`` (``zeroing``,
+    ``with_geometries``); without it the grid's own index-level surface is
+    loaded, as before.
+    """
     _ensure_benchmarks_importable(root)
     try:
         from benchmarks.ground_truth.loader import load_ground_truth
     except Exception as exc:  # noqa: BLE001
         raise _benchmarks_unavailable(exc, root) from None
     try:
-        return load_ground_truth(name, root=root)
+        return load_ground_truth(name, root=root, **load_kw)
     except FileNotFoundError as exc:
         raise SystemExit(f"{PROG}: {exc}") from None
+
+
+# ==========================================================================
+# which E_MM surface, and which instance list, a ground-truth grid is fitted on
+# ==========================================================================
+#
+# The published floor (``gtfit.consistent_full_grid_fit``) is a ``shared`` fit
+# on the TYPE-level E_MM with every torsion on a driven central TYPE bond --
+# the set E_MM zeroes and the frcmod overwrites -- measured on the stored
+# geometries (DESIGN 6.1, pre-audit item 5).  Until 2026-12-09 the CLI fitted
+# the grid's stored INDEX-level e_mm with its stored index-level list instead,
+# so `refit --ground-truth butanol --term-search none --no-ridge-auto` gave
+# 0.1919 against the published 0.1877.  Swapping only the surface was worse
+# (0.2117): type-level zeroing with the 18-instance list leaves nine zeroed
+# torsions with no column.  The repair is to build the design through the
+# SAME functions the floor uses (``benchmarks/ground_truth/consistent.py``),
+# not a copy of them.  See reports/changes/cli_floor_consistency.md.
+
+
+@dataclass
+class _GroundTruthSource:
+    """A grid, loaded on the surface a refit or a figure fits it on."""
+
+    gt: Any
+    zeroing: str                       # "type" or "index", what was USED
+    requested: str                     # what --zeroing asked for
+    points: List[Any]
+    specs: Optional[List[Any]] = None          # type: the floor's specs
+    instances: Optional[List[Any]] = None      # type: the floor's list
+    blocks: Optional[Dict[str, Any]] = None    # type: angles on every node
+    fallback: str = ""                 # why auto did not use the type level
+
+    @property
+    def is_floor_design(self) -> bool:
+        return self.zeroing == "type"
+
+    def describe(self) -> Dict[str, Any]:
+        """The run.json / settings.json record of what was fitted."""
+        name = self.gt.name
+        if self.zeroing == "type":
+            surface = (f"type-level E_MM ({name}_emm_typelevel.npz): every "
+                       "torsion on a driven central TYPE bond zeroed, as "
+                       "mm.py and the exported frcmod do")
+            listing = ("every proper torsion on a driven central type bond, "
+                       "measured on the stored geom_mm "
+                       "(benchmarks/ground_truth/consistent.py, the published "
+                       "floor's list)")
+            n_inst = len(self.instances or ())
+        else:
+            surface = ("index-level E_MM (the grid's stored e_mm): every "
+                       "torsion on a driven central atom-INDEX bond zeroed")
+            listing = "the grid's stored index-level list (meta['instances'])"
+            n_inst = len(self.gt.meta.get("instances") or ())
+        return {
+            "grid": name,
+            "zeroing_requested": self.requested,
+            "zeroing_used": self.zeroing,
+            "e_mm_surface": surface,
+            "instance_list": listing,
+            "n_instances": n_inst,
+            "is_published_floor_design": self.is_floor_design,
+            "auto_fallback_reason": self.fallback or None,
+        }
+
+    def lines(self) -> List[str]:
+        """What the command prints about it."""
+        info = self.describe()
+        out = [f"  E_MM surface      {info['zeroing_used']}-level"
+               + (" (the published floors' design: "
+                  "gtfit.consistent_full_grid_fit)" if self.is_floor_design
+                  else " (the grid's stored e_mm; NOT the published floors' "
+                       "design -- for comparison only)"),
+               f"  instance list     {info['n_instances']} torsions, "
+               + ("every proper torsion on a driven central type bond"
+                  if self.is_floor_design
+                  else "the grid's stored index-level list")]
+        if self.fallback:
+            out.append(f"  (--zeroing auto used the index level: {self.fallback})")
+        return out
+
+
+def _ground_truth_design(name: str, root: Optional[str] = None,
+                         zeroing: str = "auto") -> _GroundTruthSource:
+    """Load grid ``name`` on the surface ``--zeroing`` resolves to.
+
+    ``type`` builds the published floor's design through
+    ``benchmarks.ground_truth.consistent.consistent_design`` -- the function
+    ``gtfit.consistent_full_grid_fit`` itself calls -- and refuses when the
+    grid has no type-level sidecar, geometries or topology.  ``auto`` does the
+    same when it can and otherwise falls back to the grid's own single
+    surface, saying why.  ``index`` is the grid's stored ``e_mm`` with its
+    stored instance list, unchanged from before 2026-12-09.
+    """
+    zeroing = str(zeroing or "auto")
+    if zeroing not in ZEROING_CHOICES:
+        raise SystemExit(f"{PROG}: --zeroing must be one of {ZEROING_CHOICES}")
+    fallback = ""
+    if zeroing in ("auto", "type"):
+        _ensure_benchmarks_importable(root)
+        try:
+            from benchmarks.ground_truth import consistent as gtc
+        except Exception as exc:  # noqa: BLE001
+            raise _benchmarks_unavailable(exc, root) from None
+        ok, why = gtc.typelevel_files(name, root)
+        sysinfo = None
+        if ok:
+            try:
+                sysinfo = gtc.grid_system(name)
+            except Exception as exc:  # noqa: BLE001 - said, never swallowed
+                why = ("its topology could not be built "
+                       f"({type(exc).__name__}: {exc})")
+            else:
+                if sysinfo is None:
+                    why = ("no topology for it is on disk (benchmarks/"
+                           "ground_truth/work/ or topology/), so the type-level "
+                           "instance list cannot be enumerated")
+        if sysinfo is not None:
+            gt = _load_ground_truth(name, root, zeroing="type",
+                                    with_geometries=True)
+            design = gtc.consistent_design(gt, sysinfo,
+                                           include_geometries=True)
+            return _GroundTruthSource(
+                gt=gt, zeroing="type", requested=zeroing,
+                points=design.points, specs=design.specs,
+                instances=design.instances, blocks=design.blocks,
+            )
+        if zeroing == "type":
+            raise SystemExit(
+                f"{PROG}: --zeroing type needs the type-level design of "
+                f"{name!r} and it is not available: {why}. --zeroing index "
+                "fits the grid's own surface (not a floor)."
+            )
+        fallback = why
+    gt = _load_ground_truth(name, root)
+    return _GroundTruthSource(gt=gt, zeroing="index", requested=zeroing,
+                              points=gt.as_points(), fallback=fallback)
 
 
 # ==========================================================================
@@ -2061,7 +2280,18 @@ def _final_fit(args, fs, specs, inventory, points, fit_instances=None):
     # Reducing to the consistent set here makes the fit and the export
     # describe the same torsions, and makes the CLI agree with the harness.
     consistent: List[Any] = []
-    if inventory is not None and specs:
+    if getattr(inventory, "consistent_set", False):
+        # A ground-truth grid on its type-level design: the list IS the
+        # consistent set, built by benchmarks.ground_truth.consistent -- the
+        # function the published floor uses -- and the points are already
+        # keyed to it.  Fitted as it stands, so this refit and
+        # gtfit.consistent_full_grid_fit are one computation.
+        candidates.append((
+            "every proper torsion on a driven central type bond, built by "
+            "benchmarks.ground_truth.consistent (the published floor's "
+            "list)", list(inventory.instances),
+        ))
+    elif inventory is not None and specs:
         try:
             topo = getattr(inventory, "topology", None)
             atom_types = list(getattr(topo, "atom_types", None) or [])
@@ -2109,7 +2339,8 @@ def _final_fit(args, fs, specs, inventory, points, fit_instances=None):
                 "torsions mm.py never zeroed (audit finding 11)"
             )
             consistent = []
-    if fit_instances and len(list(fit_instances)) != len(consistent):
+    if fit_instances and not any(len(c[1]) == len(list(fit_instances))
+                                 for c in candidates):
         candidates.append(("the instance list stored with the points",
                            list(fit_instances)))
     inv = list(getattr(inventory, "instances", []) or [])
@@ -2191,11 +2422,20 @@ GAFF2_PROTOCOL = (
     "E_MM."
 )
 
+#: the protocol when the MM side multi-starts (``mm_starts="all_available"``)
+GAFF2_PROTOCOL_ALL_STARTS = (
+    "E_GAFF2: the run's own E_MM minimizer (mm.RestrainedMinimizer, same "
+    "prmtop, restraint, tolerance, mm_mode and mm_starts) rebuilt with "
+    "zero_driven=False, run IN THE SAME CALL as E_MM on exactly the starts "
+    "E_MM was minimised from -- the generator's chosen start, the "
+    "reference-relaxed geometry and every usable generator candidate -- with "
+    "the same lowest-restrained-objective selection "
+    "(cli._MMWithGaff2Twin). Restraint energy removed, as for E_MM."
+)
+
 
 def _gaff2_twin(ctx: Dict[str, Any]):
     """The run's E_MM engine with GAFF2 left intact, or ``(None, reason)``."""
-    from dataclasses import replace as _replace
-
     module, reason = _load_optional("mm")
     if module is None:
         return None, f"the mm stage is not importable ({reason})"
@@ -2203,6 +2443,21 @@ def _gaff2_twin(ctx: Dict[str, Any]):
     if factory is None:
         return None, "no mm stage factory found"
     zeroed = _call_with_supported(factory, **ctx)
+    return _twin_of(zeroed)
+
+
+def _twin_of(zeroed):
+    """``zeroed`` rebuilt with ``zero_driven=False``, or ``(None, reason)``.
+
+    Nothing about the minimizer is re-implemented: the same class, prmtop,
+    inventory, context, settings (``mm_mode`` and ``mm_starts`` included) and
+    reference, with only the public switch flipped.
+    """
+    from dataclasses import replace as _replace
+
+    module, reason = _load_optional("mm")
+    if module is None:
+        return None, f"the mm stage is not importable ({reason})"
     cls = getattr(module, "RestrainedMinimizer", None)
     if cls is None or not isinstance(zeroed, cls):
         return None, (f"the mm stage returned a {type(zeroed).__name__}, not a "
@@ -2218,6 +2473,98 @@ def _gaff2_twin(ctx: Dict[str, Any]):
         reference=zeroed.reference,
     )
     return twin, ""
+
+
+#: the point-meta key (``mm_`` + this, as ``PointComputer`` prefixes every
+#: MM outcome key) under which a multi-start run records ``E_GAFF2``
+GAFF2_POINT_META_KEY = "gaff2"
+
+
+def _gaff2_record(twin, target, positions, extra_starts) -> Dict[str, Any]:
+    """``E_GAFF2`` from exactly the starts ``E_MM`` was minimised from.
+
+    ``twin.run(target, positions, extra_starts=extra_starts)`` is the call
+    ``E_MM`` made through ``RestrainedMinimizer.minimize``, with the same
+    arguments: same primary start, same extra starts in the same order, same
+    de-duplication and the same lowest-restrained-objective selection.
+    """
+    import math
+
+    import numpy as np
+
+    try:
+        res = twin.run(target, np.asarray(positions, dtype=float),
+                       extra_starts=extra_starts)
+    except Exception as exc:  # noqa: BLE001 - recorded, never swallowed
+        return {"ok": False, "e_gaff2": None,
+                "reason": f"{type(exc).__name__}: {exc}"}
+    meta = dict(res.meta or {})
+    ok = bool(res.ok) and math.isfinite(res.e_mm)
+    return {
+        "ok": ok,
+        "e_gaff2": float(res.e_mm) if ok else None,
+        "reason": "" if ok else str(res.reason or "not ok"),
+        "mm_starts": meta.get("mm_starts"),
+        "n_starts_tried": meta.get("n_starts_tried", 1),
+        "selected_start": meta.get("selected_start", "generator"),
+        "start_labels": sorted((meta.get("start_objectives") or
+                                {"generator": None}).keys()),
+    }
+
+
+class _MMWithGaff2Twin:
+    """The ``E_MM`` engine, plus ``E_GAFF2`` from the same starts in the same call.
+
+    **Why (2026-12-09).**  ``E_GAFF2`` used to be computed after the loop from
+    one start (the point's ``geom_mm``), while under ``mm_starts =
+    "all_available"`` ``E_MM`` is the lowest of several starts -- the
+    generator's, the reference-relaxed geometry and every usable candidate --
+    so the default-GAFF2 surface did not get the branch selection ``E_MM``
+    got, and "improvement over GAFF2" was biased upward.  Those starts exist
+    only while the point is being computed (the store keeps ``geom_mm`` and
+    ``geom_ref``, not the generator's candidates), so the twin is run here,
+    on the arguments ``PointComputer`` hands the ``E_MM`` engine, and its
+    result rides along in the outcome's ``meta``.
+
+    Used only when the engine multi-starts (``accepts_extra_starts``); with
+    the default ``mm_starts = "single"`` the engine is not wrapped and nothing
+    changes.  Every other attribute is the wrapped engine's.
+    """
+
+    def __init__(self, engine, twin) -> None:
+        self.engine = engine
+        self.twin = twin
+
+    def __getattr__(self, item):
+        # only reached for names not set in __init__; guarded so that a
+        # half-built instance (copy, pickle) cannot recurse
+        if item in ("engine", "twin"):
+            raise AttributeError(item)
+        return getattr(self.engine, item)
+
+    @property
+    def accepts_extra_starts(self) -> bool:
+        return bool(getattr(self.engine, "accepts_extra_starts", False))
+
+    def minimize(self, target, positions, extra_starts=None):
+        out = self.engine.minimize(target, positions, extra_starts=extra_starts)
+        if getattr(out, "ok", False):
+            meta = dict(getattr(out, "meta", None) or {})
+            meta[GAFF2_POINT_META_KEY] = _gaff2_record(
+                self.twin, target, positions, extra_starts)
+            out.meta = meta
+        return out
+
+
+def _with_gaff2_twin(mm):
+    """``mm`` wrapped by :class:`_MMWithGaff2Twin` when it multi-starts."""
+    if not getattr(mm, "accepts_extra_starts", False):
+        return mm
+    twin, reason = _twin_of(mm)
+    if twin is None:
+        logger.warning("E_GAFF2 cannot follow E_MM's starts: %s", reason)
+        return mm
+    return _MMWithGaff2Twin(mm, twin)
 
 
 def _compute_gaff2_baseline(points, ctx: Dict[str, Any],
@@ -2250,6 +2597,17 @@ def _compute_gaff2_baseline(points, ctx: Dict[str, Any],
         payload["unavailable"] = reason
         return payload
     mode = twin.settings.mm_mode
+    if getattr(twin, "accepts_extra_starts", False):
+        # mm_starts = "all_available": E_MM is the lowest of several starts,
+        # and E_GAFF2 was computed from exactly those starts, in the same
+        # call, by _MMWithGaff2Twin.  A single-start E_GAFF2 here would not
+        # be comparable, so a point without that record is a failure, said.
+        _gaff2_from_point_records(todo, prior, failed)
+        payload["protocol"] = GAFF2_PROTOCOL_ALL_STARTS
+        payload["mm_mode"] = mode
+        payload["mm_starts"] = twin.settings.mm_starts
+        payload["wall_time_s"] = time.time() - t0
+        return payload
     for p in todo:
         key = str(p.point_id)
         start = p.geom_ref if mode == "single_point_at_reference" else p.geom_mm
@@ -2271,6 +2629,40 @@ def _compute_gaff2_baseline(points, ctx: Dict[str, Any],
     payload["mm_mode"] = mode
     payload["wall_time_s"] = time.time() - t0
     return payload
+
+
+def _gaff2_from_point_records(todo, prior, failed) -> None:
+    """Fill ``prior``/``failed`` from the records :class:`_MMWithGaff2Twin` left.
+
+    A record is accepted only when its starts are ``E_MM``'s: the start labels
+    the twin minimised from must be the ones ``E_MM`` recorded
+    (``mm_start_objectives``), so parity is checked, not assumed.
+    """
+    import math
+
+    key_meta = "mm_" + GAFF2_POINT_META_KEY
+    for p in todo:
+        key = str(p.point_id)
+        meta = dict(getattr(p, "meta", None) or {})
+        rec = meta.get(key_meta)
+        if not isinstance(rec, dict):
+            failed[key] = (
+                "E_MM was minimised from several starts (mm_starts="
+                "'all_available') but no E_GAFF2 from the same starts was "
+                "recorded with this point; a single-start E_GAFF2 would not "
+                "be comparable")
+            continue
+        mm_labels = sorted((meta.get("mm_start_objectives") or
+                            {"generator": None}).keys())
+        if list(rec.get("start_labels") or []) != mm_labels:
+            failed[key] = (f"E_GAFF2 starts {rec.get('start_labels')} are not "
+                           f"E_MM's {mm_labels}")
+            continue
+        e = rec.get("e_gaff2")
+        if rec.get("ok") and e is not None and math.isfinite(float(e)):
+            prior[key] = float(e)
+        else:
+            failed[key] = str(rec.get("reason") or "not ok")
 
 
 def _gaff2_from_grid(gt) -> Dict[str, Any]:
@@ -2406,8 +2798,14 @@ def _finish(
     mol2: Optional[str] = None,
     fit_instances=None,
     gaff2: Optional[Dict[str, Any]] = None,
+    design: Optional[Dict[str, Any]] = None,
 ) -> int:
-    """Final fit, frcmod, topologies, figures and the run report."""
+    """Final fit, frcmod, topologies, figures and the run report.
+
+    ``design`` is a ground-truth refit's record of which ``E_MM`` surface and
+    instance list it fitted (:meth:`_GroundTruthSource.describe`); it goes to
+    ``run.json`` under ``fit.ground_truth_design``.
+    """
     from . import fitting
 
     usable = [p for p in points if p.ok]
@@ -2420,6 +2818,9 @@ def _finish(
     result, data, used_settings = _final_fit(
         args, fs, specs, inventory, usable, fit_instances=fit_instances)
     _print(args, "")
+    if loop_result is not None and _loop_outcome(loop_result)["full_grid_computed"]:
+        # repeated next to the fit it qualifies (the loop report is long)
+        _print(args, "  " + _loop_outcome(loop_result)["message"])
     _print(args, f"  final fit ({used_settings.design_mode} design mode)")
     _print(args, f"    points            {result.n_points}")
     _print(args, f"    free parameters   {result.n_params}")
@@ -2516,6 +2917,7 @@ def _finish(
             "fitted_constant_not_exportable": result.constant,
             "term_sets": {k: sorted(v) for k, v in result.term_sets.items()},
             "warnings": list(result.warnings),
+            "ground_truth_design": design,
             "n_dropped": dict(result.n_dropped),
             "parameters": {
                 key: {
@@ -2552,6 +2954,11 @@ def _finish(
             "wall_time_s": loop_result.wall_time,
             "history": [r.as_dict() for r in loop_result.history],
         }
+        # say plainly when the sampler ran out of grid: `converged: False`
+        # alone reads as a failure (see _loop_outcome)
+        outcome = _loop_outcome(loop_result)
+        outcome.pop("message")
+        report["loop"].update(outcome)
         report["point_counts"] = {
             "note": (
                 "DESIGN 5.1: the number of points needed to REACH a good "
@@ -2565,6 +2972,69 @@ def _finish(
     path = _write_json(os.path.join(out, "run.json"), report)
     _print(args, f"  report {path}")
     return 0
+
+
+def _loop_outcome(result) -> Dict[str, Any]:
+    """What the loop's end means, in words a user cannot misread.
+
+    **Why (2026-12-09).**  At ``d = 1`` the defaults are a 15 deg grid (24
+    nodes) and ``n_min = 22``, so a default ``fit`` computes the whole grid
+    with one fit at the end, and the run reported ``converged: False`` and
+    "sampler exhausted" -- which reads as a failure, when the run did the most
+    it could: every node is computed and the fit uses all of them.  The
+    convergence rule needs a window of refits (DESIGN 5) that the grid ran out
+    before, so it was never *tested*.  ``fit --full-grid`` ends the same way
+    on purpose.  No default changes; this only says so.
+
+    ``full_grid_computed`` is read off the sampler: every node of a
+    without-replacement grid drawn (``remaining == 0``).  ``convergence_tested``
+    is whether either stopping rule reached a windowed decision -- the
+    correction-change window filled, or the held-out plateau had a window.
+    """
+    st = dict(getattr(result, "sampler_state", None) or {})
+    remaining = st.get("remaining")
+    n_nodes = st.get("n_nodes")
+    full = remaining is not None and n_nodes is not None and int(remaining) <= 0
+    conv = getattr(result, "final_convergence", None)
+    held = getattr(result, "final_heldout", None)
+    # The correction rule decided only if its window was full at the last
+    # refit: ConvergenceMonitor leaves corr_change_window None on a first fit
+    # or a window reset, and notes "only k of W refit changes seen" while it
+    # is filling (driver.ConvergenceMonitor.update).  The held-out rule
+    # decided only if its plateau had a window (best_in_window set).
+    corr_decided = bool(
+        conv is not None and conv.corr_change_window is not None
+        and not any("refit changes seen" in str(n) for n in conv.notes)
+    )
+    tested = bool(
+        corr_decided or (held is not None and held.best_in_window is not None)
+    )
+    converged = bool(getattr(result, "converged", False))
+    n_ok = getattr(result, "n_ok", None)
+    step = st.get("grid_step_deg")
+    if converged:
+        message = "converged"
+    elif full:
+        grid = (f"all {int(n_nodes)} nodes of the {float(step):g} deg grid"
+                if step is not None else f"all {int(n_nodes)} grid nodes")
+        message = (
+            f"full grid computed ({grid} attempted, {n_ok} usable); "
+            + ("convergence not tested: the stopping rule needs a window of "
+               "refits and the grid ran out first"
+               if not tested else
+               "convergence was tested and the rule did not fire before the "
+               "grid ran out")
+            + ". Not a failure: there is nothing left to sample, and the "
+              "final fit uses every usable node"
+        )
+    else:
+        message = "not converged: " + str(getattr(result, "stop_reason", ""))
+    return {
+        "full_grid_computed": bool(full),
+        "convergence_tested": tested,
+        "outcome": message,
+        "message": message,
+    }
 
 
 def _figures_for_fit(args, out, result, settings, specs, points, labels,
@@ -2692,20 +3162,38 @@ def cmd_ground_truth(args: argparse.Namespace) -> int:
             print("no ground-truth grids on disk; generate one with "
                   f"`{PROG} ground-truth --generate butanol`")
             return 0
+        # Every column here is independent of the E_MM surface (e_gaff2 has
+        # no torsion zeroed), so the grids are read on their stored level;
+        # which surface refit/plot fit is what --info reports.
+        from benchmarks.ground_truth.consistent import typelevel_files
+
         print("ground-truth grids:")
+        n_type = 0
         for name in names:
             gt = _load_ground_truth(name, args.root)
+            n_type += int(typelevel_files(name, args.root)[0])
             print(f"  {name:<10s} d={gt.d}  step={gt.step_deg:g} deg  "
                   f"{gt.n_points} nodes  "
                   f"GAFF2 RMSE {gt.gaff2_baseline_rmse():.4f} kcal/mol")
+        print(f"  ({n_type} of {len(names)} carry the type-level E_MM that "
+              "refit/plot --ground-truth fit by default, the published floors' "
+              "design; `ground-truth --info NAME` shows which surface is used)")
         return 0
 
     if args.info:
-        gt = _load_ground_truth(args.info, args.root)
+        # the surface refit/plot use by default (--zeroing auto), so the
+        # spans printed are the ones a refit fits
+        source = _ground_truth_design(args.info, args.root, "auto")
+        gt = source.gt
         print(gt.summary())
         print()
         print("  quartet keys:   " + ", ".join(gt.quartet_keys))
-        print(f"  instances:      {len(gt.meta.get('instances', []))}")
+        print(f"  instances:      {len(gt.meta.get('instances', []))} stored "
+              "with the grid (index-level list)")
+        print("  refit / plot --ground-truth default (--zeroing auto); the "
+              "E_MM span above is this surface:")
+        for line in source.lines():
+            print("  " + line)
         print("  energies above are RELATIVE (DESIGN 3.3); the GAFF2 baseline "
               "RMSE is mean-centred,")
         print("  i.e. the optimal constant has been removed before comparing.")
@@ -2774,8 +3262,13 @@ def cmd_plot(args: argparse.Namespace) -> int:
             made["convergence"] = plots.save_figure(
                 fig, os.path.join(out, f"convergence.{ext}"), dpi=args.dpi)
 
-    gt = _load_ground_truth(args.ground_truth, args.root) if args.ground_truth \
-        else None
+    # the same surface and instance list `refit --ground-truth` would use
+    # with these flags (--zeroing; reports/changes/cli_floor_consistency.md)
+    source = (_ground_truth_design(args.ground_truth, args.root,
+                                   getattr(args, "zeroing", "auto"))
+              if args.ground_truth else None)
+    gt = source.gt if source is not None else None
+    fit_record: Optional[Dict[str, Any]] = None
     sampled = None
     labels: Optional[List[str]] = None
     if args.store:
@@ -2791,7 +3284,17 @@ def cmd_plot(args: argparse.Namespace) -> int:
     if gt is not None:
         labels = labels or list(gt.meta.get("dihedral_labels") or [])
         fs = _fit_settings(args)
-        fit, model = _fit_ground_truth(gt, fs, args.mol2)
+        for line in source.lines():
+            _print(args, line)
+        fit, model = _fit_ground_truth(args, source, fs)
+        fit_record = {
+            "design": source.describe(),
+            "n_points": int(fit.n_points),
+            "n_params": int(fit.n_params),
+            "rmse_train_kcal_relative": float(fit.rmse_train),
+            "rmse_full_grid_kcal_relative": float(
+                gt.rmse_against_reference(model)),
+        }
         surfaces = {"reference (ANI-2x)": gt.e_ref,
                     "MM (torsions zeroed)": gt.e_mm,
                     "fit": model}
@@ -2840,22 +3343,45 @@ def cmd_plot(args: argparse.Namespace) -> int:
     for name, path in sorted(made.items()):
         print(f"{name:<12s} {path}")
     _write_json(os.path.join(out, "settings.json"),
-                _resolved_settings(args, figures=made))
+                _resolved_settings(args, figures=made, ground_truth_fit=fit_record))
     return 0
 
 
-def _fit_ground_truth(gt, fs, mol2: Optional[str] = None):
-    """Fit a whole ground-truth grid; returns ``(FitResult, model surface)``."""
+def _fit_ground_truth(args, source: _GroundTruthSource, fs):
+    """Fit a whole ground-truth grid as ``refit`` does; ``(FitResult, model)``.
+
+    The same design (:func:`_design_inputs`) and the same final fit
+    (:func:`_final_fit`) as ``refit --ground-truth`` with the same flags, so
+    the figure draws the fit the refit reports.  Until 2026-12-09 this used
+    the driver's in-loop fitter, which has no instance list and so fitted
+    ``nominal`` on the index-level ``E_MM`` whatever ``--design-mode`` said:
+    the figure and the refit were two different fits of one grid.
+
+    ``model`` is ``E_MM`` plus the exported AMBER correction on every usable
+    node (NaN elsewhere), evaluated on exactly the angle blocks the fit was
+    built from -- relative energies, as everywhere (DESIGN 3.3).
+    """
     import numpy as np
 
-    from .driver import make_fitter
+    from . import fitting
 
-    fitter = make_fitter(gt.d, quartet_keys=gt.quartet_keys, settings=fs,
-                         prefer="production")
-    fit = fitter.fit(gt.as_points())
-    model = np.asarray(gt.e_mm, dtype=float) + fitter.evaluate(
-        fit, gt.angles_for_fit(fs.angle_source))
-    return fit, model
+    gt = source.gt
+    meta = dict(gt.meta)
+    dihedrals = [tuple(int(i) for i in q) for q in meta.get("dihedrals", [])]
+    labels = list(meta.get("dihedral_labels") or [])
+    specs, inventory, fit_instances, _mol2 = _design_inputs(
+        args, fs, meta, dihedrals, labels, source)
+    usable = [p for p in source.points if p.ok]
+    result, data, _used = _final_fit(args, fs, specs, inventory, usable,
+                                     fit_instances=fit_instances)
+    corr = fitting.amber_correction(result.parameter_sets, data.angles)
+    model = np.full(gt.n_points, np.nan)
+    row = {int(pid): i for i, pid in enumerate(gt.arrays["point_id"])}
+    e_mm = np.asarray(gt.e_mm, dtype=float)
+    for pid, c in zip(np.asarray(data.point_ids, dtype=int), corr):
+        i = row[int(pid)]
+        model[i] = e_mm[i] + float(c)
+    return result, model
 
 
 # ==========================================================================
