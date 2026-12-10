@@ -35,6 +35,7 @@ points needed grows far more slowly than the grid does.
 
 ## The modes
 
+<!-- REMEASURE: item8_defaults -->
 | mode | what it does | why it exists |
 |---|---|---|
 | **`sobol`** (default) | a scrambled Sobol' low-discrepancy sequence **snapped to the grid**, duplicates discarded | better spread converges faster, and the measurement is now in: better or equal in **all 42 cells** of the pre-audit item 8 study (5 molecules, 2 design modes, 3 model-selection tolerances, 10 seeds, 391 matched comparisons), never resolvedly worse at any `N`. Snapping keeps the candidate set identical to `grid-random`, so only the *order* differs. |
@@ -143,12 +144,17 @@ Every run prints these three numbers against the points actually used, and
     This package reports them separately and **never averages them into one
     headline**.
 
+<!-- REMEASURE: linearity -->
+<!-- REMEASURE: convergence -->
+<!-- REMEASURE: heldout_stopping -->
 Measured on the 1-butanol 2-D ground truth (576 nodes, five seeds,
 `grid-random`, batch 2; full-grid-fit floor 0.3938 kcal/mol, default-GAFF2
 baseline 0.7538 kcal/mol **on the grid of the time** -- the grids were rebuilt
-multi-start on 2026-11-24 and the current baseline is **0.7615**, so the
-numbers in this section are on the superseded grid and the *conclusions*, not
-the digits, are what carries over):
+multi-start on 2026-11-24, when the baseline became 0.7615, and the baseline
+has been **0.7126** since 2026-12-10, when `E_GAFF2` became multi-start and
+every node's reference the lowest minimum found there; so the numbers in this
+section are on a superseded grid, the *conclusions*, not the digits, are what
+carries over, and they are being re-measured):
 
 | question | answer |
 |---|---|
@@ -187,6 +193,7 @@ Two conclusions, both stated as measured:
    below the accuracy of any reference method -- and a looser one also yields
    fewer parameters, which helps transferability.
 
+<!-- REMEASURE: item8_defaults -->
 **The default has not been moved, and pre-audit item 8 settled that it should
 not be.** The question was re-measured on five molecules -- butane, 1-butanol,
 CH3CH2SSCH2OH and two molecules never used in development (acetanilide d=2,
@@ -206,21 +213,27 @@ above: `cv_tol` is not a claim about physical accuracy, it is a threshold on
 cost of 0.10-0.22 kcal/mol in `shared` mode is reproduced exactly as a
 full-grid effect (+0.177 butanol, +0.182 ccssco).
 
-The real driver of churn turns out not to be the tolerance at all:
-`fitting._fold_indices` assigns CV folds by **row position**, so the selected
-model depends on the order of the training rows and not only on the set of
-points. The same 576 butanol points reordered give fits spanning 0.0443
-kcal/mol over 50 orders and selected models of 39 to 53 columns. Keying the
-folds on point identity would remove that without the accuracy cost of a
-looser tolerance; see `reports/changes/item8_defaults.md`.
+The real driver of churn turned out not to be the tolerance at all:
+`fitting._fold_indices` assigned CV folds by **row position** until
+2026-12-10, so the selected model depended on the order of the training rows
+and not only on the set of points. The same 576 butanol points reordered gave
+fits spanning 0.0443 kcal/mol over 50 orders and selected models of 39 to 53
+columns. Keying the folds on point identity removes that without the accuracy
+cost of a looser tolerance, and was done on 2026-12-10
+(`reports/changes/row_order_invariance.md`): a permutation of the rows now
+gives the same terms, penalty and parameters to the bit.
 
 !!! note "This no longer reaches the published floors"
     It used to: the published floor was the greedy fit at the stored row
     order, so it inherited the whole effect. Since 2026-12-06 the floor is the
     **basis minimum** (`term_search="none"`), which has no model selection to
     perturb and is invariant to within 1e-12 kcal/mol over random row orders.
-    What is described above is a property of the **shipped** fitter, which
-    still selects terms greedily on positional folds. See `DESIGN.md` 3.2a.
+    What is described above was a property of the **shipped** fitter. The
+    shipped fitter's folds are keyed on the points since 2026-12-10, so it no
+    longer depends on the row order either; a different `random_state` (the
+    `--fit-seed` flag) still selects a different, equally valid partition,
+    and on acetanilide that alone moves the shipped fit by 0.21 kcal/mol. See
+    `DESIGN.md` 3.2a.
 
 Either tolerance is one flag away:
 

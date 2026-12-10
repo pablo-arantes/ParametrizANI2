@@ -116,12 +116,18 @@ point already has, not a global optimum.
 The starts come from the caller, not from the minimiser: ``run`` and
 ``minimize`` take ``extra_starts`` and only ``driver.PointComputer`` supplies
 them.  A second minimiser built from the same settings -- the CLI's
-default-GAFF2 twin (``cli._gaff2_twin``, ``zero_driven=False``) -- inherits
-``mm_starts`` but is called with one start (the point's ``geom_mm``), so
-under ``"all_available"`` its ``E_GAFF2`` would *not* get the same branch
-selection as ``E_MM`` and the reported improvement over GAFF2 would be biased
-upward.  The result's ``meta["n_starts_tried"]`` says how many it used.  With
-the default ``"single"`` neither side multi-starts.
+default-GAFF2 twin (``cli._gaff2_twin``, ``zero_driven=False``) -- is
+therefore only as branch-consistent as the starts its caller passes.  Since
+2026-12-09 the CLI passes the same ones: under ``"all_available"`` it wraps
+the ``E_MM`` engine in ``cli._MMWithGaff2Twin``, which runs the twin from
+exactly the starts ``E_MM`` was minimised from, in the same call
+(``cli.GAFF2_PROTOCOL_ALL_STARTS``), so ``E_GAFF2`` gets the same branch
+selection as ``E_MM`` and the improvement over GAFF2 is not biased upward.
+Under the default ``"single"`` the engine is not wrapped and the twin is one
+minimisation from the point's ``geom_mm`` (``cli.GAFF2_PROTOCOL``), the same
+single start ``E_MM`` used.  Any other caller that builds a twin and hands it
+one start gets the old, biased behaviour.  The result's
+``meta["n_starts_tried"]`` says how many starts were used.
 
 Known, unresolved: **the MM side has its own hysteresis and it is larger than
 the reference side's.**  At ``d = 3`` warm start showed ``E_ref`` hysteresis

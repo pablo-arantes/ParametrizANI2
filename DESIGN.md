@@ -1,9 +1,29 @@
 # ParametrizANI2 - Design
 
-**Status:** Phases 0-3 complete. 571 tests pass, 20 skip cleanly.
-Independent validation is in `reports/validation.md`; the short version Pablo
-can send to Prof. Roitberg is `reports/SUMMARY.md`. Last updated 2026-11-24.
+**Status:** 0.1.0, the first public beta (2026-12-11). Phases 0-3 complete,
+followed by a pre-audit revision and an independent audit
+(`audit/AUDIT_REPORT.md`) whose items are tracked in `reports/SUMMARY.md`
+("State at 0.1.0"). Suite totals are not quoted here because they go stale:
+run `python -m pytest -q -p no:randomly` or read the CI run
+(`.github/workflows/ci.yml`); `docs/testing.md` says what the suite guards.
+*(This line read "571 tests pass, 20 skip cleanly" on 2026-11-24. The 20
+skips were not backend-dependent tests skipping cleanly: they were invariant
+tests whose fixture lived under a gitignored path, `CHANGES_PRE_AUDIT.md`
+§1.)* Independent validation is in `reports/validation.md`; the short version
+is `reports/SUMMARY.md`. Corrected in place, with dates, through 2026-12-10.
 
+> *2026-12-10: the Phase 3 line below is the 2026-11-24 record and most of it
+> did not survive.* The "95-100% of draws" win rate is 75-100% once the
+> separate side is given a relaxed scan, with one cell a tie (SUMMARY §3);
+> "linear in `d`" is **withdrawn** (it was censored at `n_min`; SUMMARY §2);
+> and both the joint-vs-separate and the points-to-beat-GAFF2 numbers were
+> measured on superseded grids and are being re-measured. The stopping rule
+> was later solved by a held-out rule (§5.1) and the `nominal`/`shared` gap
+> closed (§5.2).
+
+<!-- REMEASURE: joint_vs_separate -->
+<!-- REMEASURE: linearity -->
+<!-- REMEASURE: convergence -->
 **Phase 3 outcome in one line:** simultaneous sparse-sampled n-D fitting works
 and beats `d` separate 1-D scans at equal cost (95-100% of draws, both
 molecules, both design modes), but the point count is **linear in `d` only to
@@ -155,6 +175,19 @@ clearly separated stretch goal (§11), only if time allows.
 | `plots.py` | 2D heatmaps, 3D slices, convergence curves, sampled-point overlays | Phase 2.5 |
 | `cli.py` | `parametrizani2 fit --smiles ... --dihedrals "8,9,10,15;9,10,15,16"` | Phase 2.5 |
 
+**`fit --full-grid`** (added for audit item 10, `reports/changes/referee_reproducibility.md`)
+sets `mode = grid-random`, `max_points = max_attempts = (360/step)^d` and
+`n_min = max_points + 1`, and changes nothing else. After the loop, every
+`fit` evaluates E_GAFF2 at every usable point with the run's own
+`RestrainedMinimizer` rebuilt with `zero_driven=False` (relaxed mode starts
+from `geom_mm`; `single_point_at_reference` evaluates at `geom_ref`), stores
+the energies in the store's meta under `gaff2_baseline`, and reports the
+GAFF2 RMSE mean-centred over the fit's own scored point set, after
+`fitting.preprocess`. `refit --store OUT/store --term-search none
+--no-ridge-auto` then gives that grid's floor; `cli_floor_consistency.md`
+shows the CLI floor equals the published floor to 1e-12 on the development
+grids. `--root DIR` lets a non-editable install find the committed grids.
+
 ---
 
 ## 3. The fitting engine
@@ -270,7 +303,11 @@ left `term_search` at its production default, so the published number was the
 *greedy term search at whichever row order the grid happened to be stored in*.
 `fitting._fold_indices` partitions the CV folds by row **position** with a fixed
 `random_state`, so the fold split - and hence which model the search selects -
-moves with that order. Over 10 random orders the greedy value spans 0.0103
+moves with that order. *(Fixed 2026-12-10: the folds are now keyed on each
+point's driven angles, `fitting._fold_order`, so the greedy search and
+`ridge_auto` are invariant under any permutation of the rows -- bit-identical.
+The paragraph describes the defect the basis-minimum definition was
+introduced against; `reports/changes/row_order_invariance.md`.)* Over 10 random orders the greedy value spans 0.0103
 (ccssco) to **0.4039** (acetanilide) kcal/mol, and on all five grids some
 reordering of the same points got *below* the published value. A number a
 reordering gets below is not a bound.
@@ -285,6 +322,19 @@ The replacement is a bound by construction and by two measurements:
   rows and there is no search left to perturb, so the number does not move:
   3.6e-15 to 1.5e-12 kcal/mol over the same 10 orders, against the 1e-2 the
   old definition moved by. Ten orders of magnitude, thirteen on acetanilide.
+
+On the **current grids** (2026-12-10: branch-consistent `E_ref` and `E_MM`,
+multi-start `E_GAFF2`, keyed CV folds; `reports/data/floor_definition.json`):
+
+| `shared` floor, current | butane | 1-butanol | ccssco | acetanilide | glycol |
+|---|---|---|---|---|---|
+| **basis minimum** | **0.0039** | **0.1872** | **1.0055** | **0.2917** | **0.5991** |
+| greedy, ridge off, `random_state = 0` | 0.0168 | 0.2092 | 1.0076 | 0.4215 | 0.6432 |
+| greedy, ridge off, `random_state` 0-4 | 0.0153-0.0168 | 0.2051-0.2326 | 1.0076-1.0082 | 0.3054-0.4215 | 0.6432-0.6553 |
+| columns / nodes | 31 / 36 | 71 / 576 | 51 / 5832 | 61 / 144 | 51 / 1728 |
+| `cond` | **4.3e6** | 7.2e4 | 2.0e2 | **2.0e4** | 1.2e5 |
+
+The 2026-12-06 table, kept for the history:
 
 | `shared` floor | butane | 1-butanol | ccssco | acetanilide | glycol |
 |---|---|---|---|---|---|
@@ -316,6 +366,9 @@ it worse because the columns it adds are the near-aliased ones the search was
 dropping, and acetanilide's 40x jump is the clearest case: a 30 deg grid cannot
 identify the `n = 6` phase at all (§3.9), so forcing that column in is forcing
 in a direction the data does not constrain.
+*(2026-12-10, current grids: `cond` 2.0e4 / 4.3e6 / 7.2e4 / 1.2e5 for
+acetanilide / butane / 1-butanol / glycol and 2.0e2 for ccssco, so the
+statement is unchanged: four of five above `cond_warn`, ccssco inside.)*
 
 **The argument that it does not matter here, in one line: a floor is a
 residual, not a parameter set.** An ill-conditioned system has a badly
@@ -479,18 +532,37 @@ of ~120 deg in the tetrahedral limit, and two hydrogens at `phi +- 120` sum to
 On 1-butanol's C3-C4 bond the nine torsions hold those offsets to 1.17-3.85 deg
 sd.
 
-Measured, all six fits on the three grid molecules:
+Measured, all six fits on the three grid molecules, **on the current grids
+(re-measured 2026-12-10, branch-consistent `E_ref` and `E_MM`, keyed CV
+folds, `random_state = 0`; `reports/data/cancellation_table.json`)**. The
+`shared` rows are the unregularised fits, i.e. what `shared` would export
+without the ridge of §3.8b:
 
 | molecule | mode | cond | `sum|PK|` | `max|PK|` | corr. range | **ratio** |
 |---|---|---|---|---|---|---|
 | butane | `nominal` | 1.013 | 1.69 | 1.49 | 3.15 | **0.54** |
-| butane | `shared` | 1.17e3 | 26.29 | 17.51 | 3.16 | **8.33** |
-| 1-butanol | `nominal` | 1.033 | 4.28 | 1.53 | 6.62 | **0.65** |
-| 1-butanol | `shared` | 3.25e4 | 3864.79 | 951.30 | 6.92 | **559** |
-| ccssco | `nominal` | 1.059 | 11.24 | 2.58 | 15.04 | **0.75** |
-| ccssco | `shared` | 1.76e2 | 291.73 | 75.47 | 15.99 | **18.2** |
+| butane | `shared` | 1.45e2 | 1.54 | 1.30 | 3.15 | **0.49** |
+| 1-butanol | `nominal` | 1.034 | 4.23 | 1.45 | 6.48 | **0.65** |
+| 1-butanol | `shared` | 3.88e4 | 3770.14 | 946.90 | 6.62 | **570** |
+| ccssco | `nominal` | 1.063 | 9.70 | 2.51 | 13.51 | **0.72** |
+| ccssco | `shared` | 1.85e2 | 195.28 | 44.08 | 14.38 | **13.6** |
 
-> **Re-measured 2026-12-08** after the type-level `E_MM` sidecar became a
+> **Re-measured 2026-12-10** (`reports/changes/branch_consistent_eref.md`
+> §9d). The 2026-12-08 rows read: butane `nominal` unchanged, butane `shared`
+> `1.17e3 / 26.29 / 17.51 / 3.16 / 8.33`, 1-butanol `nominal`
+> `1.033 / 4.28 / 1.53 / 6.62 / 0.65`, 1-butanol `shared`
+> `3.25e4 / 3864.79 / 951.30 / 6.92 / 559`, ccssco `nominal`
+> `1.059 / 11.24 / 2.58 / 15.04 / 0.75`, ccssco `shared`
+> `1.76e2 / 291.73 / 75.47 / 15.99 / 18.2`. Every cell of the current table
+> was checked against the record and its arithmetic (ratio = `sum|PK|` /
+> range) by hand. Two consequences: **butane's unregularised `shared` fit is
+> now as healthy as `nominal`** (0.49; the keyed folds moved it, because the
+> butane grid did not move), and the table **no longer separates the two
+> populations by mode**: the lowest `shared` ratio (0.49) is below the highest
+> `nominal` one (0.72). It still separates the two `shared` fits the thresholds
+> below exist for, 1-butanol (570) and ccssco (13.6).
+
+> **Re-measured 2026-12-08** (superseded by the 2026-12-10 rows above) after the type-level `E_MM` sidecar became a
 > single point at `geom_mm` (audit A-P1, `reports/changes/ap1_sidecar.md`).
 > The previous rows read `1.018 / 1.74 / 1.45 / 3.16 / 0.55`,
 > `9.17e5 / 3114.86 / 1103.66 / 3.14 / 991`,
@@ -507,7 +579,9 @@ Measured, all six fits on the three grid molecules:
 *Provenance, added after the audit found this table wrong. Every row is
 measured three independent ways that agree on all six: re-running the
 published recipe and reading `FitResult`; parsing the exported frcmod on disk
-and recomputing `sum|PK|/IDIVF` as `fitting._cancellation_probe` defines it;
+and recomputing `sum|PK|/IDIVF` as `fitting._cancellation_diagnostics` defines it
+(*corrected 2026-12-10: this used to name `fitting._cancellation_probe`, which
+does not exist*);
 and the committed `md_populations_*_forces.json`. So these are properties of
 the shipped force fields, not of one re-run.* **Ten of these thirty cells
 were wrong as first written** - the `nominal` rows and the `correction_range`
@@ -523,6 +597,17 @@ them; data in `reports/data/cancellation_table.json`.
     factor of 11. Use explicit paths. *(Before the A-P1 sidecar fix of
     2026-12-08 butane's amplitudes were ~60x larger and this read 2204.38
     against 3.14, a factor of 700.)*
+
+> *Current numbers (2026-12-10, `auto_ridge_table.json`,
+> `floor_definition.json`, `export_faithfulness.json`,
+> `branch_consistent_eref.md` §9a):* the unregularised 1-butanol `shared`
+> fit reaches **0.2092** kcal/mol at `random_state = 0` (cond 3.9e4, ratio
+> 570); its floor is **0.1872** at cond 7.2e4; the export reproduces the fit
+> to 1.67e-06 at the 7/6 decimals. Its L-BFGS probe now converges with the
+> molecule intact (bond strain 1.0002, was 1.354), and it still blows up at
+> every target temperature, reaching 2.6e8 K at 1 K. The paragraph below is
+> the 2026-12-08 record; its "survives export at 0.2381" has no producer in
+> `reports/data/` (SUMMARY, "Provenance").
 
 The 1-butanol `shared` fit is the project's reference configuration. At the
 production greedy term search it reaches **0.2182** kcal/mol against ANI-2x
@@ -547,9 +632,65 @@ force field at all.
   `PK` values** rather than to the design matrix. 10.0 leaves a 13x margin over
   the healthiest fits (0.55-0.75) while catching the mildest `shared` case
   (18.2); above 100 the warning states plainly that the force field should be
-  assumed **not integrable**.
+  assumed **not integrable**. *(2026-12-10: on the current table the
+  `nominal` fits sit at 0.54-0.72 and the mildest `shared` case caught is
+  ccssco at 13.6; butane's unregularised `shared` fit, at 0.49, is no longer
+  caught and needs no ridge. No MD failure stands behind the warn band: every
+  recorded export in it integrated and was faithful at 5 ps.)*
 
-!!! danger "The audit refuted what this ratio *means*, and 3.8a has not answered it"
+!!! note "What the ratio is, and what it predicts (audit item 4, answered 2026-12-09, re-measured 2026-12-10)"
+    **It is a property of the potential.** The numerator is `sum |Z_n|` over
+    one phasor per torsion type and `|n|`, `Z_n = sum (PK/IDIVF) e^{i PHASE}`
+    (`fitting.canonical_torsion_series`). The audit's split (each line into
+    two that sum to it) leaves the additive potential unchanged (shape
+    deviation at most 4.4e-11) and leaves the ratio at 8.5027 at s = 0, 1, 5,
+    50 and 500 on the current 1-butanol ridge export, where the as-written sum
+    would read 8.50 -> 25.5 -> 93.5 -> 859 -> 8,511. The audit's
+    4.83 -> 4,835 was measured on an earlier export. Every fit writes one term
+    per (type, `|n|`), so **no shipped or published ratio moved, and none was
+    ever gameable** (`reports/changes/cancellation_invariance.md`,
+    `reports/data/cancellation_invariance.json`).
+
+    **Through tleap the split is not the same force field.** tleap keeps the
+    *first* DIHE record per (type, `|PN|`) and silently drops later ones, so the
+    split written to an frcmod multiplies the amplitudes: the prmtop moves by
+    3.41 / 170 / 1,704 kcal/mol at s = 1 / 50 / 500. The rewrite that does
+    preserve a tleap force field is appending dead duplicate records; it leaves
+    the prmtop bit-identical, and the file witness (which reads files tleap's
+    way) stays at 8.50 where an as-written sum reads 3,235.
+
+    **What it predicts**, on 17 exports with an MD record:
+
+    * **Blow-up: yes.** The three exports that blew up sit at 570, 810 and
+      991; the fourteen that integrated sit at or below 19.8.
+      `cancellation_severe = 100` separates them with a 28.8x gap. Three
+      positives make that a separation, not a rate.
+    * **Thermal fidelity: nothing to predict.** At the corrected 5 ps
+      equilibration no recorded export is unfaithful. The warn band (10-100)
+      holds four exports, 12.5-19.8 (ccssco 13.6, acetanilide 30 deg 12.5,
+      24 deg/4 19.8, 24 deg/8 16.2); all four are unregularised, never
+      shipped, and faithful at 5 ps. The audit's false negative (acetanilide
+      30 deg ridged, now 9.90) was the retracted 0.5 ps verdict; at 5 ps it is
+      0.979 of target.
+    * **Force magnitude: no, and no force diagnostic does better.** `max|PK|`
+      and the largest single-torsion torque also separate the blow-ups (8.1x
+      and 6.5x, against the ratio's 28.8x); the largest node force does not
+      (0.19x), nor does the Cartesian force (0.28x), and the node force's rank
+      correlation with the 0.5 ps excess is 0.017 over 9 exports. None was
+      added to `FitResult`.
+
+    **What it still depends on.** The denominator is a range over the
+    *sampled* geometries. It moves with `n_starts` when the fit does (24 deg
+    ridged: 5.99 at 4 starts, 9.17 at 8). It cannot see a single large
+    *uncancelled* wrong-phase term (auditor G's guaiacol, 8.71; closed by
+    finding 11's fix, not by this ratio).
+
+    **How to read it.** Above `cancellation_severe`: do not run dynamics
+    (measured). Above `cancellation_warn`: the amplitudes are fixed by
+    cancellation, not by the data (true by construction; not an MD
+    prediction). Below both: it says nothing about thermal fidelity.
+
+!!! danger "SUPERSEDED 2026-12-09, kept for the record: the audit refuted what this ratio *means*, and 3.8a has not answered it"
     Everything below compares the ratio to `cond_warn`. That comparison still
     holds. **What does not hold is the claim that the ratio is "the physically
     meaningful diagnostic."** Splitting each exported `DIHE` line into two
@@ -631,8 +772,26 @@ Measured, against the only integrable alternative:
 | 1-butanol | 0.7615 | 0.2997 | **0.2579** | 1e-4 | 4.43 | 5.63 | 0.2182 @ 559x |
 | ccssco | 2.6769 | 1.7546 | **1.6886** | 1e-3 | 3.23 | 6.20 | 1.5006 @ 18x |
 
+> **Re-measured 2026-12-10, on the current grids** (branch-consistent `E_ref`
+> and `E_MM`, multi-start `E_GAFF2`, keyed CV folds, `random_state = 0`;
+> every cell in `reports/data/auto_ridge_table.json`):
+>
+> | molecule | GAFF2 | `nominal` (integrates) | **`shared` + auto ridge** | lambda | ratio | `max|PK|` | `shared` raw |
+> |---|---|---|---|---|---|---|---|
+> | butane | 0.0697 | 0.0173 | **0.0168** | **0 (none)** | 0.49 | 1.30 | 0.0168 @ 0.49x |
+> | 1-butanol | 0.7126 | 0.2792 | **0.2265** | 1e-5 | 8.50 | 9.68 | 0.2092 @ 570x |
+> | ccssco | 2.2917 | 1.2138 | **1.0439** | 1e-4 | 8.52 | 25.00 | 1.0076 @ 13.6x |
+>
+> Across `random_state` 0-4 the `shared` + auto ridge column spans
+> 0.0153-0.0168 / 0.2255-0.2326 / 1.0439-1.0443. It now beats `nominal` on all
+> three, by 0.0005 / 0.0527 / 0.1699; butane's margin is inside its seed
+> range, so read butane as a tie. The accuracy price of the ridge against the
+> unusable raw fit is 0 / 0.017 / 0.036. The table above it and the note below
+> are the 2026-11-25 and 2026-12-08 records.
+
 > **Re-measured 2026-12-08** (A-P1; previously `0.0170 / 1e-7 / 9.39 / 10.96 /
-> 0.0092 @ 991x` and `0.2677 / 1e-4 / 4.94 / 4.14 / 0.2158 @ 1043x`).
+> 0.0092 @ 991x` - *that butane row has no committed frcmod or JSON and cannot
+> be reproduced; noted 2026-12-10, audit item 11* and `0.2677 / 1e-4 / 4.94 / 4.14 / 0.2158 @ 1043x`).
 > **On butane the automatic ridge no longer engages**: the unregularised
 > `shared` fit already sits at 8.33x, under `cancellation_warn`, so the
 > "`shared` + auto ridge" and "`shared` raw" columns are the same fit and
@@ -658,7 +817,9 @@ Measured, against the only integrable alternative:
 > this project being harder on itself than its evidence required.
 
 
-So it **dominates `nominal` on two of three molecules and ties on the third**,
+So it **dominates `nominal` on two of three molecules and ties on the third**
+(*on the current grids: all three, with butane inside its seed range; note
+above*),
 is integrable on all three, and keeps the instance semantics that make the
 parameters correct for every torsion the frcmod touches. The accuracy price
 against the unusable fit is 0.001 / 0.052 / 0.188 kcal/mol.
@@ -718,6 +879,38 @@ surface 2.8x more accurately (0.2677 vs 0.7615). The unregularised fit reaches
 | | | raw | 0.7806 | 11.7 | 0 | 1.0003 | 352.0 / 820.4 | yes | **NO** |
 | | | **+ridge** | 0.7875 | 9.6 | 1e-5 | 1.0010 | **354.1 / 709.2** | yes | **NO** |
 
+> **RETRACTED as thermal-fidelity verdicts (audit finding 18; SUMMARY §-1).**
+> The "faithful" column, and every "runs N% too hot" below, come from a
+> 0.5 ps equilibration that released start-geometry strain into the
+> measurement and was biased against the fitted legs (GAFF2 off by ~13 K,
+> fitted legs by 25-44 K). The harness now defaults to 5 ps (10 ps below
+> 100 K). The "integrable" column stands: blow-ups are not an equilibration
+> artefact.
+>
+> **Re-measured 2026-12-10, current grids** (`branch_consistent_eref.md` §9a,
+> `reports/data/item9b_md_*.json`; RMSE / ratio / lambda / L-BFGS strain /
+> verdict):
+>
+> | molecule | leg | RMSE | ratio | lambda | strain | integrable |
+> |---|---|---|---|---|---|---|
+> | 1-butanol | GAFF2 | 0.7126 | - | - | 1.0000 | yes |
+> | | raw | 0.2092 | 570 | 0 | 1.0002 | **no** (2.6e8 K at 1 K) |
+> | | + ridge | 0.2265 | 8.50 | 1e-5 | 1.0024 | yes |
+> | ccssco | GAFF2 | 2.2917 | - | - | 1.0000 | yes |
+> | | raw | 1.0076 | 13.58 | 0 | 1.0375 | yes |
+> | | + ridge | 1.0439 | 8.52 | 1e-4 | 1.0008 | yes |
+> | glycol | GAFF2 | 1.1635 | - | - | 1.0000 | yes |
+> | | raw | 0.6432 | 810 | 0 | 1.0014 | **no** |
+> | | + ridge | 0.6914 | 2.86 | 1e-5 | 1.0000 | yes |
+> | acetanilide | GAFF2 | 1.5534 | - | - | 1.0000 | yes |
+> | | raw | 0.4215 | 12.48 | 0 | 1.0002 | yes |
+> | | + ridge | 0.4354 | 9.90 | 1e-5 | 1.0002 | yes |
+>
+> The two raw fits with ratios in the hundreds still blow up; every other leg
+> integrates. 1-butanol's raw fit no longer breaks a bond under L-BFGS
+> (strain 1.354 -> 1.0002) and still blows up, so the blow-up is the 570x
+> cancellation, not the bond-breaking.
+
 **Three of four confirmed. The two-tier threshold is validated by ccssco**: its
 raw fit sits at ratio 18.2, i.e. in the `warn` band rather than `severe`, and
 its measured behaviour matches exactly - it **integrates** but runs 42% too hot
@@ -743,6 +936,32 @@ Snapping each aliased term's phase onto the identifiable axis (preserving
 *phase* is not the problem - the *amplitude* is, and snapping preserves it.
 
 ### 3.8c The 24 deg regeneration: the alias was real, and replication qualifies the failure
+
+> **Read §3.8c-§3.8f with this note (2026-12-10).** They are the record of
+> 2026-11-26 to 2026-12-09, and two later findings overtake most of them:
+>
+> 1. **Every thermal-fidelity verdict in them is retracted** (0.5 ps
+>    equilibration; SUMMARY §-1, audit finding 18). At 5 ps no leg on any
+>    acetanilide grid runs resolvedly hotter than GAFF2, and none is out of
+>    band (`branch_consistent_eref.md` §9c).
+> 2. **The grid defects they analyse were reference branch error, now
+>    removed** (branch-consistent `E_ref`, `reports/changes/branch_consistent_eref.md`).
+>    All three acetanilide grids pass the mirror guard (`E_ref` 0.0006
+>    kcal/mol RMS), with no discordant pair, so the reflection repair of
+>    §3.8e moves every floor by exactly 0 (`floor_dependents.json`). The
+>    reference had been off its branch at 42 (30 deg), 71 (24 deg / 4) and
+>    69 (24 deg / 8) nodes. The 4- and 8-start 24 deg grids are now the same
+>    surface (0.0003 RMS).
+>
+> Current numbers (30 deg / 24 deg / 4 / 24 deg / 8): floor 0.2917 / 0.3902 /
+> 0.3907; GAFF2 1.5534 / 1.6612 / 1.6611; shipped fit at seed 0 0.4354 /
+> 0.6404 / 0.6605 (`random_state` 0-4: 0.3413-0.5537 / 0.5610-0.6619 /
+> 0.5175-0.6605); ridged cancellation ratio 9.90 / 5.99 / 9.17. The 30 deg
+> alias content is now 0.0005 (raw) and 0.0041 (ridged), not 2.4543; glycol's
+> is 0.0014. That the alias was a consequence of the off-branch reference is
+> consistent with this but was **not separately measured** (the keyed CV
+> folds changed the term search at the same time). "It takes an alias-free
+> step *and* enough starts" now holds only for the raw leg.
 
 acetanilide was regenerated at **24 deg** (alias-free for the `gaff` basis,
 §3.9) as a controlled experiment: a *new* `acetanilide24` entry, same ETKDG
@@ -1037,9 +1256,19 @@ itself a usability gap.
 
 acetanilide is doubly compromised in any case: its grid independently fails the
 mirror-symmetry guard at 0.4805 kcal/mol RMS, so its reference is the weakest
-in the project.
+in the project. *(2026-12-10: no longer true. Since the branch-consistent
+`E_ref` the 30 deg grid passes the guard at 0.0006 kcal/mol RMS with no pair
+above tolerance, `mirror_by_surface.json`.)*
 
-**Honest limits.** The stability tests for this extension were **not
+**Honest limits.** *(2026-12-10: the butane ratio of 9.39 below is the
+2026-11-25 record, which has no committed frcmod or JSON and cannot be
+reproduced. On the current grids butane's unregularised `shared` fit sits at
+0.49 and the ridge does not engage, so the thin-margin concern no longer
+applies to butane; the integrability verdicts of the item 9b records are now
+pinned, through `reports/data/cancellation_invariance.json`, by
+`tests/test_cancellation_what_it_predicts.py`. The 1 K
+"5.9 K against 1.07 K" residual is a 0.5 ps number and is retracted with the
+rest, SUMMARY §-1.)* The stability tests for this extension were **not
 committed** - that agent was stopped before it committed them - so these
 numbers are in `reports/data/item9b_md_*.json` and reproducible, but not
 pinned by the suite. Calibrated and confirmed on four molecules for MD and
@@ -1051,7 +1280,18 @@ target the ridge leg runs at mean 5.9 K against GAFF2's 1.07 K, so its
 gradients are slightly rougher than GAFF2's even though it is stable. Nothing
 has been tested in MD at `d = 3` or on the unseen molecules.
 
-### 3.8h OPEN DECISION: the export writes 4 decimals, and 7 is format-safe
+### 3.8h The export writes 7 PK and 6 PHASE decimals (decided 2026-12-09)
+
+*Heading was "OPEN DECISION: the export writes 4 decimals, and 7 is
+format-safe" until 2026-12-09. Current numbers (2026-12-10,
+`reports/data/export_faithfulness.json`): the worst error over every
+configuration is **1.6694e-06 kcal/mol** at the shipped 7/6, in the
+reference configuration (1-butanol raw), 29951x inside the 0.05 target; the
+same fit at 4/4 is 9.4953e-04. The shipped 1-butanol + auto ridge export is
+at 5.7e-07, and every other configuration at 1.5e-07 to 6.3e-07. History of
+the reference configuration's figure: 1.27e-03 when filed; 9.96e-04 after
+A-P1; 7.62e-04 on the 2026-12-09 grids at 4 decimals; 1.08e-05 at 7/6 on
+those grids; 1.67e-06 at 7/6 on the current grids.*
 
 The frcmod export is faithful to **1.27e-03 kcal/mol** in the reference
 configuration, ~39x inside the 0.05 target. It was published as 6e-05 and
@@ -1107,6 +1347,26 @@ result to the real `tleap`:
 So the wider field is **format-safe for AMBER's own reader**, not just for
 ours: `_right_field` widens rather than truncating, and nothing downstream
 objects.
+
+> **Decided 2026-12-09 (owner-approved):** `topology.DEFAULT_PK_DECIMALS` is
+> **7** and `DEFAULT_PHASE_DECIMALS` is **6**, the precision
+> `fitting.frcmod_dihe_lines` already wrote, so the two writers now agree.
+>
+> - Every committed frcmod under `benchmarks/md_populations/exported/` was
+>   re-exported at 7/6 in the same regeneration as the branch-consistency
+>   fixes, so there is no seam between old and new exports.
+> - Every one went through `tleap` in its own export
+>   (`forcefield._export` -> `generate_amber`) and passed
+>   `verify_frcmod_round_trip` against the resulting prmtop, which raises on
+>   failure.
+> - On the current grids the reference configuration is **PHASE-limited** at
+>   6 decimals (phase-only 1.55e-06 against PK-only 4.9e-07): its
+>   `max|PK|` is 947.
+> - The line is one column wider (55 against the classic 54). Everything after
+>   the 11-character type field is free-format, and `tleap` reads it.
+> - 4/4 is still available explicitly (`pk_decimals=4, phase_decimals=4`).
+>
+> The paragraph below is the record of the decision as it stood open.
 
 **The decision is not mine to take, and it is not taken.** Changing
 `DEFAULT_PK_DECIMALS` from 4 to 7 would improve the reference configuration
@@ -1482,6 +1742,7 @@ certify convergence" - are reported separately rather than conflated.
 > refit, and in the tests by poisoning every held-out energy and showing the
 > fitted parameters are bit-identical.
 >
+<!-- REMEASURE: heldout_stopping -->
 > *It fires at every `d`*: **8/8 at `d = 3`** (stop N 216/223 `nominal`/
 > `shared`, gaps +0.120/+0.274 to the consistent floors), **20/20 at
 > `d = 2`** (197/202, +0.014/+0.071), 19/20 at `d = 1` once the reserve is
@@ -1504,6 +1765,7 @@ certify convergence" - are reported separately rather than conflated.
 > torsion inventory and is not monotone in `d`.
 > `reports/changes/part1_stopping_and_shared.md`.
 
+<!-- REMEASURE: item8_defaults -->
 **PRE-AUDIT ITEM 8 OVERTURNED THAT RECOMMENDATION. `cv_tol` STAYS AT `1e-4`.**
 Re-measured on five molecules including two never used in development, in both
 design modes, 10 seeds: `cv_tol = 0.01` is nearly free in the sparse regime
@@ -1524,6 +1786,12 @@ reordered give full-grid fits spanning 0.0443 kcal/mol over 50 orders and
 models of 39 to 53 columns). Keying the folds on point identity would remove
 that without the accuracy cost of a looser tolerance. Not done; see
 `reports/changes/item8_defaults.md`.
+
+> **Done 2026-12-10** (`reports/changes/row_order_invariance.md`): keying the
+> folds on point identity removes that, and a permutation of the rows now
+> gives the same terms, λ and parameters to the bit. What remains is ordinary
+> CV variance over `random_state` (the `--fit-seed` flag), which is recorded:
+> it moves the shipped acetanilide fit by 0.21 kcal/mol.
 
 > **This no longer reaches the published floors** (2026-12-06). It used to —
 > butane's published 0.0092 floor was 0.0146 +- 0.0058 over row orders — but

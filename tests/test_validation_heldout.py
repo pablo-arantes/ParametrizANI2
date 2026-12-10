@@ -342,6 +342,7 @@ def test_the_heldout_rule_fires_at_d1_with_a_d1_sized_reserve():
 # ==========================================================================
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ["butane", "butanol", "ccssco"])
 def test_the_recorded_heldout_measurement_says_what_the_report_says(name):
     """Guard the artifacts the fragment's tables are read from.

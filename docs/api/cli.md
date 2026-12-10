@@ -32,6 +32,20 @@ shipped fit, its floor and default GAFF2 on the same points); see
 `benchmarks/ground_truth`, it also lets a non-editable install find the
 loader from any working directory.
 
+## Flags that change what a fit means
+
+These change the model that ships, the surface it is fitted to, or how many
+points are computed. Their defaults leave the shipped behaviour unchanged.
+
+| flag | commands | what it does |
+|---|---|---|
+| `--ridge LAMBDA` | `fit`, `refit`, `plot` | a **fixed** ridge penalty on the column-scaled cos/sin coefficients (never on the constant), `LAMBDA >= 0`. Giving it turns the automatic selection off, so the fit uses exactly this value; `0` is plain least squares. Default: not fixed (`FitSettings.ridge = 0` with `ridge_auto = True`) |
+| `--no-ridge-auto` | `fit`, `refit`, `plot` | do not escalate the ridge automatically when a `shared` fit's cancellation ratio exceeds `cancellation_warn = 10`. With `--term-search none` this is the unregularised full-basis fit, i.e. the published floor. Read `cancellation_ratio`, `ridge_used` and `ridge_failed` in `run.json` before running dynamics with what it exports |
+| `--zeroing {auto,type,index}` | `refit --ground-truth`, `plot --ground-truth` | which `E_MM` surface and instance list a committed grid is fitted with. `type`: the type-level `E_MM` with every torsion on a driven central **type** bond (the set `E_MM` zeroes and the frcmod overwrites), angles measured on the stored geometries -- the design every published floor uses. `index`: the grid's stored index-level `e_mm` with its stored instance list, kept for comparison and **not** a floor. `auto` (default): `type` when the grid has the type-level sidecar, its geometries and its topology, else the grid's own single surface |
+| `--full-grid` | `fit` | compute **every** node of the `--grid-step` grid instead of sampling it: the reference ground truth for your molecule, built by the same pipeline. Sets `--mode grid-random`, `--max-points = --max-attempts = (360/step)^d` and `--n-min` above that, so neither an in-loop fit nor the convergence test can stop it early, and changes nothing else. Costs `(360/step)^d x --n-starts` reference optimizations. `run.json` then holds the shipped fit and default GAFF2 on the whole grid; `refit --store OUT/store --term-search none --no-ridge-auto` gives its floor |
+| `--root DIR` | `ground-truth`, `refit --ground-truth`, `plot --ground-truth` | the directory holding `NAME_grid.npz` (default: `benchmarks/ground_truth/` of the checkout; the unseen molecules are in its `unseen/` subdirectory). Lets a non-editable install find the committed grids from any working directory |
+| `--fit-seed N` | `fit`, `refit`, `plot` | `FitSettings.random_state`, the seed of the CV fold partition (default 0). The folds are keyed on the points, so the fit does not depend on row order, but it does depend on this seed: quote a range over seeds with any RMSE you compare |
+
 `--help` on any sub-command lists every flag with its default **and the reason
 for it**. The defaults are read from the dataclasses that own them, so the help
 text cannot drift from the code.

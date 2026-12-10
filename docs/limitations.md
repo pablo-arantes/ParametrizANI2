@@ -70,6 +70,9 @@ Raise it if your molecule has hydroxyls or methyls that are not being driven.
 
 ## "Reached a good surface" and "certified convergence" are different numbers
 
+<!-- REMEASURE: linearity -->
+<!-- REMEASURE: convergence -->
+<!-- REMEASURE: heldout_stopping -->
 On the 1-butanol 2-D ground truth the fit beats default GAFF2 at a **median
 `N = 14.5`** over 20 runs (IQR 13-18) and lands within 0.1 kcal/mol of the
 full-grid fit at a median `N = 34` -- a 17x saving on 576 nodes. **Certifying**
@@ -89,6 +92,13 @@ headline**. The cause is model churn, not parameter noise, and the lever is
 [the stopping rule](sampling.md#the-number-that-is-not-cheap). The looser value
 that cuts certification from 234 to 94 points is **not yet the default**,
 because that measurement is five seeds on one molecule.
+
+<!-- REMEASURE: item8_defaults -->
+*Since then (pre-audit item 8) the question was measured on five molecules,
+and `cv_tol` stays at `1e-4`: `0.01` is worse on held-out nodes in 26 of 28
+cells. The stopping problem was instead addressed by a held-out stopping
+rule, which watches prediction rather than model churn
+([Sampling and convergence](sampling.md)).*
 
 ## The sampling grid step can silently destroy identifiability
 
@@ -187,14 +197,18 @@ parsed directly:
     fires — so the phenomenon is now demonstrated on 1-butanol and
     CH3CH2SSCH2OH rather than on all three.
 
-The 1-butanol `shared` export reproduces the reference surface to 0.2087
-kcal/mol **and destroys the molecule inside 20 fs** of Langevin dynamics — at
-a 300 K target and also at **1 K**, so it is neither a thermostat nor a
-timestep problem. It reached 3.9e12 K at the 1 K target when first measured
-(the committed stability record now reads 1.4e10 K), and plain minimisation
-stretches a bond by 35% and breaks the molecule (it used to strain it by 19%). An independent audit reproduced this with a
+The unregularised 1-butanol `shared` export reproduces the reference surface
+to 0.2092 kcal/mol **and destroys the molecule inside 20 fs** of Langevin
+dynamics — at a 300 K target and also at **1 K**, so it is neither a
+thermostat nor a timestep problem. It reached 3.9e12 K at the 1 K target when
+first measured; the committed stability record now reads 2.6e8 K. Plain
+minimisation now converges with every bond intact (largest bond strain
+1.0002); on earlier fits it stretched a bond by 35% (2026-12-09) and by 19%
+(before that), so the blow-up does not depend on the bond-breaking: it is the
+570x cancellation. An independent audit reproduced the blow-up with a
 different integrator: 12 of 12 replicas blow past a 6000 K cap for 1-butanol,
-butane and ethylene glycol.
+butane and ethylene glycol (butane's export at the time; butane's current
+unregularised fit has no cancellation in it, above).
 
 ### The diagnostic, and what it is worth
 
@@ -204,14 +218,29 @@ the second the warning says *assume this force field is NOT INTEGRABLE and do
 not run dynamics with it*. It fires correctly on the three development
 molecules.
 
-**It is a heuristic, not a property of the force field, and two measurements
-say so.** Splitting every exported line into two lines that sum to it exactly
-leaves energies and gradients bit-identical (to 7e-11 kcal/mol) while the
-ratio goes 4.83 → 14.49 → 487.8 → 4835 — clean to SEVERE, same potential. It
-also moves with the conformer start count (9.42 at `n_starts = 4`, 4.06 at 8
-on the same molecule and step). And it has been measured **inside** the
-healthy band on an export that puckers a benzene ring 57 deg out of plane.
-Treat a bad ratio as strong evidence and a good one as weak evidence.
+**The audit showed it was a heuristic, not a property of the force field;
+since 2026-12-09 it is computed so that it is one.** Splitting every exported
+line into two lines that sum to it exactly leaves energies and gradients
+bit-identical (to 7e-11 kcal/mol), and the ratio *as the audit computed it*
+went 4.83 → 14.49 → 487.8 → 4835 — clean to SEVERE, same potential. The
+ratio is now taken over the **canonical** series, one phasor per torsion type
+and periodicity (`fitting.canonical_torsion_series`), so rewriting the same
+potential cannot move it: on the current 1-butanol ridged export it stays at
+8.50 at every split, where an as-written sum would read 8.50 → 25.5 → 93.5 →
+859 → 8511. No shipped or published ratio was ever affected, because every
+fit writes one term per type and periodicity.
+
+What it still is: a statement about the fit on the geometries it sampled. It
+moves with the conformer start count when the fit does (on the 24 deg
+acetanilide grids, ridged: 5.99 at `n_starts = 4`, 9.17 at 8; the first
+measurement, on grids since corrected, went the other way, 9.42 → 4.06). It
+has been measured **inside** the healthy band (8.71) on an export that
+puckers a benzene ring 57 deg out of plane: it cannot see one large
+*uncancelled* wrong-phase term. **What it predicts is measured**: the three
+recorded exports that blew up sit at 570, 810 and 991, and the fourteen that
+integrated at or below 19.8, so `cancellation_severe = 100` separates them
+with a 28.8x gap. It predicts no thermal outcome and no force magnitude.
+Treat a severe ratio as a stop sign and a good one as weak evidence.
 
 ### `ridge_auto`: on by default, and not free
 
@@ -253,17 +282,27 @@ show `random_state` 0, the default. The large costs on record, 2.5x and
 outright**: on guaiacol at 3 of 6 point budgets it
 reports *"ridge_auto could not make this fit integrable: the cancellation
 ratio is 4035338 and no penalty on `ridge_ladder` brought it under 10"* — at
-INFO level — and ships `max|PK|` of 3.2e7 kcal/mol. Check `ridge_used` and the
-warnings in `run.json`, not just the RMSE.
+INFO level, when the auditor ran it — and ships `max|PK|` of 3.2e7 kcal/mol.
+Since 2026-12-10 a ridge that fails says so loudly: a `RuntimeWarning` whose
+text includes *RIDGE FAILED ... Do not run dynamics with this export*, and
+`FitResult.ridge_failed` (also in `run.json`) is `True`. What ships is
+unchanged, so check `ridge_failed`, `ridge_used` and the warnings in
+`run.json`, not just the RMSE.
 
 ### What to do before trusting an export for dynamics
 
 1. **Read `cancellation_ratio` and `ridge_used`** from `run.json`, and the
    warnings. A severe ratio means stop.
 2. **Evaluate the force at the geometry the fit was scored at.** One energy
-   call per leg, no thermostat, and it is the quantity that actually predicts
-   trouble: the exports that misbehave pull 15-17 kcal/mol/A at a node where
-   default GAFF2 pulls 0.06-0.13.
+   call per leg, no thermostat. It tells you whether the start geometry is
+   strained, and so how long to equilibrate; it does **not** predict a
+   blow-up. The exports first measured pulled 15-17 kcal/mol/A at a node
+   where default GAFF2 pulls 0.06-0.13, but on the current exports the
+   largest node force does not separate the three that blew up from the
+   fourteen that integrated (0.19x), and its rank correlation with the
+   0.5 ps excess is 0.02 over nine exports
+   (`reports/changes/cancellation_invariance.md`). Use the cancellation ratio
+   for blow-up and step 3 for bond integrity.
 3. **Minimise, and check the molecule is still the molecule** — every bond
    within a few percent of its starting length, and rings still flat.
 4. **If you run MD, equilibrate properly.** A stored grid-node geometry is a
@@ -275,7 +314,8 @@ warnings in `run.json`, not just the RMSE.
    (`stability.DEFAULT_EQUILIBRATION_PS`); 0.5 ps is kept as
    `PUBLISHED_EQUILIBRATION_PS` only to reproduce older numbers.
 
-`nominal` mode has none of this pathology (ratios 0.55-0.75) because it has no
+`nominal` mode has none of this pathology (ratios 0.54-0.72 on the current
+grids) because it has no
 instance-sum columns — but it fits the surface less well, and its own export
 has a separate multiplicity defect. There is no configuration that is best on
 every axis; this page exists so the trade is visible.
@@ -364,3 +404,13 @@ between the MM side and the export side. The notebook checks it explicitly and
 the pieces to compare are deliberately exposed, but it is **not yet a hard
 assertion in the test suite or a runtime check in the driver**. Until it is,
 check it yourself: the notebook's export step prints the comparison.
+
+!!! note "Corrected 2026-12-10: it is now both"
+    The paragraph above is out of date. `RestrainedMinimizer` checks, per
+    torsion term, that what it zeroes equals what `topology.zero_targets`
+    says the frcmod will overwrite, and **raises** `ZeroingMismatchError` on a
+    mismatch (`MMSettings.on_zeroing_mismatch = "raise"`, the default). The
+    suite asserts the invariant per term on the development molecules
+    (`tests/test_validation_zeroing.py`, `tests/test_validation_invariance.py`)
+    and that the default raises. What the suite does and does not guard is on
+    [What the tests guard](testing.md).

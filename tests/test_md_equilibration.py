@@ -150,6 +150,7 @@ def test_every_md_result_records_the_equilibration_it_used():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_too_hot_verdict_is_an_equilibration_artefact():
     """**The blocking finding, confirmed in the project's own harness.**
 
@@ -186,6 +187,7 @@ def test_the_too_hot_verdict_is_an_equilibration_artefact():
         ], leg
 
 
+@pytest.mark.record_pin
 def test_once_equilibrated_every_leg_holds_the_thermostat():
     """Including the **unregularised** 30 deg export, which was the failure.
 
@@ -218,6 +220,7 @@ def test_once_equilibrated_every_leg_holds_the_thermostat():
     assert sum(at_05.values()) == 3
 
 
+@pytest.mark.record_pin
 def test_gaff2_is_not_equilibrated_at_0_5_ps_either():
     """The protocol is biased *against* the fitted legs, which is why it fooled us.
 
@@ -239,6 +242,7 @@ def test_gaff2_is_not_equilibrated_at_0_5_ps_either():
         assert fitted_shift > 2.0 * gaff_shift, leg
 
 
+@pytest.mark.record_pin
 def test_the_two_harnesses_agree_on_the_artefact():
     """My ASE numbers against the auditor's independent OpenMM BAOAB ones.
 
@@ -263,6 +267,7 @@ def test_the_two_harnesses_agree_on_the_artefact():
         assert (abs(mine) > 20.0) == (abs(theirs) > 20.0), (eq, leg)
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", sorted(EQ_JSONS))
 def test_the_artefact_is_largest_where_the_export_is_roughest(name):
     """It scales with the node force, which is the mechanism.

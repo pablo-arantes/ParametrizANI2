@@ -9,13 +9,79 @@ reproduces its numbers exactly in `basis="v1"` mode.
 
 ---
 
+## 0.1.0, the first public beta (2026-12-11)
+
+**What the package does.** It fits the AMBER/GAFF2 torsion terms of `d >= 1`
+dihedrals together, against a relaxed reference surface from an ML potential
+(ANI-2x by default; AIMNet2, MACE and GFN2-xTB are also wired in), sampling the `d`-dimensional surface
+sparsely and refitting analytically after every batch, and writes the result
+as an frcmod (with AMBER, GROMACS and OpenMM topologies rebuilt from it). At
+`d = 1` it reproduces ParametrizANI v1 exactly. The full list of changes is
+in `CHANGELOG.md`.
+
+**What was measured.** Seven committed relaxed ANI-2x grids, five molecules,
+`d` = 1 to 3. Fitted to every node of each grid, the shipped fit beats
+default GAFF2 by 1.7x (ethylene glycol) to 4.2x (butane) in RMSE at the
+default seed; quote the range over `random_state` with any RMSE, because on
+acetanilide the seed alone moves it by 0.21 kcal/mol. The table, with the
+floors and the seed ranges, is in `reports/SUMMARY.md`, "State at 0.1.0".
+
+**The audit, and what came of it.** An independent audit
+(`audit/AUDIT_REPORT.md`) re-implemented the fitting engine from scratch and
+reproduced every coefficient bit-identically on five molecules. It confirmed
+the `d = 1` regression and the failure of the unregularised `shared` export,
+and listed 14 things it would not yet tell a referee. In response:
+
+* the reference grids were corrected four times, each change dated and every
+  dependent number re-measured: the floor is the basis minimum; `E_MM` is
+  evaluated at the geometry the grid ships; and the `E_MM`, `E_ref` and
+  `E_GAFF2` columns all hold the lowest minimum found at each node. Most
+  published margins over GAFF2 got **smaller**;
+* every "runs N% too hot" verdict was **retracted**: it came from a 0.5 ps
+  equilibration. The harness now equilibrates for 5 ps;
+* the cancellation ratio is computed on the canonical series, so rewriting
+  the same potential cannot move it, and what it predicts is measured: it
+  separates the exports that blew up from the ones that integrated, and
+  predicts nothing about thermal fidelity;
+* the export writes 7 `PK` / 6 `PHASE` decimals (worst error 1.7e-06
+  kcal/mol);
+* the CV folds are keyed on the points, so a fit no longer depends on row
+  order, and a ridge that fails raises a `RuntimeWarning`;
+* `fit --full-grid` builds a reference grid for your own molecule, and every
+  `fit`/`refit` reports default GAFF2 on the same points;
+* the suite gained physical-constant and physical-barrier checks on the
+  energy unit, and the tests that only re-read a committed record are
+  labelled ([What the tests guard](testing.md)).
+
+Where each of the 14 items stands is in `reports/SUMMARY.md`. Two are open:
+the point counts to beat GAFF2 and to match the full-grid fit, and the
+joint-versus-separate comparison, were measured on grids that have since been
+corrected and are being re-measured. Several others are closed with a
+residual stated beside them.
+
+**Known limitations** (all on [Limitations](limitations.md)):
+
+* five molecules; no ring torsion, charge or stereocentre fitted; `d = 4`
+  untested; MD in the gas phase only; charges are never refitted;
+* the unregularised `shared` export is not integrable on two of the
+  molecules; the shipped automatic ridge fixes that, at a measured cost that
+  reached 2.5x and 2.9x on two molecules the auditor tried;
+* results depend on `random_state`;
+* the stopping rule that certifies convergence is far more expensive than
+  reaching a good surface.
+
+**The Colab notebook** installs the package from the GitHub repository, so it
+works once the repository is published.
+
+---
+
 ## The headline
 
 | | v1 | ParametrizANI2 |
 |---|---|---|
 | torsions fitted together | 1 | `d >= 1` |
 | reference data | a full 1-D relaxed scan | a **sparse random sample** of the `d`-dimensional surface |
-| cost at `d = 3`, 10 deg | not possible | ~100 points instead of 46,656 |
+| cost at `d = 3`, 10 deg | not possible | ~100 points instead of 46,656 (an estimate; see below) |
 | refit | once, at the end | **after every batch**, analytically |
 | checkpoint / resume | no | yes, and a refit with new settings is free |
 | design matrix | the driven torsion | the **sum over every torsion instance** carrying the quartet |
@@ -23,6 +89,13 @@ reproduces its numbers exactly in `basis="v1"` mode.
 | energy offset | each profile shifted by its own minimum | one **global constant column**, nothing shifted |
 | model selection | the largest term set by index | **k-fold CV RMSE**, forward stepwise |
 | exported `PK` | can be negative | `PK >= 0` by construction, phase folded in |
+
+<!-- REMEASURE: linearity -->
+*The "~100 points" is an estimate, not a measurement: no `d = 3` grid at
+10 deg was ever computed. At `d = 3` on a 20 deg grid (5,832 nodes) the fit
+beat default GAFF2 at a median of 21 points, on a grid since corrected (being
+re-measured); on the current grid it comes within 0.1 kcal/mol of the
+full-grid fit at 360 points (`reports/data/d3_learning_curve.json`).*
 
 ## `d = 1` is a hard regression target, and it passes
 

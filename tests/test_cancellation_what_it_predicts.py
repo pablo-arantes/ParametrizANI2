@@ -112,6 +112,7 @@ def test_the_dihedral_gradient_matches_finite_differences():
                 assert sign * grad[s, a, c] == pytest.approx(fd, abs=1e-6)
 
 
+@pytest.mark.record_pin
 def test_the_measurement_checked_its_own_gradient():
     for mol, chk in _data()["force"]["gradient_self_check"].items():
         assert chk["max_angle_mismatch_rad"] < 1e-9, mol
@@ -123,6 +124,7 @@ def test_the_measurement_checked_its_own_gradient():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_every_md_leg_reproduces_its_recorded_ratio():
     """Finding 11's fix A took acetanilide's *whole-inventory* export from 13
     quartets to 6.  The MD benchmark fits were always built on the consistent
@@ -142,11 +144,13 @@ def test_every_md_leg_reproduces_its_recorded_ratio():
     assert n >= 12
 
 
+@pytest.mark.record_pin
 def test_canonicalising_moved_no_md_leg():
     """One term per (type, |n|) in every fit: canonical == as written."""
     assert all(r["canonical_equals_as_written"] for r in _rows())
 
 
+@pytest.mark.record_pin
 def test_the_false_negative_is_still_there_at_0p5ps_and_gone_at_5ps():
     """acetanilide 30 deg ridged: 9.63, under warn, as the audit said.
 
@@ -165,6 +169,7 @@ def test_the_false_negative_is_still_there_at_0p5ps_and_gone_at_5ps():
     assert cls["unfaithful_5ps_vs_warn"]["fn"] == []
 
 
+@pytest.mark.record_pin
 def test_the_warn_band_holds_raw_fits_only_and_none_failed():
     """The audit's three false positives are four, and all are raw fits."""
     warn = [r for r in _rows() if r["tier"] == "warn"]
@@ -186,6 +191,7 @@ def test_the_warn_band_holds_raw_fits_only_and_none_failed():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_severe_separates_every_recorded_blowup():
     cls = _data()["remeasure"]["classification"]["blowup_vs_severe"]
     assert len(cls["tp"]) == 3
@@ -196,6 +202,7 @@ def test_severe_separates_every_recorded_blowup():
     assert min(blew) / max(held) > 10.0
 
 
+@pytest.mark.record_pin
 def test_no_fit_time_force_diagnostic_separates_blowups_as_widely():
     ev = _data()["force"]["evaluation"]
     ratio_gap = ev["ratio"]["blowup_separation_min_pos_over_max_neg"]
@@ -204,6 +211,7 @@ def test_no_fit_time_force_diagnostic_separates_blowups_as_widely():
         assert gap < ratio_gap, key
 
 
+@pytest.mark.record_pin
 def test_force_magnitude_does_not_predict_blowup():
     """The audit's observation, measured: true, and not a defect of the ratio.
 
@@ -254,6 +262,7 @@ def test_force_magnitude_does_not_predict_blowup():
     assert worst_held > mildest_blown
 
 
+@pytest.mark.record_pin
 def test_the_ratio_ranks_the_start_geometry_transient_best():
     """The 0.5 ps excess (leg minus GAFF2, 12 paired replicas) over 9 legs.
 
@@ -268,6 +277,7 @@ def test_the_ratio_ranks_the_start_geometry_transient_best():
     assert max(rho, key=rho.get) == "ratio"
 
 
+@pytest.mark.record_pin
 def test_the_tleap_measurement_on_the_real_export():
     """Section 1b, on the shipped 1-butanol ridge export, through tleap."""
     inv = _data()["invariance"]
