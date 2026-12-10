@@ -168,13 +168,24 @@ def test_the_curve_crosses_the_threshold_well_inside_the_grid():
 
     Pins old -> new: crossing 600 -> 480; `rows[480]["rmse_best"]`
     1.6086 -> 1.1124.
+
+    **RE-MEASURED 2026-12-10, after the fourth floor change** (ccssco's
+    reference side made branch-consistent, 860 of 5832 nodes replaced;
+    `reports/changes/branch_consistent_eref.md`). The floor fell
+    1.0258 -> 1.0055 and the crossing moved again, **480 -> 360**: N = 360
+    now gives `rmse_best` 1.1049, a gap of +0.0994. That is inside 0.1 by
+    6e-4, so the crossing at 360 is marginal and a different draw could put
+    it back at 480. At N = 480 the gap is +0.0818.
+
+    Pins old -> new: crossing 480 -> 360; `rows[480]["rmse_best"]`
+    1.1124 -> 1.0873.
     """
     data = _curve()
     assert data["first_budget_within_0.1"] is not None
-    assert data["first_budget_within_0.1"] == 480
+    assert data["first_budget_within_0.1"] == 360
     assert data["first_budget_within_0.1"] < 0.15 * data["n_grid_nodes"]
     rows = {r["N"]: r for r in data["rows"]}
-    assert rows[480]["rmse_best"] == pytest.approx(1.1124, abs=0.02)
+    assert rows[480]["rmse_best"] == pytest.approx(1.0873, abs=0.02)
     assert rows[480]["gap_best"] < 0.1, (
         "at the probe's own stopping point a uniform draw is within 0.1 of "
         "the floor; 'never at any budget tested' does not hold"
@@ -220,9 +231,13 @@ def test_the_floor_it_is_measured_against_is_the_published_one():
     **Pinned 1.4986 until 2026-12-09**; it is 1.0258 since ccssco's MM side
     was made branch-consistent (`reports/changes/branch_consistent_emm.md`).
     The definition did not change; the data under it did.
+
+    **Pinned 1.0258 until 2026-12-10**; it is 1.0055 since ccssco's
+    reference side was made branch-consistent too (the fourth floor change,
+    `reports/changes/branch_consistent_eref.md`).
     """
     data = _curve()
-    assert data["floor"] == pytest.approx(1.0258, abs=5e-4)
+    assert data["floor"] == pytest.approx(1.0055, abs=5e-4)
     assert data["ridge"] is False, (
         "the published floor is unregularised, so the curve must be too or "
         "the comparison inherits finding 21"

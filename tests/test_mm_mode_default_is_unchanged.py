@@ -78,14 +78,43 @@ POST_BRANCH_SHARED_FLOORS = {
     "butanol": 0.18771326252200443,
 }
 
+#: What ``floor_definition.json`` publishes since 2026-12-10: the reference
+#: side is branch-consistent too (the fourth floor change,
+#: ``benchmarks/ground_truth/branch_consistent_eref.py``). 1-butanol had one
+#: reference node replaced (-0.00049); butane had none. Both values are also
+#: ~1e-12 away from :data:`POST_BRANCH_SHARED_FLOORS` on the *unchanged*
+#: surface (butane 8.6e-13, 1-butanol 1.5e-13): the same grid, refitted
+#: after the ``audit`` merges of 2026-12-09/10, gives that much round-off.
+POST_EREF_SHARED_FLOORS = {
+    "butane": 0.003868676421583819,
+    "butanol": 0.18722587729962684,
+}
+
 BRANCH_FLOORS = os.path.join(REPO, "reports", "data", "branch_consistent_floors.json")
+EREF_FLOORS = os.path.join(REPO, "reports", "data", "branch_consistent_eref_floors.json")
 
 
 def _assert_floor_history(name, published):
-    """``floor_definition.json`` is post-branch-fix; the fix's record holds A-P1."""
+    """``floor_definition.json`` is post-eref-fix; the two fixes' records hold the rest.
+
+    Until 2026-12-10 ``published`` was pinned to
+    :data:`POST_BRANCH_SHARED_FLOORS`. That value is now pinned on the
+    fourth change's ``before`` stage, which re-measures the same surface.
+    """
     assert published == pytest.approx(
-        POST_BRANCH_SHARED_FLOORS[name], rel=0, abs=1e-15
+        POST_EREF_SHARED_FLOORS[name], rel=0, abs=1e-15
     )
+    if os.path.exists(EREF_FLOORS):
+        with open(EREF_FLOORS) as fh:
+            stages = json.load(fh)["grids"][name]["stages"]
+        # the same surface as POST_BRANCH, refitted after the audit merges:
+        # measured 8.6e-13 (butane) and 1.5e-13 (1-butanol) apart
+        assert stages["before"]["shared_floor"]["rmse"] == pytest.approx(
+            POST_BRANCH_SHARED_FLOORS[name], rel=0, abs=1e-12
+        )
+        assert stages["after"]["shared_floor"]["rmse"] == pytest.approx(
+            POST_EREF_SHARED_FLOORS[name], rel=0, abs=1e-15
+        )
     if os.path.exists(BRANCH_FLOORS):
         with open(BRANCH_FLOORS) as fh:
             stages = json.load(fh)["grids"][name]["stages"]
@@ -184,7 +213,7 @@ def test_the_quoted_floor_is_the_pre_ap1_one_and_the_current_one_moved(record):
     published = floors["molecules"]["butane"]["shared"]["basis_minimum"]["rmse"]
     _assert_floor_history("butane", published)
     # butane had no improvable node: the 2026-12-09 change moved it by the
-    # sidecar's platform switch only
+    # sidecar's platform switch only, and the fourth change replaced no node
     assert abs(published - POST_AP1_SHARED_FLOORS["butane"]) < 1e-6
     assert published < record["published_floor_basis_minimum"], (
         "single-pointing the sidecar at geom_mm is supposed to TIGHTEN the "
@@ -320,8 +349,10 @@ def test_the_quoted_butanol_floor_is_the_pre_ap1_one_and_was_reproduced(butanol)
         floors = json.load(fh)
     published = floors["molecules"]["butanol"]["shared"]["basis_minimum"]["rmse"]
     _assert_floor_history("butanol", published)
-    # and the branch-consistency fix tightened it again
+    # and the branch-consistency fix tightened it again, and the fourth
+    # change (one reference node) once more
     assert published < POST_AP1_SHARED_FLOORS["butanol"]
+    assert published < POST_BRANCH_SHARED_FLOORS["butanol"]
     assert published < butanol["published_floor_basis_minimum"], (
         "single-pointing the sidecar at geom_mm is supposed to TIGHTEN the "
         "butanol floor; it did not"

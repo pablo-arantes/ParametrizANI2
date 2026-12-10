@@ -19,10 +19,10 @@
       "fitted": {
         "converged": true,
         "error": "",
-        "n_steps": 36,
-        "energy_drop_kcal": 46.25674492418892,
-        "final_max_force_kcal_per_A": 0.9282756569069657,
-        "max_bond_ratio": 1.0373106233198475,
+        "n_steps": 37,
+        "energy_drop_kcal": 42.70330205030669,
+        "final_max_force_kcal_per_A": 0.8820035149459066,
+        "max_bond_ratio": 1.0374619448804392,
         "intact": true
       },
       "fitted_nominal": {
@@ -30,7 +30,7 @@
         "error": "",
         "n_steps": 0,
         "energy_drop_kcal": 0.0,
-        "final_max_force_kcal_per_A": 0.14334523476058794,
+        "final_max_force_kcal_per_A": 0.1437636210644863,
         "max_bond_ratio": 1.0,
         "intact": true
       }
@@ -103,48 +103,48 @@
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 0.9478605450729449,
-            "max_temperature_K": 1.467736159407824
+            "mean_temperature_K": 1.0674690867697676,
+            "max_temperature_K": 1.6119847289189502
           },
           {
             "temperature_K": 10.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 8.895290233568598,
-            "max_temperature_K": 14.637352063319481
+            "mean_temperature_K": 8.396613229465789,
+            "max_temperature_K": 12.102065502542294
           },
           {
             "temperature_K": 30.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 28.191290990123616,
-            "max_temperature_K": 40.435211670090354
+            "mean_temperature_K": 28.684093111727275,
+            "max_temperature_K": 41.8237193391344
           },
           {
             "temperature_K": 100.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 127.09960641824726,
-            "max_temperature_K": 196.1254474972916
+            "mean_temperature_K": 116.95217865988519,
+            "max_temperature_K": 175.81860115447805
           },
           {
             "temperature_K": 200.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 201.27926044314233,
-            "max_temperature_K": 269.13476033375014
+            "mean_temperature_K": 161.7044561704484,
+            "max_temperature_K": 251.63041691209415
           },
           {
             "temperature_K": 300.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 294.67962161701814,
-            "max_temperature_K": 413.3420460399615
+            "mean_temperature_K": 256.0836634812699,
+            "max_temperature_K": 373.9047811101666
           }
         ],
         "highest_ok_K": 300.0,
@@ -157,48 +157,48 @@
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 0.9773271035638853,
-            "max_temperature_K": 1.3733834764110489
+            "mean_temperature_K": 0.9858233771439971,
+            "max_temperature_K": 1.4027777251319453
           },
           {
             "temperature_K": 10.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 9.10744857720704,
-            "max_temperature_K": 13.202687322035404
+            "mean_temperature_K": 9.251550047450111,
+            "max_temperature_K": 13.601573504865456
           },
           {
             "temperature_K": 30.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 27.231980448914364,
-            "max_temperature_K": 38.64060277743677
+            "mean_temperature_K": 27.36718100994714,
+            "max_temperature_K": 39.872641321910244
           },
           {
             "temperature_K": 100.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 91.715471344722,
-            "max_temperature_K": 125.94294526369741
+            "mean_temperature_K": 96.59402141117472,
+            "max_temperature_K": 144.3687052043893
           },
           {
             "temperature_K": 200.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 188.8407883898201,
-            "max_temperature_K": 337.042591292666
+            "mean_temperature_K": 203.64326843732056,
+            "max_temperature_K": 326.4238871724329
           },
           {
             "temperature_K": 300.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 285.0237855556379,
-            "max_temperature_K": 425.270459581178
+            "mean_temperature_K": 303.9559564090523,
+            "max_temperature_K": 459.72629978323016
           }
         ],
         "highest_ok_K": 300.0,

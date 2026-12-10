@@ -55,13 +55,15 @@ def _grid_superseded_mm_side(name: str):
     The branch-consistency fix (``reports/changes/branch_consistent_emm.md``)
     replaced ``E_MM`` on 254 butanol and 1398 ccssco nodes; the replaced
     arrays are kept under ``benchmarks/ground_truth/superseded/``.
+
+    Until the fourth floor change (``reports/changes/branch_consistent_eref.md``)
+    swapping back the MM side was the whole pre-fix state. The reference side
+    has moved since, so the state is rebuilt exactly from the archives: the
+    grid as committed at ``2992cff``.
     """
     import os
-    from dataclasses import replace
 
-    import numpy as np
-
-    gt = _grid(name)
+    _grid(name)  # skips when the grid is not in this checkout
     path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         "benchmarks", "ground_truth", "superseded", "pre_branch_fix",
@@ -69,12 +71,9 @@ def _grid_superseded_mm_side(name: str):
     )
     if not os.path.isfile(path):
         pytest.skip(f"superseded MM side of {name!r} is not in this checkout")
-    z = np.load(path, allow_pickle=True)
-    arrays = dict(gt.arrays)
-    for key in ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm",
-                "mm_angle_error_deg", "ok"):
-        arrays[key] = z[key]
-    return replace(gt, arrays=arrays)
+    from benchmarks.ground_truth.branch_consistent_eref import load_superseded_state
+
+    return load_superseded_state(name, "pre_branch_fix")
 
 
 # --------------------------------------------------------------------------
@@ -243,6 +242,13 @@ def test_leave_one_out_lifts_the_cap_and_over_selects():
     against 5-fold's 3.1093 -> 3.0631).  Pins old -> new: 5-fold median
     2.0620 -> 1.9285; ``loo columns > k5 columns`` on the current grid ->
     both pinned at 13.
+
+    **Re-derived 2026-12-10** by the reference-side regeneration (the fourth
+    floor change, ``reports/changes/branch_consistent_eref.md``; the
+    provisional note above is resolved).  The medians are 5-fold 1.9285 ->
+    **1.9032** and LOO 2.0357 -> **1.9360**, still within noise (difference
+    0.033 against a quarter-sd of 0.078), and both still keep a median of 13
+    columns.  Nothing qualitative moved.
     """
     from benchmarks.validation.linearity import fold_sensitivity
 
@@ -258,8 +264,9 @@ def test_leave_one_out_lifts_the_cap_and_over_selects():
     assert loo["selected_columns_median"] == 13
     assert k5["selected_columns_median"] == 13
     # ...and not, any more, a worse surface: the two are within noise
-    assert k5["rmse_median"] == pytest.approx(1.9285, abs=1e-3)
-    assert loo["rmse_median"] == pytest.approx(2.0357, abs=1e-3)
+    # 2026-12-10 provisional: 1.9285 and 2.0357
+    assert k5["rmse_median"] == pytest.approx(1.9032, abs=1e-3)
+    assert loo["rmse_median"] == pytest.approx(1.9360, abs=1e-3)
     assert abs(loo["rmse_median"] - k5["rmse_median"]) < 0.25 * min(
         k5["rmse_sd"], loo["rmse_sd"]
     )

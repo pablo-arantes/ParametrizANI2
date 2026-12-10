@@ -184,28 +184,40 @@ def _have_mm_stack() -> bool:
 def test_the_computed_baseline_reproduces_a_committed_grid_column():
     """``fit``'s GAFF2 evaluation against an independently produced column.
 
-    The unseen grids' ``e_gaff2`` was written by
-    ``benchmarks/unseen/export_grid.py``: an unzeroed restrained minimization
-    from the stored ``geom_mm``. ``cli._compute_gaff2_baseline`` must give the
-    same energies from the same start, or the number a ``fit`` run reports is
-    a different quantity from the published one. The stored geometries are
-    float32, so the minimizer starts a rounding away from where the original
-    run did: measured max |diff| 0.0064 kcal/mol over 144 nodes.
+    The unseen grids' ``e_gaff2`` is written by a script, not by the CLI.
+    ``cli._compute_gaff2_baseline`` must give the same energies from the same
+    start, or the number a ``fit`` run reports is a different quantity from
+    the published one. The stored geometries are float32, so the minimiser
+    starts a rounding away from where the original run did.
 
-    **Since 2026-12-09 the stored ``geom_mm`` is not that start at two
-    nodes.**  The branch-consistency fix
-    (``reports/changes/branch_consistent_emm.md``) replaced the MM side --
-    ``geom_mm`` included -- at (-90, -150) and (90, 150), and deliberately left
-    ``e_gaff2`` alone; the grid's ``meta`` records that ``e_gaff2`` was
-    started from the pre-fix ``geom_mm``, which is kept in
-    ``benchmarks/ground_truth/superseded/pre_branch_fix/``.  So "the same
-    start" is now the superseded ``geom_mm``, and from it the CLI reproduces
-    the column exactly as before (max |diff| 0.0064).  From the *current*
-    ``geom_mm`` the same two nodes, and only they, come out **0.143 kcal/mol
-    higher** than the committed column: the lower zeroed-MM basin the fix
-    moved them into is a higher GAFF2 basin, so the committed ``e_gaff2`` is
-    the lower of the two there.  Both are asserted.
+    History of the column:
+
+    - **Item 7:** ``benchmarks/unseen/export_grid.py`` wrote it as an
+      unzeroed restrained minimisation from the then-stored ``geom_mm``.
+      Measured max |diff| was 0.0064 kcal/mol over 144 nodes.
+    - **2026-12-09, the third floor change:** the MM side's branch fix
+      replaced ``geom_mm`` at (-90, -150) and (90, 150) and left ``e_gaff2``
+      alone. From the new ``geom_mm`` those two nodes came out 0.143 kcal/mol
+      higher than the column.
+    - **2026-12-09, the fourth floor change**
+      (``reports/changes/branch_consistent_eref.md``): ``e_gaff2`` was
+      recomputed with the same multi-start policy as ``E_MM``, and the start
+      each node's value came from is now stored as ``geom_gaff2``.
+
+    So this asserts three things:
+
+    1. From ``geom_gaff2``, the CLI reproduces the committed column.
+    2. From the start the superseded column was computed from (the
+       pre-branch-fix ``geom_mm``), the CLI reproduces the **superseded**
+       column. That is the old assertion, kept on the data it was made on.
+    3. From the current ``geom_mm``, the CLI's one start is never *below*
+       the committed column, which is the lowest of the starts tried. It is
+       above it only at the nodes listed.
     """
+    from benchmarks.ground_truth.branch_consistent_eref import (
+        load_superseded_state,
+        superseded_path,
+    )
     from benchmarks.ground_truth.loader import load_ground_truth
 
     root = cli._ensure_benchmarks_importable()
@@ -217,43 +229,65 @@ def test_the_computed_baseline_reproduces_a_committed_grid_column():
            "dihedrals": [tuple(q) for q in gt.meta["dihedrals"]]}
     ids = np.asarray(gt.arrays["point_id"]).astype(int)
     committed = np.asarray(gt.arrays["e_gaff2"], float)
+    e_ref = np.asarray(gt.arrays["e_ref"], float)
 
     # next to the grid that was loaded, not under `root`, which is the
     # checkout the CLI resolves and need not be the one under test
-    superseded = os.path.join(os.path.dirname(_unseen_dir()), "superseded",
-                              "pre_branch_fix", "acetanilide_mm_side.npz")
-    if not os.path.isfile(superseded):
-        pytest.skip("the superseded acetanilide MM side is not in this checkout")
-    with np.load(superseded, allow_pickle=True) as z:
+    sup_dir = os.path.join(os.path.dirname(_unseen_dir()), "superseded")
+    pre_branch = os.path.join(sup_dir, "pre_branch_fix", "acetanilide_mm_side.npz")
+    if not (os.path.isfile(pre_branch)
+            and os.path.isfile(superseded_path("acetanilide", "gaff2"))):
+        pytest.skip("the superseded acetanilide sides are not in this checkout")
+    with np.load(os.path.join(_unseen_dir(), "acetanilide_geoms.npz"),
+                 allow_pickle=True) as z:
+        geom_gaff2 = np.asarray(z["geom_gaff2"], dtype=float)
+    with np.load(pre_branch, allow_pickle=True) as z:
         started_from = np.asarray(z["geom_mm"], dtype=float)
 
-    # from the start the column was computed from: reproduced
     pts = gt.as_points(include_geometries=True)
     current_geom = [p.geom_mm for p in pts]
-    for p, g in zip(pts, started_from):
-        p.geom_mm = g
-    out = cli._compute_gaff2_baseline(pts, ctx)
-    assert not out.get("unavailable"), out.get("unavailable")
-    ours = np.array([out["by_point_id"].get(str(i), np.nan) for i in ids])
+
+    def baseline_from(geoms):
+        for p, g in zip(pts, geoms):
+            p.geom_mm = g
+        out = cli._compute_gaff2_baseline(pts, ctx)
+        assert not out.get("unavailable"), out.get("unavailable")
+        return np.array([out["by_point_id"].get(str(i), np.nan) for i in ids])
+
+    # 1. from the stored GAFF2 geometry: the committed column, reproduced
+    ours = baseline_from(geom_gaff2)
     both = np.isfinite(ours) & np.isfinite(committed)
     assert both.sum() == gt.mask().sum()
     assert np.max(np.abs(ours[both] - committed[both])) < 0.02
-    e_ref = np.asarray(gt.arrays["e_ref"], float)
     assert rmse_relative(e_ref[both], ours[both]) == pytest.approx(
         gt.gaff2_baseline_rmse(), abs=2e-3)
 
-    # from the current geom_mm: only the two replaced nodes differ, upward
-    for p, g in zip(pts, current_geom):
-        p.geom_mm = g
-    now = cli._compute_gaff2_baseline(pts, ctx)
-    from_now = np.array([now["by_point_id"].get(str(i), np.nan) for i in ids])
+    # 2. from the pre-branch-fix geom_mm: the SUPERSEDED column, reproduced
+    old = load_superseded_state("acetanilide", "pre_eref_fix")
+    old_col = np.asarray(old.arrays["e_gaff2"], float)
+    then = baseline_from(started_from)
+    assert np.max(np.abs(then[both] - old_col[both])) < 0.02
+
+    # 3. from the current geom_mm: never below the committed column
+    from_now = baseline_from(current_geom)
     diff = from_now - committed
-    moved = np.flatnonzero(np.abs(diff) > 0.02)
+    assert diff[both].min() > -0.02
+    moved = np.flatnonzero(diff > 0.02)
     targets = np.asarray(gt.arrays["target"], float)[moved]
-    assert sorted(map(tuple, targets.tolist())) == [(-90.0, -150.0), (90.0, 150.0)]
-    assert diff[moved] == pytest.approx([0.143, 0.143], abs=2e-3)
+    assert sorted(map(tuple, targets.tolist())) == [(-90.0, -150.0), (-90.0, 30.0),
+                                                       (90.0, -30.0), (90.0, 150.0)]
+    assert diff[moved] == pytest.approx([0.143, 0.208, 0.212, 0.143], abs=2e-3)
+    # and, as before this change, a `fit` run's one-start baseline still reads
+    # the grid's baseline to 2e-3 (1.5527 against 1.5534)
     assert rmse_relative(e_ref[both], from_now[both]) == pytest.approx(
         gt.gaff2_baseline_rmse(), abs=2e-3)
+    # the four, by cause: two are the MM branch fix's (the current geom_mm
+    # sits in a higher GAFF2 basin, as before this change); two are this
+    # change's (multi-start found a lower GAFF2 minimum the old start missed)
+    lowered = np.flatnonzero(np.abs(committed - old_col) > 0.02)
+    assert sorted(map(tuple, np.asarray(gt.arrays["target"], float)[lowered].tolist())) \
+        == [(-90.0, 30.0), (90.0, -30.0)]
+    assert np.all(committed[lowered] < old_col[lowered])
 
 
 # --------------------------------------------------------------------------

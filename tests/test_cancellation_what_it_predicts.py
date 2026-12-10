@@ -12,7 +12,7 @@ tests hold the record to:
   integrable export**, 3 of 3 and 0 false alarms in 14, with a 37x gap
   (16.0 is the worst integrable, 590 the mildest blow-up; 13 / 30x / 18.4 /
   559 before the 2026-12-09 regeneration, which also gave butane's current
-  export a recorded outcome).
+  export a recorded outcome; 28.8x, 19.8 and 570 since the 2026-12-10 one).
 * **The warn tier (10-100) has no recorded failure in it.**  Its four
   members -- all *unregularised* fits production never ships -- integrate
   and are thermally faithful at the corrected 5 ps equilibration.
@@ -21,9 +21,10 @@ tests hold the record to:
 * **Force magnitude at the sampled geometries does not predict blow-up at
   all** -- acetanilide's raw exports put ~500 kcal/mol/A on an atom and
   integrate; glycol's puts 133 and explodes -- so the audit's observation is
-  true and is not a defect of the ratio.  (Since 2026-12-09 the *recorded*
-  force at the MD start node separates the three blow-ups, by 1.06x; see
-  the test.)  No fit-time force diagnostic
+  true and is not a defect of the ratio.  (On 2026-12-09 the *recorded*
+  force at the MD start node separated the three blow-ups, by 1.06x; since
+  the 2026-12-10 regeneration it does not, 0.19; see the test.)  No
+  fit-time force diagnostic
   separates the blow-ups as widely as the ratio does, which is why none was
   added to ``FitResult``.
 
@@ -222,15 +223,30 @@ def test_force_magnitude_does_not_predict_blowup():
     is not a predictor, and it is 35x narrower than the ratio's; both are
     asserted rather than the old "does not separate", which the record no
     longer says.
+
+    **Re-read on 2026-12-10**, after the reference-side regeneration and the
+    audit's keyed CV folds (``reports/changes/branch_consistent_eref.md``).
+    The 1.06x separation did not survive: the recorded node force is back to
+    failing, at 0.19.  glycol's raw export, a blow-up, now puts 6.9
+    kcal/mol/A on its start node (was 63.1; its keyed-fold fit is a
+    different one, ratio 1068 -> 810), below every integrable ``shared``
+    export but the acetanilides'.  So the record says "does not separate"
+    for all three force measures again, and that is what is asserted; the
+    two fit-time ones are at 0.28 and 0.13 (were 0.23 and 0.86).  The ratio
+    still separates, at 28.8x (was 37.0x).
     """
     ev = _data()["force"]["evaluation"]
     for key in ("cartesian_force_max_kcal_per_A", "cartesian_force_node0_kcal_per_A"):
         assert not ev[key]["blowup_perfectly_separated"], key
     node = ev["node_force_recorded"]
-    assert node["blowup_perfectly_separated"]
-    assert node["blowup_separation_min_pos_over_max_neg"] == pytest.approx(1.0637, abs=1e-3)
+    # 2026-12-09: separated, by 1.0637 (abs 1e-3)
+    assert not node["blowup_perfectly_separated"]
+    assert node["blowup_separation_min_pos_over_max_neg"] == pytest.approx(0.1914, abs=1e-3)
     assert (ev["ratio"]["blowup_separation_min_pos_over_max_neg"]
             > 30.0 * node["blowup_separation_min_pos_over_max_neg"])
+    assert ev["ratio"]["blowup_separation_min_pos_over_max_neg"] == pytest.approx(
+        28.84, abs=0.05
+    )
     worst_held = max(r["cartesian_force_max_kcal_per_A"] for r in _rows()
                      if r.get("blew_up") is False)
     mildest_blown = min(r["cartesian_force_max_kcal_per_A"] for r in _rows()

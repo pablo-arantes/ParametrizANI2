@@ -3,6 +3,7 @@
 
     OMP_NUM_THREADS=1 python benchmarks/validation/mirror_by_surface.py
     OMP_NUM_THREADS=1 python benchmarks/validation/mirror_by_surface.py --superseded
+    OMP_NUM_THREADS=1 python benchmarks/validation/mirror_by_surface.py --state pre_eref_fix
 
 For a molecule whose driven torsions are all achiral, the target
 ``(phi_1, ..., phi_d)`` and its mirror ``(-phi_1, ..., -phi_d)`` describe
@@ -21,11 +22,22 @@ fits read), ordered pairs ``(i, mirror(i))`` with ``i != mirror(i)`` and both
 usable, and ``n_above`` counting ordered pairs whose difference exceeds
 :data:`ABOVE_KCAL`.
 
-``--superseded`` substitutes the MM side archived in
-``benchmarks/ground_truth/superseded/pre_branch_fix/<name>_mm_side.npz``
-before the branch-consistency fix (``branch_consistent_emm.py``), so the
-committed pre-fix file can be reproduced and the two diffed.  Grids with no
-superseded file (butane, glycol) are measured as they are.
+``--state`` measures a grid as it was at an earlier state, rebuilt exactly
+from its archives by ``branch_consistent_eref.load_superseded_state``:
+
+``pre_eref_fix``
+    ``b38e5f2``: after the MM-side branch fix, before the reference side, the
+    MM re-run and ``E_GAFF2`` were made branch-consistent (the fourth floor
+    change, ``branch_consistent_eref.py``).
+``pre_branch_fix``
+    ``2992cff``: before the MM-side branch fix (``branch_consistent_emm.py``).
+    ``--superseded`` is the old spelling of this state.
+
+Until the fourth change, ``--superseded`` swapped only the MM side. The
+reference side had not moved, so that was the whole state. Since the fourth
+change, the pre-fix reference side is swapped back as well, so the state is
+still the one the committed pre-fix numbers were measured on. A side with no
+archive on a grid did not change on that grid.
 
 No minimisation; a few seconds.
 """
@@ -66,38 +78,42 @@ MOLECULES = (
 ABOVE_KCAL = 0.05
 
 
-def _load(name: str, unseen: bool, superseded: bool):
+def _load(name: str, unseen: bool, state: Optional[str]):
     from benchmarks.ground_truth.loader import load_ground_truth
 
-    kw: Dict[str, Any] = {"zeroing": "type"}
-    if unseen:
-        kw["root"] = UNSEEN
-    gt = load_ground_truth(name, **kw)
+    if state is None:
+        kw: Dict[str, Any] = {"zeroing": "type"}
+        if unseen:
+            kw["root"] = UNSEEN
+        gt = load_ground_truth(name, **kw)
+        source = "committed"
+    else:
+        from benchmarks.ground_truth.branch_consistent_eref import (
+            load_superseded_state,
+            superseded_path,
+        )
+
+        gt = load_superseded_state(name, state, zeroing="type")
+        # the archive the MM side came from, as the committed records name it
+        source = "committed"
+        for tag in ((state, "pre_eref_fix") if state == "pre_branch_fix" else (state,)):
+            path = superseded_path(name, "mm", tag)
+            if os.path.exists(path):
+                source = os.path.relpath(path, REPO)
+                break
     e_ref = np.asarray(gt.e_ref, dtype=float)
     e_mm = np.asarray(gt.e_mm, dtype=float)
+    # usable exactly as ``loader`` + ``GroundTruth.mask`` decide it for the
+    # type-level grid
     mask = np.asarray(gt.mask(), dtype=bool)
-    source = "committed"
-    path = os.path.join(SUPERSEDED, f"{name}_mm_side.npz")
-    if superseded and os.path.exists(path):
-        with np.load(path, allow_pickle=True) as z:
-            if not np.array_equal(z["point_id"], gt.arrays["point_id"]):
-                raise ValueError(f"{name}: superseded file is not in grid order")
-            e_mm = np.asarray(z["typelevel_e_mm"], dtype=float)
-            # usable exactly as ``loader`` + ``GroundTruth.mask`` decide it for
-            # the type-level grid, with the superseded flags in place of the
-            # current ones
-            mask = (
-                np.asarray(z["ok"], dtype=bool)
-                & np.asarray(z["typelevel_ok"], dtype=bool)
-                & np.isfinite(e_ref) & np.isfinite(e_mm)
-            )
-        source = os.path.relpath(path, REPO)
     return gt, e_ref, e_mm, mask, source
 
 
-def mirror_stats(name: str, *, unseen: bool = False,
-                 superseded: bool = False) -> Dict[str, Any]:
-    gt, e_ref, e_mm, mask, source = _load(name, unseen, superseded)
+def mirror_stats(name: str, *, unseen: bool = False, superseded: bool = False,
+                 state: Optional[str] = None) -> Dict[str, Any]:
+    if superseded:
+        state = state or "pre_branch_fix"
+    gt, e_ref, e_mm, mask, source = _load(name, unseen, state)
     target = np.asarray(gt.arrays["target"], dtype=float)
     row = {tuple(np.round(t, 3)): i for i, t in enumerate(target)}
     surfaces = {"e_ref": e_ref, "e_mm": e_mm, "delta": e_ref - e_mm}
@@ -126,14 +142,17 @@ def mirror_stats(name: str, *, unseen: bool = False,
 def main(argv: Optional[list] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--superseded", action="store_true",
-                    help="use the pre-branch-fix MM side where one is archived")
+                    help="the same as --state pre_branch_fix")
+    ap.add_argument("--state", default=None, choices=("pre_eref_fix", "pre_branch_fix"),
+                    help="measure the grids as they were at an earlier state")
     ap.add_argument("--json", default=None,
                     help=f"output path (default {os.path.relpath(DATA, REPO)}; "
                          "with --superseded, stdout only unless given)")
     args = ap.parse_args(argv)
 
+    state = args.state or ("pre_branch_fix" if args.superseded else None)
     res = {
-        name: mirror_stats(name, unseen=unseen, superseded=args.superseded)
+        name: mirror_stats(name, unseen=unseen, state=state)
         for name, unseen in MOLECULES
     }
     print(f"{'molecule':16s} {'e_ref':>8s} {'e_mm':>8s} {'delta':>8s} "
@@ -142,7 +161,7 @@ def main(argv: Optional[list] = None) -> int:
         print(f"{name:16s} {r['e_ref']['rms']:8.4f} {r['e_mm']['rms']:8.4f} "
               f"{r['delta']['rms']:8.4f} {r['delta']['n_above']:7d}  "
               f"{r['e_mm_source']}")
-    out = args.json or (None if args.superseded else DATA)
+    out = args.json or (None if state else DATA)
     if out:
         with open(out, "w") as fh:
             json.dump(res, fh, indent=1)

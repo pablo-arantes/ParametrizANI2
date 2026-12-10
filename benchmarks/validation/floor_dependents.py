@@ -84,6 +84,15 @@ def dependents_for(name: str, root: Optional[str] = None) -> Dict[str, Any]:
     pairs = {k: v for k, v in mp.items()
              if k in KEEP or "floor_without_defective" in k}
     floor = float(effect["before"]["shared_consistent_rmse"])
+    if int(pairs.get("n_defective_nodes", 0)) == 0:
+        # Since the fourth floor change (2026-12-10) no acetanilide grid has a
+        # mirror-defective node, and ``mirror_pairs`` records no
+        # ``floor_without_defective_*``: dropping no node leaves the fit
+        # unchanged, so the floor without them IS the floor.
+        pairs["floor_without_defective_gaff"] = floor
+        pairs["floor_without_defective_note"] = (
+            "no mirror-defective node: nothing was dropped, so this is the "
+            "floor itself")
     drop = float(pairs["floor_without_defective_gaff"])
     repaired = float(effect["after"]["shared_consistent_rmse"])
     return {

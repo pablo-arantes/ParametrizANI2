@@ -126,7 +126,10 @@ def test_evaluating_only_the_driven_quartets_gives_a_different_model():
     # reports/changes/row_order_invariance.md); the search keeps 29 columns
     # and the penalty is 1e-8.  Provisional: re-derived by the reference-side
     # regeneration.
-    assert res.rmse_train == pytest.approx(0.2335, abs=2e-4)
+    # 0.2335 -> 0.2330 on 2026-12-10, re-derived by that regeneration
+    # (reports/changes/branch_consistent_eref.md): one e_ref node of 576
+    # re-minimised; the penalty is still 1e-8.
+    assert res.rmse_train == pytest.approx(0.2330, abs=2e-4)
     assert old_rms > 2.0 * res.rmse_train, (
         f"the driven-only evaluation gives {old_rms:.4f} against the fit's "
         f"{res.rmse_train:.4f}; if these agreed, G-5 would not be a bug"

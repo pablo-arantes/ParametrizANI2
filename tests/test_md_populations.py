@@ -467,9 +467,17 @@ needs_fit_inputs = pytest.mark.skipif(
 #: ``reports/changes/row_order_invariance.md``): the greedy ``shared`` fit
 #: 0.2087 -> 0.2098 (43 columns).  ``nominal`` did not move.  Provisional:
 #: re-derived by the reference-side regeneration.
-REFERENCE_FIT_RMSE = 0.2098
-NOMINAL_FIT_RMSE = 0.2796
-GAFF2_BASELINE_RMSE = 0.7615
+#:
+#: Re-derived 2026-12-10 by that regeneration (the fourth floor change,
+#: ``reports/changes/branch_consistent_eref.md``), which re-minimised one of
+#: 1-butanol's 576 ``e_ref`` nodes (by 0.128 kcal/mol) and recomputed
+#: ``e_gaff2`` as the lowest restrained minimum over ``e_mm``'s own starts
+#: (244 nodes moved): ``shared`` 0.2098 -> 0.2092, ``nominal`` 0.2796 ->
+#: 0.2792, GAFF2 baseline 0.7615 -> 0.7126.  The GAFF2 baseline is no longer
+#: an untouched control: it moved with ``e_gaff2``.
+REFERENCE_FIT_RMSE = 0.2092
+NOMINAL_FIT_RMSE = 0.2792
+GAFF2_BASELINE_RMSE = 0.7126
 
 
 @needs_rdkit
@@ -482,7 +490,8 @@ def test_reference_fit_reproduces_the_published_floor():
     happened on 2026-12-08: A-P1 moved it from 0.2158, and the item 9
     fragment is annotated accordingly.  It moved again on 2026-12-09,
     0.2182 -> 0.2087, with the branch-consistency fix, and on 2026-12-10,
-    0.2087 -> 0.2098, with the keyed CV folds.
+    0.2087 -> 0.2098, with the keyed CV folds, then 0.2098 -> 0.2092 with
+    the branch-consistent reference side (GAFF2 baseline 0.7615 -> 0.7126).
     """
     from benchmarks.md_populations.forcefield import reference_fit
 
@@ -528,6 +537,12 @@ def test_reference_shared_fit_is_near_degenerate_and_nominal_is_not():
     **3921.12**, ``cond`` 3.252e4 -> **3.88e4**, cancellation 559x -> 590x.
     The amplitudes grew, so every bound below still holds unchanged; the
     nominal fit is still GAFF-sized (max 1.45, sum 4.23).
+
+    **Re-measured 2026-12-10** (keyed CV folds, then the branch-consistent
+    reference side, ``reports/changes/branch_consistent_eref.md``):
+    **0.2092/0.2792**, max\\|PK\\| 985.64 -> **946.90**, sum 3921.12 ->
+    **3770.14**, ``cond`` 3.88e4 (3.8776e4), cancellation 590x -> 570x.
+    Every bound below still holds unchanged.
     """
     from benchmarks.md_populations.forcefield import nominal_fit, reference_fit
 
@@ -545,7 +560,8 @@ def test_reference_shared_fit_is_near_degenerate_and_nominal_is_not():
     assert nominal_rmse == pytest.approx(NOMINAL_FIT_RMSE, abs=5e-4)
     # ... and carries kilocalorie-scale barriers to get there (measured
     # 951.30 and 3864.79 on the post-A-P1 surface, down from 1632.96/7300;
-    # 985.64 and 3921.12 after the 2026-12-09 branch-consistency fix)
+    # 985.64 and 3921.12 after the 2026-12-09 branch-consistency fix; 946.90
+    # and 3770.14 on 2026-12-10)
     assert max_pk(shared) > 900.0
     assert sum_pk(shared) > 3500.0
     # the nominal fit is GAFF-sized
@@ -650,6 +666,11 @@ def test_butanes_shared_mode_degeneracy_was_an_artefact_of_the_old_sidecar():
     the high-cancellation draws (ratio 8.33) of the row-order lottery.  Pins
     old -> new: ``shared_rmse`` 0.0154 -> 0.0168; ``max_pk(shared) >
     max_pk(nominal)`` -> both pinned, ``max_pk(shared) < max_pk(nominal)``.
+
+    Confirmed 2026-12-10 by the reference-side regeneration (the provisional
+    note above is resolved): butane's reference side did not move (0 of 36
+    nodes), and the values are unchanged -- ``shared`` 0.0168, ``nominal``
+    0.0173, ``max|PK|`` 1.30 against 1.49, ``cond`` 145.
     """
     from benchmarks.md_populations.forcefield import nominal_fit, reference_fit
 

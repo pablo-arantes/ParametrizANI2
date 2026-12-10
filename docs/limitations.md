@@ -156,10 +156,19 @@ parsed directly:
 
 | fit | `sum(abs PK)/IDIVF` | `max(abs PK)` | correction range | ratio |
 |---|---|---|---|---|
-| 1-butanol `shared` | 3921.12 | 985.64 | 6.64 | **590x** |
-| butane `shared` | 26.29 | 17.51 | 3.16 | 8.3x |
-| CH3CH2SSCH2OH `shared` | 199.79 | 44.67 | 14.54 | 13.7x |
+| 1-butanol `shared` | 3770.14 | 946.90 | 6.62 | **570x** |
+| butane `shared` | 1.54 | 1.30 | 3.15 | 0.5x |
+| CH3CH2SSCH2OH `shared` | 195.28 | 44.08 | 14.38 | 13.6x |
 | 1-butanol `nominal` | 4.23 | 1.45 | 6.48 | 0.7x |
+
+!!! note "Re-measured 2026-12-10"
+    Every grid's `E_ref` is now the lowest restrained ANI-2x minimum at its
+    node, and the cross-validation folds of the greedy term search are keyed
+    on the points rather than on their row order. Before that, 1-butanol read
+    `3921.12 / 985.64 / 6.64 / 590x`, butane `26.29 / 17.51 / 3.16 / 8.3x`
+    and CH3CH2SSCH2OH `199.79 / 44.67 / 14.54 / 13.7x`. butane's row is the
+    keyed folds alone (its reference side did not move): the search now keeps
+    a `shared` model with no cancellation in it at all.
 
 !!! note "Re-measured 2026-12-09"
     Every grid's `E_MM` is now the lowest restrained MM minimum at its node
@@ -214,9 +223,9 @@ penalty selected:
 
 | molecule / grid | unregularised (ridge off) | shipped (ridge on) | penalty | cost | *the floor* | shipped / floor |
 |---|---|---|---|---|---|---|
-| acetanilide, 30 deg | 0.8498 | 0.8524 | 1e-5 | **1.00x** | *0.6564* | *1.30x* |
-| acetanilide, 24 deg / 4 starts | 0.9035 | 1.0009 | 1e-4 | **1.11x** | *0.8345* | *1.20x* |
-| acetanilide, 24 deg / 8 starts | 0.6696 | 0.7412 | 1e-4 | **1.11x** | *0.5905* | *1.26x* |
+| acetanilide, 30 deg | 0.4215 | 0.4354 | 1e-5 | **1.03x** | *0.2917* | *1.49x* |
+| acetanilide, 24 deg / 4 starts | 0.4523 | 0.6404 | 1e-4 | **1.42x** | *0.3902* | *1.64x* |
+| acetanilide, 24 deg / 8 starts | 0.4243 | 0.6605 | 1e-4 | **1.56x** | *0.3907* | *1.69x* |
 | guaiacol (audit) | 0.5087 | 1.2502 | — | **2.5x** | — | — |
 | 2-fluoroethanol (audit) | 0.1296 | 0.3699 | — | **2.9x** | — | — |
 
@@ -231,9 +240,15 @@ field sits from the best its basis can do. The guaiacol and 2-fluoroethanol
 rows are the auditor's runs on grids this repository does not carry, so no
 floor is quoted for them.
 
-On the three acetanilide grids the ridge now costs at most 1.11x (it lands at
-1e-5 or 1e-4; re-measured 2026-12-09 after the branch-consistency fix, when
-the 8-start grid's cost fell from 2.09x). The large costs on record, 2.5x and
+On the three acetanilide grids the ridge costs up to 1.56x (it lands at 1e-5
+or 1e-4). Re-measured 2026-12-10, after every grid's `E_ref` became the
+lowest restrained ANI-2x minimum at its node: the rows were 0.8498 / 0.8524
+/ 1.00x, 0.9035 / 1.0009 / 1.11x and 0.6696 / 0.7412 / 1.11x, with floors
+0.6564, 0.8345 and 0.5905 (and the 8-start grid's cost was 2.09x before the
+2026-12-09 branch-consistency fix). The shipped column is one draw of the
+greedy search's folds: over `random_state` 0-4 it spans 0.3413-0.5537,
+0.5610-0.6619 and 0.5175-0.6605 kcal/mol on the three grids, and the rows
+show `random_state` 0, the default. The large costs on record, 2.5x and
 2.9x, are the auditor's guaiacol and 2-fluoroethanol runs. **It can also fail
 outright**: on guaiacol at 3 of 6 point budgets it
 reports *"ridge_auto could not make this fit integrable: the cancellation

@@ -382,9 +382,9 @@
   "surrogate": [
     {
       "basis_columns": 11,
-      "correction_sd": 1.0529664319905796,
+      "correction_sd": 1.0529664319937428,
       "d": 1,
-      "floor_shared": 0.0038686764207223395,
+      "floor_shared": 0.003868676421583819,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butane",
       "n_nodes": 36,
@@ -392,10 +392,10 @@
       "n_test_nodes": 12,
       "n_train_nodes": 24,
       "seed": 0,
-      "surrogate_error_max_all_nodes": 0.05844662285380764,
-      "surrogate_error_max_out_of_sample": 0.05597321438108338,
-      "surrogate_error_rms_all_nodes": 0.020519722861350058,
-      "surrogate_error_rms_out_of_sample": 0.030243452246278234,
+      "surrogate_error_max_all_nodes": 0.05844662287563551,
+      "surrogate_error_max_out_of_sample": 0.05597321441746317,
+      "surrogate_error_rms_all_nodes": 0.0205197228684784,
+      "surrogate_error_rms_out_of_sample": 0.030243452261780296,
       "with_cross": false,
       "worst_columns": [
         {
@@ -444,9 +444,9 @@
     },
     {
       "basis_columns": 11,
-      "correction_sd": 1.0529664319905796,
+      "correction_sd": 1.0529664319937428,
       "d": 1,
-      "floor_shared": 0.0038686764207223395,
+      "floor_shared": 0.003868676421583819,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butane",
       "n_nodes": 36,
@@ -454,10 +454,10 @@
       "n_test_nodes": 12,
       "n_train_nodes": 24,
       "seed": 1,
-      "surrogate_error_max_all_nodes": 0.03583811283897376,
+      "surrogate_error_max_all_nodes": 0.03583811286080163,
       "surrogate_error_max_out_of_sample": 0.03709075973165454,
-      "surrogate_error_rms_all_nodes": 0.01727737347368343,
-      "surrogate_error_rms_out_of_sample": 0.018084664272268416,
+      "surrogate_error_rms_all_nodes": 0.017277373479906908,
+      "surrogate_error_rms_out_of_sample": 0.018084664276816455,
       "with_cross": false,
       "worst_columns": [
         {
@@ -506,9 +506,9 @@
     },
     {
       "basis_columns": 11,
-      "correction_sd": 1.0529664319905796,
+      "correction_sd": 1.0529664319937428,
       "d": 1,
-      "floor_shared": 0.0038686764207223395,
+      "floor_shared": 0.003868676421583819,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butane",
       "n_nodes": 36,
@@ -516,10 +516,10 @@
       "n_test_nodes": 12,
       "n_train_nodes": 24,
       "seed": 2,
-      "surrogate_error_max_all_nodes": 0.041418802065891214,
+      "surrogate_error_max_all_nodes": 0.04141880208044313,
       "surrogate_error_max_out_of_sample": 0.045997029621503316,
-      "surrogate_error_rms_all_nodes": 0.01832617157008619,
-      "surrogate_error_rms_out_of_sample": 0.02320367621663161,
+      "surrogate_error_rms_all_nodes": 0.018326171573663678,
+      "surrogate_error_rms_out_of_sample": 0.02320367622649953,
       "with_cross": false,
       "worst_columns": [
         {
@@ -568,9 +568,9 @@
     },
     {
       "basis_columns": 11,
-      "correction_sd": 1.0529664319905796,
+      "correction_sd": 1.0529664319937428,
       "d": 1,
-      "floor_shared": 0.0038686764207223395,
+      "floor_shared": 0.003868676421583819,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butane",
       "n_nodes": 36,
@@ -578,10 +578,10 @@
       "n_test_nodes": 12,
       "n_train_nodes": 24,
       "seed": 3,
-      "surrogate_error_max_all_nodes": 0.058639281429350376,
-      "surrogate_error_max_out_of_sample": 0.05467390247940784,
-      "surrogate_error_rms_all_nodes": 0.01887742391425379,
-      "surrogate_error_rms_out_of_sample": 0.025178765014401062,
+      "surrogate_error_max_all_nodes": 0.05863928142207442,
+      "surrogate_error_max_out_of_sample": 0.05467390245757997,
+      "surrogate_error_rms_all_nodes": 0.01887742391837798,
+      "surrogate_error_rms_out_of_sample": 0.025178765014458915,
       "with_cross": false,
       "worst_columns": [
         {
@@ -630,9 +630,9 @@
     },
     {
       "basis_columns": 11,
-      "correction_sd": 1.0529664319905796,
+      "correction_sd": 1.0529664319937428,
       "d": 1,
-      "floor_shared": 0.0038686764207223395,
+      "floor_shared": 0.003868676421583819,
       "metric_tolerance_kcal": 0.05,
       "molecule": "butane",
       "n_nodes": 36,
@@ -640,10 +640,10 @@
       "n_test_nodes": 12,
       "n_train_nodes": 24,
       "seed": 4,
-      "surrogate_error_max_all_nodes": 0.036415795831999276,
-      "surrogate_error_max_out_of_sample": 0.03879299898108002,
-      "surrogate_error_rms_all_nodes": 0.01695017372534208,
-      "surrogate_error_rms_out_of_sample": 0.020192766506560406,
+      "surrogate_error_max_all_nodes": 0.03641579582472332,
+      "surrogate_error_max_out_of_sample": 0.03879299897380406,
+      "surrogate_error_rms_all_nodes": 0.0169501737306327,
+      "surrogate_error_rms_out_of_sample": 0.02019276651008769,
       "with_cross": false,
       "worst_columns": [
         {

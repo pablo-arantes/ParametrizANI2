@@ -184,19 +184,24 @@ parametrizani2 ground-truth --list
 
 ```
 ground-truth grids:
-  butane     d=1  step=10 deg  36 nodes  GAFF2 RMSE 0.0693 kcal/mol
-  butanol    d=2  step=15 deg  576 nodes  GAFF2 RMSE 0.7615 kcal/mol
-  ccssco     d=3  step=20 deg  5832 nodes  GAFF2 RMSE 2.6769 kcal/mol
+  butane     d=1  step=10 deg  36 nodes  GAFF2 RMSE 0.0697 kcal/mol
+  butanol    d=2  step=15 deg  576 nodes  GAFF2 RMSE 0.7126 kcal/mol
+  ccssco     d=3  step=20 deg  5832 nodes  GAFF2 RMSE 2.2917 kcal/mol
   (3 of 3 carry the type-level E_MM that refit/plot --ground-truth fit by default, the published floors' design; `ground-truth --info NAME` shows which surface is used)
 ```
 
-!!! note "These three numbers changed on 2026-11-24"
+!!! note "These three numbers changed on 2026-11-24, and again on 2026-12-10"
     The grids were rebuilt multi-start to fix a single-template defect, so the
     GAFF2 baselines moved (they were 0.0705 / 0.7538 / 3.1982 against the old
     grids, and 0.005 / 0.472 / 2.144 against the ones before those). Every
     RMSE published against a superseded grid is superseded with it. If your
     output disagrees with the block above, run `ground-truth --info <name>`
     and trust the command, not this page.
+
+    On 2026-12-10 each grid's `e_gaff2` became the lowest restrained GAFF2
+    minimum over the same starts as its `e_mm`, in the same regeneration that
+    made `e_ref` the lowest restrained ANI-2x minimum at each node: they were
+    0.0693 / 0.7615 / 2.6769 before it.
 
 ```bash
 parametrizani2 refit --ground-truth butanol --out refit_gt
@@ -216,20 +221,27 @@ every published floor uses, built by the same functions
     points            576
     free parameters   43
     rank / cond       43 / 3.88e+04
-    training RMSE     0.2270 kcal/mol (relative energies)
-    CV RMSE           0.2467 kcal/mol
-    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2270, improvement +0.5345)
-    fitted constant   -146582.3346 kcal/mol -- NOT exportable (DESIGN 3.3)
+    training RMSE     0.2265 kcal/mol (relative energies)
+    CV RMSE           0.2461 kcal/mol
+    default GAFF2     0.7126 kcal/mol on the same 576 points (fit 0.2265, improvement +0.4862)
+    fitted constant   -146582.3393 kcal/mol -- NOT exportable (DESIGN 3.3)
 ```
 
-!!! note "Provisional: this block changed on 2026-12-09"
-    Until then `refit --ground-truth` fitted the grid's stored *index*-level
-    `e_mm` with its stored 18-instance list, which is not the design the
-    published floors use (29 parameters, training 0.2325, CV 0.2442, constant
-    -146583.5086 on that surface). The grids' reference side is being
-    regenerated, so every number in this block will be re-derived; trust the
-    command, not this page. `--zeroing index` still runs the old index-level
-    fit, for comparison only -- it is not a floor.
+!!! note "This block changed on 2026-12-09 and was re-derived on 2026-12-10"
+    Until 2026-12-09 `refit --ground-truth` fitted the grid's stored
+    *index*-level `e_mm` with its stored 18-instance list, which is not the
+    design the published floors use (29 parameters, training 0.2325, CV
+    0.2442, constant -146583.5086 on that surface). `--zeroing index` still
+    runs the old index-level fit, for comparison only -- it is not a floor.
+
+    The block above was re-derived on 2026-12-10, after the grids' reference
+    side was regenerated (every `e_ref` the lowest restrained ANI-2x minimum
+    at its node) and the CV folds were keyed on the points rather than on
+    their row order. The greedy term search draws its folds from
+    `random_state`, so the training RMSE is not one number: over
+    `random_state` 0-4 it is 0.2255-0.2326 kcal/mol (29-47 free parameters;
+    one of the five seeds keeps a 29-parameter model the ridge does not
+    touch), and the block shows seed 0, the default.
 
 `--zeroing auto` (the default) uses the type-level design wherever the grid
 ships its `*_emm_typelevel.npz` sidecar, its geometries and its topology --

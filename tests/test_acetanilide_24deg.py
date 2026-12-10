@@ -35,6 +35,16 @@ Three questions, pinned as numbers rather than described in prose:
    where it was 12.2 K cooler (t = -3.37), so the 24 deg step no longer
    improves the shipped force field's dynamics; only 24 deg with 8 starts
    does (ratio 0.990 against 1.055 at 30 deg).
+   **Re-measured 2026-12-10 (fourth floor change: the reference side made
+   branch-consistent, reports/changes/branch_consistent_eref.md):** it does
+   again.  On the single replica the 24 deg ridged export reads 300.6 K
+   against 330.9 K at 30 deg (raw 365.4 against 311.9 K, the raw 24 deg leg
+   still the only one outside the band); over 48 paired replicas it is 30.5
+   K *cooler* than the 30 deg one (t = -8.76), with 1 of 48 replicas
+   outside the band, level with GAFF2.  But the 30 deg export no longer
+   carries aliased amplitude (0.0041 kcal/mol unconstrained, one ``n = 6``
+   term of 1.01 kcal/mol), so the improvement can no longer be credited to
+   removing the alias.
 
 Everything that reads a measurement reads it from ``reports/data/`` and skips
 when it is absent, as the rest of the benchmark tests do.  The arithmetic
@@ -55,7 +65,14 @@ if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
 DATA = os.path.join(REPO, "reports", "data")
-CHECKS_JSON = os.path.join(DATA, "unseen_grid_checks.json")
+#: The item 7 / item 9c measurements these tests pin. The record was last
+#: written on 2026-11-26, so it describes the grids before the MM-side
+#: branch fix (31d4abb) and the reference-side fix (the fourth floor
+#: change). It is kept under this name since
+#: ``unseen_grid_checks.json`` was regenerated on the current grids
+#: (reports/changes/branch_consistent_eref.md).
+CHECKS_JSON = os.path.join(DATA, "unseen_grid_checks_pre_branch_fix.json")
+CHECKS_JSON_NOW = os.path.join(DATA, "unseen_grid_checks.json")
 MD24_JSON = os.path.join(DATA, "item9c_md_acetanilide24.json")
 MD30_JSON = os.path.join(DATA, "item9c_md_acetanilide30_replicas.json")
 TOPOLOGY = os.path.join(REPO, "benchmarks", "ground_truth", "topology")
@@ -383,6 +400,14 @@ def test_the_28x_n6_inflation_at_30_deg_did_not_survive_the_branch_fix():
     *smaller* of the two, so on the branch-fixed grid the alias alone does
     not produce the inflation: the 28x needed the branch defect as well.
     Formerly ``test_the_alias_was_inflating_the_n6_amplitudes_by_a_factor_of_28``.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side, reports/changes/branch_consistent_eref.md):** 42 of the
+    30 deg grid's 144 ``e_ref`` nodes moved to a lower restrained minimum,
+    and the 30 deg ridged export now carries a single ``n = 6`` term of 1.01
+    kcal/mol (summed 3.14 -> 1.01, largest 2.69 -> 1.01), against the 24 deg
+    export's 5.08 (was 7.27), largest 2.50 (was 3.77).  Still no inflation,
+    and the 30 deg export is still the smaller of the two.
     """
     def n6(entry):
         # derived from `terms` rather than read from the aggregate field, so
@@ -409,10 +434,12 @@ def test_the_28x_n6_inflation_at_30_deg_did_not_survive_the_branch_fix():
     # branch fix the 30 deg export has no inflated n = 6 term either
     a = _md(MD24_JSON)["n6_content"]["fitted_ridge"]
     b = _md(MD30_JSON)["n6_content"]["fitted_ridge"]
-    assert b["sum_abs_pk"] == pytest.approx(3.136, abs=0.5)
-    assert a["sum_abs_pk"] == pytest.approx(7.275, abs=0.05)
+    # 2026-12-09: 3.136 (abs 0.5) and 7.275; 2026-12-10: 1.012 and 5.085
+    assert b["sum_abs_pk"] == pytest.approx(1.012, abs=0.05)
+    assert a["sum_abs_pk"] == pytest.approx(5.085, abs=0.05)
+    assert b["n_terms"] == 1   # was 3
     # was: b max (15.47) > 10 > a max (0.67); now both are under 10 and the
-    # 30 deg one is the smaller (2.69 against 3.77)
+    # 30 deg one is the smaller (1.01 against 2.50; 2026-12-09: 2.69 / 3.77)
     assert 10.0 > a["max_abs_pk"] > b["max_abs_pk"]
 
 
@@ -438,23 +465,35 @@ def test_the_24_deg_ridged_export_is_thermally_faithful():
     (ratio 1.18, outside the band, unfaithful) to 309.5 K (ratio 1.03, inside
     it, faithful).  On the single published replica both steps now pass, and
     the 30 deg one is the closer to the target by 2.3 K.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** both steps still pass on the single replica, and the
+    ordering flipped back: the 24 deg ridged export reads 300.6 K (was 311.8;
+    max 893.4 -> 519.2 K) and the 30 deg one 330.9 K (was 309.5; ratio
+    1.103, still inside the band), so 24 deg is now the closer by 30.3 K.
     """
     md = _md(MD24_JSON)
     v = md["verdict"]["fitted_ridge"]
     assert v["integrable"] is True
     assert v["intact"] is True
     assert v["ladder_all_ok"] is True
-    assert v["sustained_mean_K"] == pytest.approx(311.8, abs=1.5)
-    assert v["sustained_max_K"] == pytest.approx(893.4, abs=5.0)
+    # 2026-12-09: 311.8 and 893.4
+    assert v["sustained_mean_K"] == pytest.approx(300.6, abs=1.5)
+    assert v["sustained_max_K"] == pytest.approx(519.2, abs=5.0)
     assert abs(v["sustained_mean_K"] / TARGET_K - 1.0) <= BAND
     assert v["thermostat_faithful_vs_target"] is True
     assert v["thermostat_faithful"] is True
     # the 30 deg leg of the same molecule, same protocol: no longer a
-    # contrast, it is inside the band too (was 354.1 K, outside, unfaithful)
+    # contrast, it is inside the band too (was 354.1 K, outside, unfaithful;
+    # 2026-12-09: 309.5 K)
     old = _md(MD30_JSON)["verdict"]["fitted_ridge"]
-    assert old["sustained_mean_K"] == pytest.approx(309.5, abs=1.5)
+    assert old["sustained_mean_K"] == pytest.approx(330.9, abs=1.5)
     assert abs(old["sustained_mean_K"] / TARGET_K - 1.0) <= BAND
     assert old["thermostat_faithful_vs_target"] is True
+    # 2026-12-09 the 30 deg leg was the closer to the target; now 24 deg is
+    assert abs(v["sustained_mean_K"] - TARGET_K) < abs(
+        old["sustained_mean_K"] - TARGET_K
+    )
 
 
 def test_the_unregularised_export_is_unfaithful_at_24_and_worse_than_at_30():
@@ -475,18 +514,30 @@ def test_the_unregularised_export_is_unfaithful_at_24_and_worse_than_at_30():
     faithful); only the 24 deg raw export is still outside it.  That it is
     worse at 24 deg than at 30 deg still holds.  Formerly
     ``test_the_unregularised_export_is_unfaithful_at_both_steps_and_worse_at_24``.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** 365.4 K at 24 deg against 311.9 K at 30 deg (were
+    397.0 and 322.1): still unfaithful at 24 deg only, and still worse there.
+    The cancellation ratio still rises with the step, 12.48 -> 19.76 (was
+    10.82 -> 15.96), but the largest exported amplitude no longer does: it
+    is 76.1 kcal/mol at 24 deg against 82.5 at 30 deg (were 90.3 and 49.6).
     """
     new = _md(MD24_JSON)["verdict"]["fitted"]
     old = _md(MD30_JSON)["verdict"]["fitted"]
-    assert new["sustained_mean_K"] == pytest.approx(397.0, abs=2.0)
-    assert old["sustained_mean_K"] == pytest.approx(322.1, abs=2.0)
+    # 2026-12-09: 397.0 and 322.1
+    assert new["sustained_mean_K"] == pytest.approx(365.4, abs=2.0)
+    assert old["sustained_mean_K"] == pytest.approx(311.9, abs=2.0)
     assert new["thermostat_faithful_vs_target"] is False
     # the 30 deg raw export is now faithful (was False at 352.0 K)
     assert old["thermostat_faithful_vs_target"] is True
     assert new["sustained_mean_K"] > old["sustained_mean_K"]
-    assert new["cancellation_ratio"] == pytest.approx(15.96, abs=0.2)
-    assert old["cancellation_ratio"] == pytest.approx(10.82, abs=0.2)
-    assert new["max_abs_pk"] > old["max_abs_pk"]
+    # 2026-12-09: 15.96 and 10.82
+    assert new["cancellation_ratio"] == pytest.approx(19.76, abs=0.2)
+    assert old["cancellation_ratio"] == pytest.approx(12.48, abs=0.2)
+    # was new > old (90.3 > 49.6); now 76.1 < 82.5
+    assert new["max_abs_pk"] == pytest.approx(76.10, abs=0.3)
+    assert old["max_abs_pk"] == pytest.approx(82.49, abs=0.3)
+    assert new["max_abs_pk"] < old["max_abs_pk"]
 
 
 def test_the_gaff2_leg_is_identical_between_the_two_md_runs():
@@ -519,6 +570,20 @@ def test_there_is_nothing_left_for_the_de_alias_diagnostic_to_do():
     how the phase explanation was refuted.  At 24 deg there is no aliased term
     to snap, which is the same statement as "the amplitude, not the phase, was
     the problem" seen from the other side.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** the 30 deg half did not survive.  The 30 deg ridged
+    export now has one aliased term, with 0.0041 kcal/mol of unconstrained
+    amplitude (was three, 0.2869), so the probe snaps a phase of 0.23 deg
+    and moves the grid RMSE by 9e-06.  Its 300 K ladder row reads 287.0 K
+    against 330.9 K for the un-snapped sustained replica, i.e. *cooler*
+    (was 366.5 against 309.5, hotter).  Neither number is about the snap:
+    the probe's ladder runs with :func:`stability.ladder_settings`'
+    default equilibration while the record's own ladder and sustained runs
+    use 0.5 ps (the record's ``equilibration_ps``), so this comparison was
+    never like-for-like; on the record's own 0.5 ps ladder the un-snapped
+    leg reads 639.3 K at 300 K.  The refutation of the phase explanation
+    therefore rests on the pre-fix records alone.
     """
     probe = _md(MD24_JSON)["dealias_probe"]
     assert probe["applicable"] is False
@@ -528,13 +593,29 @@ def test_there_is_nothing_left_for_the_de_alias_diagnostic_to_do():
         assert aud["n_terms"] == 0
         assert aud["total_unconstrained_amplitude_kcal"] == 0.0
         assert aud["node_torque_kcal_per_rad"] == 0.0
-    # the 30 deg probe is still on record and still worse than not doing it
+    # the 30 deg probe is still on record, but on one negligible term
     old = _md(MD30_JSON)
     assert old["dealias_probe"]["applicable"] is True
+    assert old["dealias_probe"]["n_terms_snapped"] == 1          # was 3
+    assert abs(
+        old["dealias_probe"]["grid_rmse_after"]
+        - old["dealias_probe"]["grid_rmse_before"]
+    ) < 1e-4
     rows = {r["temperature_K"]: r for r in old["dealias_probe"]["ladder"]}
-    assert rows[300.0]["mean_temperature_K"] > (
+    # was ">": the snapped export ran hotter than the un-snapped one (366.5
+    # against 309.5); it now runs cooler (287.0 against 330.9)
+    assert rows[300.0]["mean_temperature_K"] == pytest.approx(287.0, abs=1.5)
+    assert rows[300.0]["mean_temperature_K"] < (
         old["sustained"]["results"]["fitted_ridge"]["mean_temperature_K"]
     )
+    # the probe's ladder is not the record's ladder protocol: the same leg,
+    # un-snapped, on the record's own 0.5 ps ladder reads 639.3 K at 300 K
+    own = {
+        r["temperature_K"]: r
+        for r in old["ladder"]["legs"]["fitted_ridge"]["ladder"]
+    }
+    assert own[300.0]["mean_temperature_K"] == pytest.approx(639.3, abs=2.0)
+    assert old["ladder"]["equilibration_ps"] == 0.5
 
 
 # --------------------------------------------------------------------------
@@ -574,29 +655,38 @@ def test_the_24_deg_ridged_export_holds_the_thermostat_over_48_replicas():
     rate exactly -- 1 of 48 against 1 of 48 -- while sitting 22 K above it on
     the mean" did not survive: it is now 5 of 48 against GAFF2's unchanged 1
     of 48, and 39.9 K above GAFF2 on the paired mean (was 21.9 K).
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** 295.3 +- 18.0 K, ratio 0.984 (was 327.9 +- 16.6,
+    1.093), and 1 replica of 48 outside the band (was 5), level with
+    GAFF2's unchanged 1 of 48 again, 7.3 K above GAFF2 on the paired mean
+    (was 39.9).  The pre-branch-fix claim is back, with a smaller gap to
+    GAFF2 than it had then.
     """
     means = _means(MD24_JSON, "fitted_ridge")
     gaff = _means(MD24_JSON, "gaff2")
     assert means.size == 48
-    assert float(means.mean()) == pytest.approx(327.9, abs=2.0)
-    assert float(means.std(ddof=1)) == pytest.approx(16.6, abs=2.0)
+    # 2026-12-09: 327.9 and 16.6
+    assert float(means.mean()) == pytest.approx(295.3, abs=2.0)
+    assert float(means.std(ddof=1)) == pytest.approx(18.0, abs=2.0)
     assert abs(float(means.mean()) / TARGET_K - 1.0) <= BAND
     outside = int(np.sum(np.abs(means / TARGET_K - 1.0) > BAND))
     gaff_outside = int(np.sum(np.abs(gaff / TARGET_K - 1.0) > BAND))
-    assert outside == 5
+    assert outside == 1          # 2026-12-09: 5
     assert gaff_outside == 1
-    # no longer level with GAFF2's exceedance rate (was 1/48 against 1/48)
-    assert outside > gaff_outside, (
+    # level with GAFF2's exceedance rate again (2026-12-09: 5/48 against 1/48)
+    assert outside == gaff_outside, (
         f"{outside}/48 replicas outside the band against GAFF2's "
         f"{gaff_outside}/48"
     )
+    assert float((means - gaff).mean()) == pytest.approx(7.3, abs=1.0)
     # GAFF2 is identical in both runs, so it is a shared control
     assert np.allclose(gaff, _means(MD30_JSON, "gaff2"))
 
 
-def test_the_paired_48_replica_24_deg_ridged_leg_is_12_kelvin_hotter_not_cooler():
-    """ridge24 - ridge30 = +11.6 K, t = +3.65 on 48 paired replicas (was
-    -12.2 K, t = -3.37).
+def test_the_paired_48_replica_24_deg_ridged_leg_is_30_kelvin_cooler():
+    """ridge24 - ridge30 = -30.5 K, t = -8.76 on 48 paired replicas
+    (2026-12-09: +11.6 K, t = +3.65; before that -12.2 K, t = -3.37).
 
     The pairing is legitimate and is what makes 12 K resolvable at all: for
     each ``r`` the two legs use the *same* RNG stream, the same start geometry
@@ -614,19 +704,31 @@ def test_the_paired_48_replica_24_deg_ridged_leg_is_12_kelvin_hotter_not_cooler(
     deg, by 37.9 K (t = +10.86; was 40.3 K, t = +5.87), so it now moves the
     same way as the ridged one rather than the other way.  Formerly
     ``test_the_paired_48_replica_improvement_is_12_kelvin_and_significant``.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** the sign flipped back.  The 24 deg ridged export is
+    now 30.5 K *cooler* than the 30 deg one (t = -8.76; unpaired 295.3 +-
+    18.0 against 325.8 +- 15.8), larger than the pre-branch-fix -12.2 K.
+    The raw export still runs hotter at 24 deg, by 33.9 K (t = +8.39; was
+    37.9 K, t = +10.86), so the two legs move in opposite directions again,
+    as they did before the branch fix.  The 30 deg export no longer carries
+    aliased amplitude (0.0041 kcal/mol), so this difference can no longer be
+    read as the alias.  Formerly
+    ``test_the_paired_48_replica_24_deg_ridged_leg_is_12_kelvin_hotter_not_cooler``.
     """
     d = _means(MD24_JSON, "fitted_ridge") - _means(MD30_JSON, "fitted_ridge")
     n = d.size
     assert n == 48
     se = float(d.std(ddof=1)) / np.sqrt(n)
     t = float(d.mean()) / se
-    assert float(d.mean()) == pytest.approx(11.6, abs=2.5)
-    assert t == pytest.approx(3.65, abs=0.6)
-    assert t > 2.0, "the 24 deg ridged export is now measurably hotter"
-    # the raw export moves the same way, and by more
+    # 2026-12-09: +11.6 (abs 2.5) and t +3.65 (abs 0.6), asserted t > 2
+    assert float(d.mean()) == pytest.approx(-30.5, abs=2.5)
+    assert t == pytest.approx(-8.76, abs=0.6)
+    assert t < -2.0, "the 24 deg ridged export is now measurably cooler"
+    # the raw export moves the other way (2026-12-09: the same way)
     dr = _means(MD24_JSON, "fitted") - _means(MD30_JSON, "fitted")
     t_raw = float(dr.mean()) / (float(dr.std(ddof=1)) / np.sqrt(n))
-    assert float(dr.mean()) == pytest.approx(37.9, abs=4.0)
+    assert float(dr.mean()) == pytest.approx(33.9, abs=4.0)   # was 37.9
     assert t_raw > 2.0
 
 
@@ -652,30 +754,42 @@ def test_the_single_replica_and_48_replica_verdicts_now_agree_at_30_deg():
     48 replicas of the 30 deg export sit outside the band (was 8) against 5 of
     48 at 24 deg (was 1) and GAFF2's unchanged 1 of 48.  Formerly
     ``test_the_single_replica_verdict_overstated_the_30_deg_defect``.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** the verdicts still agree.  Replica 0 reads 330.9 K
+    (ratio 1.103, was 309.5) against a 48-replica mean of 325.8 +- 15.8 K
+    (ratio 1.086, was 316.3), so replica 0 sits 0.32 SD *above* its leg's
+    mean (was 0.36 SD below) and is still not in the upper tail.  The
+    exceedance rate favours 24 deg again, as before the branch fix: 2 of 48
+    at 30 deg (was 4) against 1 of 48 at 24 deg (was 5).
     """
     md30 = _md(MD30_JSON)
     means = _means(MD30_JSON, "fitted_ridge")
     replica0 = md30["sustained"]["results"]["fitted_ridge"]["mean_temperature_K"]
-    assert replica0 == pytest.approx(309.5, abs=1.5)
+    assert replica0 == pytest.approx(330.9, abs=1.5)    # 2026-12-09: 309.5
     # the published verdict is now inside the band too (was outside at 354.1)
     assert abs(replica0 / TARGET_K - 1.0) <= BAND
     assert abs(float(means.mean()) / TARGET_K - 1.0) <= BAND   # the replica mean
+    assert float(means.mean()) == pytest.approx(325.8, abs=2.0)
     z = (replica0 - float(means.mean())) / float(means.std(ddof=1))
-    # was z > 1.0 (1.57): replica 0 is no longer in the upper tail
-    assert -1.0 < z < 0.0, "replica 0 now sits just below its own leg's mean"
+    # was z > 1.0 (1.57) before the branch fix, -1 < z < 0 (-0.36) on
+    # 2026-12-09; now just above the mean, still not in the upper tail
+    assert 0.0 < z < 1.0, "replica 0 now sits just above its own leg's mean"
     outside30 = int(np.sum(np.abs(means / TARGET_K - 1.0) > BAND))
     outside24 = int(
         np.sum(np.abs(_means(MD24_JSON, "fitted_ridge") / TARGET_K - 1.0) > BAND)
     )
-    # was outside30 >= 5 (8) and outside24 < outside30 (1 < 8)
-    assert outside30 == 4
-    assert outside24 == 5
-    assert outside24 > outside30
+    # was outside30 >= 5 (8) and outside24 < outside30 (1 < 8); 2026-12-09
+    # 4 and 5 with outside24 > outside30
+    assert outside30 == 2
+    assert outside24 == 1
+    assert outside24 < outside30
 
 
-def test_the_worst_instantaneous_excursion_is_larger_at_24_deg_than_at_30():
-    """793 K at 30 deg, 987 K at 24 deg over 48 replicas; the raw 24 deg
-    export goes to 1523 K (were 953 K, 660 K and 2142 K).
+def test_the_worst_instantaneous_excursion_is_lower_at_24_deg_than_at_30():
+    """872 K at 30 deg, 566 K at 24 deg over 48 replicas; the raw 24 deg
+    export goes to 1441 K (2026-12-09: 793 K, 987 K and 1523 K; before the
+    branch fix 953 K, 660 K and 2142 K).
 
     The mean temperature says whether the thermostat holds; the worst
     instantaneous kinetic temperature over every replica says how violent the
@@ -690,22 +804,36 @@ def test_the_worst_instantaneous_excursion_is_larger_at_24_deg_than_at_30():
     (was 3.8x), so "more than 3x GAFF2" did not survive either.  What still
     holds is the ordering GAFF2 < 30 deg ridged < 24 deg ridged < 24 deg raw.
     Formerly ``test_the_worst_instantaneous_excursion_is_halved_at_24_deg``.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** the ordering flipped back.  The 30 deg ridged
+    export's worst excursion rose 793.0 -> 871.8 K and the 24 deg one fell
+    986.8 -> 565.9 K, 35% lower than at 30 deg (the pre-branch-fix figure
+    was 31%), and now 2.0 K *below* GAFF2's unchanged 567.9 K.  The raw 24
+    deg export's worst fell 1523.4 -> 1441.1 K, 2.5x GAFF2 (was 2.7x), so
+    "more than 3x GAFF2" still does not hold.  Formerly
+    ``test_the_worst_instantaneous_excursion_is_larger_at_24_deg_than_at_30``.
     """
     r24, _ = _spread(MD24_JSON, "fitted_ridge")
     r30, _ = _spread(MD30_JSON, "fitted_ridge")
     raw24, _ = _spread(MD24_JSON, "fitted")
     gaff, _ = _spread(MD24_JSON, "gaff2")
-    assert r30["worst_max_temperature_K"] == pytest.approx(793.0, abs=10.0)
-    assert r24["worst_max_temperature_K"] == pytest.approx(986.8, abs=10.0)
-    assert raw24["worst_max_temperature_K"] == pytest.approx(1523.4, abs=25.0)
-    # was r24 < 0.75 * r30: the 24 deg ridged leg is now the higher one
-    assert r24["worst_max_temperature_K"] > r30["worst_max_temperature_K"]
+    # 2026-12-09: 793.0, 986.8 and 1523.4
+    assert r30["worst_max_temperature_K"] == pytest.approx(871.8, abs=10.0)
+    assert r24["worst_max_temperature_K"] == pytest.approx(565.9, abs=10.0)
+    assert raw24["worst_max_temperature_K"] == pytest.approx(1441.1, abs=25.0)
+    # r24 < 0.75 * r30 again (2026-12-09: r24 > r30)
+    assert r24["worst_max_temperature_K"] < 0.75 * r30["worst_max_temperature_K"]
     assert gaff["worst_max_temperature_K"] == pytest.approx(567.9, abs=10.0)
-    # was raw24 > 3 * gaff (3.8x); now 2.7x, so only the ordering is asserted
+    # was raw24 > 3 * gaff (3.8x); now 2.5x, so only the ordering is
+    # asserted, and the 24 deg ridged leg is now level with GAFF2 (2026-12-09:
+    # gaff < r30 < r24 < raw24)
+    assert abs(
+        r24["worst_max_temperature_K"] - gaff["worst_max_temperature_K"]
+    ) < 10.0
     assert (
-        gaff["worst_max_temperature_K"]
+        max(gaff["worst_max_temperature_K"], r24["worst_max_temperature_K"])
         < r30["worst_max_temperature_K"]
-        < r24["worst_max_temperature_K"]
         < raw24["worst_max_temperature_K"]
     )
 
@@ -730,18 +858,36 @@ def test_the_30_deg_md_run_uses_the_branch_fixed_30_deg_fit():
     carries the same 0.8498 / 0.8524, and the GAFF2 baseline, which does not
     depend on the fit, is unchanged at 1.9104.  Formerly
     ``test_the_published_30_deg_md_numbers_are_reproducible``.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** the same holds for the reference-side fix, which
+    moved 42 of the 144 ``e_ref`` nodes: fit RMSE 0.8498 -> 0.4215
+    (unregularised) and 0.8524 -> 0.4354 (ridged), unconstrained amplitude
+    0.2805 -> 0.0005 kcal/mol.  The GAFF2 baseline does depend on the
+    reference side, and moved 1.9104 -> 1.5534 (``e_gaff2`` is now the
+    lowest restrained minimum over the same starts as ``e_mm``).  The
+    regenerated item 9b record carries the same numbers.
     """
     old = _md(MD30_JSON)
+    # 2026-12-09: 0.8498, 0.8524, 1.9104 and 0.2805 (abs 0.01)
     assert old["force_fields"]["fitted"]["fit_rmse"] == pytest.approx(
-        0.8498, abs=0.001
+        0.4215, abs=0.001
     )
     assert old["force_fields"]["fitted_ridge"]["fit_rmse"] == pytest.approx(
-        0.8524, abs=0.001
+        0.4354, abs=0.001
     )
-    assert old["gaff2_baseline_rmse"] == pytest.approx(1.9104, abs=0.001)
+    assert old["gaff2_baseline_rmse"] == pytest.approx(1.5534, abs=0.001)
     assert old["alias_audit"]["fitted"][
         "total_unconstrained_amplitude_kcal"
-    ] == pytest.approx(0.2805, abs=0.01)
+    ] == pytest.approx(0.0005, abs=0.001)
+    # and the item 9b record of the same molecule agrees
+    b = _md(os.path.join(DATA, "item9b_md_acetanilide.json"))
+    assert b["force_fields"]["fitted"]["fit_rmse"] == pytest.approx(
+        old["force_fields"]["fitted"]["fit_rmse"], abs=1e-9
+    )
+    assert b["force_fields"]["fitted_ridge"]["fit_rmse"] == pytest.approx(
+        old["force_fields"]["fitted_ridge"]["fit_rmse"], abs=1e-9
+    )
 
 
 # --------------------------------------------------------------------------
@@ -847,6 +993,16 @@ def test_both_legs_are_faithful_on_the_8_start_grid():
     better than it.  And the ridged leg is no longer statistically
     indistinguishable from GAFF2: paired +7.8 K, t = +2.08 (was +3.1 K,
     t = +0.89).
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** both legs are still faithful (single replica: raw
+    321.8 -> 315.2 K, ridged 291.6 -> 307.1 K; 48-replica means: raw 314.9 ->
+    322.3 K, ridged 296.9 -> 306.3 K), and 1 ridged replica of 48 still
+    leaves the band, level with GAFF2.  Two more parts did not survive.  The
+    8-start ridged leg is no longer the coldest of the three grids' ridged
+    legs: the 4-start 24 deg one is (295.3 K, against 306.3 here and 325.8
+    at 30 deg).  And it moved further from GAFF2: paired +17.1 K, t = +4.88
+    (was +7.8 K, t = +2.08).
     """
     md = _md(MD24S8_JSON)
     for leg in ("fitted", "fitted_ridge"):
@@ -854,18 +1010,27 @@ def test_both_legs_are_faithful_on_the_8_start_grid():
         assert v["integrable"] is True
         assert v["intact"] is True
         assert v["thermostat_faithful_vs_target"] is True, leg
+    # 2026-12-09: 321.8 and 291.6
     assert md["verdict"]["fitted"]["sustained_mean_K"] == pytest.approx(
-        321.8, abs=2.0
+        315.2, abs=2.0
     )
     assert md["verdict"]["fitted_ridge"]["sustained_mean_K"] == pytest.approx(
-        291.6, abs=2.0
+        307.1, abs=2.0
     )
     ridged = _means(MD24S8_JSON, "fitted_ridge")
     raw = _means(MD24S8_JSON, "fitted")
     gaff = _means(MD24S8_JSON, "gaff2")
     assert ridged.size == 48
-    assert float(ridged.mean()) == pytest.approx(296.9, abs=2.0)
-    assert float(raw.mean()) == pytest.approx(314.9, abs=2.5)
+    # 2026-12-09: 296.9 and 314.9
+    assert float(ridged.mean()) == pytest.approx(306.3, abs=2.0)
+    assert float(raw.mean()) == pytest.approx(322.3, abs=2.5)
+    # no longer the coldest ridged leg of the three grids (2026-12-09: it was)
+    assert float(ridged.mean()) > float(_means(MD24_JSON, "fitted_ridge").mean())
+    assert float(ridged.mean()) < float(_means(MD30_JSON, "fitted_ridge").mean())
+    d = ridged - gaff
+    t = float(d.mean()) / (float(d.std(ddof=1)) / np.sqrt(d.size))
+    assert float(d.mean()) == pytest.approx(17.1, abs=2.0)   # was 7.8
+    assert t == pytest.approx(4.88, abs=0.6)                 # was 2.08
     assert abs(float(ridged.mean()) / TARGET_K - 1.0) <= BAND
     assert abs(float(raw.mean()) / TARGET_K - 1.0) <= BAND
     # one replica of the ridged leg now leaves the band, level with GAFF2
@@ -898,27 +1063,43 @@ def test_the_cancellation_ratio_no_longer_halves_on_the_8_start_grid():
     the node force: 3.415 -> 0.795 kcal/mol/A on the 8-start export against
     7.09 at 30 deg (was 15.15), still under 0.3x.  Formerly
     ``test_the_cancellation_ratio_finally_drops_below_the_warning_threshold``.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** the 8-start export still does not halve the ratio
+    (9.17, was 8.77), and it is no longer the lowest of the three: the
+    4-start 24 deg export is, at 5.99 (was 8.97), well clear of the warning,
+    with 30 deg at 9.90 (was 9.57).  The 8-start export's largest ``|PK|``
+    rose 42.49 -> 50.11 but is under the 30 deg export's 54.75 again (was
+    over 41.11).  The node-force half did not survive: 1.932 kcal/mol/A on
+    the 8-start export (was 0.795) against 3.242 at 30 deg (was 7.09) is
+    0.60x, not under 0.3x, and the lowest node force is now the 4-start 24
+    deg export's 0.244.
     """
     s8 = _md(MD24S8_JSON)["verdict"]["fitted_ridge"]
     s4 = _md(MD24_JSON)["verdict"]["fitted_ridge"]
     s30 = _md(MD30_JSON)["verdict"]["fitted_ridge"]
-    assert s8["cancellation_ratio"] == pytest.approx(8.77, abs=0.15)
-    # was s8 < 10.0 < s4 + 1.0 (4.06 well clear, 9.42 just under); now all
-    # three sit just under the threshold, with 8 starts only marginally lowest
+    assert s8["cancellation_ratio"] == pytest.approx(9.17, abs=0.15)  # was 8.77
+    # was s8 < 10.0 < s4 + 1.0 (4.06 well clear, 9.42 just under); 2026-12-09
+    # s8 < s4 < s30 < 10; now the 4-start 24 deg export is the lowest
     assert (
-        s8["cancellation_ratio"]
-        < s4["cancellation_ratio"]
+        s4["cancellation_ratio"]
+        < s8["cancellation_ratio"]
         < s30["cancellation_ratio"]
         < 10.0
     )
-    assert s4["cancellation_ratio"] == pytest.approx(8.97, abs=0.15)
-    assert s30["cancellation_ratio"] == pytest.approx(9.57, abs=0.15)
-    assert s8["max_abs_pk"] == pytest.approx(42.49, abs=0.3)
-    # was s8 < 0.4 * s30: the 8-start export's largest |PK| is now the larger
-    assert s8["max_abs_pk"] > s30["max_abs_pk"]
-    assert s8["max_abs_force_at_node_kcal_per_A"] == pytest.approx(0.795, abs=0.2)
-    assert s8["max_abs_force_at_node_kcal_per_A"] < 0.3 * (
-        s30["max_abs_force_at_node_kcal_per_A"]
+    assert s4["cancellation_ratio"] == pytest.approx(5.99, abs=0.15)   # was 8.97
+    assert s30["cancellation_ratio"] == pytest.approx(9.90, abs=0.15)  # was 9.57
+    assert s8["max_abs_pk"] == pytest.approx(50.11, abs=0.3)          # was 42.49
+    # was s8 < 0.4 * s30, then s8 > s30 (2026-12-09); now s8 < s30 again
+    assert s8["max_abs_pk"] < s30["max_abs_pk"]
+    assert s8["max_abs_force_at_node_kcal_per_A"] == pytest.approx(1.932, abs=0.2)
+    # was s8 < 0.3 * s30 (0.795 against 7.09); now 0.60x
+    assert s8["max_abs_force_at_node_kcal_per_A"] == pytest.approx(
+        0.60 * s30["max_abs_force_at_node_kcal_per_A"], abs=0.1
+    )
+    assert s4["max_abs_force_at_node_kcal_per_A"] == pytest.approx(0.244, abs=0.05)
+    assert s4["max_abs_force_at_node_kcal_per_A"] < (
+        s8["max_abs_force_at_node_kcal_per_A"]
     )
 
 
@@ -965,7 +1146,7 @@ def test_the_clean_grid_has_nothing_to_repair():
     assert rep["total_excess_removed_kcal"] == 0.0
 
 
-def test_the_recipe_needs_both_halves():
+def test_the_recipe_needs_both_halves_only_for_the_raw_leg():
     """Step and starts, not either alone -- the summary of the whole item.
 
     48-replica mean over target, re-measured 2026-12-09 (pre-fix values in
@@ -991,6 +1172,17 @@ def test_the_recipe_needs_both_halves():
     target (deviations 1.0% and 5.0% against 5.5% and 10.0% at 30 deg) rather
     than faithfulness itself.  That the step alone is not enough, and both
     halves are needed to improve on 30 deg, still holds for both legs.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** ridged 1.086 / 0.984 / 1.021 and raw 1.107 / 1.220 /
+    1.074 for 30/4, 24/4 and 24/8.  For the ridged leg -- the one the
+    package ships -- the step alone is now enough: both 24 deg grids are
+    within 2.1% of the target against 8.6% at 30 deg, and the 4-start one is
+    the closer (4.7 K against 6.3 K), by less than either leg's standard
+    error (2.6 K, 2.0 K), so 4 and 8 starts are not resolved apart.  For the
+    raw leg both halves are still needed: the step alone makes it worse
+    (10.7% -> 22.0%) and only step plus starts improves on 30 deg (7.4%).
+    Formerly ``test_the_recipe_needs_both_halves``.
     """
     r30 = _means(MD30_JSON, "fitted_ridge").mean() / TARGET_K
     r24 = _means(MD24_JSON, "fitted_ridge").mean() / TARGET_K
@@ -998,9 +1190,15 @@ def test_the_recipe_needs_both_halves():
     w30 = _means(MD30_JSON, "fitted").mean() / TARGET_K
     w24 = _means(MD24_JSON, "fitted").mean() / TARGET_K
     w88 = _means(MD24S8_JSON, "fitted").mean() / TARGET_K
-    # the ridged leg: the step alone now moves it away from the target and
-    # only both halves bring it closer (was monotonic: r88 < r24 < r30)
-    assert abs(r88 - 1.0) < abs(r30 - 1.0) < abs(r24 - 1.0)
+    # the ridged leg: the step alone now brings it closer to the target
+    # (2026-12-09: r88 < r30 < r24, the step alone moved it away; before the
+    # branch fix monotonic, r88 < r24 < r30)
+    assert abs(r24 - 1.0) < abs(r30 - 1.0)
+    assert abs(r88 - 1.0) < abs(r30 - 1.0)
+    # ... and 4 against 8 starts is inside the noise of either leg
+    se24 = float(_means(MD24_JSON, "fitted_ridge").std(ddof=1)) / np.sqrt(48)
+    se88 = float(_means(MD24S8_JSON, "fitted_ridge").std(ddof=1)) / np.sqrt(48)
+    assert abs(abs(r24 - 1.0) - abs(r88 - 1.0)) * TARGET_K < min(se24, se88)
     # the raw leg gets WORSE at 24/4 and only recovers with more starts
     assert abs(w24 - 1.0) > abs(w30 - 1.0)
     assert abs(w88 - 1.0) < abs(w30 - 1.0)
@@ -1061,6 +1259,11 @@ def test_the_higher_member_of_a_discordant_pair_is_the_defective_one():
     higher member of a mirror pair is the one on the wrong branch.  Getting
     this backwards would replace good data with bad, so it is asserted rather
     than trusted.
+
+    The five pairs are on the grid as it was before the fourth floor change
+    (``reports/changes/branch_consistent_eref.md``), which this test now
+    rebuilds from the archives. The branch-consistent reference side has no
+    discordant pair at all, and that is asserted too.
     """
     from benchmarks.ground_truth.loader import load_ground_truth
     from benchmarks.ground_truth.mirror_repair import discordant_pairs
@@ -1068,9 +1271,18 @@ def test_the_higher_member_of_a_discordant_pair_is_the_defective_one():
     unseen = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
     if not os.path.isfile(os.path.join(unseen, "acetanilide24_grid.npz")):
         pytest.skip("the 24 deg grid is not in this checkout")
-    gt = load_ground_truth(
+    now = load_ground_truth(
         "acetanilide24", root=unseen, with_geometries=True, zeroing="type"
     )
+    assert discordant_pairs(now) == []
+    archive = os.path.join(REPO, "benchmarks", "ground_truth", "superseded",
+                           "pre_eref_fix", "acetanilide24_ref_side.npz")
+    if not os.path.isfile(archive):
+        pytest.skip("the superseded 24 deg reference side is not in this checkout")
+    from benchmarks.ground_truth.branch_consistent_eref import load_superseded_state
+
+    gt = load_superseded_state("acetanilide24", "pre_eref_fix", zeroing="type",
+                               with_geometries=True)
     e = np.asarray(gt.arrays["e_ref"], dtype=float)
     pairs = discordant_pairs(gt)
     assert len(pairs) == 5
@@ -1143,7 +1355,7 @@ def test_the_repair_is_exactly_a_no_op_on_a_clean_grid():
         assert delta == 0.0, key
 
 
-def test_the_alias_is_confined_to_acetanilide():
+def test_the_alias_is_negligible_on_every_shipped_export():
     """Every other committed export is alias-free, and this proves it.
 
     The three development molecules were built at 10, 15 and 20 deg, all of
@@ -1164,6 +1376,14 @@ def test_the_alias_is_confined_to_acetanilide():
     the aliasing step no longer meets *large* ``n = 6`` amplitudes, and its 30
     deg MD no longer fails (ridged 309.5 K, raw 322.1 K on the published
     single-replica protocol, both inside the band).
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** "confined to acetanilide" did not survive either.
+    acetanilide's 30 deg exports now leave at most 0.0041 kcal/mol
+    unconstrainable (was 0.2869; one ``n = 6`` term, was three), the same
+    order as glycol's 0.0014 (was 0.0012), so the aliasing step is
+    negligible on both 30 deg molecules and exactly zero everywhere else.
+    Formerly ``test_the_alias_is_confined_to_acetanilide``.
     """
     pytest.importorskip("rdkit")
     from benchmarks.ground_truth.loader import load_ground_truth
@@ -1208,8 +1428,10 @@ def test_the_alias_is_confined_to_acetanilide():
     assert worst, "no exported frcmod matched a known grid"
     for mol, amp in worst.items():
         if mol == "acetanilide":
-            # was 2.4543 before the branch-consistency fix
-            assert amp == pytest.approx(0.2869, abs=0.05)
+            # was 2.4543 before the branch-consistency fix, 0.2869 (abs 0.05)
+            # on 2026-12-09
+            assert amp == pytest.approx(0.0041, abs=0.002)
+            assert amp < 0.01          # negligible, like glycol's
         elif mol == "glycol":
             assert amp < 0.01          # aliasing step, negligible amplitude
         else:

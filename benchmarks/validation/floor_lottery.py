@@ -47,7 +47,21 @@ reproducible rather than quoted:
 * ``ridged`` -- the same greedy search with the production ridge on, which is
   what the package actually exports.
 
-It writes ``reports/data/floor_lottery.json`` and changes nothing else.
+**Finding 2 is fixed in the shipped code since 2026-12-10.** The CV folds are
+keyed on the points (``fitting._fold_order``,
+``reports/changes/row_order_invariance.md``), so under the default
+``--fold-scheme keyed`` the ``permuted`` spread is 0 on every grid. To keep
+measuring the lottery itself, ``--fold-scheme positional`` runs everything
+under the folds the package used until then
+(``row_order_invariance.fold_scheme``). Every record carries the scheme it
+was measured under. The two runs are committed separately:
+
+    python benchmarks/validation/floor_lottery.py --molecule all --permutations 50
+    python benchmarks/validation/floor_lottery.py --molecule all --permutations 50 \
+        --fold-scheme positional --json reports/data/floor_lottery_positional_folds.json
+
+It writes ``reports/data/floor_lottery.json`` (or ``--json``) and changes
+nothing else.
 """
 
 from __future__ import annotations
@@ -111,9 +125,28 @@ def _permuted_floor(gt, sysinfo, order: np.ndarray) -> float:
     return float(rmse)
 
 
-def floors_for(name: str, permutations: int = 50, seed: int = 20261130
-               ) -> Dict[str, Any]:
-    """All four floor measurements for one molecule."""
+def floors_for(name: str, permutations: int = 50, seed: int = 20261130,
+               scheme: str = "keyed") -> Dict[str, Any]:
+    """All four floor measurements for one molecule, under one fold scheme."""
+    from benchmarks.validation.row_order_invariance import fold_scheme
+
+    with fold_scheme(scheme):
+        out = _floors_for(name, permutations, seed)
+    out["fold_scheme"] = scheme
+    if "note" in out:
+        out["note"] += (
+            " fold_scheme: " + (
+                "positional, i.e. the CV folds the package used until "
+                "2026-12-10, run on purpose to measure that lottery; the "
+                "shipped code is the keyed scheme, under which no row order "
+                "moves the fit." if scheme == "positional" else
+                "keyed, i.e. the shipped CV folds since 2026-12-10, keyed on "
+                "the points, so the permuted spread is 0 and the sentence "
+                "above describes the positional scheme, not this record."))
+    return out
+
+
+def _floors_for(name: str, permutations: int, seed: int) -> Dict[str, Any]:
     from benchmarks.validation import gtfit
     from parametrizani2.types import FitSettings
 
@@ -195,6 +228,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--permutations", type=int, default=50)
     ap.add_argument("--seed", type=int, default=20261130)
     ap.add_argument(
+        "--fold-scheme", default="keyed", choices=("keyed", "positional"),
+        help="keyed: the shipped CV folds (since 2026-12-10), under which no "
+             "row order moves the fit; positional: the folds the package "
+             "used until then, which is the lottery this script was written "
+             "to measure")
+    ap.add_argument(
         "--json",
         default=os.path.join(REPO, "reports", "data", "floor_lottery.json"),
     )
@@ -208,7 +247,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
               f'{"spread":>8s}')
     print(header)
     for name in names:
-        rec = floors_for(name, args.permutations, args.seed)
+        rec = floors_for(name, args.permutations, args.seed, args.fold_scheme)
         out[name] = rec
         if rec.get("skipped"):
             print(f'{name:14s} skipped: {rec["skipped"]}')
@@ -227,6 +266,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 {"generated_by": "benchmarks/validation/floor_lottery.py",
                  "permutations": int(args.permutations),
                  "seed": int(args.seed),
+                 "fold_scheme": args.fold_scheme,
                  "molecules": out}, fh, indent=2, default=str,
             )
         print(f"\nwrote {os.path.relpath(args.json, REPO)}")

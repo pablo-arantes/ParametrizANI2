@@ -96,9 +96,14 @@ def test_the_documented_cancellation_table_matches_the_committed_frcmods():
         # unchanged at 2 decimals.  The page has to be updated to match
         # (docs/ is not this change's to edit; the proposed text is in the
         # fragment, section 9).
-        "butanol_fitted": (3921.12, 985.64),
-        "butane_fitted": (26.29, 17.51),
-        "ccssco_fitted": (199.79, 44.67),
+        # Re-measured 2026-12-10 (keyed CV folds + branch-consistent
+        # reference side, reports/changes/branch_consistent_eref.md; the page
+        # is updated): butanol 3921.12/985.64 -> 3770.14/946.90, butane
+        # 26.29/17.51 -> 1.54/1.30 (keyed folds alone), ccssco 199.79/44.67
+        # -> 195.28/44.08; butanol nominal unchanged at 2 decimals.
+        "butanol_fitted": (3770.14, 946.90),
+        "butane_fitted": (1.54, 1.30),
+        "ccssco_fitted": (195.28, 44.08),
         "butanol_fitted_nominal": (4.23, 1.45),
     }
     checked = 0
@@ -137,12 +142,21 @@ def test_the_documented_ridge_costs_match_the_committed_runs():
     starts (0.8484, 1.0183, 1e-4) -> (0.9035, 1.0009, 1e-4); 24 deg / 8
     starts (0.5807, 1.2155, 1e-3) -> (0.6696, 0.7412, 1e-4).  The page has to
     be updated to match.
+
+    **Re-measured 2026-12-10** (fourth floor change: branch-consistent
+    reference side, ``reports/changes/branch_consistent_eref.md``; the page
+    is updated).  The cost **rose**: 1.00x -> **1.03x** at 1e-5 and 1.11x ->
+    **1.42x** and **1.56x** at 1e-4.  Rows old -> new: 30 deg (0.8498,
+    0.8524, 1e-5) -> (0.4215, 0.4354, 1e-5); 24 deg / 4 starts (0.9035,
+    1.0009, 1e-4) -> (0.4523, 0.6404, 1e-4); 24 deg / 8 starts (0.6696,
+    0.7412, 1e-4) -> (0.4243, 0.6605, 1e-4).  The page also gives the
+    shipped column's range over ``random_state`` 0-4.
     """
     text = _doc()
     rows = {
-        "item9c_md_acetanilide30_replicas": (0.8498, 0.8524, 1e-5),
-        "item9c_md_acetanilide24": (0.9035, 1.0009, 1e-4),
-        "item9c_md_acetanilide24s8": (0.6696, 0.7412, 1e-4),
+        "item9c_md_acetanilide30_replicas": (0.4215, 0.4354, 1e-5),
+        "item9c_md_acetanilide24": (0.4523, 0.6404, 1e-4),
+        "item9c_md_acetanilide24s8": (0.4243, 0.6605, 1e-4),
     }
     checked = 0
     for stem, (raw, ridged, lam) in rows.items():
@@ -160,7 +174,9 @@ def test_the_documented_ridge_costs_match_the_committed_runs():
         checked += 1
     assert checked >= 2
     # the cost rising with the penalty is the point of the table
-    assert "1.00x" in text and "1.11x" in text
+    # (was "1.00x" and "1.11x" until 2026-12-10)
+    assert "1.03x" in text and "1.42x" in text and "1.56x" in text
+    assert "0.3413-0.5537" in text
     # and the failure mode, not just the cost
     assert "could not make this fit integrable" in text
 

@@ -384,6 +384,30 @@ def test_the_greedy_value_moves_wherever_the_search_had_a_choice():
     discard something, permuting the rows moves the number, which is what
     makes the invariance above a result rather than an artefact of
     permutations that never reach the fitter.
+
+    **Converted 2026-12-10** (audit items 5 and 13, keyed CV folds, and the
+    fourth floor change).  Under the shipped keyed folds the greedy value no
+    longer moves with the row order in *any* cell (``row_order.greedy``,
+    asserted below), so the contrast is now measured two ways, each labelled:
+
+    * ``row_order.greedy_positional_folds``: the same 10 orders under the
+      positional folds the package used until 2026-12-10, i.e. the
+      superseded lottery, measured on purpose;
+    * ``greedy_by_seed``: the stored order over ``random_state`` 0-4, the CV
+      variance the keyed folds leave.
+
+    **Neither one moves every cell, and that is pinned rather than hidden.**
+    Of the 14 cells where the search discarded a term at seed 0, the
+    positional lottery leaves acetanilide's two ``nominal`` cells flat on the
+    current grid (spread 4.4e-16 over 10 orders; it was 0.0093 on the
+    2026-12-09 grid), and the seed leaves butane's ``nominal_typelevel``
+    flat (2.6e-16 over 5 seeds; its positional spread is 3.3e-4).  No cell is
+    flat under both, so the folds do reach the model selection everywhere
+    the search had a choice.  Old -> new: "every choosing cell moves under
+    row permutation" -> "every choosing cell moves under the positional
+    lottery or the seed, and the cells that move under only one are exactly
+    these three".  One cell now keeps the whole basis at seed 0 (butane
+    ``nominal``), where three did.
     """
     data = _measured()["molecules"]
     chose, took_everything = [], []
@@ -391,8 +415,14 @@ def test_the_greedy_value_moves_wherever_the_search_had_a_choice():
         for mode in MODES:
             rec = data[name][mode]
             cell = (name, mode)
+            # the shipped folds: no row order moves the greedy value anywhere
+            assert rec["row_order"]["greedy"]["spread"] < INVARIANT_TOL, cell
             if rec["greedy_above_basis_minimum"] > 1e-6:
-                chose.append((cell, rec["row_order"]["greedy"]["spread"]))
+                chose.append((
+                    cell,
+                    rec["row_order"]["greedy_positional_folds"]["spread"],
+                    rec["greedy_by_seed"]["spread"],
+                ))
             else:
                 took_everything.append((cell, rec))
 
@@ -400,12 +430,20 @@ def test_the_greedy_value_moves_wherever_the_search_had_a_choice():
         "too few cells where the greedy search discarded a term; the contrast "
         f"is untested (only {len(chose)} of 15)"
     )
-    flat = [c for c, spread in chose if spread <= 20.0 * INVARIANT_TOL]
-    assert not flat, (
-        f"the greedy value did not move in {flat}, although the search "
-        "discarded terms there, so the permutations are not reaching the "
+    moves = 20.0 * INVARIANT_TOL
+    flat_positional = {c for c, pos, _ in chose if pos <= moves}
+    flat_seed = {c for c, _, seed in chose if seed <= moves}
+    assert not (flat_positional & flat_seed), (
+        f"the greedy value moved neither with the row order (positional folds) "
+        f"nor with the seed in {sorted(flat_positional & flat_seed)}, although "
+        "the search discarded terms there, so the folds are not reaching the "
         "model selection"
     )
+    assert flat_positional == {("acetanilide", "nominal"),
+                               ("acetanilide", "nominal_typelevel")}, (
+        sorted(flat_positional))
+    assert flat_seed == {("butane", "nominal_typelevel")}, sorted(flat_seed)
+    assert [c for c, _ in took_everything] == [("butane", "nominal")]
     for cell, rec in took_everything:
         assert rec["greedy_stored_order"]["n_columns"] == (
             rec["floor"]["n_columns"]
