@@ -187,6 +187,7 @@ ground-truth grids:
   butane     d=1  step=10 deg  36 nodes  GAFF2 RMSE 0.0693 kcal/mol
   butanol    d=2  step=15 deg  576 nodes  GAFF2 RMSE 0.7615 kcal/mol
   ccssco     d=3  step=20 deg  5832 nodes  GAFF2 RMSE 2.6769 kcal/mol
+  (3 of 3 carry the type-level E_MM that refit/plot --ground-truth fit by default, the published floors' design; `ground-truth --info NAME` shows which surface is used)
 ```
 
 !!! note "These three numbers changed on 2026-11-24"
@@ -202,52 +203,75 @@ parametrizani2 refit --ground-truth butanol --out refit_gt
 parametrizani2 plot  --ground-truth butanol --out figs
 ```
 
-On 1-butanol that refit gives, in `shared` design mode over all 18 torsion
-instances on the two driven central bonds:
+On 1-butanol that refit gives, in `shared` design mode, on the **type-level**
+`E_MM` with all 27 torsions on the driven central type bonds -- the design
+every published floor uses, built by the same functions
+(`benchmarks/ground_truth/consistent.py`):
 
 ```
+  E_MM surface      type-level (the published floors' design: gtfit.consistent_full_grid_fit)
+  instance list     27 torsions, every proper torsion on a driven central type bond
+
   final fit (shared design mode)
     points            576
-    free parameters   29
-    rank / cond       29 / 4.9e+03
-    training RMSE     0.2325 kcal/mol (relative energies)
-    CV RMSE           0.2442 kcal/mol
-    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2325, improvement +0.5290)
-    fitted constant   -146583.5086 kcal/mol -- NOT exportable (DESIGN 3.3)
+    free parameters   43
+    rank / cond       43 / 3.88e+04
+    training RMSE     0.2268 kcal/mol (relative energies)
+    CV RMSE           0.2448 kcal/mol
+    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2268, improvement +0.5347)
+    fitted constant   -146582.3404 kcal/mol -- NOT exportable (DESIGN 3.3)
 ```
+
+!!! note "Provisional: this block changed on 2026-12-09"
+    Until then `refit --ground-truth` fitted the grid's stored *index*-level
+    `e_mm` with its stored 18-instance list, which is not the design the
+    published floors use (29 parameters, training 0.2325, CV 0.2442, constant
+    -146583.5086 on that surface). The grids' reference side is being
+    regenerated, so every number in this block will be re-derived; trust the
+    command, not this page. `--zeroing index` still runs the old index-level
+    fit, for comparison only -- it is not a floor.
+
+`--zeroing auto` (the default) uses the type-level design wherever the grid
+ships its `*_emm_typelevel.npz` sidecar, its geometries and its topology --
+all three development grids and the four under `unseen/` -- and otherwise
+the grid's own single surface, printing why. `plot --ground-truth` fits the
+same design, and `ground-truth --info NAME` says which one a grid gets.
 
 The GAFF2 line is the grid's own `e_gaff2` column, scored on the points the
 fit was scored on. For `nominal` mode -- the driven torsions only -- see
 [why `shared` is the default](methods.md#the-design-matrix).
 
-**This command also prints four warnings, and all four are expected here.**
+**This command also prints two warnings, and both are expected here.**
 A reader who cannot tell them from a broken run has no way to use the output,
 so they are listed:
 
-1. *"shared-mode instance keying is only PARTIALLY verified: no point carried
-   a usable `geom_mm` …"* — the alarming one, and benign **for this command**:
-   a grid loaded without geometries cannot have its instance columns checked
-   against the structures, so the fitter says so rather than implying a check
-   it did not make. The warning quotes what an undetected permutation would
-   cost (full-grid RMSE 0.376 → 24.20 on 1-butanol), which is why it is loud.
-   Pass geometries (`PointStore(..., load_geometries=True)`, or
-   `load_ground_truth(..., with_geometries=True)`) to get the full geometric
-   check; the benchmark harness always does.
-2. *"ill-conditioned design matrix: condition number 4.496e+04 … exceeds
+1. *"ill-conditioned design matrix: condition number 3.883e+04 … exceeds
    `cond_warn=1.0e+03`"* — inherent to `shared` mode, whose instance-sum
    columns are near-collinear on a central bond. Expected, and the reason for
-   warning 3.
-3. *"`ridge=0.0001` was selected automatically …"* — `FitSettings.ridge_auto`
-   finding the unregularised fit's cancellation ratio at 721 (not integrable)
-   and taking the smallest penalty that brings it to 4.29. This is the
+   warning 2.
+2. *"`ridge=1e-05` was selected automatically …"* — `FitSettings.ridge_auto`
+   finding the unregularised fit's cancellation ratio at 590 (not integrable)
+   and taking the smallest penalty that brings it to 8.54. This is the
    production path; add `--no-ridge-auto` to see the unregularised fit
    instead, and `--term-search none` as well to see the **floor**, which is
    the basis minimum.
+
+With `--zeroing index` two more appear, and both are expected **for that
+comparison run**:
+
+3. *"shared-mode instance keying is only PARTIALLY verified: no point carried
+   a usable `geom_mm` …"* — the alarming one: the index-level grid is loaded
+   without geometries, so its instance columns cannot be checked against the
+   structures, and the fitter says so rather than implying a check it did not
+   make. The warning quotes what an undetected permutation would cost
+   (full-grid RMSE 0.376 → 24.20 on 1-butanol), which is why it is loud.
+   Pass geometries (`PointStore(..., load_geometries=True)`, or
+   `load_ground_truth(..., with_geometries=True)`) to get the full geometric
+   check; the type-level design and the benchmark harness always do.
 4. *"could not reduce the instance list to the driven central type bonds
    (the inventory carries no topology …); using the stored list instead"* —
-   a grid carries its instance list but not the molecule's topology, so the
-   refit cannot re-derive the list and uses the stored one. The warning
-   itself says why that is usually fine, and the export checks it.
+   the index-level grid carries its instance list but not the molecule's
+   topology, so the refit cannot re-derive the list and uses the stored one.
 
 ## 6. Figures
 
@@ -405,14 +429,17 @@ and 2 s for the floor. Read them with these four caveats:
   grid has 12 nodes, and its "floor" is rank 12 of 21 with a training RMSE of
   0.0000, because it passes through every node (the refit says so: "rank
   deficient", "fewer points (12) than parameters (21)"). Use a finer step.
-* **On the three development grids the CLI floor is index-level.**
-  `refit --ground-truth butane --term-search none --no-ridge-auto` fits the
-  grid's stored `e_mm`, which was computed with index-level zeroing. The
-  published floors use the type-level `E_MM` (`*_emm_typelevel.npz`), so
-  they differ slightly: 0.0038 against 0.0039 on butane, 0.2131 against
-  0.2024 on 1-butanol. The default-GAFF2 RMSE is the same either way, and the
-  unseen grids, which `fit` built and which have a single `E_MM`, agree
-  exactly.
+* **On the benchmark grids the CLI floor is the published floor.**
+  `refit --ground-truth NAME --term-search none --no-ridge-auto` fits the
+  type-level `E_MM` (`*_emm_typelevel.npz`) with every torsion on a driven
+  central type bond, measured on the stored geometries, through the same
+  functions as `gtfit.consistent_full_grid_fit`, and returns its floor to
+  1e-6 on every grid that ships a sidecar
+  (`tests/test_cli_floor_is_the_published_floor.py`). Until 2026-12-09 it
+  fitted the grid's stored index-level `e_mm` instead and disagreed: 0.0038
+  against 0.0039 on butane, 0.1919 against 0.1877 on 1-butanol.
+  `--zeroing index` still runs that fit, for comparison only; it is not a
+  floor. The default-GAFF2 RMSE is the same either way.
 * **The crossing point is not wired for a new molecule.** "Points to beat
   GAFF2" needs the sampling experiment of `benchmarks/validation/linearity.py`
   (`--root` takes any directory of `*_grid.npz` grids). No documented
