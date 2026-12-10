@@ -39,7 +39,16 @@ fell 0.5436 -> 0.0021, and its `delta` floor is `e_ref`'s own 0.1249.  The
 auditor's figures are therefore reproduced on the MM side they were measured
 on, which is kept diffable in
 ``benchmarks/ground_truth/superseded/pre_branch_fix/``; the current grid is
-pinned separately.  The table above is the pre-fix one; the current one is in
+pinned separately.
+
+**Then the reference side was fixed as well** (the fourth floor change,
+2026-12-10, ``benchmarks/ground_truth/branch_consistent_eref.py``): every
+grid's `e_ref` is the lowest constrained ANI-2x minimum at its node. ccssco's
+`delta` violation fell 0.1249 -> 0.0021 and the three acetanilides' fell from
+0.49 / 1.01 / 0.40 to below 0.001, so every entry's floor is now the 0.05
+minimum. The superseded values are pinned on the ``pre_eref_fix`` state.
+
+The table above is the pre-fix one; the current one is in
 ``benchmarks/md_populations/md_extension.py`` and
 ``reports/data/mirror_by_surface.json`` (producer
 ``benchmarks/validation/mirror_by_surface.py``).
@@ -158,10 +167,14 @@ def test_the_branch_fix_removed_the_mm_sides_share_of_the_floor():
     `e_mm` the lowest restrained minimum at every node removes it, so the
     fitted quantity is now exactly as mirror-dirty as the reference, and no
     dirtier.  Measured: e_ref 0.1249, e_mm 0.0021, delta 0.1249.
+
+    Measured on the ``pre_eref_fix`` state (``b38e5f2``), the grid as that
+    fix left it. The fourth floor change then moved the reference side; the
+    next test pins the current grid.
     """
-    e_ref = _mirror_rms("ccssco", "e_ref")
-    e_mm = _mirror_rms("ccssco", "e_mm")
-    delta = _mirror_rms("ccssco", "delta")
+    e_ref = _mirror_rms("ccssco", "e_ref", state="pre_eref_fix")
+    e_mm = _mirror_rms("ccssco", "e_mm", state="pre_eref_fix")
+    delta = _mirror_rms("ccssco", "delta", state="pre_eref_fix")
     assert e_ref == pytest.approx(0.1249, abs=5e-4)
     assert e_mm == pytest.approx(0.0021, abs=5e-4)
     assert delta == pytest.approx(0.1249, abs=5e-4)
@@ -169,17 +182,37 @@ def test_the_branch_fix_removed_the_mm_sides_share_of_the_floor():
     assert delta == pytest.approx(e_ref, abs=1e-3)
 
 
+def test_the_eref_fix_removed_the_reference_sides_share_of_the_floor():
+    """After the fourth floor change no surface of ccssco is mirror-dirty.
+
+    Making `e_ref` the lowest constrained ANI-2x minimum at every node
+    replaced 860 of 5832 reference nodes, and the `e_ref` violation fell
+    0.1249 -> 0.0006. What is left in `delta` is `e_mm`'s 0.0021, which is
+    restrained-minimisation noise. Measured: e_ref 0.0006, e_mm 0.0021,
+    delta 0.0021.
+    """
+    e_ref = _mirror_rms("ccssco", "e_ref")
+    e_mm = _mirror_rms("ccssco", "e_mm")
+    delta = _mirror_rms("ccssco", "delta")
+    assert e_ref == pytest.approx(0.0006, abs=2e-4)
+    assert e_mm == pytest.approx(0.0021, abs=2e-4)
+    assert delta == pytest.approx(0.0021, abs=2e-4)
+    assert delta < 0.05
+
+
 def test_the_noise_floor_entries_describe_the_fitted_quantity():
     """`NOISE_FLOORS` is now the `delta` column, measured per molecule."""
     from benchmarks.md_populations.md_extension import NOISE_FLOORS
 
     expected = {
-        # 0.5442 before the 2026-12-09 branch-consistency fix
-        "ccssco": (0.1249, None),
+        # 0.5442 before the 2026-12-09 branch-consistency fix, 0.1249 before
+        # the fourth floor change (2026-12-10); the three acetanilides were
+        # 0.4872 / 1.0071 / 0.4016 before it
+        "ccssco": (0.0021, None),
         "glycol": (0.0002, UNSEEN),
-        "acetanilide": (0.4872, UNSEEN),
-        "acetanilide24": (1.0071, UNSEEN),
-        "acetanilide24s8": (0.4016, UNSEEN),
+        "acetanilide": (0.0008, UNSEEN),
+        "acetanilide24": (0.0009, UNSEEN),
+        "acetanilide24s8": (0.0009, UNSEEN),
     }
     for name, (value, root) in expected.items():
         assert name in NOISE_FLOORS, name
@@ -192,6 +225,20 @@ def test_the_noise_floor_entries_describe_the_fitted_quantity():
         assert measured == pytest.approx(quoted, abs=0.01), (
             f"{name}: NOISE_FLOORS quotes {quoted} but delta is {measured}"
         )
+
+
+@pytest.mark.parametrize("name,value", [("ccssco", 0.1249),
+                                        ("acetanilide", 0.4872),
+                                        ("acetanilide24", 1.0071),
+                                        ("acetanilide24s8", 0.4015)])
+def test_the_entries_before_the_fourth_floor_change_are_reproduced(name, value):
+    """The `delta` values the entries quoted until 2026-12-10, still measured.
+
+    They are measured on the ``pre_eref_fix`` state, rebuilt from the
+    archives, so the numbers the entries replaced stay checkable.
+    """
+    measured = _mirror_rms(name, "delta", state="pre_eref_fix")
+    assert measured == pytest.approx(value, abs=5e-4)
 
 
 def test_the_two_entries_that_were_wrong_moved_in_opposite_directions():
@@ -207,21 +254,34 @@ def test_the_two_entries_that_were_wrong_moved_in_opposite_directions():
     The pin was ``ccssco > 0.5`` (the pre-fix ``delta``, 0.5442); it is now
     the post-fix value, and the entry must still say it is ``delta`` and
     still record what it was.
+
+    The fourth floor change (2026-12-10) then fixed ccssco's reference side,
+    and its entry fell 0.1249 -> 0.0021. The two d=3 grids are no longer
+    orders of magnitude apart in the live entries, so the ratio is now
+    checked where it held: on the ``pre_eref_fix`` state, measured, not
+    quoted. The live entry must record both figures it replaced.
     """
     from benchmarks.md_populations.md_extension import NOISE_FLOORS
 
     ccssco = float(NOISE_FLOORS["ccssco"]["reference_noise_kcal"])
     glycol = float(NOISE_FLOORS["glycol"]["reference_noise_kcal"])
-    assert ccssco == pytest.approx(0.1249, abs=5e-4), (
-        "ccssco's floor is the post-fix delta violation"
+    assert ccssco == pytest.approx(0.0021, abs=5e-4), (
+        "ccssco's floor is the delta violation after the fourth floor change"
     )
     assert "0.5442" in NOISE_FLOORS["ccssco"]["source"], (
         "the entry must keep the pre-fix figure it replaced"
     )
+    assert "0.1249" in NOISE_FLOORS["ccssco"]["source"], (
+        "the entry must keep the pre-fourth-change figure it replaced"
+    )
     assert glycol < 0.01, "glycol must no longer inherit ccssco's 0.1248"
-    assert ccssco / max(glycol, 1e-9) > 100, (
-        "the two d=3 grids differ by orders of magnitude in reference quality; "
-        "giving them one shared number was the error"
+    ccssco_then = _mirror_rms("ccssco", "delta", state="pre_eref_fix")
+    # the fourth change replaced none of glycol's nodes, so it has no
+    # pre_eref_fix archive: its current grid is that state
+    glycol_then = _mirror_rms("glycol", "delta", root=UNSEEN)
+    assert ccssco_then / max(glycol_then, 1e-9) > 100, (
+        "the two d=3 grids differed by orders of magnitude in reference "
+        "quality; giving them one shared number was the error"
     )
     # and each source string says it was measured on that molecule
     assert "delta" in NOISE_FLOORS["ccssco"]["source"]
@@ -258,10 +318,25 @@ def test_the_per_surface_measurement_is_recorded():
         assert name in data, name
         for surface in ("e_ref", "e_mm", "delta"):
             assert "rms" in data[name][surface]
-    # 0.5442 and 276 pairs above 0.05 before the 2026-12-09 branch fix
-    assert data["ccssco"]["delta"]["rms"] == pytest.approx(0.1249, abs=5e-4)
-    assert data["ccssco"]["delta"]["n_above"] == 90
+    # 0.5442 and 276 pairs above 0.05 before the 2026-12-09 branch fix;
+    # 0.1249 and 90 before the fourth floor change (2026-12-10), checked on
+    # the record of that state below
+    assert data["ccssco"]["delta"]["rms"] == pytest.approx(0.0021, abs=5e-4)
+    assert data["ccssco"]["delta"]["n_above"] == 0
     assert data["glycol"]["delta"]["rms"] == pytest.approx(0.0002, abs=5e-4)
+    for name in ("acetanilide", "acetanilide24", "acetanilide24s8"):
+        assert data[name]["delta"]["rms"] < 0.001, name
+        assert data[name]["delta"]["n_above"] == 0, name
+
+    before = os.path.join(os.path.dirname(MEASURED),
+                          "mirror_by_surface_pre_eref_fix.json")
+    if not os.path.isfile(before):
+        pytest.skip("reports/data/mirror_by_surface_pre_eref_fix.json is not here")
+    with open(before) as fh:
+        then = json.load(fh)
+    assert then["ccssco"]["delta"]["rms"] == pytest.approx(0.1249, abs=5e-4)
+    assert then["ccssco"]["delta"]["n_above"] == 90
+    assert then["glycol"]["delta"]["rms"] == pytest.approx(0.0002, abs=5e-4)
 
 
 def test_the_per_surface_producer_reproduces_the_pre_fix_record():

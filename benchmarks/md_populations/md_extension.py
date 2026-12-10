@@ -107,26 +107,37 @@ SUSTAINED_PS = 10.0
 #: ``benchmarks/validation/mirror_by_surface.py`` into
 #: ``reports/data/mirror_by_surface.json``:
 #:
-#: =============== ======= =============== =================
-#: molecule        e_ref   e_mm            delta
-#: =============== ======= =============== =================
-#: butane          0.0000  0.0006          0.0006
-#: butanol         0.0076  0.0011          0.0075
-#: **ccssco**      0.1249  0.0021 (0.5436) **0.1249** (0.5442)
-#: acetanilide     0.4873  0.0006          0.4872
-#: acetanilide24   1.0071  0.0006          1.0071
-#: acetanilide24s8 0.4015  0.0007 (0.0055) 0.4015 (0.4016)
-#: **glycol**      0.0001  0.0002          **0.0002**
-#: =============== ======= =============== =================
+#: =============== ================ =============== ==================
+#: molecule        e_ref            e_mm            delta
+#: =============== ================ =============== ==================
+#: butane          0.0000           0.0006          0.0006
+#: butanol         0.0001 [0.0076]  0.0011          0.0011 [0.0075]
+#: **ccssco**      0.0006 [0.1249]  0.0021 (0.5436) 0.0021 [0.1249] (0.5442)
+#: acetanilide     0.0006 [0.4873]  0.0006          0.0008 [0.4872]
+#: acetanilide24   0.0006 [1.0071]  0.0006          0.0009 [1.0071]
+#: acetanilide24s8 0.0006 [0.4015]  0.0007 (0.0055) 0.0009 [0.4015] (0.4016)
+#: **glycol**      0.0001           0.0002          **0.0002**
+#: =============== ================ =============== ==================
 #:
 #: Parenthesised: before the branch-consistency fix of 2026-12-09
 #: (``benchmarks/ground_truth/branch_consistent_emm.py``,
 #: ``reports/changes/branch_consistent_emm.md``), which made every grid's
 #: ``e_mm`` the lowest restrained MM minimum at its node.  That removed
 #: ccssco's ``e_mm`` violation outright (0.5436 -> 0.0021), so its ``delta``
-#: floor is now the ``e_ref`` one, 0.1249: the 4.4x was the MM side's defect,
+#: floor became the ``e_ref`` one, 0.1249: the 4.4x was the MM side's defect,
 #: not the reference's.  (The butane and butanol rows moved earlier, at the
 #: A-P1 sidecar change, by <= 4e-4; the table was last written before it.)
+#:
+#: In brackets: before the fourth floor change of 2026-12-10
+#: (``benchmarks/ground_truth/branch_consistent_eref.py``,
+#: ``reports/changes/branch_consistent_eref.md``), which made every grid's
+#: ``e_ref`` the lowest constrained ANI-2x minimum at its node, from its own,
+#: its MM and its neighbours' geometries.  Every row is now below 0.003, so
+#: every ``do_not_resolve_below_kcal`` is the 0.05 minimum.  The bracketed
+#: values are in ``reports/data/mirror_by_surface_pre_eref_fix.json``.  The
+#: change also showed how little the mirror test sees: of acetanilide's 42
+#: replaced nodes, 38 had a mirror partner wrong by the same amount, including
+#: the largest error (5.49 kcal/mol at (+-120, +-120)).
 #:
 #: Two of these entries were wrong, in opposite directions: ccssco's was 4.4x
 #: too small, and glycol's had ccssco's number assigned to it by analogy when
@@ -139,66 +150,73 @@ SUSTAINED_PS = 10.0
 #: allowed below 0.05 however clean the mirror test is.
 NOISE_FLOORS: Dict[str, Dict[str, Any]] = {
     "ccssco": {
-        "reference_noise_kcal": 0.1249,
+        "reference_noise_kcal": 0.0021,
         "source": "mirror-symmetry violation of the FITTED quantity "
-                  "delta = e_ref - e_mm on the shipped d=3 grid (0.1249 RMS, "
-                  "max 4.054, 90 of 5824 mirror pairs above 0.05; 24 entries "
-                  "carry 90% of the variance). Since the branch-consistency "
-                  "fix of 2026-12-09 e_mm is mirror-clean (0.0021), so this "
-                  "is e_ref's own violation; before it, e_mm's separate "
-                  "branch choice made delta 0.5442 (max 4.776, 276 above "
-                  "0.05, 113 entries for 90% of the variance). n_starts=4 is "
-                  "unvalidated at d=3",
-        "do_not_resolve_below_kcal": 0.12,
+                  "delta = e_ref - e_mm on the shipped d=3 grid (0.0021 RMS, "
+                  "max 0.032, 0 of 5824 mirror pairs above 0.05), measured "
+                  "after the fourth floor change of 2026-12-10 made e_ref "
+                  "the lowest constrained ANI-2x minimum at every node (860 "
+                  "of 5832 replaced, by up to 4.056). Before it, e_ref's own "
+                  "violation made delta 0.1249 (max 4.054, 90 pairs above "
+                  "0.05); before the MM-side branch-consistency fix of "
+                  "2026-12-09, e_mm's separate branch choice made delta "
+                  "0.5442 (max 4.776, 276 above 0.05). The floor is the 0.05 "
+                  "minimum: 806 of the 860 replaced nodes had a mirror "
+                  "partner wrong by the same amount, so the mirror test "
+                  "cannot certify the rest",
+        "do_not_resolve_below_kcal": 0.05,
     },
     "glycol": {
         "reference_noise_kcal": 0.0002,
         "source": "measured on glycol itself, not inherited from ccssco: all "
                   "three surfaces are mirror-clean (e_ref 0.0001, e_mm "
-                  "0.0002, delta 0.0002), which makes it the cleanest grid in "
-                  "the project. This entry previously carried ccssco's 0.1248 "
-                  "by analogy, which penalised glycol by 600x. The floor "
-                  "below is kept at 0.05 regardless: the mirror test cannot "
-                  "see reference error that is itself mirror-symmetric",
+                  "0.0002, delta 0.0002), and the fourth floor change "
+                  "replaced none of its nodes. This entry previously carried "
+                  "ccssco's 0.1248 by analogy, which penalised glycol by "
+                  "600x. The floor below is kept at 0.05 regardless: the "
+                  "mirror test cannot see reference error that is itself "
+                  "mirror-symmetric",
         "do_not_resolve_below_kcal": 0.05,
     },
     "acetanilide": {
-        "reference_noise_kcal": 0.4805,
-        "source": "its grid FAILS the mirror-symmetry guard at 0.4805 RMS "
-                  "(limit 0.178, max 3.121), all of it from 2 of 144 nodes; "
-                  "the fit is reference-limited",
-        "do_not_resolve_below_kcal": 0.5,
+        "reference_noise_kcal": 0.0008,
+        "source": "mirror-symmetry violation of delta on the 30 deg grid "
+                  "(0.0008 RMS, max 0.003) after the fourth floor change "
+                  "replaced 42 of its 144 reference nodes (by up to 5.490). "
+                  "Before it the grid FAILED the mirror guard at 0.4805 RMS "
+                  "on e_ref (limit 0.178, max 3.121), visibly from only 2 "
+                  "nodes: 38 of the 42 had a mirror partner wrong by the same "
+                  "amount. The floor is the 0.05 minimum",
+        "do_not_resolve_below_kcal": 0.05,
     },
-    # item 9c: the same molecule at the coarsest ALIAS-FREE step.  The step is
-    # fixed and the alias is gone, but the branch defect is **worse**, not
-    # better: 1.0049 kcal/mol mirror RMS from 5 of 225 nodes against 0.4805
-    # from 2 of 144, worst excess 9.756 against 3.121 kcal/mol.  So the two
-    # grids do not have a common resolution limit and the aliasing and the
-    # branch error stay confounded in any comparison between them.
-    # item 9c follow-up: the same alias-free grid at n_starts = 8.  5 of the
-    # 225 nodes' branch defects become 2, the mirror RMS falls 1.0049 ->
-    # 0.4006 (still a FAIL, and now better than the 30 deg grid's 0.4805),
-    # and -- the part that matters for interpretation -- the floor is
-    # basis-limited again: dropping the 2 survivors moves it 0.5807 ->
-    # 0.5325, a 0.05 shift against the 4-start grid's 0.31.
+    # item 9c: the same molecule at the coarsest ALIAS-FREE step.  Before the
+    # fourth floor change its branch defect looked **worse** than the 30 deg
+    # grid's: 1.0049 kcal/mol mirror RMS from 5 of 225 nodes against 0.4805
+    # from 2 of 144, worst excess 9.756 against 3.121 kcal/mol.
+    # item 9c follow-up: the same alias-free grid at n_starts = 8.  5 visible
+    # defects became 2 and the mirror RMS fell 1.0049 -> 0.4006.  The fourth
+    # change showed that 8 starts bought mirror symmetry, not correctness: 71
+    # of 225 nodes were off the lowest branch at 4 starts, 69 at 8.  After it
+    # the two 24 deg grids agree to 0.0003 kcal/mol RMS.
     "acetanilide24s8": {
-        "reference_noise_kcal": 0.4006,
-        "source": "mirror-symmetry violation of the 8-start 24 deg grid "
-                  "(0.4006 RMS, limit 0.178, max 4.126) from 2 of 225 nodes. "
-                  "Unlike the 4-start grid at the same step this one's floor "
-                  "is basis-limited (0.5807 against 0.5325 without the 2 bad "
-                  "nodes), so paired AND absolute claims above ~0.4 kcal/mol "
-                  "are supportable on it",
-        "do_not_resolve_below_kcal": 0.4,
+        "reference_noise_kcal": 0.0009,
+        "source": "mirror-symmetry violation of delta on the 8-start 24 deg "
+                  "grid (0.0009 RMS, max 0.005) after the fourth floor "
+                  "change replaced 69 of its 225 reference nodes (by up to "
+                  "4.128). Before it: 0.4006 RMS on e_ref (limit 0.178, max "
+                  "4.126), visibly from 2 nodes. The floor is the 0.05 "
+                  "minimum",
+        "do_not_resolve_below_kcal": 0.05,
     },
     "acetanilide24": {
-        "reference_noise_kcal": 1.0049,
-        "source": "its grid also FAILS the mirror-symmetry guard, and by more "
-                  "than the 30 deg one: 1.0049 RMS (limit 0.178, max 9.756) "
-                  "from 5 of 225 nodes. Dropping those 5 moves the ridge-off "
-                  "shared floor from 0.8484 to 0.5362, so unlike the 30 deg "
-                  "grid this one IS substantially reference-limited",
-        "do_not_resolve_below_kcal": 1.0,
+        "reference_noise_kcal": 0.0009,
+        "source": "mirror-symmetry violation of delta on the 4-start 24 deg "
+                  "grid (0.0009 RMS, max 0.006) after the fourth floor "
+                  "change replaced 71 of its 225 reference nodes (by up to "
+                  "9.755). Before it the grid FAILED the mirror guard at "
+                  "1.0049 RMS on e_ref (limit 0.178, max 9.756), visibly "
+                  "from 5 nodes. The floor is the 0.05 minimum",
+        "do_not_resolve_below_kcal": 0.05,
     },
 }
 

@@ -264,8 +264,13 @@ SUPERSEDED_CCSSCO = os.path.join(
 )
 
 
-def _rotamer_mirror_failures(superseded):
-    """``{"geom_mm": (bad, pairs), "geom_ref": (bad, pairs)}`` on ccssco."""
+def _rotamer_mirror_failures(superseded, state=None):
+    """``{"geom_mm": (bad, pairs), "geom_ref": (bad, pairs)}`` on ccssco.
+
+    ``superseded=True`` is the ``pre_branch_fix`` state (``2992cff``).
+    ``state="pre_eref_fix"`` is ``b38e5f2``: after the MM branch fix, before
+    the fourth floor change moved the reference side.
+    """
     pytest.importorskip("rdkit")
     import numpy as np
 
@@ -282,16 +287,22 @@ def _rotamer_mirror_failures(superseded):
     rotamer = (3, 4, 5, 13)
     geometries = dict(gt.geometries)
     if superseded:
-        if not os.path.isfile(SUPERSEDED_CCSSCO):
+        state = "pre_branch_fix"
+    if state is not None:
+        if state == "pre_branch_fix" and not os.path.isfile(SUPERSEDED_CCSSCO):
             pytest.skip("no superseded ccssco MM side in this checkout")
-        # the grid exactly as committed before the MM branch fix (2992cff):
+        # the grid exactly as committed at that state (2992cff or b38e5f2):
         # since the fourth floor change the reference side has moved too, so
         # both geometries are rebuilt from the archives, not just geom_mm
         from benchmarks.ground_truth.branch_consistent_eref import (
             load_superseded_state,
+            superseded_path,
         )
 
-        old = load_superseded_state("ccssco", "pre_branch_fix", with_geometries=True)
+        if state == "pre_eref_fix" and not os.path.isfile(
+                superseded_path("ccssco", "ref")):
+            pytest.skip("no superseded ccssco reference side in this checkout")
+        old = load_superseded_state("ccssco", state, with_geometries=True)
         assert np.array_equal(old.arrays["point_id"], gt.arrays["point_id"])
         geometries = dict(old.geometries)
         mask = np.asarray(old.mask(), dtype=bool)
@@ -345,14 +356,35 @@ def test_the_branch_fix_removed_finding_9():
     so it no longer makes a branch choice of its own: 250 -> 2 failures, now
     far *fewer* than `geom_ref`'s 92 (which is untouched -- the reference side
     has not been made branch-consistent).
+
+    Measured on the ``pre_eref_fix`` state (``b38e5f2``) since 2026-12-10,
+    because the fourth floor change then made the reference side
+    branch-consistent as well. On the current grid `geom_ref` is down to
+    2 failures too: that is the next test.
     """
-    counts = _rotamer_mirror_failures(superseded=False)
+    counts = _rotamer_mirror_failures(superseded=False, state="pre_eref_fix")
     mm_bad, mm_pairs = counts["geom_mm"]
     ref_bad, _ = counts["geom_ref"]
     assert mm_pairs > 5000
     assert mm_bad == 2
     assert ref_bad == pytest.approx(92, abs=15)
     assert mm_bad < ref_bad
+
+
+def test_the_eref_fix_removed_the_reference_sides_share():
+    """On the current grid both geometries anti-mirror at all but 2 pairs.
+
+    The fourth floor change (2026-12-10) made `E_ref` the lowest constrained
+    ANI-2x minimum at every node, replacing 860 of 5832 ccssco nodes. The
+    reference geometry's rotamer failures fell 92 -> 2, the same count as
+    `geom_mm`'s, so neither side makes a branch choice of its own any more.
+    """
+    counts = _rotamer_mirror_failures(superseded=False)
+    mm_bad, mm_pairs = counts["geom_mm"]
+    ref_bad, ref_pairs = counts["geom_ref"]
+    assert mm_pairs > 5000 and ref_pairs == mm_pairs
+    assert mm_bad == 2
+    assert ref_bad == 2
 
 
 def test_finding_9_and_finding_2_are_the_same_defect():
@@ -377,7 +409,15 @@ def test_finding_9_and_finding_2_are_the_same_defect():
     assert before["e_mm"]["rms"] > 4.0 * before["e_ref"]["rms"]
     assert before["delta"]["rms"] == pytest.approx(0.5442, abs=5e-3)
 
-    after = _json("mirror_by_surface.json")["ccssco"]
+    # the 2026-12-09 state, after the MM fix and before the fourth floor
+    # change; until 2026-12-10 this was mirror_by_surface.json itself
+    after = _json("mirror_by_surface_pre_eref_fix.json")["ccssco"]
     assert after["e_mm"]["rms"] == pytest.approx(0.0021, abs=5e-4)
     assert after["e_ref"]["rms"] == pytest.approx(0.1249, abs=5e-4)
     assert after["delta"]["rms"] == pytest.approx(0.1249, abs=5e-4)
+
+    # and since the fourth floor change the reference side's share is gone too
+    now = _json("mirror_by_surface.json")["ccssco"]
+    assert now["e_mm"]["rms"] == pytest.approx(0.0021, abs=5e-4)
+    assert now["e_ref"]["rms"] == pytest.approx(0.0006, abs=5e-4)
+    assert now["delta"]["rms"] == pytest.approx(0.0021, abs=5e-4)
