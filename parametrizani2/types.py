@@ -325,6 +325,9 @@ class FitSettings:
     global_constant: bool = True
     model_selection: str = "kfold"       # kfold | holdout | fixed
     n_folds: int = 5
+    #: salts the hash that assigns each point to a CV fold
+    #: (``fitting._fold_order``).  The folds are a function of the points and
+    #: this seed only -- never of the order the points are stored in.
     random_state: int = 0
     dedup_tol_deg: float = 1e-6
 
