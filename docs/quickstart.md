@@ -65,7 +65,7 @@ parametrizani2 fit --smiles "CCCCO" --dihedrals "0,1,2,3;1,2,3,4" --dry-run
 ```
 
 ```
-parametrizani2 0.1.0.dev0  --  fit, d = 2
+parametrizani2 0.1.0  --  fit, d = 2
   molecule   smiles = CCCCO
   torsions   0,1,2,3; 1,2,3,4
   output     /your/working/directory/pani2_fit

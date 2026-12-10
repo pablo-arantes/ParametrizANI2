@@ -95,7 +95,7 @@ adds every scientific default and the DESIGN section it comes from.
 A healthy output looks like:
 
 ```
-parametrizani2 0.1.0.dev0
+parametrizani2 0.1.0
   python     3.12.13  (/path/to/env/bin/python)
   packages
     numpy        2.4.6
