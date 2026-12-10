@@ -1,0 +1,518 @@
+{
+ "generated_by": "benchmarks/validation/cvtol_floors_current.py",
+ "command": "benchmarks/validation/cvtol_floors_current.py",
+ "design": "defaults_study.Scorer: type-level E_MM, type-level instance list, geometries attached; consistent_full_grid_fit",
+ "settings": "FitSettings(cv_tol=t, random_state=r): greedy, ridge_auto on, keyed folds; basis minimum = FLOOR_SETTINGS_OVERRIDES",
+ "env": {
+  "python": "3.12.13",
+  "numpy": "2.4.6",
+  "platform": "macOS-14.5-arm64-arm-64bit"
+ },
+ "molecules": {
+  "butane": {
+   "basis_minimum": 0.003868676421583819,
+   "gaff2": 0.06966367659219981,
+   "shipped": {
+    "0.0001": {
+     "rmse_by_random_state": [
+      0.016752547638940515,
+      0.015343588688728456,
+      0.015633952225798227,
+      0.015393735761001578,
+      0.015393735760997458
+     ],
+     "n_terms_by_random_state": [
+      5,
+      5,
+      5,
+      5,
+      5
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 0.015393735761001578,
+     "rmse_min": 0.015343588688728456,
+     "rmse_max": 0.016752547638940515
+    },
+    "0.01": {
+     "rmse_by_random_state": [
+      0.017284708219131306,
+      0.017284708219131438,
+      0.017284708219131424,
+      0.01728470821913118,
+      0.017284708219131292
+     ],
+     "n_terms_by_random_state": [
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 0.017284708219131306,
+     "rmse_min": 0.01728470821913118,
+     "rmse_max": 0.017284708219131438
+    },
+    "0.05": {
+     "rmse_by_random_state": [
+      0.08743654251965632,
+      0.08743654251965635,
+      0.08743654251965628,
+      0.08743654251965628,
+      0.08743654251965631
+     ],
+     "n_terms_by_random_state": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 0.08743654251965631,
+     "rmse_min": 0.08743654251965628,
+     "rmse_max": 0.08743654251965635
+    }
+   },
+   "grid": {
+    "name": "butane",
+    "path": "benchmarks/ground_truth/butane_grid.npz",
+    "sha256": "1c849d42419e6eb46a89be0b5ea42c42f769da114ab5f7f42e6458266c20e130",
+    "n_nodes": 36,
+    "n_usable": 36,
+    "d": 1,
+    "grid_step_deg": 10.0,
+    "geometry_strategy": "multi-start/rdkit-sequential",
+    "geometry_detail": "parametrizani2.conformers.make_generator: n_starts RDKitSequentialGenerator members, each a fresh ETKDGv3 embed (seed base_seed + 97*k) with a preset of every non-driven rotamer, SetDihedralDeg per driven dihedral, restrained MMFF on all d torsions; the member with the lowest constrained ANI-2x energy wins (DESIGN.md 4.1)",
+    "e_mm_field": "e_mm",
+    "e_mm_zeroing": "atom_indices",
+    "e_mm_fields_present": [
+     "e_mm"
+    ]
+   },
+   "wall_s": 0.9640979766845703
+  },
+  "butanol": {
+   "basis_minimum": 0.18722587729962684,
+   "gaff2": 0.712635753587599,
+   "shipped": {
+    "0.0001": {
+     "rmse_by_random_state": [
+      0.22647699269654759,
+      0.22545452355993156,
+      0.23262497157911058,
+      0.22623387597032465,
+      0.22647653130152515
+     ],
+     "n_terms_by_random_state": [
+      21,
+      23,
+      14,
+      21,
+      20
+     ],
+     "ridge_by_random_state": [
+      1e-05,
+      1e-05,
+      0.0,
+      1e-05,
+      1e-05
+     ],
+     "rmse_median": 0.22647653130152515,
+     "rmse_min": 0.22545452355993156,
+     "rmse_max": 0.23262497157911058
+    },
+    "0.01": {
+     "rmse_by_random_state": [
+      0.28858298580346886,
+      0.2885829858034689,
+      0.28858298580346886,
+      0.28858298580346886,
+      0.2885829858034689
+     ],
+     "n_terms_by_random_state": [
+      5,
+      5,
+      5,
+      5,
+      5
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 0.28858298580346886,
+     "rmse_min": 0.28858298580346886,
+     "rmse_max": 0.2885829858034689
+    },
+    "0.05": {
+     "rmse_by_random_state": [
+      0.31886568415389477,
+      0.31886568415389477,
+      0.31886568415389477,
+      0.31886568415389477,
+      0.31886568415389477
+     ],
+     "n_terms_by_random_state": [
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 0.31886568415389477,
+     "rmse_min": 0.31886568415389477,
+     "rmse_max": 0.31886568415389477
+    }
+   },
+   "grid": {
+    "name": "butanol",
+    "path": "benchmarks/ground_truth/butanol_grid.npz",
+    "sha256": "81197380ba6c4b0855c7a89280f6f25535554f770eabadc838bcddff242f1c24",
+    "n_nodes": 576,
+    "n_usable": 576,
+    "d": 2,
+    "grid_step_deg": 15.0,
+    "geometry_strategy": "multi-start/rdkit-sequential",
+    "geometry_detail": "parametrizani2.conformers.make_generator: n_starts RDKitSequentialGenerator members, each a fresh ETKDGv3 embed (seed base_seed + 97*k) with a preset of every non-driven rotamer, SetDihedralDeg per driven dihedral, restrained MMFF on all d torsions; the member with the lowest constrained ANI-2x energy wins (DESIGN.md 4.1)",
+    "e_mm_field": "e_mm",
+    "e_mm_zeroing": "atom_indices",
+    "e_mm_fields_present": [
+     "e_mm"
+    ]
+   },
+   "wall_s": 18.57542395591736
+  },
+  "ccssco": {
+   "basis_minimum": 1.0054896131670739,
+   "gaff2": 2.2916864795104623,
+   "shipped": {
+    "0.0001": {
+     "rmse_by_random_state": [
+      1.0439460412921118,
+      1.0442876829304681,
+      1.043946041291792,
+      1.043946041291971,
+      1.044287682930393
+     ],
+     "n_terms_by_random_state": [
+      18,
+      17,
+      18,
+      18,
+      17
+     ],
+     "ridge_by_random_state": [
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001
+     ],
+     "rmse_median": 1.0439460412921118,
+     "rmse_min": 1.043946041291792,
+     "rmse_max": 1.0442876829304681
+    },
+    "0.01": {
+     "rmse_by_random_state": [
+      1.0638762641830635,
+      1.063876264183058,
+      1.0638762641831936,
+      1.0638762641832449,
+      1.0638762641833595
+     ],
+     "n_terms_by_random_state": [
+      13,
+      13,
+      13,
+      13,
+      13
+     ],
+     "ridge_by_random_state": [
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001
+     ],
+     "rmse_median": 1.0638762641831936,
+     "rmse_min": 1.063876264183058,
+     "rmse_max": 1.0638762641833595
+    },
+    "0.05": {
+     "rmse_by_random_state": [
+      1.146593705092278,
+      1.146593705092278,
+      1.146593705092278,
+      1.1465937050922788,
+      1.146593705092278
+     ],
+     "n_terms_by_random_state": [
+      8,
+      8,
+      8,
+      8,
+      8
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 1.146593705092278,
+     "rmse_min": 1.146593705092278,
+     "rmse_max": 1.1465937050922788
+    }
+   },
+   "grid": {
+    "name": "ccssco",
+    "path": "benchmarks/ground_truth/ccssco_grid.npz",
+    "sha256": "7ffd9b5c6b6c92eea190a1442edd08e123fe6fd5c1fa54f49ee132b66e4a1706",
+    "n_nodes": 5832,
+    "n_usable": 5832,
+    "d": 3,
+    "grid_step_deg": 20.0,
+    "geometry_strategy": "multi-start/rdkit-sequential",
+    "geometry_detail": "parametrizani2.conformers.make_generator: n_starts RDKitSequentialGenerator members, each a fresh ETKDGv3 embed (seed base_seed + 97*k) with a preset of every non-driven rotamer, SetDihedralDeg per driven dihedral, restrained MMFF on all d torsions; the member with the lowest constrained ANI-2x energy wins (DESIGN.md 4.1)",
+    "e_mm_field": "e_mm",
+    "e_mm_zeroing": "atom_indices",
+    "e_mm_fields_present": [
+     "e_mm"
+    ]
+   },
+   "wall_s": 67.82479476928711
+  },
+  "acetanilide": {
+   "basis_minimum": 0.2917033777604354,
+   "gaff2": 1.5534426191651671,
+   "shipped": {
+    "0.0001": {
+     "rmse_by_random_state": [
+      0.43535918861201434,
+      0.4985542950489469,
+      0.4616038882125073,
+      0.34125916336875534,
+      0.5537228737349635
+     ],
+     "n_terms_by_random_state": [
+      16,
+      20,
+      19,
+      19,
+      18
+     ],
+     "ridge_by_random_state": [
+      1e-05,
+      0.0001,
+      0.0001,
+      1e-05,
+      0.0001
+     ],
+     "rmse_median": 0.4616038882125073,
+     "rmse_min": 0.34125916336875534,
+     "rmse_max": 0.5537228737349635
+    },
+    "0.01": {
+     "rmse_by_random_state": [
+      0.7871249635773452,
+      0.500548376703988,
+      0.6851107372834114,
+      0.5596039029991117,
+      0.5534485423795731
+     ],
+     "n_terms_by_random_state": [
+      8,
+      18,
+      15,
+      13,
+      12
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0001,
+      0.0001,
+      0.0,
+      1e-05
+     ],
+     "rmse_median": 0.5596039029991117,
+     "rmse_min": 0.500548376703988,
+     "rmse_max": 0.7871249635773452
+    },
+    "0.05": {
+     "rmse_by_random_state": [
+      0.6121850847692052,
+      0.7054280800879441,
+      0.8292049568026407,
+      0.5900913397593307,
+      0.5853860580463992
+     ],
+     "n_terms_by_random_state": [
+      9,
+      8,
+      6,
+      8,
+      10
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      1e-05,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 0.6121850847692052,
+     "rmse_min": 0.5853860580463992,
+     "rmse_max": 0.8292049568026407
+    }
+   },
+   "grid": {
+    "name": "acetanilide",
+    "path": "benchmarks/ground_truth/unseen/acetanilide_grid.npz",
+    "sha256": "65ead943df81b4d210b16f5a42acb6049aa7869f0680c01e2c14d53b0193152c",
+    "n_nodes": 144,
+    "n_usable": 144,
+    "d": 2,
+    "grid_step_deg": 30.0,
+    "geometry_strategy": "multi-start/rdkit-sequential",
+    "geometry_detail": "conformers.make_geometry_source -> make_generator: n_starts RDKitSequentialGenerator members, each a fresh ETKDGv3 embed with a preset of every non-driven rotamer, SetDihedralDeg per driven dihedral, restrained MMFF on all d torsions; the member with the lowest constrained ANI-2x energy wins (DESIGN 4.1)",
+    "e_mm_field": "e_mm",
+    "e_mm_zeroing": "atom_indices",
+    "e_mm_fields_present": [
+     "e_mm"
+    ]
+   },
+   "wall_s": 3.8105461597442627
+  },
+  "glycol": {
+   "basis_minimum": 0.5991252758153921,
+   "gaff2": 1.1634893947152045,
+   "shipped": {
+    "0.0001": {
+     "rmse_by_random_state": [
+      0.6913793520164206,
+      0.69137935201642,
+      0.6919943156577673,
+      0.6922287654510314,
+      0.6922901035016072
+     ],
+     "n_terms_by_random_state": [
+      14,
+      14,
+      14,
+      11,
+      10
+     ],
+     "ridge_by_random_state": [
+      1e-05,
+      1e-05,
+      1e-05,
+      1e-06,
+      1e-06
+     ],
+     "rmse_median": 0.6919943156577673,
+     "rmse_min": 0.69137935201642,
+     "rmse_max": 0.6922901035016072
+    },
+    "0.01": {
+     "rmse_by_random_state": [
+      0.7087576626903994,
+      0.7087576626903994,
+      0.7087576626903994,
+      0.7087576626903994,
+      0.7087576626903994
+     ],
+     "n_terms_by_random_state": [
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 0.7087576626903994,
+     "rmse_min": 0.7087576626903994,
+     "rmse_max": 0.7087576626903994
+    },
+    "0.05": {
+     "rmse_by_random_state": [
+      0.7087576626903994,
+      0.7087576626903994,
+      0.7087576626903994,
+      0.7087576626903994,
+      0.7087576626903994
+     ],
+     "n_terms_by_random_state": [
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "ridge_by_random_state": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rmse_median": 0.7087576626903994,
+     "rmse_min": 0.7087576626903994,
+     "rmse_max": 0.7087576626903994
+    }
+   },
+   "grid": {
+    "name": "glycol",
+    "path": "benchmarks/ground_truth/unseen/glycol_grid.npz",
+    "sha256": "561e17503ad4ab1dc3f32c340af25098d31afbc85ddc5e800a3d563209ec88ee",
+    "n_nodes": 1728,
+    "n_usable": 1728,
+    "d": 3,
+    "grid_step_deg": 30.0,
+    "geometry_strategy": "multi-start/rdkit-sequential",
+    "geometry_detail": "conformers.make_geometry_source -> make_generator: n_starts RDKitSequentialGenerator members, each a fresh ETKDGv3 embed with a preset of every non-driven rotamer, SetDihedralDeg per driven dihedral, restrained MMFF on all d torsions; the member with the lowest constrained ANI-2x energy wins (DESIGN 4.1)",
+    "e_mm_field": "e_mm",
+    "e_mm_zeroing": "atom_indices",
+    "e_mm_fields_present": [
+     "e_mm"
+    ]
+   },
+   "wall_s": 26.333045959472656
+  }
+ }
+}
