@@ -187,6 +187,17 @@ def test_the_refit_output_block_matches_a_real_refit():
     ``tests/test_cli_floor_is_the_published_floor.py`` proves the two routes
     agree); the CLI itself is run too, so the page is checked against the
     command it documents.
+
+    **Re-pinned 2026-12-10, PROVISIONAL: re-derived by the reference-side
+    regeneration** (keyed CV folds, audit items 5/13,
+    ``reports/changes/row_order_invariance.md``).  The CV folds are now a
+    function of the points, not of their row positions, so the greedy search
+    draws a different (equally valid) partition: free parameters 43 and
+    rank / cond 43 / 3.88e+04 unchanged, ridge 1e-5 unchanged, training RMSE
+    0.2268 -> 0.2270, CV 0.2448 -> 0.2467, unridged CV 0.2283 -> 0.2300,
+    constant -146582.3404 -> -146582.3346.  ``docs/quickstart.md`` is not
+    that change's to edit; until its block is updated this test fails on the
+    page, not on the fit.
     """
     pytest.importorskip("rdkit")
     import json
@@ -212,19 +223,19 @@ def test_the_refit_output_block_matches_a_real_refit():
     assert "27 torsions" in text
     assert "free parameters   43" in text
     assert "rank / cond       43 / 3.88e+04" in text
-    assert "training RMSE     0.2268" in text
-    assert "CV RMSE           0.2448" in text
-    assert "-146582.3404" in text
+    assert "training RMSE     0.2270" in text
+    assert "CV RMSE           0.2467" in text
+    assert "-146582.3346" in text
     assert "points            576" in text
     # ... and what the fit actually produces
     assert int(res.n_params) == 43
-    assert float(res.rmse_train) == pytest.approx(0.2268, abs=2e-4)
+    assert float(res.rmse_train) == pytest.approx(0.2270, abs=2e-4)
     # scored at the penalty the fit used, so it is comparable with the
     # training RMSE and is correctly WORSE than it (audit finding G 3.8)
-    assert float(res.rmse_cv) == pytest.approx(0.2448, abs=2e-4)
+    assert float(res.rmse_cv) == pytest.approx(0.2467, abs=2e-4)
     assert float(res.rmse_cv) > float(res.rmse_train)
-    assert float(res.rmse_cv_unridged) == pytest.approx(0.2283, abs=2e-4)
-    assert float(res.constant) == pytest.approx(-146582.3404, abs=5e-3)
+    assert float(res.rmse_cv_unridged) == pytest.approx(0.2300, abs=2e-4)
+    assert float(res.constant) == pytest.approx(-146582.3346, abs=5e-3)
     # ... and what the documented command prints, through the CLI itself
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "refit_gt")
@@ -246,7 +257,10 @@ def test_the_refit_output_block_matches_a_real_refit():
     for stale in ("0.3254", "0.3483", "-146583.3330", "37 / 3.34e+04",
                   "0.2660", "0.2832", "-146583.7268", "47 / 4.5e+04",
                   "free parameters   29", "29 / 4.9e+03",
-                  "training RMSE     0.2325"):
+                  "training RMSE     0.2325",
+                  # before 2026-12-10's keyed CV folds
+                  "training RMSE     0.2268", "CV RMSE           0.2448",
+                  "fitted constant   -146582.3404"):
         assert stale not in text, f"stale refit number {stale} still on the page"
 
 

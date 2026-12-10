@@ -1563,6 +1563,13 @@ def test_a_non_driven_permutation_is_costly_and_invisible(
     side by ``test_the_butanol_permutation_was_costly_on_the_superseded_mm_side``.
     Pins old -> new (butanol): ``damage > 0.5`` and ``ratio > 3`` ->
     ``rmse_good`` 0.2456, ``rmse_bad`` 0.4686, ``damage > 4 * 0.05``.
+
+    Re-pinned 2026-12-10, CV folds keyed on the points instead of their row
+    positions (audit items 5/13, ``reports/changes/row_order_invariance.md``;
+    provisional: re-derived by the reference-side regeneration): butanol
+    ``rmse_good`` 0.2456 -> 0.2478, ``rmse_bad`` 0.4686 -> 0.4714, damage
+    0.2229 -> 0.2236, training move 0.0179 -> 0.0074.  Both invariants still
+    hold; ccssco did not move.
     """
     gt = _grid(name)
     driven, good, bad, rmse_good, rmse_bad = _non_driven_permutation_damage(gt)
@@ -1570,8 +1577,8 @@ def test_a_non_driven_permutation_is_costly_and_invisible(
     damage = rmse_bad - rmse_good
     assert rmse_good < floor
     if name == "butanol":
-        assert rmse_good == pytest.approx(0.2456, abs=1e-3)
-        assert rmse_bad == pytest.approx(0.4686, abs=1e-3)
+        assert rmse_good == pytest.approx(0.2478, abs=1e-3)
+        assert rmse_bad == pytest.approx(0.4714, abs=1e-3)
         # still several times anything the loop would accept (DESIGN 5: the
         # convergence tolerance is 0.05 kcal/mol)
         assert damage > 4 * 0.05, (
@@ -1605,11 +1612,17 @@ def test_the_butanol_permutation_was_costly_on_the_superseded_mm_side():
     meets the thresholds the parametrised test used to apply to butanol
     (damage > 0.5, ratio > 3, training move under a tenth of the damage).
     So the drop on the current grid is the data, not the measurement.
+
+    Re-pinned 2026-12-10 (CV folds keyed on the points, audit items 5/13,
+    ``reports/changes/row_order_invariance.md``): 0.2779 -> 0.2823 and
+    1.4544 -> 1.4061, ratio 5.2x -> 5.0x.  The documented pair was measured
+    with the positional folds, so it is no longer reproduced to 1e-3; the
+    thresholds below it all still hold.
     """
     gt = _grid("butanol", superseded_mm_side=True)
     _driven, good, bad, rmse_good, rmse_bad = _non_driven_permutation_damage(gt)
-    assert rmse_good == pytest.approx(0.2779, abs=1e-3)
-    assert rmse_bad == pytest.approx(1.4544, abs=1e-3)
+    assert rmse_good == pytest.approx(0.2823, abs=1e-3)
+    assert rmse_bad == pytest.approx(1.4061, abs=1e-3)
     damage = rmse_bad - rmse_good
     assert damage > 0.5
     assert rmse_bad > 3.0 * rmse_good

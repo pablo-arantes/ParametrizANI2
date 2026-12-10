@@ -397,6 +397,12 @@ class FitData:
     #: means "not recorded", which is the same as "all of them": the scan is
     #: then simply ``sorted(angles)``.
     driven_keys: List[str] = field(default_factory=list)
+    #: ``(n_points, d)`` degrees: each point's **driven** dihedral angles, in
+    #: the order the dihedrals were specified.  Used for one thing only --
+    #: keying the cross-validation folds on the point instead of on its row
+    #: position (:func:`_fold_order`).  ``None`` means "not recorded"; the
+    #: fold key then falls back to the angle blocks themselves.
+    driven_angles: Optional[np.ndarray] = None
 
     def __post_init__(self) -> None:
         self.angles = {k: _as_block(v, k) for k, v in self.angles.items()}
@@ -404,6 +410,13 @@ class FitData:
         self.e_mm = np.asarray(self.e_mm, dtype=float).ravel()
         self.weights = np.asarray(self.weights, dtype=float).ravel()
         n = self.e_ref.shape[0]
+        if self.driven_angles is not None:
+            self.driven_angles = _as_block(self.driven_angles, "driven_angles")
+            if self.driven_angles.shape[0] != n:
+                raise ValueError(
+                    f"driven_angles has {self.driven_angles.shape[0]} rows, "
+                    f"e_ref has {n}"
+                )
         if self.e_mm.shape[0] != n:
             raise ValueError(
                 f"e_mm has {self.e_mm.shape[0]} entries, e_ref has {n}"
@@ -451,6 +464,8 @@ class FitData:
             n_dropped=dict(self.n_dropped),
             notes=list(self.notes),
             driven_keys=list(self.driven_keys),
+            driven_angles=(None if self.driven_angles is None
+                           else self.driven_angles[index]),
         )
 
 
@@ -513,7 +528,7 @@ def fit_data_from_arrays(
              for k in angles}
     # every dihedral the caller handed in is a driven one here
     return FitData(angles=angles, e_ref=ref, e_mm=mm, weights=w, atom_types=types,
-                   driven_keys=list(angles))
+                   driven_keys=list(angles), driven_angles=phis.copy())
 
 
 class InstanceKeyingError(ValueError):
@@ -956,9 +971,26 @@ def build_fit_data(
     ref: List[float] = []
     mm: List[float] = []
     ids: List[int] = []
+    #: each kept point's driven angles, for the CV fold key only.  The same
+    #: source in both design modes (the nominal design's own angles), so a
+    #: ``nominal`` and a ``shared`` fit of one point set share their folds.
+    driven: List[Optional[np.ndarray]] = []
 
     def drop(reason: str) -> None:
         dropped[reason] = dropped.get(reason, 0) + 1
+
+    def driven_of(p: SamplePoint) -> Optional[np.ndarray]:
+        source = {
+            "mm": p.angles_mm,
+            "ref": p.angles_ref,
+            "target": p.target,
+        }[settings.angle_source]
+        if source is None:
+            source = p.target
+        if source is None or len(source) != len(specs):
+            return None
+        out = np.asarray(source, dtype=float)
+        return out if np.all(np.isfinite(out)) else None
 
     for p in points:
         if not p.ok:
@@ -1010,6 +1042,9 @@ def build_fit_data(
         ref.append(float(p.e_ref))
         mm.append(float(p.e_mm))
         ids.append(int(p.point_id))
+        driven.append(
+            slot.copy() if settings.design_mode == "nominal" else driven_of(p)
+        )
 
     if not rows:
         raise ValueError(
@@ -1044,6 +1079,12 @@ def build_fit_data(
         point_ids=np.asarray(ids, dtype=int),
         n_dropped=dropped,
         driven_keys=[k for k in dict.fromkeys(spec_keys) if k in angles],
+        # all or nothing: a fold key that meant different things for
+        # different points would still be order-free, but harder to reason
+        # about; without it the key falls back to the angle blocks
+        driven_angles=(
+            np.vstack(driven) if all(r is not None for r in driven) else None
+        ),
     )
     data.notes.extend(keying_notes)
     if dropped:
@@ -1174,6 +1215,8 @@ def preprocess(data: FitData, settings: FitSettings) -> FitData:
         n_dropped=dict(data.n_dropped),
         notes=list(data.notes),
         driven_keys=list(data.driven_keys),
+        driven_angles=(None if data.driven_angles is None
+                       else wrap_deg(data.driven_angles)),
     )
 
     # --- energy cap ---------------------------------------------------
@@ -1296,10 +1339,123 @@ def _build_basis(term_sets: Mapping[str, Sequence[int]], settings: FitSettings) 
     )
 
 
-def _fold_indices(n: int, settings: FitSettings) -> List[Tuple[np.ndarray, np.ndarray]]:
-    """Train/test splits for the requested model-selection scheme."""
-    rng = np.random.default_rng(settings.random_state)
-    order = rng.permutation(n)
+#: Resolution (degrees) at which a driven angle identifies a point in the CV
+#: fold key.  Far below any real spacing between sampled points and far above
+#: the noise of measuring the same geometry twice; a pair closer than this is a
+#: duplicate the de-duplication would collapse anyway.
+FOLD_KEY_RESOLUTION_DEG = 1.0e-6
+
+_SM64_GAMMA = np.uint64(0x9E3779B97F4A7C15)
+_SM64_M1 = np.uint64(0xBF58476D1CE4E5B9)
+_SM64_M2 = np.uint64(0x94D049BB133111EB)
+
+
+def _splitmix64(x: np.ndarray) -> np.ndarray:
+    """SplitMix64's output function, vectorised over a ``uint64`` array.
+
+    Integer arithmetic only, wrapping modulo 2**64 by definition, so the hash
+    is the same on every platform and every NumPy -- unlike Python's
+    ``hash()``, which is salted per process for strings and bytes.
+    """
+    z = np.asarray(x, dtype=np.uint64)
+    with np.errstate(over="ignore"):
+        z = z + _SM64_GAMMA
+        z = (z ^ (z >> np.uint64(30))) * _SM64_M1
+        z = (z ^ (z >> np.uint64(27))) * _SM64_M2
+        return z ^ (z >> np.uint64(31))
+
+
+def _seam_wrapped(angles: np.ndarray) -> np.ndarray:
+    """``wrap_deg``, with anything within the key resolution of +180 at -180.
+
+    The same seam rule as :func:`_duplicate_groups`: -180 and +180 are one
+    node, and so are values a hair either side of the cut.
+    """
+    w = wrap_deg(np.asarray(angles, dtype=float))
+    return np.where(w > 180.0 - FOLD_KEY_RESOLUTION_DEG, -180.0, w)
+
+
+def _fold_key_angles(data: FitData) -> np.ndarray:
+    """The angles that identify each point for the fold key, ``(n, m)``.
+
+    ``FitData.driven_angles`` when recorded -- the driven dihedrals in the
+    order they were specified, which is a property of the request and not of
+    the atom numbering.  Otherwise the driven parameter sets' angle blocks
+    (every set if none is marked driven), in sorted key order with each
+    block's instances sorted within the row: the design matrix sums a block
+    over its instances, so their order is not information the fit uses, and
+    keying on it would make the folds depend on how the atoms are numbered.
+    """
+    if data.driven_angles is not None:
+        return _seam_wrapped(data.driven_angles)
+    keys = [k for k in dict.fromkeys(data.driven_keys) if k in data.angles]
+    keys = sorted(keys or data.angles)
+    if not keys:
+        return np.zeros((data.n_points, 0))
+    return np.hstack(
+        [np.sort(_seam_wrapped(data.angles[k]), axis=1) for k in keys]
+    )
+
+
+def _fold_order(data: FitData, settings: FitSettings) -> np.ndarray:
+    """The points of ``data`` in fold order: a function of the points only.
+
+    **Audit items 5 and 13 (A-P3, S-P3, finding 19b).**  The folds used to be
+    ``default_rng(random_state).permutation(n)`` over row *positions*, so the
+    same points stored in a different order fell into different folds, the
+    greedy term search selected different terms on them, and ``ridge_auto``
+    -- deterministic given the term set -- then selected a different penalty:
+    2 of 10 row orders gave butane no penalty at all and 4 of 10 acetanilide.
+
+    Now every point gets a 64-bit key from its own driven angles
+    (:func:`_fold_key_angles`, wrapped and rounded to
+    :data:`FOLD_KEY_RESOLUTION_DEG`), hashed with SplitMix64 and salted with
+    ``random_state``.  Sorting on that key gives an order that any permutation
+    of the same points reproduces, and that a different ``random_state``
+    reshuffles; :func:`_fold_indices` cuts it into ``n_folds`` contiguous,
+    equally sized folds exactly as it used to cut the random permutation, so
+    fold sizes are balanced and the scheme is otherwise unchanged.
+
+    Points whose key collides -- the same driven angles, e.g. two
+    conformations at one grid node -- are ordered by their full-precision
+    content: the driven angles, ``e_ref``, ``e_mm``, the weight, then every
+    angle block (sorted within the row).  They end up adjacent, which keeps a
+    near-duplicate pair on one side of a fold boundary more often than a
+    random split would, and never makes a fold empty or unbalanced.  Only rows
+    identical in everything the design matrix and the target see can still
+    tie, and those are interchangeable (``np.lexsort`` is stable).
+    """
+    n = data.n_points
+    if n == 0:
+        return np.zeros(0, dtype=int)
+    key = _fold_key_angles(data)
+    seed = 0 if settings.random_state is None else int(settings.random_state)
+    h = _splitmix64(np.full(n, seed & 0xFFFFFFFFFFFFFFFF, dtype=np.uint64))
+    if key.shape[1]:
+        q = np.round(key / FOLD_KEY_RESOLUTION_DEG).astype(np.int64)
+        for j in range(q.shape[1]):
+            h = _splitmix64(h ^ np.ascontiguousarray(q[:, j]).view(np.uint64))
+    # most significant first; np.lexsort wants it last
+    significance: List[np.ndarray] = [h]
+    significance += [key[:, j] for j in range(key.shape[1])]
+    significance += [data.e_ref, data.e_mm, data.weights]
+    for k in sorted(data.angles):
+        block = np.sort(_seam_wrapped(data.angles[k]), axis=1)
+        significance += [block[:, j] for j in range(block.shape[1])]
+    return np.lexsort(tuple(reversed(significance)))
+
+
+def _fold_indices(
+    data: FitData, settings: FitSettings
+) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """Train/test splits for the requested model-selection scheme.
+
+    Keyed on the points (:func:`_fold_order`), never on their row positions:
+    a permutation of ``data``'s rows permutes the returned indices with it and
+    leaves every fold's *set of points* unchanged.
+    """
+    n = data.n_points
+    order = _fold_order(data, settings)
     if settings.model_selection == "holdout":
         n_test = max(1, int(round(settings.holdout_frac * n)))
         test = order[:n_test]
@@ -1326,9 +1482,11 @@ def cv_rmse(
 ) -> float:
     """Cross-validated RMSE of one candidate model.
 
-    ``k = 5`` shuffled folds with a fixed seed by default
-    (``FitSettings.n_folds``, ``random_state``); ``model_selection="holdout"``
-    uses a single random split of ``holdout_frac``.  The score is the
+    ``k = 5`` folds by default (``FitSettings.n_folds``), assigned from a hash
+    of each point's own driven angles salted with ``random_state``
+    (:func:`_fold_order`), so the score does not depend on the order the
+    points are stored in; ``model_selection="holdout"`` holds out the first
+    ``holdout_frac`` of the same order.  The score is the
     weight-consistent RMSE on held-out points,
     ``sqrt(sum(w r^2) / sum(w))``, so it reduces to the plain RMSE with
     uniform weights.
@@ -1349,10 +1507,9 @@ def cv_rmse(
     basis = _build_basis(term_sets, settings)
     A = basis.design_matrix(data.angles)
     y = data.delta
-    n = data.n_points
     sq = 0.0
     wsum = 0.0
-    for train, test in _fold_indices(n, settings):
+    for train, test in _fold_indices(data, settings):
         if train.size < A.shape[1]:
             return float("inf")
         sol = solve_lls(
@@ -1596,7 +1753,18 @@ def fit(
     if settings.basis == "v1":
         return _fit_v1_from_data(data, settings)
 
-    prepared = preprocess(data, settings)
+    stored = preprocess(data, settings)
+    # Everything below runs on the points in fold order (`_fold_order`), not
+    # in the order they were handed in.  The folds alone already make the
+    # term search, the penalty and the parameters a function of the point
+    # set; solving on one canonical order as well makes them bit-identical
+    # under any permutation of the input, instead of equal to solver noise.
+    # Per-point outputs (`residuals`, `fitted`) are mapped back to the
+    # caller's order at the end.
+    order = _fold_order(stored, settings)
+    restore = np.empty_like(order)
+    restore[order] = np.arange(order.size)
+    prepared = stored.take(order)
     term_sets, sel_score, trace = select_term_sets(prepared, settings)
 
     basis = _build_basis(term_sets, settings)
@@ -1648,6 +1816,7 @@ def fit(
     sol = _solve(settings.ridge, quiet=False)
     ridge_used = float(settings.ridge)
     ridge_note = ""
+    ridge_failed = False
 
     # --- escalate the penalty only as far as integrability requires --------
     #
@@ -1663,6 +1832,7 @@ def fit(
         )
         if probe["cancellation_ratio"] > settings.cancellation_warn:
             start = probe["cancellation_ratio"]
+            tried: List[Tuple[float, float]] = []
             for lam in settings.ridge_ladder:
                 if lam <= ridge_used:
                     continue
@@ -1671,6 +1841,7 @@ def fit(
                     _sets(trial.coeffs),
                     A @ trial.coeffs, settings, quiet=True,
                 )
+                tried.append((float(lam), float(tp["cancellation_ratio"])))
                 if tp["cancellation_ratio"] <= settings.cancellation_warn:
                     sol, ridge_used = trial, float(lam)
                     ridge_note = (
@@ -1686,13 +1857,32 @@ def fit(
                     )
                     break
             else:
+                # Audit item 5 (G): this used to be logged at INFO and the
+                # unregularised fit shipped -- max|PK| = 3.2e7 kcal/mol on
+                # guaiacol at 3 of 6 budgets -- with nothing louder than one
+                # line among the FitResult warnings.  It is now a
+                # RuntimeWarning, the channel the cancellation check uses, and
+                # a field (`FitResult.ridge_failed`) a caller can test.  What
+                # ships is unchanged: the fit at the starting penalty.
+                ridge_failed = True
+                best = min(tried, key=lambda t: t[1]) if tried else None
                 ridge_note = (
                     f"ridge_auto could not make this fit integrable: the "
                     f"cancellation ratio is {start:.0f} and no penalty on "
                     f"ridge_ladder brought it under "
                     f"{settings.cancellation_warn:g}"
+                    + (f" (the best rung, ridge={best[0]:g}, reached "
+                       f"{best[1]:.1f})" if best is not None else
+                       " (the ladder has no rung above the starting penalty)")
+                    + f". RIDGE FAILED: this fit ships UNREGULARISED at "
+                    f"ridge={ridge_used:g}, with the cancellation the penalty "
+                    "exists to remove; FitResult.ridge_failed is True. Do not "
+                    "run dynamics with this export"
                 )
-        if ridge_note:
+        if ridge_failed:
+            logger.warning("%s", ridge_note)
+            warnings.warn(ridge_note, RuntimeWarning, stacklevel=2)
+        elif ridge_note:
             logger.info("%s", ridge_note)
 
     corr = A @ sol.coeffs
@@ -1800,12 +1990,12 @@ def fit(
         rank_deficient=sol.rank_deficient,
         warnings=messages,
         term_sets={k: list(v) for k, v in term_sets.items()},
-        residuals=resid,
+        residuals=resid[restore],
         settings=settings,
         coefficients=sol.coeffs,
         column_labels=basis.labels,
         dependent_columns=sol.dependent_labels,
-        fitted=prepared.e_mm + corr,
+        fitted=(prepared.e_mm + corr)[restore],
         rmse_train_weighted=rmse_w,
         n_dropped=dict(prepared.n_dropped),
         selection_trace=trace,
@@ -1817,6 +2007,7 @@ def fit(
         correction_range=cancel["correction_range"],
         cancellation_ratio=cancel["cancellation_ratio"],
         ridge_used=ridge_used,
+        ridge_failed=ridge_failed,
     )
 
 
