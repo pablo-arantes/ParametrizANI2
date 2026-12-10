@@ -40,6 +40,7 @@ nav:
     - Sampling and convergence: sampling.md
     - Methods and settings: methods.md
     - Limitations: limitations.md
+    - What the tests guard: testing.md
   - API Reference:
     - Command line (cli): api/cli.md
     - Shared types (types): api/types.md
