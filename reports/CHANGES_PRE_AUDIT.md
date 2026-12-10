@@ -12,6 +12,13 @@ promoted (it was 737 passed / 4 failed, the 4 being the new ground-truth guards
 correctly reporting that the d = 3 grid had not yet been rebuilt). No test was
 weakened, skipped or deleted at any point.
 
+*Corrected 2026-12-11 (audit item 9): the 874 was wrong when written. The
+audit counted 926 passed / 2 skipped in the working tree and 908 / 20 on a
+clean `git archive` of the same commit, 928 collected in both, and found the
+three totals then published in this repository (874 / 906 / 571) all wrong
+(`audit/AUDIT_REPORT.md`). Suite totals are no longer quoted as a standing
+claim: run `python -m pytest -q -p no:randomly`, or read the CI run.*
+
 ---
 
 ## 0. The one finding that explains most of the others
@@ -177,7 +184,7 @@ consequence.
 | 7 | Periodic de-dup bucket key was not periodic (`+180-1e-7` vs `-180`) | two points where there should be one | fixed |
 | 8 | Exported `PHASE` could render `360.0000`, and `+0`/`-0` depended on numbering | shipped file not reproducible | fixed |
 | 9 | `verify_frcmod_round_trip` reported a false failure on an exact round trip | - | fixed |
-| 10 | **`cond_warn` was 1.0e8, three orders of magnitude too loose to fire on the ill-conditioning it exists for**, and no diagnostic existed for the symptom that actually matters — the exported amplitudes | the reference 1-butanol `shared` fit sits at cond **5.29e4** with `sum|PK|` **7,123.86** and `max|PK|` **1,632.96** for a 7.10 kcal/mol correction range: **1,043x cancellation**, formally full rank, no warning | **fixed**: `cond_warn = 1.0e3`, new `cancellation_warn = 10.0` / `cancellation_severe = 100.0`, four new `FitResult` fields, 11 tests (DESIGN 3.8a) |
+| 10 | **`cond_warn` was 1.0e8, three orders of magnitude too loose to fire on the ill-conditioning it exists for**, and no diagnostic existed for the symptom that actually matters — the exported amplitudes | the reference 1-butanol `shared` fit sits at cond **5.29e4** with `sum|PK|` **7,123.86** and `max|PK|` **1,632.96** for a 7.10 kcal/mol correction range *(6.83: corrected 2026-12-11, from the 2026-11-30 measurement in §5 below; 7,123.86 / 6.83 is the 1,043x quoted here, where 7.10 would give 1,003x. `reports/data/cancellation_table.json` now describes the fit regenerated on the branch-consistent grids, where this row reads 6.62)*: **1,043x cancellation**, formally full rank, no warning | **fixed**: `cond_warn = 1.0e3`, new `cancellation_warn = 10.0` / `cancellation_severe = 100.0`, four new `FitResult` fields, 11 tests (DESIGN 3.8a) |
 | 11 | `zero_wildcards=False` leaks through `tleap`'s file-order merge | **1.100 kcal/mol** on 26 of 27 `c3-c3` terms | **not fixed**; warned and pinned |
 
 Invariants that **held** unchanged: reversed dihedral `a-b-c-d` vs `d-c-b-a` end
@@ -213,8 +220,19 @@ agreeing atom for atom.
 >   is `sobol` (`grid-random` stays available as the mode that reproduces
 >   Hopkins); `cv_tol` stays `1e-4`; `reports/changes/item8_defaults.md`. So
 >   "the defaults are unchanged ... `grid-random` and `cv_tol=1e-4` still
->   ship" is wrong about the sampler. *(Being re-measured on the current
->   grids: `reports/data/item8_defaults*.json`.)*
+>   ship" is wrong about the sampler. *(Re-measured on the current grids on
+>   2026-12-10/11: `sobol` is better or equal in 41 of 42 cells, so the
+>   pre-registered "every cell" criterion was not met as written, and
+>   `sobol` stays the default by owner decision (2026-12-10);
+>   `reports/data/remeasure_item8_defaults_decision.json`. This line read
+>   "Being re-measured on the current grids" until 2026-12-11.)*
+> - **Item 1's row** (added 2026-12-11): its "6 of 8 d=2 runs stop exactly at
+>   the earliest eligible N" did not match its own record, which had 20 runs,
+>   10 (`nominal`) and 5 (`shared`) of them at the first eligible `N`. On
+>   the current grids the held-out rule fires 40/40 at d=3 and 100/100 at
+>   d=2, with 73/100 and 40/100 d=2 stops at the first eligible `N`; the
+>   specified rule fires 20/20 at d=2 and 2/8 at d=3
+>   (`reports/changes/final_remeasurement.md` §4).
 > - **Item 9 was done**: `reports/changes/item9_md_populations.md`, then
 >   items 9b-9e. Its thermal-fidelity verdicts were later retracted (0.5 ps
 >   equilibration; `reports/SUMMARY.md` §-1).
@@ -1263,7 +1281,8 @@ defaults study's sampled half: `defaults_study.py` ran unchanged and fixes
   - **Shipped `shared` stop vs the shipped full-grid fit:** +0.034 (d=2) and
     +0.153 (d=3). The mixed gap as published reads +0.075 and +0.192.
   - **Ridge-off `shared` vs the basis minimum:** +0.074 and +0.186.
-  - **`nominal`:** +0.011 and +0.065.
+  - **`nominal`:** +0.011 and +0.064. *(Read +0.065 until 2026-12-11; the
+    record's median is 0.06448, `remeasure_heldout_ccssco.json`.)*
   - **The specified rule:** fires 20/20 at d=2 and 2/8 at d=3.
   - **d=1** still cannot fire.
 - **Pre-audit item 8, defaults** (`remeasure_item8_defaults*.json`,
@@ -1272,7 +1291,8 @@ defaults study's sampled half: `defaults_study.py` ran unchanged and fixes
     at the shipped `cv_tol`. No adverse `N` point is resolved. The one
     adverse cell is butanol `nominal` at `cv_tol = 0.05`, by 0.003. The
     pre-registered "every cell" test is therefore no longer met literally;
-    that is the owner's decision.
+    that is the owner's decision. *(Decided 2026-12-10: `sobol` stays the
+    default by owner decision.)*
   - **`cv_tol = 0.01`** costs +0.002 / +0.062 / +0.020 / +0.218 / +0.017 on
     the full-grid shipped fit (butane, butanol, ccssco, acetanilide,
     glycol; paired over five CV seeds). The published costs were +0.356
@@ -1295,9 +1315,10 @@ defaults study's sampled half: `defaults_study.py` ran unchanged and fixes
   - No new test pins a `remeasure_*` record.
   - `MEASURED_CROSSING_MEDIAN` in `parametrizani2/cli.py` and its test still
     read 12 / 14.5 / 21 from the old records; the fragment's §7 A13 covers
-    it.
+    it. *(Changed by the integration below, 2026-12-11.)*
 - **The proposed prose for SUMMARY / DESIGN / README / docs** is in the
-  fragment's §7, pending its owner.
+  fragment's §7, pending its owner. *(Applied by the integration below,
+  2026-12-11.)*
 
 ### Not done (budget or scope)
 
@@ -1322,3 +1343,111 @@ defaults study's sampled half: `defaults_study.py` ran unchanged and fixes
 ### Reproduction (final re-measurement)
 
 The command list is in `reports/changes/final_remeasurement.md` §9.
+
+---
+
+## Integration of the final re-measurement into the published text, 2026-12-11
+
+Every re-measurement placeholder the 0.1.0 integration pass left is filled from
+the re-measurement records, in this order of authority:
+`reports/data/remeasure_*.json`, then `reports/changes/final_remeasurement.md`
+§7, then `reports/data/SUPERSEDED.md`. Where §7 and a record disagreed, the
+record was used (listed at the end). Groups that were not re-measured keep
+their numbers and gain a label naming the grid state they were measured on.
+No record under `reports/data/` was changed. Under `parametrizani2/`, only
+`MEASURED_CROSSING_MEDIAN` and its banner line changed.
+
+### Code, tests and notebook
+
+| where | old | new | reason |
+|---|---|---|---|
+| `parametrizani2/cli.py`, `MEASURED_CROSSING_MEDIAN` | `{1: 12.0, 2: 14.5, 3: 21.0}` | `{1: 15.0, 2: 15.0, 3: 19.0}` | the shipped design's (type-level `shared`, Sobol) first-passage medians on the current grids, the `consistent\|shared\|sobol` cells of `remeasure_crossing_*.json`. The old values were the `nominal` cells of the superseded `linearity_*.json` |
+| `parametrizani2/cli.py`, dry-run banner | "... at d=2 (reports/SUMMARY.md section 2)" | "... at d=2 (shipped design, first passage; reports/SUMMARY.md section 2)" | names the cell and the definition the number is |
+| `tests/test_cli_backend_names.py`, `test_the_banner_no_longer_asserts_the_contradicted_guidance` | `"... a median of 12 points at d=1"` | `"... a median of 15 points at d=1"`, and `"shipped design, first passage"` must be printed | moved literal; it follows the constant |
+| `tests/test_cli_backend_names.py`, `test_the_printed_medians_are_the_measured_ones` | the constant compared with a literal copy of itself, then with `linearity_*.json`, skipping a record that is missing | the expected values are read from `remeasure_crossing_*.json` (cell `consistent\|shared\|sobol`, first passage, checked to be `shared` / `sobol`); a missing record fails | re-pointed at the re-measurement. The circular literal is replaced by the record, and the skip on a missing record by a failure |
+| `notebooks/ParametrizANI2.ipynb`, opening cell | "12, 14.5 and 21 points" | the README headline: "12, 13 and 16.5" first passage, "15, 15 and 19" shipped; sustained 14 / 17 / 28.5 (19 / 19 / 29.5) | re-measurement |
+| notebook, "Two different numbers" cell | "median of 14.5 points", "17-21x saving" | "13 points, 15 in the shipped `shared` design", "17-22x saving", with the ~30 and ~234 labelled as single-start and not re-measured | re-measurement; `convergence_summary.json` stores 26 for `sobol`, not 28 |
+| `tests/test_notebook_api.py`, `test_the_notebook_does_not_repeat_the_withdrawn_linearity_claim` | `"12, 14.5 and 21" in text` | `"12, 13 and 16.5" in text`, `"15, 15 and 19" in text` and `"12, 14.5 and 21" not in text` | moved literal, in the same commit as the notebook |
+
+### `reports/SUMMARY.md`
+
+| where | old | new | reason |
+|---|---|---|---|
+| State at 0.1.0, "fits to every node" bullet | "12 / 14.5 / 21 ... is being re-measured" | first passage 12 / 13 / 16.5 (`nominal`) and 15 / 15 / 19 (shipped); sustained 14 / 17 / 28.5 and 19 / 19 / 29.5 | `remeasure_crossing_*.json` |
+| audit item 7 | "open: being re-measured" | "partly closed": the numbers above; "match the full-grid fit" still single-start | same |
+| audit item 8 | "open: being re-measured" | "re-measured; the claim is narrower": equal points, joint loses to ccssco single start (−0.52 / −0.55); equal reference optimisations, loses 6 of 8 and ties 2; policy moves ccssco by 0.5-1.5 | `remeasure_joint_vs_separate_*.json` |
+| audit item 13 | "held-out stopping gaps are being re-measured" | +0.034 (d=2) and +0.153 (d=3), shipped stop vs shipped full-grid fit | `remeasure_heldout_*.json` |
+| §-2 / provenance bullet on `linearity_ccssco.json` | "being re-measured" | the crossing point re-measured; the fold-sensitivity RMSEs not | same records |
+| §2 table, points to beat GAFF2 | 12 (IQR 10–13, min 8) / 14.5 (IQR 13–18, min 10) / 21.0 (IQR 18.5–24.5, min 11) | first passage 12 (IQR 10.75–13, min 7) [15] / 13 (IQR 12–17, min 9) [15] / 16.5 (IQR 14–22, min 8) [19]; new row, sustained, 14 [19] / 17 [19] / 28.5 [29.5] | re-measured on the current grids, 100 runs per cell; brackets are the shipped design |
+| §2 caveat | "measured on the **superseded** grids ... not redone" | current grids, five CV seeds x 20 sequences, `n_min = 4`, nothing censored, bars 0.0697 / 0.7126 / 2.2917 | same |
+| §2, after the D 3/4/5 correction | — | re-measured four-cell table: 1-butanol 13.0 / 16.0 (`nominal`), 14.0 / 16.5 (index-level `shared`), 15.0 (shipped); d=1 all 12.0, shipped 15.0; d=3 16.5 / 18.5 / 18.0 / 18.0, shipped 19.0 | same |
+| §2 "Linear in d", point 1 | three points 12 / 14.5 / 21.0 (1.21x then 1.45x) | kept, and added: 12 / 13 / 16.5 (1.38x d=1 to d=3), sustained 2.04x, shipped 1.27x / 1.55x; first passage below `2*d*nmax` in 14% / 90% / 94% of runs | same |
+| §2 "Linear in d", point 2 | bars 0.0705 / 0.7538 / 3.1982 "on the grids the study ran on" | 0.0697 / 0.7126 / 2.2917 on the current grids, with 0.0705 / 0.7538 / 3.1982 as the single-start bars | the headline is now measured against the current bars |
+| §3 table | joint − fixed slice +0.104 / +1.835 / +0.748 / +1.664; at its best +0.047 / +0.791 / +0.142 / +0.088; win 80 / 100 / 90 / 75% | equal points, production policy: fixed slice +0.23 / +0.28 / +1.10 / +0.99; 4-start lowest +0.16 / +0.36 / +0.63 / +0.91; in-basin +0.24 / +0.52 / +0.63 / +0.69; single start +0.23 / +0.36 / −0.52 / −0.55; v1 chain +0.23 / +0.37 / +1.85 / +1.85. The old table is kept below it, labelled | `remeasure_joint_vs_separate_*.json` |
+| §3, equal reference optimisations | "butanol `nominal` is a tie: +0.0195 ... three decisive cells plus one null" | against single-start and v1-chain scans joint gets 12 / 13 points and loses 6 of 8 cells (−0.76 to −0.82 butanol, −2.37 / −2.39 ccssco single start) and ties 2 (ccssco v1 chain, −0.001 / +0.002) | same |
+| §3, struck claims | fixed slice 3.267 vs 3.198; relaxed 2.661; 1.322; 2.659 | fixed slice 3.21 / 3.14 against 2.29; single start 1.64 / 1.65, beating GAFF2 in 75% | same |
+| §3 grid label | "All numbers in this section are on the **superseded** grids" | "Re-measured on the current grids, 2026-12-10/11"; type-level configuration not re-measured | same |
+| §1, `shared` mode | "it dominates by +0.676 to +4.499" | "+0.28 to +1.85; −0.55" against ccssco single start, equal points | same |
+| §1, pre-registered prediction | "This has not been rechecked on the rebuilt grids" | "Still not rechecked": the re-measurement covered the totals, not the decomposition | scope |
+| audit-era section, "Three statements" table | "-0.81 to +0.84" | kept, plus current: +0.28 to +0.52 (butanol), −0.55 to +1.85 (ccssco) at equal points; −0.77 / −0.76 and −2.39 / +0.002 at equal reference optimisations | same |
+| audit-era section, per-molecule verdict | 1-butanol `shared` 5.35 sd; ccssco 0.05 / 0.17 sd | kept, plus: 1-butanol `shared` +0.36 at 1.64 pooled sd; ccssco +0.63 / +0.91 at 98% / 94% (within 2 sd), −0.52 / −0.55 against single start | same |
+| audit-era section, start 0 | 3.906 against 2.153 / 2.161 / 2.210 | kept, plus: 4.13 / 4.75 at `random_state` 0 against about 1.6; pooled mean 2.24 / 2.34, median 1.64 / 1.65 | same |
+| "So §2 and §3 ... have not been re-measured" | "Read them as provisional ... the largest remaining gap" | re-measured 2026-12-10/11; still superseded: "match the full-grid fit" and the coupling/coverage decomposition | same |
+| §7 item 3, held-out table | d=3 specified 0/8; held-out `nominal` 8/8, 216 [213–225], +0.121; `shared` 8/8, 223 [210–230], +0.276; d=2 specified 14/20, 234 [192–326], +0.010; held-out `nominal` 20/20, 197 [196–198], +0.016; d=1 0/20 | d=3 specified 2/8 at 454, +0.029; held-out `nominal` 40/40, 209.5 [205–229.75], +0.064; `shared` 40/40, 223 [207.25–240.25], +0.153 (+0.192 to the basis minimum); d=2 specified 20/20, 140 [121–160], +0.015; held-out `nominal` 100/100, 196 [196–198], +0.011; `shared` 100/100, 198 [196–202.5], +0.034 (+0.075); d=1 0/100. The old table is quoted in a dated note | `remeasure_heldout_*.json`; gaps like for like |
+| §7 item 3, note under the table | "Every gap in that column is **larger** ... by exactly the amount the floor dropped" | the like-for-like definition; ridge-off `shared` stops land +0.074 (d=2) and +0.186 (d=3) from the basis minimum | audit item 13 |
+| §7 item 3, caveats | "at d=2 **6 of 8 runs stop exactly at `N_min`**"; "the d=3 gap of +0.121 sits at the ~0.1248 noise floor" | 73 / 100 and 40 / 100 at d=2, 15 / 40 and 10 / 40 at d=3 stop at the first eligible `N`; the d=3 `nominal` gap is +0.064, and the noise-floor comparison is not redone | the 6 of 8 did not match its own record (10/20 and 5/20); the current residual is bounded only by the 0.05 detector limit |
+| §7 item 3, specified rule | "fires **14 of 20** times with stop-N ranging 114–396. The rebuild did not rescue it" | kept as the 2026-11-24 result, plus 20/20 at d=2 (140 [121–160]) and 2/8 at d=3 (both 454) | same |
+| §7 item 7 | "were not redone on the rebuilt grids ... provisional" | re-measured 2026-12-10/11; the joint-vs-separate structure changed | same |
+| §7 item 10, sampler | "42 of 42 cell means ... 391 matched comparisons ... 1.39 SE" | 41 of 42 cell means, 14 of 14 at the shipped `cv_tol`, 38 adverse points, none resolved; the one adverse cell is 1-butanol `nominal` at `cv_tol = 0.05`, +0.0032; the pre-registered criterion was not met as written; `sobol` stays the default by owner decision (2026-12-10) | `remeasure_item8_defaults_decision.json` |
+| §7 item 10, `cv_tol` | held-out 26 of 28; +0.054 (glycol), +0.356 (acetanilide); 0.05 costs +0.177 / +0.182 | held-out 17 of 28 (mixed); +0.017 (glycol), +0.218 (acetanilide, 0.000-0.352 by CV seed), +0.002 to +0.062 on the development molecules; 0.05 costs +0.092 / +0.103 | `remeasure_cvtol_floors.json`, `remeasure_item8_defaults.json` |
+| §7 item 10, floor-label note | +0.0543 / +0.3560 | kept, plus +0.017 / +0.218 against the shipped `1e-4` full-grid fit | same |
+| labels only, no number changed | — | grid-state labels on: the "258 points" row and finding 5 (G4); §1's coupling / coverage (G7, single-start); §7 items 4 and 6 (grids of 2026-11-24 / 2026-11-23); item 9's end-to-end figures (G6); the sobol / convergence caveats under "Two downstream claims" (G1, G4); the d=3 selectability 39 / 64 (from `item3_linearity.md`, not in `linearity_ccssco.json`); the 1.47e-04 and 1.023 / 2.069 start spreads (the auditor's, `audit/findings_C.md`, not in `hysteresis_rebuilt_grids.json`) | SUPERSEDED.md, §7.E |
+
+### This file and one fragment
+
+| where | old | new | reason |
+|---|---|---|---|
+| header | "Suite: **874 passed, 2 skipped, 0 failed**" | kept, with a dated correction: the audit counted 926 / 2 (working tree) and 908 / 20 (clean archive) | audit item 9; totals are no longer quoted as a standing claim |
+| §3, bug 10 | "a 7.10 kcal/mol correction range" | 6.83 | the 2026-11-30 measurement (§5 below); 7,123.86 / 6.83 is the 1,043x the row quotes |
+| §4, correction block | item 8 "Being re-measured" | re-measured; 41 of 42; owner decision | `remeasure_item8_defaults_decision.json` |
+| §4, correction block | — | item 1's "6 of 8" did not match its own record (10/20 and 5/20); current held-out and specified-rule counts | `remeasure_heldout_*.json` |
+| "Final re-measurement", held-out | `nominal` +0.065 (d=3) | +0.064 | the record's median is 0.06448 |
+| `reports/changes/item5_ground_truth.md` | cited `hysteresis_ccssco_8starts.json`, `ground_truth_old_vs_new.json`, `ground_truth_emm_check.json` as raw results | removed from the list; a dated note says none was ever committed and points to `audit/data/C_c1_ccssco_s8.json`, `audit/data/C_c2b_oldgrids.json`, `mirror_by_surface.json` and `branch_consistent_eref.json` | audit item 11 |
+
+### Outside `reports/`
+
+README, DESIGN, CHANGELOG and `docs/` (index, limitations, sampling, methods,
+quickstart, whats-new) carry the same numbers as SUMMARY above: the crossing
+headline in both cells and both definitions; the joint-vs-separate verdict;
+the like-for-like held-out gaps; 41 of 42 with the owner's decision; and the
+`cv_tol` costs. Two factual fixes from SUPERSEDED.md went with them:
+
+- the convergence study's `sobol` value is 26, not 28, and the saving is
+  17-22x, not 17-21x (DESIGN 5.1, `docs/sampling.md`, `docs/index.md`,
+  the notebook);
+- the Phase-1 five-seed stopping table (234 / 126 / 94 / 132) is labelled
+  as having no committed record (DESIGN 5.1, `docs/sampling.md`,
+  `docs/limitations.md`, `docs/quickstart.md`, `docs/index.md`).
+
+Not changed, because they are under `parametrizani2/` and outside this
+pass's one permitted edit: `SamplingSettings.mode`'s comment
+(`parametrizani2/sampling.py`) and the `--mode` help text
+(`parametrizani2/cli.py`) still say `sobol` is better or equal "in all 42
+measured cells". On the current grids it is 41 of 42.
+
+### Where §7 and a record disagreed (the record was used)
+
+- **d=3 held-out `nominal` gap:** §7 C1, C3, C5 and C7 say +0.065. The
+  median in `remeasure_heldout_ccssco.json` is 0.06448, so +0.064.
+- **IQRs and medians, quoted as the records give them:** d=1 crossing IQR
+  10.75–13 (§7: 10.8–13); d=3 held-out `nominal` 209.5 [205–229.75] (§7: 210
+  [205–230]); d=3 `shared` 223 [207.25–240.25] (§7: 223 [207–240]); d=2
+  `shared` 198 [196–202.5] (§7: 198 [196–202]); the d=1 specified-rule
+  median 23.5 (§7 C6: 24).
+- **The d=3 `N_min`:** the formula gives 204, as §7 keeps; every d=3 run's
+  first eligible `N` in the record is 205. Both are stated.
+- **The brackets in the held-out table:** §7 C1's "+0.192 / +0.075 to the
+  basis minimum" and C2's "+0.186 / +0.074" are different quantities, and
+  both match the record: the first is the shipped stop against the basis
+  minimum (`mixed_vs_basis_minimum_as_published`), the second the ridge-off
+  stop against it (`like_for_like_vs_basis_minimum`).

@@ -60,6 +60,10 @@ $PY $GT/hysteresis.py --molecule all --workers 10 --base-seed 7000 --n-starts 3 
 
 # 8. is n_starts=4 enough at d=3? base_seed 1000 makes these 8 starts a
 #    SUPERSET of the grid's own 4, so the result is what more starts buy.
+#    NOT COMMITTED: this run's output never existed in the repository, on any
+#    branch (reports/SUMMARY.md, "Provenance"). The independent 8-start
+#    ccssco check that does exist is the auditor's,
+#    audit/data/C_c1_ccssco_s8.json (audit/findings_C.md).
 $PY $GT/hysteresis.py --molecule ccssco --workers 10 --base-seed 1000 \
     --n-starts 8 --fraction 0.025 \
     --out reports/data/hysteresis_ccssco_8starts.json
@@ -71,10 +75,18 @@ $PY -m pytest tests/ -q
 
 Raw results, all under `reports/data/`: `hysteresis_ground_truth.json`
 (superseded grids), `hysteresis_rebuilt_grids.json`,
-`hysteresis_ccssco_8starts.json`, `ground_truth_surface_checks.json`,
-`ground_truth_old_vs_new.json`, `ground_truth_emm_check.json`,
-`ground_truth_type_level_emm.json`, `ground_truth_topology.json`,
-`ground_truth_rebuild.json`.
+`ground_truth_surface_checks.json`, `ground_truth_type_level_emm.json`,
+`ground_truth_topology.json`, `ground_truth_rebuild.json`.
+
+*Corrected 2026-12-11: this list also named `hysteresis_ccssco_8starts.json`,
+`ground_truth_old_vs_new.json` and `ground_truth_emm_check.json`. None of the
+three was ever committed, on any branch (`reports/SUMMARY.md`, "Provenance",
+audit item 11). What exists in their place: the auditor's 8-start ccssco
+check, `audit/data/C_c1_ccssco_s8.json`; the old-vs-new bias re-derived from
+the committed single-start grids, `audit/data/C_c2b_oldgrids.json`
+(`audit/findings_C.md`); and, for the current grids' mirror and branch
+checks, `reports/data/mirror_by_surface.json` and
+`branch_consistent_eref.json`.*
 Figures, under `reports/figures/`: `ground_truth_hysteresis.png`,
 `ground_truth_smoothness.png`, `ground_truth_single_vs_multistart.png`.
 
