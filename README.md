@@ -8,14 +8,24 @@ ParametrizANI [v1](https://github.com/pablo-arantes/ParametrizANI) fits one
 dihedral at a time from a 1D relaxed scan. ParametrizANI2 fits `d >= 1`
 torsions *together* on the full `d`-dimensional surface, where a full grid
 costs `(360/step)^d` constrained optimizations (46,656 for three torsions at
-10 degrees). Sampled sparsely, with an analytic refit after every new point,
-the fit beat default GAFF2 on the full reference surface at a median of 12,
-14.5 and 21 points for `d` = 1, 2 and 3 (one molecule at each `d`; the GAFF2
-bar is different at each, so this is not a scaling law).
+10 degrees).
 
-Status: **0.1.0 beta**. An independent audit has been run against this code;
-read [Limitations](docs/limitations.md) for what it found and what is still
-open before you trust a number. Design: `DESIGN.md`.
+<!-- REMEASURE: linearity -->
+Sampled sparsely, with an analytic refit after every new point, the fit beat
+default GAFF2 on the full reference surface at a median of 12, 14.5 and 21
+points for `d` = 1, 2 and 3 (one molecule at each `d`; the GAFF2 bar is
+different at each, so this is not a scaling law). Those medians were measured
+on reference grids that have since been corrected, and are being re-measured
+on the current ones. On the current grids the shipped fit, fitted to every
+node, beats default GAFF2 by 1.7x to 4.2x in RMSE on all five test molecules
+at the default seed (`reports/SUMMARY.md`, "State at 0.1.0", which also gives
+the range over seeds).
+
+Status: **0.1.0, first public beta** (2026-12-11). An independent audit has
+been run against this code; the 14 things it would not yet tell a referee, and
+where each stands, are in `reports/SUMMARY.md` ("State at 0.1.0"). Read
+[Limitations](docs/limitations.md) for what is still open before you trust a
+number. Changes: `CHANGELOG.md`. Design: `DESIGN.md`.
 
 ## Getting started
 

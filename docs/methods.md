@@ -158,10 +158,14 @@ further from the achievable floor on the full grid, so the terms `1e-4` admits
 generalise rather than fit noise. (That was published as a cost "on the
 achievable floor"; a model-selection tolerance cannot move the floor, which is
 the basis minimum and has no model selection. The number is unchanged, the
-label is corrected -- `reports/SUMMARY.md` §10.) What a looser tolerance does buy is a *reproducible* selected model,
-because at `1e-4` the greedy search is sensitive to the row order of the
-training matrix (the CV folds are positional). The cheaper fix for that is to
-key the folds on point identity; see `reports/changes/item8_defaults.md`.
+label is corrected -- `reports/SUMMARY.md` §7 item 10.) What a looser tolerance did buy was a *reproducible* selected model,
+because at `1e-4` the greedy search was sensitive to the row order of the
+training matrix (the CV folds assigned folds by row position until
+2026-12-10). The cheaper fix for that was to key the folds on point identity,
+and it was done on 2026-12-10 (`reports/changes/row_order_invariance.md`): the
+shipped fitter's folds are keyed on the points, so it no longer depends on the
+row order; a different `random_state` (the `--fit-seed` flag) still selects a
+different, equally valid partition.
 
 ## Numerics
 
@@ -184,16 +188,20 @@ These change the parameters that ship and were undocumented until audit H-8.
 | `ridge` | `0.0` | explicit L2 penalty on the **column-scaled** matrix. `0.0` is a true least-squares fit |
 | `ridge_auto` | `True` | **on.** When the unregularised fit's `cancellation_ratio` exceeds `cancellation_warn`, the smallest penalty on `ridge_ladder` that brings it under is selected and reported in `FitResult.ridge_used`. This is the project's answer to "the reference force field is not integrable" (DESIGN 3.8b) |
 | `ridge_ladder` | `1e-8 ... 1.0` (9 steps) | the penalties tried, smallest first |
-| `cancellation_warn` | `10.0` | warn when `sum(abs PK)/IDIVF` divided by the range of the correction those terms produce exceeds this. Leaves a ~14x margin over the healthiest fits (0.55-0.75) while catching the mildest `shared` case (18.2) |
-| `cancellation_severe` | `100.0` | above this the warning says plainly to assume the force field is **not integrable** and not to run dynamics with it |
+| `cancellation_warn` | `10.0` | warn when `cancellation_ratio` exceeds this. The ratio is the canonical `sum abs(Z_n)` (one phasor `sum PK/IDIVF e^{i PHASE}` per torsion type and `abs(n)`, so rewriting the same potential cannot move it) divided by the range of the correction over the sampled geometries. Also the level `ridge_auto` brings a `shared` fit under. It means "these amplitudes are fixed by cancellation, not by the data": they move with `n_starts` and the geometry set. **It is not an MD prediction**: every recorded export between 10 and 100 (four unregularised fits, 12.5-19.8) integrated and was thermally faithful at 5 ps. `nominal` fits sit at 0.54-0.72 |
+| `cancellation_severe` | `100.0` | above this the warning says to assume the force field is **not integrable** and not to run dynamics with it. Measured on every export with an MD record: all three that blew up are above it (570, 810, 991) and all fourteen that integrated are below it (at most 19.8), a 28.8x gap |
 | `instance_keying_tol_deg` | `1.0` | how far a stored per-instance angle may sit from the instance it is keyed to before the mismatch is an error (DESIGN 5.2) |
 | `verify_instance_keying` | `raise` | or `warn`. A silent mis-keying is a wrong fit, so this refuses by default |
 | `term_priority` | `None` | optional order the greedy search tries periodicities in; `None` uses the basis order |
 | `v1_max_terms` | `6` | cap on terms per quartet in the `v1` basis |
 
 **`ridge_auto` is not free**, and `docs/limitations.md` has the measured cost
-per molecule. Read `cancellation_ratio` and `ridge_used` from `run.json`
-before trusting a force field for dynamics.
+per molecule. Read `cancellation_ratio`, `ridge_used` and `ridge_failed` from
+`run.json` before running dynamics: above `cancellation_severe`, don't. Below
+it the ratio does not certify thermal fidelity or bound the forces, and no
+fit-time force diagnostic tested does better
+(`reports/changes/cancellation_invariance.md`). A short stability run is the
+check that does.
 
 **On the command line** (`fit`, `refit` and `plot` all take both; audit H-8,
 closed):
@@ -273,7 +281,8 @@ OpenMM restrained minimization with the fitted torsions zeroed.
 | restraint | `CustomTorsionForce`, `k*(1 - cos(theta - theta0))` on all `d` torsions | |
 | `force_constant` | 1000 kJ/mol | |
 | `tolerance` | 0.001 kJ/mol/nm | |
-| `mm_mode` | `relax` | minimize independently -- v1's behaviour and the approved default. `single_point_at_reference` removes the two-geometry inconsistency but leaves `E_MM` off an MM minimum, so the fit absorbs MM strain. |
+| `mm_mode` | `relaxed` | minimize independently -- v1's behaviour and the approved default. `single_point_at_reference` removes the two-geometry inconsistency but leaves `E_MM` off an MM minimum, so the fit absorbs MM strain. *(`MMSettings.mm_mode = "relaxed"`; the CLI spells it `--mm-mode relax` and translates it.)* |
+| `mm_starts` | `single` | which starts a `relaxed` point's MM side is minimised from. `single` uses the generator's chosen start, the behaviour before 2026-12-09. `all_available` also uses the reference-relaxed geometry and every other usable generator candidate, and keeps the lowest restrained objective (`E_MM` + restraint penalty). It is not a global search, only the best of the starts the point already has, and it costs up to `n_starts + 1` MM minimisations per point; the CLI then computes `E_GAFF2` from the same starts. It is ignored by `single_point_at_reference`. There is no CLI flag; set it with `mm.make_mm_engine(..., mm_starts=...)` or `MMSettings(mm_starts=...)`. Measured in `reports/data/mm_starts_production.json`. |
 | `position_constraints` | off | v1's constraints on non-driven atoms measurably hurt acyclic systems (p95 1.69 vs 1.50, 3.70 vs 2.78); for ring torsions only |
 | `constraints` | `None` | `HBonds` is **dropped**, so `E_MM` is on the same unconstrained X-H surface as the reference |
 | `zero_scope` | `central_bond` | |
