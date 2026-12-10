@@ -971,3 +971,227 @@ $PY benchmarks/ground_truth/type_level_emm.py --molecule all --workers 8
 $PY benchmarks/validation/branch_consistent_floors.py
 $PY -m pytest -q -p no:randomly
 ```
+
+## Branch-consistent reference side, MM re-run and multi-start `E_GAFF2` (2026-12-09 / 2026-12-10)
+
+**The fourth floor change.**
+
+- The first three were:
+  1. the floor *definition* (2026-12-06);
+  2. the A-P1 *sidecar definition* (2026-12-08);
+  3. the branch-consistent *`E_MM`* (2026-12-09, the entry above).
+- This one applies the same optimiser fix to the **reference side**, by owner
+  decision of 2026-12-09. The decision was to "regenerate the reference side
+  of all 7 grids with the same branch-consistency fix".
+- `geom_ref` seeds the MM sweep, so the change then re-runs that sweep to its
+  fixed point and rebuilds the type-level sidecars.
+- Last, it recomputes `E_GAFF2` from exactly `E_MM`'s starts, keeping the
+  lowest restrained objective.
+
+The full record is in **`reports/changes/branch_consistent_eref.md`**.
+
+**The defect.** Each node's `E_ref` was the lowest constrained ANI-2x minimum
+over that node's own starts only. Re-optimising from:
+
+- the node's own `geom_ref`;
+- its `geom_mm`;
+- every grid neighbour's `geom_ref`;
+
+then sweeping to a fixed point, found a lower minimum at **1,043 of 8,766
+nodes**, by up to 9.76 kcal/mol. A node is replaced only where the gain
+exceeds 0.01 kcal/mol. That is ANI-2x's convergence spread at `fmax` 0.01
+eV/Å: butane, which has no branch to change, "improves" at 23 of 36 nodes at
+1e-3 and at none at 0.01.
+
+The mirror guard missed almost all of it. On acetanilide, 38 of the 42
+corrected nodes had a mirror partner wrong by the same amount.
+
+| grid | `E_ref` nodes replaced (max) | `E_MM` re-run | `E_GAFF2` nodes moved | GAFF2 baseline b38e5f2 → now | `shared` floor b38e5f2 → now | production fit, published → now (seed 0) | `random_state` 0-4 |
+|---|---|---|---|---|---|---|---|
+| butane | 0 / 36 | 0 | 0 | 0.0693 → 0.0697 | 0.0039 | 0.0154 → 0.0168 | 0.0153-0.0168 |
+| 1-butanol | 1 / 576 (0.128) | 0 | 244 | 0.7615 → **0.7126** | 0.1877 → 0.1872 | 0.2268 → 0.2265 | 0.2255-0.2326 |
+| ccssco | 860 / 5832 (4.056) | 0 | 1406 | 2.6769 → **2.2917** | 1.0258 → **1.0055** | 1.0664 → **1.0439** | 1.0439-1.0443 |
+| acetanilide | 42 / 144 (5.490) | 0 | 2 | 1.9104 → **1.5534** | 0.6564 → **0.2917** | 0.8524 → **0.4354** | 0.3413-0.5537 |
+| acetanilide24 | 71 / 225 (9.755) | 0 | 26 | 2.7501 → **1.6612** | 0.8345 → **0.3902** | 1.0009 → **0.6404** | 0.5610-0.6619 |
+| acetanilide24s8 | 69 / 225 (4.128) | 0 | 26 | 2.6294 → **1.6611** | 0.5905 → **0.3907** | 0.7412 → **0.6605** | 0.5175-0.6605 |
+| glycol | 0 / 1728 | 0 | 0 | 1.1635 | 0.5991 | 0.6916 → 0.6914 | 0.6914-0.6923 |
+
+How to read the table:
+
+- "Published" is b38e5f2 under the positional CV folds. "Now" is the
+  committed grid under the keyed folds of audit 5a7d735. The two changes move
+  the production fit together. The floor moves with the grid alone.
+- After the fix, every grid passes the mirror guard on `E_ref`.
+- The two independently built 24° grids agree to 0.0003 kcal/mol RMS, where
+  they disagreed by 0.650.
+
+ccssco's reference run took 66,195 s of wall time. The machine was in Low
+Power Sleep for most of it, so it was about 2.1 h of awake compute, against
+the ~3 h estimate. It is the one grid with:
+
+- a restart-control outlier, at 9.4e-5 kcal/mol;
+- failed candidates: 16 of them failed the constraint shake.
+
+**Decisions and status:**
+
+- `mm_mode` is still `"relaxed"`.
+- The production `mm_starts` default is still `"single"`, the owner's decision
+  for 0.1.0.
+- No production code changed: nothing under `parametrizani2/`.
+- Production's reference relaxation already keeps the lowest of its
+  `n_starts` constrained minima at each point (`MultiStartGenerator` with
+  `refopt.score`). It never sees a neighbour's geometry, so it is not
+  branch-consistent across a grid. The fragment's §6 has the details;
+  nothing was changed.
+- The `d = 1` v1 regression is exact: worst |delta| 5.556e-07, and 180 of
+  180 leaves are identical to `reports/data/v1_regression.json`.
+- The suite: **1520 passed, 4 skipped, 0 failed**. A full suite run leaves the
+  tree clean.
+
+### Closed from the entry above
+
+- **"The reference side is not branch-consistent."** It now is, on all seven
+  grids.
+- **"The GAFF2 baseline's minimisation policy is decoupled from
+  `mm_starts`."** On the committed grids, `E_GAFF2` now comes from exactly
+  `E_MM`'s starts. The CLI's computed baseline for a new molecule is still
+  one start from `geom_mm`; `cli.py` was not this change's to edit.
+- **"The `unseen_grids.json` sizes cannot be regenerated."** This is only
+  partly closed. `unseen_grid_checks.json` is regenerated. The branch-gap
+  distribution needs the uncommitted `work/item7` stores, so it is carried
+  over and labelled.
+
+### Regenerated
+
+- **The grids**:
+  - the reference side of all seven;
+  - the MM re-run, which moved 0 nodes;
+  - `E_GAFF2` with `geom_gaff2` stored.
+
+  Superseded sides are in `benchmarks/ground_truth/superseded/pre_eref_fix/`.
+- **Floors and their dependents**:
+  - `branch_consistent_eref_floors.json` (new);
+  - `floor_definition.json`, `floor_lottery.json` (keyed) and
+    `floor_lottery_positional_folds.json` (new, positional on purpose);
+  - `floor_dependents.json`;
+  - `d3_learning_curve.json`;
+  - `unseen_grid_checks.json`;
+  - `mirror_by_surface.json`;
+  - `shared_metric_*.json`;
+  - `md_extension.NOISE_FLOORS`, where every entry is now the 0.05 minimum.
+- **The MD/export cluster, whole, at 7/6**:
+  - all 16 frcmods;
+  - `md_populations_*_{forces,stability}.json`;
+  - `item9b`-`item9e`;
+  - `auto_ridge_table.json`, `cancellation_table.json`,
+    `export_faithfulness.json` and `cancellation_invariance.json`.
+- **Archives kept so the 2026-12-09 pins stay checkable**:
+  - `export_faithfulness_pre_eref_fix.json` and
+    `floor_lottery_pre_eref_fix.json`, both byte-identical;
+  - `mirror_by_surface_pre_eref_fix.json`;
+  - `unseen_grid_checks_pre_branch_fix.json`.
+
+### Claims that did not survive, or got worse
+
+The fragment's §11 is the full list.
+
+**GAFF2 and the cancellation diagnostics**
+
+- Every "improvement over GAFF2" was overstated, because the GAFF2 column had
+  the `E_MM` defect too. The overstatement was 0.049 on 1-butanol, 0.36 on
+  ccssco and 0.72 on the 24° acetanilides.
+- The cancellation warning threshold no longer separates `shared` from
+  `nominal`. butane `shared` is now 0.49; the keyed folds alone caused this.
+- The node force no longer separates the blow-ups (1.06 → 0.19). The ratio
+  gap between integrable and blown-up fits went 37x → 28.8x.
+
+**The acetanilide MD story**
+
+- 8 starts did not reduce the off-branch count (71 → 69). The 8-start ridged
+  leg is no longer the coldest: +17.1 K over GAFF2, t 4.88, at 0.5 ps. "The
+  recipe needs both halves" now holds only for the raw leg.
+- The 30° alias is negligible on the current export (0.2869 → 0.0041). So the
+  24° ridged leg being 30.5 K cooler at 0.5 ps cannot be credited to the
+  alias.
+- The de-alias probe comparison was never like-for-like: 5/10 ps
+  equilibration against 0.5 ps.
+- At 5 ps nothing is resolved hotter than GAFF2. The one resolved contrast is
+  24°/8 raw, −12.4 K colder (t −2.07).
+
+**Export precision**
+
+- At 4 decimals, butane now meets 6e-05, so "no configuration was faithful"
+  no longer holds there. At 7/6 the margin is 29951x (was 4650x).
+
+**Fit cost and seed spread**
+
+- The ridge costs more on acetanilide: 1.03x / 1.42x / 1.56x (was 1.00x /
+  1.11x / 1.11x). Shipped / floor is 1.49 / 1.64 / 1.69.
+- The seed matters more than most reported differences. The keyed folds
+  removed the row-order lottery, but not the dependence on `random_state`.
+  The shipped acetanilide RMSE spans 0.21 kcal/mol over seeds 0-4.
+- The unseen-molecule gap separation is 2.0x at seed 0, not 2.6x, and it
+  reverses at 2 of 5 seeds.
+
+**Smaller items**
+
+- glycol's ridge rose a decade (1e-6 → 1e-5).
+- Finding 21's glycol gap widened (0.0371 → 0.0481).
+- The d=3 crossing at N = 360 is marginal, inside by 6e-4.
+- The butane GAFF2 baseline rose by 4e-4.
+
+### Pinned test values updated
+
+Every pin is listed old → new in the fragment's §12 and in each commit
+message. No test was weakened, skipped or deleted.
+
+- 20 tests were added: 16 in the new `test_branch_consistent_eref.py`.
+- 8 were renamed because their names had become false. The fragment's §12
+  lists them old → new.
+- Where the old statement is still true of the old data, it still runs, on
+  `superseded/pre_eref_fix/` (via `load_superseded_state`) or on a
+  `*_pre_eref_fix.json` archive.
+- The test-pinned blocks of `docs/quickstart.md` and `docs/limitations.md`
+  were re-derived. Each shipped RMSE they quote now carries its
+  `random_state` 0-4 range.
+- Text in `DESIGN.md`, `reports/SUMMARY.md`, `docs/sampling.md` and the
+  limitations prose is proposed old → new in the fragment's §10, not edited.
+
+### Still open
+
+- **Production's reference relaxation is per point.** A new molecule built
+  through the CLI can carry the same off-branch nodes: 42 of 144 on
+  acetanilide at `n_starts = 4`. A neighbour-seeded pass would need
+  production code.
+- **The CLI's computed GAFF2 baseline for a new molecule is one start**
+  (`cli._gaff2_twin`).
+- **The 0.01 kcal/mol reference tolerance leaves smaller improvements
+  unwritten**: 45 acetanilide nodes between 1e-3 and 1e-2. Every record keeps
+  the counts at each threshold, so the choice can be redone without a rerun.
+- **ccssco's 16 failed candidates** leave those nodes minimised over fewer
+  starts.
+- **The shipped fit's dependence on `random_state`** is not addressed.
+- **Records not regenerated.** They describe earlier grids. The fragment's
+  §13 lists them, including `reference_branch_check.json`. Its 91 / 305
+  counts are at a 1e-3 tolerance; at 0.01 the same quantity is 42 / 1.
+- **The proposed prose in the fragment's §10 is pending the owner.**
+
+### Reproduction (fourth floor change)
+
+The full command list is in `reports/changes/branch_consistent_eref.md` §14.
+The core:
+
+```bash
+PY=/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python
+cd <repo>
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+$PY benchmarks/ground_truth/branch_consistent_eref.py --side ref --molecule all --workers 10 --write
+$PY benchmarks/ground_truth/branch_consistent_emm.py --molecule all --workers 10 --write \
+    --superseded-tag pre_eref_fix --out reports/data/branch_consistent_emm_after_eref.json
+$PY benchmarks/ground_truth/type_level_emm.py --molecule all --workers 8
+$PY benchmarks/ground_truth/branch_consistent_eref.py --side gaff2 --molecule all --workers 10 --write
+$PY benchmarks/validation/branch_consistent_eref_floors.py --molecule all
+# floors, dependents and the MD/export cluster: fragment §14
+$PY benchmarks/validation/v1_regression.py --json /tmp/v1.json   # worst |delta| 5.556e-07
+$PY -m pytest -q -p no:randomly                                   # 1520 passed, 4 skipped
+```
