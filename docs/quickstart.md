@@ -216,10 +216,10 @@ every published floor uses, built by the same functions
     points            576
     free parameters   43
     rank / cond       43 / 3.88e+04
-    training RMSE     0.2268 kcal/mol (relative energies)
-    CV RMSE           0.2448 kcal/mol
-    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2268, improvement +0.5347)
-    fitted constant   -146582.3404 kcal/mol -- NOT exportable (DESIGN 3.3)
+    training RMSE     0.2270 kcal/mol (relative energies)
+    CV RMSE           0.2467 kcal/mol
+    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2270, improvement +0.5345)
+    fitted constant   -146582.3346 kcal/mol -- NOT exportable (DESIGN 3.3)
 ```
 
 !!! note "Provisional: this block changed on 2026-12-09"
@@ -245,13 +245,13 @@ fit was scored on. For `nominal` mode -- the driven torsions only -- see
 A reader who cannot tell them from a broken run has no way to use the output,
 so they are listed:
 
-1. *"ill-conditioned design matrix: condition number 3.883e+04 … exceeds
+1. *"ill-conditioned design matrix: condition number 3.878e+04 … exceeds
    `cond_warn=1.0e+03`"* — inherent to `shared` mode, whose instance-sum
    columns are near-collinear on a central bond. Expected, and the reason for
    warning 2.
 2. *"`ridge=1e-05` was selected automatically …"* — `FitSettings.ridge_auto`
-   finding the unregularised fit's cancellation ratio at 590 (not integrable)
-   and taking the smallest penalty that brings it to 8.54. This is the
+   finding the unregularised fit's cancellation ratio at 569 (not integrable)
+   and taking the smallest penalty that brings it to 8.51. This is the
    production path; add `--no-ridge-auto` to see the unregularised fit
    instead, and `--term-search none` as well to see the **floor**, which is
    the basis minimum.
