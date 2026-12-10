@@ -1758,7 +1758,10 @@ def fit(
     # in the order they were handed in.  The folds alone already make the
     # term search, the penalty and the parameters a function of the point
     # set; solving on one canonical order as well makes them bit-identical
-    # under any permutation of the input, instead of equal to solver noise.
+    # under any permutation of the input, instead of equal to solver noise,
+    # given a BLAS that returns the same bits for the same input
+    # (Accelerate, OpenBLAS). MKL may not: on the conda stack on Linux the
+    # results agreed to about 1e-11 (CI, 2026-12-10).
     # Per-point outputs (`residuals`, `fitted`) are mapped back to the
     # caller's order at the end.
     order = _fold_order(stored, settings)

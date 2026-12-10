@@ -105,6 +105,18 @@ partitions (tested), and on the real grids seeds 0-4 give different models
 not merely equal to solver noise. Max |ΔPK| over 9 permutations is **0.0** on
 all five grids.
 
+*(Measured on macOS arm64. Qualified 2026-12-10: the same holds with
+OpenBLAS, where the core CI jobs pass at 1e-12. It does not hold with MKL,
+which the conda full stack on Linux links. There, CI run 48668278604 found
+the terms, folds and λ identical, but the coefficients differing by up to
+1.5e-11 (largest entry 1.5e5) and `rmse_cv` by up to 2.7e-11 relative.
+`fit()` solves on the canonical order, so the solver sees the same matrix.
+The likely cause is that MKL does not return the same bits for the same
+input unless `MKL_CBWR` is set, rather than any effect of the order. That
+is not verified. The live tests now compare continuous values at 1e-10
+relative, normwise for vectors (owner decision); the discrete choices are
+still compared exactly.)*
+
 ## 3. The proof
 
 `tests/test_row_order_invariance.py` contains 21 tests.
@@ -124,7 +136,9 @@ permutation. 1-butanol is also checked in `nominal` mode.
 - duplicate driven angles do not collapse;
 - the fallback key ignores instance order;
 - `driven_angles` survives `take` and `preprocess`;
-- a synthetic fit is bit-identical under permutation.
+- a synthetic fit is bit-identical under permutation (identical to 1e-10
+  relative since 2026-12-10, see above; the test was renamed
+  `test_the_synthetic_fit_is_identical_under_permutation`).
 
 **Against the committed measurement.** One test reads
 `reports/data/row_order_invariance.json`. On all five grids, in both

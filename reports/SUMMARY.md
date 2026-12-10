@@ -96,7 +96,7 @@ a referee", has 14 items. Their state at 0.1.0:
 | 2 | the export is faithful to 6e-05 | **closed** | 7 `PK` / 6 `PHASE` decimals (owner decision, 2026-12-09): worst error 1.67e-06 over every configuration, `export_faithfulness.json`. The CLI fits only the quartets `mm.py` zeroes (§-2). Guaiacol's 0.1801 was not re-measured |
 | 3 | the exported force field is usable | **closed at the cause, not re-measured** | no aromatic ring bond gets a fitted record any more (§-2, `tests/test_guaiacol_export_zeroing.py`); the 57 deg ring pucker was not re-run, which needs a guaiacol grid |
 | 4 | the cancellation ratio means something | **closed** | the ratio is canonical, so rewriting the same potential cannot move it. Above `cancellation_severe` it separates the 3 recorded blow-ups (570 to 991) from 14 integrable exports (at most 19.8), a 28.8x gap. It predicts no thermal outcome and no force magnitude (`cancellation_invariance.md`, re-measured in `branch_consistent_eref.md` §9d) |
-| 5 | the ridge resolved §0 | **partly closed** | λ no longer depends on row order (bit-identical under permutation, `row_order_invariance.md`), and a ridge that fails now raises a `RuntimeWarning` and sets `ridge_failed`. Open: λ and the RMSE still depend on `random_state`; the 2.5x and 2.9x costs the auditor measured on guaiacol and 2-fluoroethanol were not re-measured; on the acetanilide grids it costs 1.03x to 1.56x |
+| 5 | the ridge resolved §0 | **partly closed** | λ no longer depends on row order. The same terms, folds and λ are chosen under any permutation, and the parameters are bit-identical with Accelerate or OpenBLAS and equal to about 1e-11 with MKL (`row_order_invariance.md`), and a ridge that fails now raises a `RuntimeWarning` and sets `ridge_failed`. Open: λ and the RMSE still depend on `random_state`; the 2.5x and 2.9x costs the auditor measured on guaiacol and 2-fluoroethanol were not re-measured; on the acetanilide grids it costs 1.03x to 1.56x |
 | 6 | any "runs N% too hot" verdict | **closed by retraction** | §-1. The harness defaults to 5 ps of equilibration (10 ps below 100 K) |
 | 7 | "points to beat GAFF2" and "points to match the full-grid fit" as headlines | **partly closed** | "points to beat GAFF2" is re-measured on the current grids (2026-12-10, §2). First passage: 12 / 13 / 16.5 (`nominal`) and 15 / 15 / 19 (shipped `shared`). Sustained: 14 / 17 / 28.5 and 19 / 19 / 29.5. One molecule per `d`, 100 runs each, not a scaling law. Open: "points to match the full-grid fit" is still from the single-start grids of 2026-11-23 (`reports/data/SUPERSEDED.md` G4). "Linear in `d`" is withdrawn everywhere it was stated |
 | 8 | the joint fit beats separate 1-D scans | **re-measured; the claim is narrower** | on the current grids (2026-12-10, §3). At equal points joint mostly wins, but on ccssco it loses to the single-start relaxed scan (−0.52 / −0.55). At equal reference optimisations it loses 6 of 8 cells against the scans that spend one optimisation per point, and ties 2. The reference-data policy moves either side by 0.5-1.5 kcal/mol on ccssco, as much as or more than the method does. The coupling/coverage decomposition (§1) is still from the single-start grids |
@@ -1415,8 +1415,9 @@ The 2026-12-06 record, kept for the history (rebuilt grids, before the
 > greedy value below it. Fold keying on row position is still a defect of the
 > *shipped greedy fitter* (§7 item 10's `cv_tol` paragraph); it no longer qualifies a
 > published floor. *(Fixed 2026-12-10: the folds are keyed on the points,
-> `fitting._fold_order`, so the shipped fitter is bit-identical under any row
-> permutation; it still depends on `random_state`.)* See `benchmarks/validation/floor_definition.py` and DESIGN
+> `fitting._fold_order`, so the shipped fitter selects the same terms and λ under
+> any row permutation, with parameters bit-identical with Accelerate or OpenBLAS
+> and equal to about 1e-11 with MKL; it still depends on `random_state`.)* See `benchmarks/validation/floor_definition.py` and DESIGN
 > 3.2a.
 
 | | butane | 1-butanol | ccssco | acetanilide | glycol |

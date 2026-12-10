@@ -41,9 +41,28 @@ from parametrizani2.types import FitSettings  # noqa: E402
 
 #: permutations per grid in the live tests (the JSON has 10 per grid)
 N_PERM = 3
-#: "identical": the fit runs on one canonical order, so this is exact in
-#: practice; 1e-12 is the bound the brief set, kept as the assertion
+#: bound for the committed records, written on macOS arm64, where the fit is
+#: bit-identical under permutation
 TOL = 1.0e-12
+#: bound for continuous values of a *live* fit: relative, normwise for vectors
+#: (relative to the vector's largest entry). The discrete choices (terms,
+#: folds, lambda) are compared exactly everywhere. Continuous values are
+#: bit-identical with Accelerate (macOS) and OpenBLAS (the core CI jobs), but
+#: not with MKL, which the conda full stack on Linux links. There a permuted
+#: fit differed from the base fit by up to 1.5e-11 in its coefficients
+#: (largest entry 1.5e5) and 2.7e-11 relative in its CV RMSE (CI run
+#: 48668278604, 2026-12-10). The solver sees the same canonical matrix, so
+#: the likely cause is MKL returning different bits for the same input
+#: (unless MKL_CBWR is set), not the order; not verified. Until then these
+#: used TOL as an absolute bound; owner decision, 2026-12-10.
+RTOL = 1.0e-10
+
+
+def _close_normwise(a, b):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    scale = max(float(np.max(np.abs(b))) if b.size else 0.0,
+                np.finfo(float).tiny)
+    return float(np.max(np.abs(a - b))) <= RTOL * scale if b.size else True
 #: ``_fold_order`` of ``[-180, -90, 0, 90, 179.9999999]`` (energies
 #: ``[0, 1, 2, 3, 0.5]``) at random_state 0, measured 2026-12-10 when the
 #: keyed folds were introduced
@@ -85,24 +104,28 @@ def _assert_same_fit(a, b, what):
     assert a.ridge_used == b.ridge_used, f"{what}: different lambda"
     assert a.ridge_failed == b.ridge_failed, what
     assert list(a.column_labels) == list(b.column_labels), what
-    assert np.max(np.abs(np.asarray(a.coefficients)
-                         - np.asarray(b.coefficients))) <= TOL, (
+    assert _close_normwise(np.append(a.coefficients, a.constant),
+                           np.append(b.coefficients, b.constant)), (
         f"{what}: coefficients moved")
-    assert a.constant == pytest.approx(b.constant, abs=TOL), what
+    # each term as its Cartesian amplitude (PK cos PHASE, PK sin PHASE): the
+    # phase of a near-zero PK is not determined, and the wrap at +-180 is
+    # handled, so this is the comparison of the exported potential itself
+    amp_a, amp_b = [], []
     for key, ps in a.parameter_sets.items():
         other = b.parameter_sets[key]
         assert [t.periodicity for t in ps.terms] == \
             [t.periodicity for t in other.terms], f"{what}: {key}"
         for t, u in zip(ps.terms, other.terms):
-            assert t.pk == pytest.approx(u.pk, abs=TOL), f"{what}: {key} PK"
-            assert t.phase == pytest.approx(u.phase, abs=1e-9), \
-                f"{what}: {key} phase"
-    assert a.rmse_train == pytest.approx(b.rmse_train, abs=TOL), what
+            for v, out in ((t, amp_a), (u, amp_b)):
+                ph = np.deg2rad(v.phase)
+                out += [v.pk * np.cos(ph), v.pk * np.sin(ph)]
+    assert _close_normwise(amp_a, amp_b), f"{what}: PK/PHASE moved"
+    assert a.rmse_train == pytest.approx(b.rmse_train, rel=RTOL), what
     assert (a.rmse_cv is None) == (b.rmse_cv is None), what
     if a.rmse_cv is not None:
-        assert a.rmse_cv == pytest.approx(b.rmse_cv, abs=TOL), what
+        assert a.rmse_cv == pytest.approx(b.rmse_cv, rel=RTOL), what
     assert a.cancellation_ratio == pytest.approx(
-        b.cancellation_ratio, rel=1e-12), what
+        b.cancellation_ratio, rel=RTOL), what
 
 
 def _synthetic(n=60, seed=3, spectators=2):
@@ -247,7 +270,8 @@ def test_driven_angles_survive_take_and_preprocess():
                         driven_angles=np.zeros((4, 1)))
 
 
-def test_the_synthetic_fit_is_bit_identical_under_permutation():
+def test_the_synthetic_fit_is_identical_under_permutation():
+    # named ..._is_bit_identical_... until 2026-12-10; see RTOL
     data = _synthetic()
     s = FitSettings(design_mode="shared")
     with warnings.catch_warnings():
@@ -256,11 +280,13 @@ def test_the_synthetic_fit_is_bit_identical_under_permutation():
         perm = np.random.default_rng(1).permutation(data.n_points)
         moved = fitting.fit(data.take(perm), s)
     _assert_same_fit(base, moved, "synthetic")
-    # per-point outputs follow the caller's order
+    # per-point outputs follow the caller's order (a residual moves exactly as
+    # its fitted value does, so both are scaled by the fitted surface)
+    scale = np.max(np.abs(base.fitted))
     np.testing.assert_allclose(moved.residuals, base.residuals[perm],
-                               atol=TOL, rtol=0)
+                               atol=RTOL * scale, rtol=0)
     np.testing.assert_allclose(moved.fitted, base.fitted[perm],
-                               atol=TOL, rtol=0)
+                               atol=RTOL * scale, rtol=0)
 
 
 # ==========================================================================
@@ -290,9 +316,10 @@ def test_the_shipped_fit_does_not_depend_on_the_row_order(name, ridge_auto):
             res, r = gtfit.consistent_full_grid_fit(
                 gtfit.permute_grid(gt, order), sysinfo, settings=s)
             _assert_same_fit(base, res, f"{name} order {p}")
-            assert r == pytest.approx(rmse, abs=TOL)
-            np.testing.assert_allclose(res.residuals, base.residuals[order],
-                                       atol=TOL, rtol=0)
+            assert r == pytest.approx(rmse, rel=RTOL)
+            np.testing.assert_allclose(
+                res.residuals, base.residuals[order],
+                atol=RTOL * np.max(np.abs(base.fitted)), rtol=0)
 
 
 def test_the_nominal_fit_does_not_depend_on_the_row_order():

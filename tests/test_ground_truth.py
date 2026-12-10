@@ -434,7 +434,10 @@ def test_generate_two_real_grid_nodes_end_to_end(tmp_path):
         p = store.points[0]
         assert p.ok and p.e_ref is not None and p.e_mm is not None
         assert p.geom_ref.shape == (14, 3)
-        assert abs(p.angles_ref[0] - p.target[0]) < 1.0
+        # periodic: 179.99999999999994 and -180 are the same angle (the
+        # unwrapped difference read 360 on GitHub's Linux runner, 2026-12-10)
+        from parametrizani2.types import wrap_deg
+        assert abs(wrap_deg(p.angles_ref[0] - p.target[0])) < 1.0
         assert abs(p.e_mm_restraint) < 0.5
         assert "mm_e_gaff2" in p.meta
         assert p.meta["ref_fmax_reached"] <= 0.011

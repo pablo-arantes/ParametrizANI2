@@ -326,7 +326,10 @@ left `term_search` at its production default, so the published number was the
 `random_state`, so the fold split - and hence which model the search selects -
 moves with that order. *(Fixed 2026-12-10: the folds are now keyed on each
 point's driven angles, `fitting._fold_order`, so the greedy search and
-`ridge_auto` are invariant under any permutation of the rows -- bit-identical.
+`ridge_auto` are invariant under any permutation of the rows: the same terms,
+folds and lambda everywhere, and parameters bit-identical with Accelerate or
+OpenBLAS. With MKL (the conda stack on Linux) they agree to about 1e-11; see
+`reports/changes/row_order_invariance.md`.
 The paragraph describes the defect the basis-minimum definition was
 introduced against; `reports/changes/row_order_invariance.md`.)* Over 10 random orders the greedy value spans 0.0103
 (ccssco) to **0.4039** (acetanilide) kcal/mol, and on all five grids some

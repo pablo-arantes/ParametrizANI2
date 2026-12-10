@@ -276,17 +276,22 @@ def test_the_computed_baseline_reproduces_a_committed_grid_column():
     targets = np.asarray(gt.arrays["target"], float)[moved]
     assert sorted(map(tuple, targets.tolist())) == [(-90.0, -150.0), (-90.0, 30.0),
                                                        (90.0, -30.0), (90.0, 150.0)]
-    # The four nodes are two mirror pairs (phi -> -phi), each pinned as a
-    # pair, to the same 2e-3. Which node of the (-90, 30) / (90, -30) pair
-    # lands in the 0.208 minimum and which in the 0.212 one depends on the
-    # platform's floating point: 0.208 / 0.212 on macOS arm64 and 0.213 /
-    # 0.208 on GitHub's Linux runner (CI run 48657441977, 2026-12-10). Until
-    # then this asserted the node order, [0.143, 0.208, 0.212, 0.143].
+    # The four nodes are two mirror pairs (phi -> -phi; acetanilide is
+    # achiral, so the two nodes of a pair are equivalent). Each pair's MEAN is
+    # pinned, to 2e-3. The single nodes of the (-90, 30) / (90, -30) pair are
+    # not reproducible to 2e-3 across machines. They gave 0.2083 / 0.2120 on
+    # macOS arm64, then on GitHub's Linux runners 0.2134 / 0.2081 (run
+    # 48657441977) and 0.2102 / 0.2112 (run 48668278604): they vary run to
+    # run, for a cause not established. The pair mean was 0.2102, 0.2108 and
+    # 0.2107. That pattern was found AFTER seeing those numbers (owner
+    # decision, 2026-12-10). History: until 2026-12-10 this asserted the node
+    # order [0.143, 0.208, 0.212, 0.143]. Briefly it asserted each pair as an
+    # unordered pair, on a wrong "two minima swap" explanation.
     by_node = {tuple(t): d for t, d in zip(targets.tolist(), diff[moved])}
-    for pair, want in ((((-90.0, -150.0), (90.0, 150.0)), [0.143, 0.143]),
-                       (((-90.0, 30.0), (90.0, -30.0)), [0.208, 0.212])):
-        got = sorted(by_node[n] for n in pair)
-        assert got == pytest.approx(want, abs=2e-3), (pair, got)
+    for pair, want in ((((-90.0, -150.0), (90.0, 150.0)), 0.143),
+                       (((-90.0, 30.0), (90.0, -30.0)), 0.210)):
+        got = [by_node[n] for n in pair]
+        assert np.mean(got) == pytest.approx(want, abs=2e-3), (pair, got)
     # and, as before this change, a `fit` run's one-start baseline still reads
     # the grid's baseline to 2e-3 (1.5527 against 1.5534)
     assert rmse_relative(e_ref[both], from_now[both]) == pytest.approx(

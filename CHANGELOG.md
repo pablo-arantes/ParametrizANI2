@@ -62,8 +62,10 @@ repository (`docs/installation.md`).
   export error over every configuration 1.6694e-06 kcal/mol
   (`reports/data/export_faithfulness.json`).
 - **CV folds are keyed on the points** (`fitting._fold_order`), so a fit is
-  bit-identical under any permutation of its rows. It still depends on
-  `random_state` (`--fit-seed`).
+  selects the same terms, folds and ridge under any permutation of its
+  rows. Its parameters are bit-identical with Accelerate (macOS) or
+  OpenBLAS, and equal to about 1e-11 with MKL (the conda stack on Linux).
+  It still depends on `random_state` (`--fit-seed`).
 - **The cancellation ratio is computed on the canonical series** (one phasor
   per torsion type and periodicity), so rewriting the same potential cannot
   move it.

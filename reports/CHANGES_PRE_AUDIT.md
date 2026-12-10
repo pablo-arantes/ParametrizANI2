@@ -1546,3 +1546,54 @@ assumptions in the tests. No reported number changed.
   - The check still rejects a value moved to the wrong pair.
   - Every other assertion in the test passed on Linux unchanged, including
     the committed column to 0.02 and the baseline RMSE to 2e-3.
+  - *(Corrected later on 2026-12-10: the "two nearby minima, which one
+    depends on floating point" explanation above was wrong. The next CI
+    run gave this pair 0.2102 / 0.2112, so on Linux the values vary from
+    run to run rather than swapping. The per-pair check failed too. See
+    the next section.)*
+
+## The third CI run: one test bug, two platform tolerances, 2026-12-10
+
+CI now checks out full history and fetches ParametrizANI v1. With that, run
+48668278604 ran 33 more tests per core job and 33 more in the full stack (28
+passed, 5 failed).
+Every core job passed. The full stack failed 5 tests. No reported number
+changed.
+
+- **`test_generate_two_real_grid_nodes_end_to_end`: a test bug.** It compared
+  a dihedral with its target without periodic wrapping, so 179.99999999999994
+  against -180 read as 360 degrees apart. It now uses `wrap_deg`, as the same
+  file already does at lines 121-122. A real 1 degree miss still fails.
+- **Row-order invariance, three tests: the claim was too strong.**
+  - The terms, folds and λ were identical under every permutation.
+  - With MKL, which the conda full stack on Linux links, the coefficients
+    differed by up to 1.5e-11 (largest entry 1.5e5) and `rmse_cv` by up to
+    2.7e-11 relative. The tests demanded 1e-12 absolute.
+  - The core jobs (OpenBLAS) and macOS (Accelerate) are bit-identical.
+  - The solver sees the same canonical matrix, so the likely cause is MKL
+    returning different bits for the same input unless `MKL_CBWR` is set.
+    That is not verified.
+  - By owner decision the live tests now compare continuous values at 1e-10
+    relative: normwise for vectors, and PK/PHASE as Cartesian amplitudes. The
+    discrete choices are still compared exactly. The checks on committed
+    records keep 1e-12.
+  - Restoring the positional folds still fails 12 tests in the file, so the
+    relaxed tests still catch the bug they exist for.
+  - `test_the_synthetic_fit_is_bit_identical_under_permutation` is renamed
+    `..._is_identical_...`.
+  - "Bit-identical" is qualified in CHANGELOG, DESIGN 3.2a, SUMMARY item 5
+    and the §0 note, `fitting.py`'s comment and
+    `reports/changes/row_order_invariance.md`.
+- **The GAFF2 baseline mirror pair, once more.** The per-pair check failed:
+  (-90, 30) / (90, -30) gave 0.2102 / 0.2112. Across runs the single nodes
+  were:
+  - 0.2083 / 0.2120 on macOS arm64;
+  - 0.2134 / 0.2081 and 0.2102 / 0.2112 on Linux.
+
+  The cause is not established. The pair mean was 0.2102, 0.2108 and 0.2107,
+  and the other pair's 0.1429 and 0.1432.
+  - By owner decision each mirror pair's **mean** is now pinned, at 0.143 and
+    0.210, ±0.002. The single nodes are not pinned.
+  - Acetanilide is achiral, so the nodes of a pair are equivalent.
+  - This pattern was chosen **after** seeing these numbers, and rests on four
+    observations.
