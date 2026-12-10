@@ -276,7 +276,17 @@ def test_the_computed_baseline_reproduces_a_committed_grid_column():
     targets = np.asarray(gt.arrays["target"], float)[moved]
     assert sorted(map(tuple, targets.tolist())) == [(-90.0, -150.0), (-90.0, 30.0),
                                                        (90.0, -30.0), (90.0, 150.0)]
-    assert diff[moved] == pytest.approx([0.143, 0.208, 0.212, 0.143], abs=2e-3)
+    # The four nodes are two mirror pairs (phi -> -phi), each pinned as a
+    # pair, to the same 2e-3. Which node of the (-90, 30) / (90, -30) pair
+    # lands in the 0.208 minimum and which in the 0.212 one depends on the
+    # platform's floating point: 0.208 / 0.212 on macOS arm64 and 0.213 /
+    # 0.208 on GitHub's Linux runner (CI run 48657441977, 2026-12-10). Until
+    # then this asserted the node order, [0.143, 0.208, 0.212, 0.143].
+    by_node = {tuple(t): d for t, d in zip(targets.tolist(), diff[moved])}
+    for pair, want in ((((-90.0, -150.0), (90.0, 150.0)), [0.143, 0.143]),
+                       (((-90.0, 30.0), (90.0, -30.0)), [0.208, 0.212])):
+        got = sorted(by_node[n] for n in pair)
+        assert got == pytest.approx(want, abs=2e-3), (pair, got)
     # and, as before this change, a `fit` run's one-start baseline still reads
     # the grid's baseline to 2e-3 (1.5527 against 1.5534)
     assert rmse_relative(e_ref[both], from_now[both]) == pytest.approx(
@@ -438,17 +448,32 @@ def _cli(cwd, pythonpath, *argv):
 
 @needs_butanol
 def test_ground_truth_commands_work_from_an_unrelated_directory(tmp_path):
-    """As an editable install sees it: the package imported from the checkout."""
+    """As an editable install sees it: the package imported from the checkout.
+
+    ``plot`` needs matplotlib, the ``[plots]`` extra.  The core CI job
+    installs NumPy and SciPy only, so there it must fail cleanly and name the
+    missing package; with matplotlib it must succeed.  (Until 2026-12-10 this
+    test required success everywhere, and failed in every core CI job.)
+    """
+    import importlib.util
+
+    have_mpl = importlib.util.find_spec("matplotlib") is not None
     cwd = tmp_path / "elsewhere"
     cwd.mkdir()
     for argv in (["ground-truth", "--list"],
                  ["ground-truth", "--info", "butanol"],
                  ["refit", "--ground-truth", "butanol", "--no-plots",
-                  "--out", str(tmp_path / "refit")],
-                 ["plot", "--ground-truth", "butane", "--which", "params",
-                  "--term-search", "none", "--out", str(tmp_path / "figs")]):
+                  "--out", str(tmp_path / "refit")]):
         res = _cli(cwd, REPO, *argv)
         assert res.returncode == 0, (argv, res.stderr[-2000:])
+    plot = ["plot", "--ground-truth", "butane", "--which", "params",
+            "--term-search", "none", "--out", str(tmp_path / "figs")]
+    res = _cli(cwd, REPO, *plot)
+    if have_mpl:
+        assert res.returncode == 0, (plot, res.stderr[-2000:])
+    else:
+        assert res.returncode != 0, (plot, res.stdout[-2000:])
+        assert "matplotlib" in res.stderr, res.stderr[-2000:]
     assert (tmp_path / "refit" / "run.json").is_file()
     assert os.listdir(cwd) == []          # nothing written into the cwd
 

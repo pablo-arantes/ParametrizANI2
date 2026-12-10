@@ -1517,3 +1517,32 @@ has exactly one equivalent.
   translated the same way. No measured value in any record changed.
 - **The full map** is `reports/data/commit_map_pre_publication.txt` (old →
   new, 314 lines), for IDs quoted outside the repository before publication.
+
+## Two tests corrected after the first CI run on GitHub, 2026-12-10
+
+CI run 48657441977, the first on the published repository, failed in two
+tests. Neither failure was a regression in the code; both were wrong
+assumptions in the tests. No reported number changed.
+
+- **`test_ground_truth_commands_work_from_an_unrelated_directory`** failed in
+  all six core jobs. It required `plot` to succeed, but `plot` needs
+  matplotlib (the `[plots]` extra), which the core job does not install by
+  design. The test now requires `plot` to succeed when matplotlib is
+  importable, and otherwise to exit non-zero with "matplotlib" in its error.
+  Both branches were checked locally: the full environment, and a fresh
+  NumPy + SciPy venv.
+- **`test_the_computed_baseline_reproduces_a_committed_grid_column`** failed
+  on the Linux full-stack job, by the owner's rule reported rather than
+  loosened. Its last assertion pinned the GAFF2 baseline's rise at four
+  acetanilide nodes, in node order, to 2e-3: `[0.143, 0.208, 0.212, 0.143]`.
+  The four nodes are two mirror pairs. Linux gave
+  `[0.1434, 0.2134, 0.2081, 0.1429]`: the (-90, 30) / (90, -30) pair's two
+  values swap between the mirror nodes. Each restrained minimisation lands in
+  one of two nearby minima, and which one depends on the platform's floating
+  point.
+  - By owner decision (2026-12-10) each mirror pair is now pinned as a pair:
+    the same values and the same 2e-3, without fixing which node of the
+    pair takes which.
+  - The check still rejects a value moved to the wrong pair.
+  - Every other assertion in the test passed on Linux unchanged, including
+    the committed column to 0.02 and the baseline RMSE to 2e-3.
