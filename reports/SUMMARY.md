@@ -11,8 +11,10 @@ and reproduction commands are in `reports/changes/`.
 Run `python -m pytest -q -p no:randomly`, or read the CI run
 (`.github/workflows/ci.yml`). What the suite does and does not guard is in
 `docs/testing.md`. *(This line said "874 passed, 2 skipped, 0 failed" on
-2026-11-24; the count was 1520 passed, 4 skipped on 2026-12-10. Three totals
-published in this repository were found wrong by the audit, item 9.)*
+2026-11-24, and the count was 1520 passed, 4 skipped at the start of the
+0.1.0 integration pass on 2026-12-10, before the item 9 tests were added. The
+audit found the three totals then published in this repository (874 / 906 /
+571) all wrong, item 9.)*
 
 **Direction of travel, stated first: the pre-audit work made this project's
 claims smaller, not larger, in almost every case.** Nothing below was tuned
