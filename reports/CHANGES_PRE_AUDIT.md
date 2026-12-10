@@ -1460,8 +1460,9 @@ No measured number changed.
 - **Dates.** All of the re-measurement and its integration ran on 2026-12-10.
   The text said "2026-12-10/11" on 65 lines and "2026-12-11" on 30 more, in the
   integration's own "until ..." and "corrected ..." annotations. All now say
-  2026-12-10. The six lines that give 2026-12-11 as the planned 0.1.0 release
-  date are unchanged.
+  2026-12-10. The six lines that gave 2026-12-11 as the planned 0.1.0 release
+  date (CHANGELOG, README, DESIGN, docs/whats-new and SUMMARY twice) now give
+  2026-12-10: the owner approved the release that day and it was tagged then.
 - **The held-out `cv_tol` count.** "`1e-4` is better in 17 of 28 cells" was
   true but left out the ties. At each study's largest `N`
   (`reports/data/remeasure_item8_defaults.json`, `rmse_heldout_mean`),

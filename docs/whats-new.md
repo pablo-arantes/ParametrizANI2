@@ -9,7 +9,7 @@ reproduces its numbers exactly in `basis="v1"` mode.
 
 ---
 
-## 0.1.0, the first public beta (2026-12-11)
+## 0.1.0, the first public beta (2026-12-10)
 
 **What the package does.** It fits the AMBER/GAFF2 torsion terms of `d >= 1`
 dihedrals together, against a relaxed reference surface from an ML potential

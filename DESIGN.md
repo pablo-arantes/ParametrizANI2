@@ -1,6 +1,6 @@
 # ParametrizANI2 - Design
 
-**Status:** 0.1.0, the first public beta (2026-12-11). Phases 0-3 complete,
+**Status:** 0.1.0, the first public beta (2026-12-10). Phases 0-3 complete,
 followed by a pre-audit revision and an independent audit
 (`audit/AUDIT_REPORT.md`) whose items are tracked in `reports/SUMMARY.md`
 ("State at 0.1.0"). Suite totals are not quoted here because they go stale:

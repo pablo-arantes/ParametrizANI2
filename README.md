@@ -22,7 +22,7 @@ fit beats default GAFF2 by 1.7x to 4.2x in RMSE on all five test molecules
 at the default seed (`reports/SUMMARY.md`, "State at 0.1.0", which also
 gives the range over seeds; section 2 has the conditions of the medians).
 
-Status: **0.1.0, first public beta** (2026-12-11). An independent audit has
+Status: **0.1.0, first public beta** (2026-12-10). An independent audit has
 been run against this code; the 14 things it would not yet tell a referee, and
 where each stands, are in `reports/SUMMARY.md` ("State at 0.1.0"). Read
 [Limitations](docs/limitations.md) for what is still open before you trust a

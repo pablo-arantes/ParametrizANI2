@@ -1,6 +1,6 @@
 # ParametrizANI2 — summary
 
-**Status: 0.1.0, the first public beta (2026-12-11).** This file began as the
+**Status: 0.1.0, the first public beta (2026-12-10).** This file began as the
 pre-audit revision of 2026-11-24, which superseded the Phase 3 version, and it
 has been corrected in place since: nothing in it was deleted, and every
 retraction and "did not survive" note stays where it was made, with its date.
@@ -29,7 +29,7 @@ doi:10.1021/acs.jcim.5c01957).
 
 ## State at 0.1.0
 
-*Written 2026-12-10 for the 2026-12-11 release. Everything after this section is the
+*Written 2026-12-10 for the 0.1.0 release. Everything after this section is the
 record it summarises, oldest corrections included.*
 
 **What the method does.** It fits the AMBER/GAFF2 torsion terms of `d >= 1`

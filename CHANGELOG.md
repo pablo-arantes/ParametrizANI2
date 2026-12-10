@@ -5,7 +5,7 @@ old -> new record of every correction is `reports/CHANGES_PRE_AUDIT.md` and
 `reports/changes/`; the state of the science is `reports/SUMMARY.md`
 ("State at 0.1.0").
 
-## [0.1.0] - 2026-12-11
+## [0.1.0] - 2026-12-10
 
 First public beta, released on GitHub. It is not on PyPI; install from the
 repository (`docs/installation.md`).
