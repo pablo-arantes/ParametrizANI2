@@ -68,20 +68,47 @@ SUPERSEDED = os.path.join(
 AUDITOR_CCSSCO = {"e_ref": 0.1248, "e_mm": 0.5432, "delta": 0.5439}
 
 
-def _mirror_rms(name, surface, root=None, superseded=False):
+def _mirror_rms(name, surface, root=None, superseded=False, state=None):
     """Mirror-symmetry violation of one surface, measured here.
 
-    ``superseded=True`` substitutes the type-level ``e_mm`` (and its usable
-    flags) archived before the 2026-12-09 branch-consistency fix, i.e. the
-    surface the auditor measured.
+    ``state`` measures the grid as it was at an earlier state, rebuilt
+    exactly from its archives (``branch_consistent_eref.load_superseded_state``):
+
+    ``"pre_branch_fix"``
+        Before the 2026-12-09 MM-side branch-consistency fix. That is the
+        surface the auditor measured. ``superseded=True`` is the old spelling.
+    ``"pre_eref_fix"``
+        After that fix, before the reference side was made branch-consistent
+        (the fourth floor change).
+
+    Until the fourth change, ``superseded=True`` swapped back only the
+    type-level ``e_mm``, because the reference side had not moved. It now
+    swaps back the reference side as well, so the state is still exactly the
+    one the auditor measured.
     """
     pytest.importorskip("rdkit")
     from benchmarks.ground_truth.loader import load_ground_truth
 
-    kw = {"zeroing": "type"}
-    if root:
-        kw["root"] = root
-    gt = load_ground_truth(name, **kw)
+    if superseded:
+        state = state or "pre_branch_fix"
+    if state is None:
+        kw = {"zeroing": "type"}
+        if root:
+            kw["root"] = root
+        gt = load_ground_truth(name, **kw)
+    else:
+        from benchmarks.ground_truth.branch_consistent_eref import (
+            load_superseded_state,
+            superseded_path,
+        )
+
+        if state == "pre_branch_fix" and not os.path.isfile(
+                os.path.join(SUPERSEDED, f"{name}_mm_side.npz")):
+            pytest.skip(f"no superseded MM side for {name}")
+        if state == "pre_eref_fix" and not os.path.isfile(
+                superseded_path(name, "ref")):
+            pytest.skip(f"no superseded reference side for {name}")
+        gt = load_superseded_state(name, state, zeroing="type")
     target = np.asarray(gt.arrays["target"], dtype=float)
     mask = np.asarray(gt.mask(), dtype=bool)
     row = {tuple(np.round(t, 3)): i for i, t in enumerate(target)}
@@ -89,16 +116,6 @@ def _mirror_rms(name, surface, root=None, superseded=False):
         "e_ref": np.asarray(gt.e_ref, dtype=float),
         "e_mm": np.asarray(gt.e_mm, dtype=float),
     }
-    if superseded:
-        path = os.path.join(SUPERSEDED, f"{name}_mm_side.npz")
-        if not os.path.isfile(path):
-            pytest.skip(f"no superseded MM side for {name}")
-        with np.load(path, allow_pickle=True) as z:
-            assert np.array_equal(z["point_id"], gt.arrays["point_id"])
-            values["e_mm"] = np.asarray(z["typelevel_e_mm"], dtype=float)
-            mask = (np.asarray(z["ok"], dtype=bool)
-                    & np.asarray(z["typelevel_ok"], dtype=bool)
-                    & np.isfinite(values["e_ref"]) & np.isfinite(values["e_mm"]))
     values["delta"] = values["e_ref"] - values["e_mm"]
     vals = values[surface]
     diffs = []

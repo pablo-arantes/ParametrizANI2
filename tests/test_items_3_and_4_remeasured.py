@@ -284,12 +284,17 @@ def _rotamer_mirror_failures(superseded):
     if superseded:
         if not os.path.isfile(SUPERSEDED_CCSSCO):
             pytest.skip("no superseded ccssco MM side in this checkout")
-        with np.load(SUPERSEDED_CCSSCO, allow_pickle=True) as z:
-            assert np.array_equal(z["point_id"], gt.arrays["point_id"])
-            geometries["geom_mm"] = z["geom_mm"]
-            mask = (np.asarray(z["ok"], dtype=bool)
-                    & np.isfinite(gt.arrays["e_ref"])
-                    & np.isfinite(z["e_mm"]))
+        # the grid exactly as committed before the MM branch fix (2992cff):
+        # since the fourth floor change the reference side has moved too, so
+        # both geometries are rebuilt from the archives, not just geom_mm
+        from benchmarks.ground_truth.branch_consistent_eref import (
+            load_superseded_state,
+        )
+
+        old = load_superseded_state("ccssco", "pre_branch_fix", with_geometries=True)
+        assert np.array_equal(old.arrays["point_id"], gt.arrays["point_id"])
+        geometries = dict(old.geometries)
+        mask = np.asarray(old.mask(), dtype=bool)
 
     counts = {}
     for key in ("geom_mm", "geom_ref"):

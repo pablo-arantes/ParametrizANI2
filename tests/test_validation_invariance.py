@@ -1443,21 +1443,21 @@ def _grid(name, with_geometries=False, superseded_mm_side=False):
     gt = load_ground_truth(name, with_geometries=with_geometries)
     if not superseded_mm_side:
         return gt
-    # the MM side as it was before the branch-consistency fix of 2026-12-09
-    # (reports/changes/branch_consistent_emm.md); everything else is the grid
-    from dataclasses import replace
-
+    # the grid as it was before the MM-side branch-consistency fix of
+    # 2026-12-09 (reports/changes/branch_consistent_emm.md). Until the fourth
+    # floor change (reports/changes/branch_consistent_eref.md) that meant
+    # swapping back only the MM side; the reference side has moved since, so
+    # the whole state is rebuilt from the archives, exactly as committed at
+    # 2992cff.
     path = os.path.join(
         GRIDS, "superseded", "pre_branch_fix", f"{name}_mm_side.npz"
     )
     if not os.path.isfile(path):
         pytest.skip(f"superseded MM side of {name!r} not in this checkout")
-    z = np.load(path, allow_pickle=True)
-    arrays = dict(gt.arrays)
-    for key in ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm",
-                "mm_angle_error_deg", "ok"):
-        arrays[key] = z[key]
-    return replace(gt, arrays=arrays)
+    from benchmarks.ground_truth.branch_consistent_eref import load_superseded_state
+
+    return load_superseded_state(name, "pre_branch_fix",
+                                 with_geometries=with_geometries)
 
 
 def _non_driven_permutation_damage(gt):

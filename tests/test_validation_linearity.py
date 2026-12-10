@@ -55,13 +55,15 @@ def _grid_superseded_mm_side(name: str):
     The branch-consistency fix (``reports/changes/branch_consistent_emm.md``)
     replaced ``E_MM`` on 254 butanol and 1398 ccssco nodes; the replaced
     arrays are kept under ``benchmarks/ground_truth/superseded/``.
+
+    Until the fourth floor change (``reports/changes/branch_consistent_eref.md``)
+    swapping back the MM side was the whole pre-fix state. The reference side
+    has moved since, so the state is rebuilt exactly from the archives: the
+    grid as committed at ``2992cff``.
     """
     import os
-    from dataclasses import replace
 
-    import numpy as np
-
-    gt = _grid(name)
+    _grid(name)  # skips when the grid is not in this checkout
     path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         "benchmarks", "ground_truth", "superseded", "pre_branch_fix",
@@ -69,12 +71,9 @@ def _grid_superseded_mm_side(name: str):
     )
     if not os.path.isfile(path):
         pytest.skip(f"superseded MM side of {name!r} is not in this checkout")
-    z = np.load(path, allow_pickle=True)
-    arrays = dict(gt.arrays)
-    for key in ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm",
-                "mm_angle_error_deg", "ok"):
-        arrays[key] = z[key]
-    return replace(gt, arrays=arrays)
+    from benchmarks.ground_truth.branch_consistent_eref import load_superseded_state
+
+    return load_superseded_state(name, "pre_branch_fix")
 
 
 # --------------------------------------------------------------------------

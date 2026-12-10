@@ -55,7 +55,14 @@ if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
 DATA = os.path.join(REPO, "reports", "data")
-CHECKS_JSON = os.path.join(DATA, "unseen_grid_checks.json")
+#: The item 7 / item 9c measurements these tests pin. The record was last
+#: written on 2026-11-26, so it describes the grids before the MM-side
+#: branch fix (31d4abb) and the reference-side fix (the fourth floor
+#: change). It is kept under this name since
+#: ``unseen_grid_checks.json`` was regenerated on the current grids
+#: (reports/changes/branch_consistent_eref.md).
+CHECKS_JSON = os.path.join(DATA, "unseen_grid_checks_pre_branch_fix.json")
+CHECKS_JSON_NOW = os.path.join(DATA, "unseen_grid_checks.json")
 MD24_JSON = os.path.join(DATA, "item9c_md_acetanilide24.json")
 MD30_JSON = os.path.join(DATA, "item9c_md_acetanilide30_replicas.json")
 TOPOLOGY = os.path.join(REPO, "benchmarks", "ground_truth", "topology")
@@ -1061,6 +1068,11 @@ def test_the_higher_member_of_a_discordant_pair_is_the_defective_one():
     higher member of a mirror pair is the one on the wrong branch.  Getting
     this backwards would replace good data with bad, so it is asserted rather
     than trusted.
+
+    The five pairs are on the grid as it was before the fourth floor change
+    (``reports/changes/branch_consistent_eref.md``), which this test now
+    rebuilds from the archives. The branch-consistent reference side has no
+    discordant pair at all, and that is asserted too.
     """
     from benchmarks.ground_truth.loader import load_ground_truth
     from benchmarks.ground_truth.mirror_repair import discordant_pairs
@@ -1068,9 +1080,18 @@ def test_the_higher_member_of_a_discordant_pair_is_the_defective_one():
     unseen = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
     if not os.path.isfile(os.path.join(unseen, "acetanilide24_grid.npz")):
         pytest.skip("the 24 deg grid is not in this checkout")
-    gt = load_ground_truth(
+    now = load_ground_truth(
         "acetanilide24", root=unseen, with_geometries=True, zeroing="type"
     )
+    assert discordant_pairs(now) == []
+    archive = os.path.join(REPO, "benchmarks", "ground_truth", "superseded",
+                           "pre_eref_fix", "acetanilide24_ref_side.npz")
+    if not os.path.isfile(archive):
+        pytest.skip("the superseded 24 deg reference side is not in this checkout")
+    from benchmarks.ground_truth.branch_consistent_eref import load_superseded_state
+
+    gt = load_superseded_state("acetanilide24", "pre_eref_fix", zeroing="type",
+                               with_geometries=True)
     e = np.asarray(gt.arrays["e_ref"], dtype=float)
     pairs = discordant_pairs(gt)
     assert len(pairs) == 5

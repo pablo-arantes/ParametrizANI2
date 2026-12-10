@@ -309,16 +309,23 @@ def mirror_pairs(name: str, root: str = UNSEEN_DIR, tol: float = 0.05
             # now also carries ``term_search="none"`` (the floor is the basis
             # minimum, DESIGN 3.2a), so recomputing these fields gives
             # acetanilide 0.6539 / 0.8354 where ``reports/data/
-            # unseen_grid_checks.json`` stores 0.8235 / 0.9571.  That file is
-            # NOT regenerable here -- it also reads the item 7 ``fit`` stores
-            # for the branch-gap distribution and ``work/item7/`` is not
+            # unseen_grid_checks.json`` stores 0.8235 / 0.9571.  That file
+            # was then NOT regenerable here -- it also reads the item 7 ``fit``
+            # stores for the branch-gap distribution and ``work/item7/`` is not
             # committed -- so its ``floors`` and ``floor_without_defective_*``
-            # fields are **pre-change greedy measurements**.  Do not compare
-            # them with a number measured today.  The current-definition values
-            # are in ``reports/data/floor_dependents.json``
-            # (``benchmarks/validation/floor_dependents.py``), and the stored
-            # file's ``shared_consistent_full_basis`` field already *is* the
-            # new floor, so the two agree where they overlap.
+            # fields stayed **pre-change greedy measurements**.
+            #
+            # REGENERATED 2026-12-09 (the fourth floor change, the reference
+            # side made branch-consistent, reports/changes/
+            # branch_consistent_eref.md).  ``main`` now carries the recorded
+            # branch-gap distribution over, labelled, when the store is absent,
+            # and recomputes every other field from the committed grid, so
+            # the file describes today's grids at today's floor definition.
+            # The file as it stood before, last written 2026-11-26 and so
+            # describing the grids as they were before the MM-side fix
+            # (31d4abb), is kept as
+            # ``reports/data/unseen_grid_checks_pre_branch_fix.json``; the
+            # assertions about the item 7 / item 9c grids read that one.
             for suffix, extra in (
                 ("", dict(gtfit.FLOOR_SETTINGS_OVERRIDES)),
                 ("_unridged", dict(gtfit.FLOOR_SETTINGS_OVERRIDES)),
@@ -615,6 +622,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             except (OSError, json.JSONDecodeError):
                 existing = {}
         grids = dict(existing.get("grids", {}))
+        for name, res in out.items():
+            # The branch-gap distribution is read out of the item 7 ``fit``
+            # stores (``work/item7/<name>/store``), which are not committed.
+            # Where the store is absent, the recorded distribution is carried
+            # over and labelled; it describes the generator's own multi-start
+            # selection at build time, which no later change to the grid
+            # touches. Every other field is recomputed from the committed grid.
+            old_gen = (grids.get(name) or {}).get("generator") or {}
+            if not res["generator"].get("available") and old_gen.get("available"):
+                res["generator"] = dict(old_gen)
+                res["generator"]["carried_over"] = (
+                    "the item 7 fit store is not in this checkout; this is the "
+                    "distribution recorded when the grid was built, carried "
+                    "over unchanged by benchmarks/unseen/check_grid.py"
+                )
         grids.update(out)
         with open(args.json, "w") as fh:
             json.dump(
