@@ -11,6 +11,12 @@ ships silently", is also fixed here.
 regeneration.** Nothing in `reports/data/` was regenerated except the new
 `row_order_invariance.json`.
 
+`audit` moved on (`8fca78c`, the CLI floor change) while this was in
+progress; it is merged into this branch (`5d1a7c9`, one test conflict,
+resolved in §6). The merge does not change the measured numbers: on the
+merged code `refit --ground-truth butanol` gives 43 columns, λ 1e-5,
+0.2270 and ratio 8.51, the same as the 1-butanol row of table 2.
+
 ## 1. The mechanism
 
 `fitting._fold_indices` drew the CV folds as
@@ -191,8 +197,11 @@ every row order):
 - acetanilide: **0**.
 - glycol: **1e-5** (the stored order selected 1e-6 before; the 10 orders split 4 x 1e-6, 6 x 1e-5).
 
-The index-level 1-butanol grid that `refit --ground-truth butanol` uses gets
-**1e-8** (was 1e-7).
+`refit --ground-truth butanol` fits the type-level grid since audit's CLI
+floor change (merged into this branch, `5d1a7c9`), so it is the 1-butanol
+row above: **1e-5**, unchanged. The index-level 1-butanol fit still used by
+`test_cv_ridge_consistency` and `test_figure_reports_the_fit` gets **1e-8**
+(was 1e-7).
 
 ## 4. A ridge that fails says so
 
@@ -324,12 +333,13 @@ it moves slightly), at the stored order:
 ## 6. Every pinned test value that moved
 
 All are provisional: re-derived by the reference-side regeneration. All are
-in commit `fc2d8ed`.
+in commit `fc2d8ed`, except the merged docs-block pin (`5d1a7c9`).
 
 | test | quantity | old | new | reason |
 |---|---|---|---|---|
-| `test_docs_accuracy::test_the_refit_output_block_matches_a_real_refit` | butanol index-level shipped: train / CV / unridged CV / constant | 0.2325 / 0.2442 / 0.2442 / -146583.5086 | **0.2335 / 0.2454 / 0.2455 / -146583.4985** | keyed folds; λ 1e-7 → 1e-8, still 29 columns |
-| `test_figure_reports_the_fit::test_evaluating_only_the_driven_quartets_gives_a_different_model` | same training RMSE | 0.2325 | **0.2335** | same |
+| `test_docs_accuracy::test_the_refit_output_block_matches_a_real_refit` (as merged with audit's CLI floor change, `5d1a7c9`) | `refit --ground-truth butanol`, type-level: train / CV / unridged CV / constant | 0.2268 / 0.2448 / 0.2283 / -146582.3404 | **0.2270 / 0.2467 / 0.2300 / -146582.3346** | keyed folds; 43 columns, cond 3.88e+04, λ 1e-5 all unchanged |
+| same test, as first re-pinned in `fc2d8ed` (before the merge; superseded by the row above) | the index-level block | 0.2325 / 0.2442 / 0.2442 / -146583.5086 | 0.2335 / 0.2454 / 0.2455 / -146583.4985 | keyed folds; λ 1e-7 → 1e-8 |
+| `test_figure_reports_the_fit::test_evaluating_only_the_driven_quartets_gives_a_different_model` | index-level butanol shipped training RMSE | 0.2325 | **0.2335** | keyed folds; λ 1e-7 → 1e-8, 29 columns |
 | `test_cv_ridge_consistency::test_the_reported_cv_is_scored_at_the_penalty_the_fit_used` | butanol λ / train / CV / unridged | 1e-7 / 0.2325 / 0.2442 / 0.2442 | **1e-8 / 0.2335 / 0.2454 / 0.2455** | same |
 | same | ccssco train / CV / unridged | 1.0664 / 1.0782 / 1.0421 | **1.0666 / 1.0776 / 1.0430** | same, λ 1e-4 unchanged |
 | `test_md_populations::REFERENCE_FIT_RMSE` | butanol greedy `shared`, ridge off (item 9's reference fit) | 0.2087 | **0.2098** | keyed folds (43 columns); `nominal` 0.2796 unchanged |
@@ -385,25 +395,26 @@ listed here because it inverts an assertion.
 `test_docs_accuracy::test_the_refit_output_block_matches_a_real_refit` checks
 `docs/quickstart.md` against a live refit. The fit moved, and `docs/` is not
 this change's to edit. So the test was re-pinned to the new fit, and **it
-fails on the page until the block below is applied.** The old numbers were
-also added to its stale-number list. The replacement for
-`docs/quickstart.md` lines 211-216 is `refit --ground-truth butanol`'s real
-output on this branch:
+fails on the page until the block below is applied.** The old block lines
+were also added to its stale-number list.
+
+After the merge with audit's CLI floor change, the replacement for the four
+changed lines of the `docs/quickstart.md` block (lines 219-222 on `audit`
+`8fca78c`) is `refit --ground-truth butanol`'s real output on this branch:
 
 ```
-    free parameters   29
-    rank / cond       29 / 2.65e+03
-    training RMSE     0.2335 kcal/mol (relative energies)
-    CV RMSE           0.2454 kcal/mol
-    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2335, improvement +0.5280)
-    fitted constant   -146583.4985 kcal/mol -- NOT exportable (DESIGN 3.3)
+    training RMSE     0.2270 kcal/mol (relative energies)
+    CV RMSE           0.2467 kcal/mol
+    default GAFF2     0.7615 kcal/mol on the same 576 points (fit 0.2270, improvement +0.5345)
+    fitted constant   -146582.3346 kcal/mol -- NOT exportable (DESIGN 3.3)
 ```
 
-Warning 3 in the same page (*"`ridge=0.0001` was selected automatically …
-721 … 4.29"*) was already stale before this change. On this branch it reads
-*"ridge=1e-08 was selected automatically: the unregularized shared fit had a
-cancellation ratio of 10 … bringing it to 9.97"*, and warning 2's condition
-number is 2.653e+03.
+`free parameters   43` and `rank / cond       43 / 3.88e+04` are unchanged.
+In the warning notes below the block (lines 248-254), the run now prints
+*"condition number 3.878e+04"* (the page says 3.883e+04) and *"the
+unregularized shared fit had a cancellation ratio of 569 … bringing it to
+8.51"* (the page says 590 and 8.54). The test does not check those three
+numbers; they should be updated with the block.
 
 ## 7. What the reference-side regeneration has to know
 
@@ -472,8 +483,10 @@ Read it plainly from tables 2 and 5.
   floor tests use): butane 0.0154 → 0.0168, 1-butanol 0.2087 → **0.2098**,
   ccssco 1.0295 → 1.0298 (all worse); acetanilide 0.8498 → 0.8416, glycol
   0.6545 → 0.6432 (better).
-- **The index-level 1-butanol refit in `docs/quickstart.md`** got worse by
-  0.0010 (train 0.2325 → 0.2335, CV 0.2442 → 0.2454).
+- **The 1-butanol refit in `docs/quickstart.md`** (type-level, after the
+  merge) got slightly worse: train 0.2268 → 0.2270, CV 0.2448 → 0.2467. The
+  index-level fit the CV/ridge tests use got worse by 0.0010 (train
+  0.2325 → 0.2335, CV 0.2442 → 0.2454).
 - **The ranking against `nominal` survives on all five grids** (table 5),
   but butane's margin shrinks from 0.0019 to **0.0005** kcal/mol.
 - **Three published claims did not survive** (§6): butane's
@@ -527,6 +540,19 @@ The butane "tie with `nominal`" is restated from table 5.
 **SUMMARY item 13.** Quote gaps from table 4. A gap in the shipped
 configuration is measured against "shipped" or "full basis + ridge"; the
 published basis minimum is compared only with ridge-off fits.
+
+## Suite and v1 regression
+
+- Full suite on the merged branch (serial, `-q -p no:randomly`,
+  `OMP_NUM_THREADS=1`): **1426 passed, 4 skipped, 1 failed**. The failure is
+  `test_docs_accuracy::test_the_refit_output_block_matches_a_real_refit`,
+  on the page (§6). `audit` `8fca78c` records 1406 passed, 4 skipped; this
+  branch adds the 21 tests of `test_row_order_invariance.py`.
+- The two butanol frcmods the suite rewrites (§7) were restored after every
+  run and are not committed.
+- v1 regression: worst |delta| **5.556e-07** (requirement 1e-6), and 180
+  leaves compared element by element with `reports/data/v1_regression.json`,
+  **0 differences**.
 
 ## Reproduce
 
