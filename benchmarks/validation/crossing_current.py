@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """Points to beat default GAFF2, re-measured on the current grids with the
-shipped fitter (final re-measurement, 2026-12-10/11).
+shipped fitter (final re-measurement, 2026-12-10).
 
     caffeinate -i env OMP_NUM_THREADS=1 python \\
         benchmarks/validation/crossing_current.py --molecule all --runs 20 \\

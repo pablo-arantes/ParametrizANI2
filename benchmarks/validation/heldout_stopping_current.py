@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """Audit item 13 re-measured on the current grids: the held-out stop gaps,
-like for like (final re-measurement, 2026-12-10/11).
+like for like (final re-measurement, 2026-12-10).
 
     caffeinate -i env OMP_NUM_THREADS=1 python \\
         benchmarks/validation/heldout_stopping_current.py --molecule all \\

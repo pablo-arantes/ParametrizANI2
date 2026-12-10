@@ -78,7 +78,7 @@ Raw results, all under `reports/data/`: `hysteresis_ground_truth.json`
 `ground_truth_surface_checks.json`, `ground_truth_type_level_emm.json`,
 `ground_truth_topology.json`, `ground_truth_rebuild.json`.
 
-*Corrected 2026-12-11: this list also named `hysteresis_ccssco_8starts.json`,
+*Corrected 2026-12-10: this list also named `hysteresis_ccssco_8starts.json`,
 `ground_truth_old_vs_new.json` and `ground_truth_emm_check.json`. None of the
 three was ever committed, on any branch (`reports/SUMMARY.md`, "Provenance",
 audit item 11). What exists in their place: the auditor's 8-start ccssco

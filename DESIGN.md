@@ -12,8 +12,8 @@ tests whose fixture lived under a gitignored path, `CHANGES_PRE_AUDIT.md`
 §1.)* Independent validation is in `reports/validation.md`; the short version
 is `reports/SUMMARY.md`. Corrected in place, with dates, through 2026-12-10.
 
-> *2026-12-11: the Phase 3 line below is the 2026-11-24 record and most of it
-> did not survive.* Re-measured on the current grids on 2026-12-10/11
+> *2026-12-10: the Phase 3 line below is the 2026-11-24 record and most of it
+> did not survive.* Re-measured on the current grids on 2026-12-10
 > (`reports/changes/final_remeasurement.md` §2-§3):
 >
 > - Simultaneous sparse-sampled n-D fitting works. At equal points it beats
@@ -33,7 +33,7 @@ is `reports/SUMMARY.md`. Corrected in place, with dates, through 2026-12-10.
 > - The stopping rule was later solved by a held-out rule (§5.1) and the
 >   `nominal`/`shared` gap closed (§5.2).
 >
-> *(Until 2026-12-11 this note said the joint-vs-separate and
+> *(Until 2026-12-10 this note said the joint-vs-separate and
 > points-to-beat-GAFF2 numbers "are being re-measured", and gave the audit-era
 > "75-100%" win rate from the single-start grids.)*
 
@@ -135,7 +135,7 @@ Two channels can in principle couple the dihedrals even with no cross terms:
 > to absorb *reference* noise. Pre-registered prediction, recorded before the
 > rebuilt-grid numbers existed: if coverage is partly noise-fitting, the
 > coverage term shrinks on the rebuilt grids. **Still not rechecked.** The
-> 2026-12-10/11 re-measurement covered the joint-vs-separate totals, not the
+> 2026-12-10 re-measurement covered the joint-vs-separate totals, not the
 > coupling/coverage decomposition.
 
 An optional, **off-by-default** CMAP-style 2D grid correction is kept as a
@@ -1596,7 +1596,7 @@ largest of the five is a `d = 2` molecule. At `d = 3` it sits below the 0.12
 kcal/mol reference noise floor and is not resolved there on its own. *(That
 study ran on the multi-start grids of 2026-11-24.)*
 
-**Re-measured on the current grids (2026-12-10/11).** `sobol` is better or
+**Re-measured on the current grids (2026-12-10).** `sobol` is better or
 equal in **41 of 42** cell means, and in all 14 at the shipped `cv_tol`. No
 adverse `N` point is resolved: 38 adverse points, none resolved. The one
 adverse cell is 1-butanol, `nominal`, `cv_tol = 0.05`: mean difference
@@ -1720,7 +1720,7 @@ sampling is cheap; the proof of convergence is expensive. *(The 34 / 26 are
 from the convergence study, measured on the single-start grids of
 2026-11-23, before the multi-start rebuild and the branch fixes; not
 re-measured — `reports/data/SUPERSEDED.md`. The `sobol` value read 28 and
-the saving 17-21x until 2026-12-11; `convergence_summary.json` stores 26.
+the saving 17-21x until 2026-12-10; `convergence_summary.json` stores 26.
 The `N = 22` was censored at `2*d*nmax + 1`; on the current grids the median
 first passage is 13, SUMMARY §2. The 234 is the five-seed table below.)*
 
@@ -1781,7 +1781,7 @@ certify convergence" - are reported separately rather than conflated.
 > range of 114-396. It works well only at `d = 1` (17/20, median N = 31 of
 > 36, +0.001 from the floor).
 >
-> *On the current grids (2026-12-10/11)* the specified rule fires 20/20 at
+> *On the current grids (2026-12-10)* the specified rule fires 20/20 at
 > `d = 2` (median N 140), 2/8 at `d = 3` (N 454) and 20/20 at `d = 1`
 > (median N 23.5 of 36, +0.002 from the floor).
 >
@@ -1806,7 +1806,7 @@ certify convergence" - are reported separately rather than conflated.
 >
 > A `shared` stop is measured against the shipped configuration fitted on
 > every node at the same `random_state`; a `nominal` stop against the
-> `nominal` basis minimum. (Re-measured 2026-12-10/11,
+> `nominal` basis minimum. (Re-measured 2026-12-10,
 > `reports/changes/final_remeasurement.md` §4.) At `d = 1` it cannot fire
 > with the shipped reserve on a 36-node grid (0/100); 19/20 with the reserve
 > shrunk was measured on the grids of 2026-11-24. Stop-N moves under 3%
@@ -1814,7 +1814,7 @@ certify convergence" - are reported separately rather than conflated.
 > moved 46% - because it watches prediction rather than model churn *(both
 > measured on the grids of 2026-11-24, not re-measured)*.
 >
-> *Until 2026-12-11 this read: 8/8 at `d = 3` (216/223, gaps +0.120/+0.274
+> *Until 2026-12-10 this read: 8/8 at `d = 3` (216/223, gaps +0.120/+0.274
 > to the consistent floors) and 20/20 at `d = 2` (197/202, +0.014/+0.071),
 > on the multi-start grids of 2026-11-24.*
 >
@@ -1840,13 +1840,13 @@ certify convergence" - are reported separately rather than conflated.
 > `reports/changes/part1_stopping_and_shared.md`.
 
 **PRE-AUDIT ITEM 8 OVERTURNED THAT RECOMMENDATION. `cv_tol` STAYS AT `1e-4`.**
-Re-measured on the current grids (2026-12-10/11), on five molecules including
+Re-measured on the current grids (2026-12-10), on five molecules including
 two never used in development: `cv_tol = 0.01` lands further from the
 achievable fit on every molecule. Measured as the shipped fit on the full
 grid over five CV seeds, it costs **+0.017** (ethylene glycol) and **+0.218**
 (acetanilide, 0.000-0.352 depending on the CV seed), and +0.002 to +0.062 on
 the development molecules. On held-out nodes at the largest sampled `N` the
-comparison is mixed: `1e-4` is better in 17 of 28 cells at one CV seed. The
+comparison is mixed: `1e-4` is better in 17 of 28 cells, equal in 3 and worse in 8, at one CV seed. The
 physical objection above conflates two quantities, because `cv_tol` is a
 threshold on **cross-validated improvement**, not a claim about physical
 accuracy. The full-grid cost of `cv_tol = 0.05` is +0.092 (butanol) and
@@ -1854,7 +1854,7 @@ accuracy. The full-grid cost of `cv_tol = 0.05` is +0.092 (butanol) and
 `remeasure_item8_defaults.json`; `reports/changes/final_remeasurement.md`
 §5.)
 
-*Until 2026-12-11 this paragraph read, from the multi-start grids of
+*Until 2026-12-10 this paragraph read, from the multi-start grids of
 2026-11-24: nearly free in the sparse regime (-0.013 to +0.037 kcal/mol),
 worse on held-out nodes in 26 of 28 cells, +0.054 (glycol) and +0.356
 (acetanilide) on the full-grid floor, 35-73% of the selected terms discarded,

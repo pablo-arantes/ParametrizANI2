@@ -499,7 +499,8 @@ def _add_sampling_args(p: argparse.ArgumentParser) -> None:
                    choices=("grid-random", "sobol", "continuous-random"),
                    help="sobol (DEFAULT since pre-audit item 8) = the same "
                         "node set in low-discrepancy order, better or equal "
-                        "in all 42 measured cells over 5 molecules; "
+                        "in 41 of 42 measured cells over 5 molecules (all 14 "
+                        "at the default cv_tol); "
                         "grid-random = uniform without replacement over the "
                         "d-dimensional grid, the thesis's method and the mode "
                         "the 2/4/6*d*nmax guidelines were measured with; "
@@ -1120,7 +1121,7 @@ def _molecule_source(args: argparse.Namespace) -> Tuple[str, str]:
 #: ``reports/data/remeasure_crossing_*.json``, re-measured on the current
 #: grids (``reports/SUMMARY.md`` section 2).  Printed beside the thesis
 #: guidelines because those guidelines are higher than what was measured
-#: here (audit H-5).  Until 2026-12-11 this was {1: 12.0, 2: 14.5, 3: 21.0},
+#: here (audit H-5).  Until 2026-12-10 this was {1: 12.0, 2: 14.5, 3: 21.0},
 #: the ``nominal`` cells of the superseded ``linearity_*.json``.
 MEASURED_CROSSING_MEDIAN = {1: 15.0, 2: 15.0, 3: 19.0}
 

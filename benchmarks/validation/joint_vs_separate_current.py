@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """Audit item 8 re-measured on the current grids: joint vs separate, both sides
-with error bars, every protocol reported (final re-measurement, 2026-12-10/11).
+with error bars, every protocol reported (final re-measurement, 2026-12-10).
 
     caffeinate -i env OMP_NUM_THREADS=1 python \\
         benchmarks/validation/joint_vs_separate_current.py --molecule all \\

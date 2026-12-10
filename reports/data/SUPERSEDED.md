@@ -1,6 +1,6 @@
 # Records measured on superseded grid states
 
-Final re-measurement, 2026-12-10/11. This is an **index**: it does not
+Final re-measurement, 2026-12-10. This is an **index**: it does not
 change any record. Each record below was measured on a grid state that has
 since been replaced. Its numbers describe that state, not the shipped grids.
 Where a published sentence quotes one, the sentence needs a label (or a

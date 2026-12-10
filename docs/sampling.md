@@ -34,7 +34,7 @@ points needed grows far more slowly than the grid does.
     First passage is below `2*d*nmax` in 90 of 100 runs at `d=2` and 94 at
     `d=3`. At `d=1` the median 12 is *above* its `2*d*nmax` of 10.
 
-    *(Until 2026-12-11 this box gave 12 / 14.5 / 21 over 20 runs, sublinear
+    *(Until 2026-12-10 this box gave 12 / 14.5 / 21 over 20 runs, sublinear
     at 1.75x from `d=1` to `d=3`, and below `2*d*nmax` in 18/20 runs at
     `d=2` and 17/20 at `d=3`, measured on the single-start grids at one CV
     seed. `reports/changes/final_remeasurement.md` §3 has the comparison.)*
@@ -63,7 +63,7 @@ points needed grows far more slowly than the grid does.
     own. `sobol` moves the mean, not the variance. See
     `reports/changes/item8_defaults.md`.
 
-    On the current grids (2026-12-10/11) 41 of 42 cells point that way and
+    On the current grids (2026-12-10) 41 of 42 cells point that way and
     no adverse `N` point is resolved (38 adverse, none resolved). The one
     adverse cell is 1-butanol, `nominal`, `cv_tol = 0.05`, by +0.0032
     kcal/mol, not at the shipped settings (`shared`, `cv_tol = 1e-4`). So the
@@ -175,8 +175,8 @@ over:
 
 | question | answer |
 |---|---|
-| when does the fit beat default GAFF2? | median `N = 13` (IQR 12-17, range 9-24) over 100 runs (20 point sequences x 5 CV seeds), first passage; 17 sustained; 15 in the shipped `shared` design (re-measured 2026-12-10/11). It used to read 14.5 over 20 runs (IQR 13-18, range 10-23), on the single-start grid. The `N = 22` this table used to give before that was the old study's **censored** value -- it fitted nothing below `2*d*nmax = 20` |
-| when is it within 0.1 kcal/mol of the full-grid fit? | median `N = 34` (`grid-random`) or `26` (`sobol`) -- a **17-22x** saving on 576 nodes *(single-start grid of 2026-11-23, not re-measured; the `sobol` value read 28 and the saving 17-21x until 2026-12-11, but `convergence_summary.json` stores 26)* |
+| when does the fit beat default GAFF2? | median `N = 13` (IQR 12-17, range 9-24) over 100 runs (20 point sequences x 5 CV seeds), first passage; 17 sustained; 15 in the shipped `shared` design (re-measured 2026-12-10). It used to read 14.5 over 20 runs (IQR 13-18, range 10-23), on the single-start grid. The `N = 22` this table used to give before that was the old study's **censored** value -- it fitted nothing below `2*d*nmax = 20` |
+| when is it within 0.1 kcal/mol of the full-grid fit? | median `N = 34` (`grid-random`) or `26` (`sobol`) -- a **17-22x** saving on 576 nodes *(single-start grid of 2026-11-23, not re-measured; the `sobol` value read 28 and the saving 17-21x until 2026-12-10, but `convergence_summary.json` stores 26)* |
 | when does the convergence criterion fire? | median `N = 234` -- only a **2.5x** saving *(five seeds, one molecule, single-start grid; no committed record)* |
 
 The sampling is cheap; the **proof** of convergence is expensive.
@@ -217,11 +217,11 @@ Two conclusions, both stated as measured:
 not be.** The question was measured on five molecules -- butane, 1-butanol,
 CH3CH2SSCH2OH and two molecules never used in development (acetanilide d=2,
 ethylene glycol d=3) -- in both design modes with 10 seeds each, and
-re-measured on the current grids on 2026-12-10/11:
+re-measured on the current grids on 2026-12-10:
 
 | what was measured | `cv_tol = 0.01` against `1e-4`, current grids | on the grids of 2026-11-24 |
 |---|---|---|
-| **held-out** nodes at the largest `N` (one CV seed) | **`1e-4` is better in 17 of 28 cells** (9 of 14 in `shared` mode): mixed | 26 of 28 (13 of 14 in `shared`) |
+| **held-out** nodes at the largest `N` (one CV seed) | **`1e-4` is better in 17 of 28 cells**, equal in 3, worse in 8 (9 of 14 in `shared` mode): mixed | 26 of 28 (13 of 14 in `shared`) |
 | the shipped fit on the full grid, five CV seeds | **+0.017 (glycol), +0.218 (acetanilide**, 0.000-0.352 depending on the CV seed), +0.002 to +0.062 on the development molecules | +0.054 (glycol), +0.356 (acetanilide), +0.039 to +0.075 elsewhere |
 
 `cv_tol = 0.01` lands further from the achievable fit on every molecule, so

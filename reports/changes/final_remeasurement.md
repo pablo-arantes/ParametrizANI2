@@ -1,4 +1,4 @@
-# Final re-measurement on the current grids (2026-12-10/11)
+# Final re-measurement on the current grids (2026-12-10)
 
 ## 1. Scope, and what did not change
 
@@ -757,7 +757,8 @@ Wall time 54 s / 1079 s / 272 s at 6 workers (23 min).
 **(a) Held-out RMSE at each study's largest `N`** (10-seed mean,
 `random_state` 0; the write-up's measure (a)):
 
-- `1e-4` is lower than `0.01` in **17 of 28 cells** (9 of 14 in `shared`).
+- `1e-4` is lower than `0.01` in **17 of 28 cells** (9 of 14 in `shared`),
+  exactly equal in 3 and higher in 8.
 - The same count on the old record gives 23 of 28 (13 of 14 `shared`), so
   the published "26 of 28" does not reproduce by this count. The old record
   has five cells where `0.01` is lower, by 0.0001-0.0026.
@@ -962,7 +963,7 @@ match-the-floor row is from Phase 3, also on the superseded grids.*"
 
 New:
 
-> *The crossing rows are re-measured on the current grids (2026-12-10/11).
+> *The crossing rows are re-measured on the current grids (2026-12-10).
 > They use the shipped fitter at five CV seeds x 20 point sequences, from
 > `n_min = 4`, which is 2.5x to 7.5x below the `2*d*nmax` "hard minimum".
 > No run crossed at `N = 4` and none was still above the bar at `n_max`, so
@@ -978,7 +979,7 @@ New:
 
 Keep it as the history of the published cell. After line 759, add:
 
-> **Re-measured 2026-12-10/11, first passage, all four cells (current
+> **Re-measured 2026-12-10, first passage, all four cells (current
 > grids):**
 >
 > | 1-butanol, `gaff` | Sobol | grid-random |
@@ -1028,7 +1029,7 @@ New:
 
 > the point count to beat the default force field is sublinear in `d` on
 > the three molecules measured: 12 / 13 / 16.5 by first passage, 14 / 17 /
-> 28.5 sustained (re-measured 2026-12-10/11).
+> 28.5 sustained (re-measured 2026-12-10).
 
 The rest of the line ("matching the full-grid fit is superlinear ...") is
 G4 and gets the E label.
@@ -1114,7 +1115,7 @@ New:
 > The Phase 3 comparison used **fixed slices** of the `d`-dimensional grid,
 > with the other torsions pinned. That is a strawman, and it **is not what v1
 > does**: v1 relaxes them. Below are both, re-measured on the current grids
-> (2026-12-10/11) with the shipped fitter on both sides, at five CV seeds
+> (2026-12-10) with the shipped fitter on both sides, at five CV seeds
 > (`random_state` 0-4).
 >
 > - Every separate protocol is reported; none is selected as "best".
@@ -1179,7 +1180,7 @@ Old: "*All numbers in this section are on the **superseded** grids and were not 
 
 New:
 
-> *Re-measured on the current grids, 2026-12-10/11
+> *Re-measured on the current grids, 2026-12-10
 > (`reports/changes/final_remeasurement.md` §2). Not re-measured: the
 > type-level configuration (it needs relaxed scans with `atom_types`
 > zeroing), and relaxed scans under the branch-consistent policy.*
@@ -1192,7 +1193,7 @@ Old: "1-butanol | shared | +0.6346 | 0.1193 | 5.35 ... ccssco | nominal | +0.143
 
 New: keep the table as the audit-era measurement and add after line 458:
 
-> **Re-measured 2026-12-10/11 on the current grids** (both sides at five CV
+> **Re-measured 2026-12-10 on the current grids** (both sides at five CV
 > seeds, every protocol reported; `final_remeasurement.md` §2). The verdict
 > is still per molecule, but not the one above.
 >
@@ -1224,7 +1225,7 @@ grids. Read them as provisional."
 New:
 
 > §2's crossing row and §3's joint-vs-separate comparison were re-measured on
-> the current grids on 2026-12-10/11 (`reports/changes/final_remeasurement.md`
+> the current grids on 2026-12-10 (`reports/changes/final_remeasurement.md`
 > §2-§3).
 >
 > Still on superseded grids: §2's "match the full-grid fit" row and §1's
@@ -1264,7 +1265,7 @@ Old: "**This has not been rechecked on the rebuilt grids.**"
 
 New:
 
-> **Still not rechecked.** The 2026-12-10/11 re-measurement covered the
+> **Still not rechecked.** The 2026-12-10 re-measurement covered the
 > joint-vs-separate totals, not the coupling/coverage decomposition.
 
 **B10. DESIGN.md:7-9 ("beats `d` separate 1-D scans at equal cost (95-100% of draws, both molecules, both design modes)").**
@@ -1275,7 +1276,7 @@ New:
 > every separate protocol on 1-butanol and every protocol except a
 > single-start relaxed scan on CH3CH2SSCH2OH. At equal reference
 > optimisations it loses or ties against scans that spend one optimisation
-> per point (re-measured 2026-12-10/11, `reports/changes/final_remeasurement.md`
+> per point (re-measured 2026-12-10, `reports/changes/final_remeasurement.md`
 > §2).
 
 **B11. reports/SUMMARY.md:1131-1134 (limitation 5).**
@@ -1287,7 +1288,7 @@ ones ... provisional."
 New:
 
 > **The joint-versus-separate and crossing-point numbers (§2, §3) were
-> re-measured on the current grids on 2026-12-10/11**
+> re-measured on the current grids on 2026-12-10**
 > (`reports/changes/final_remeasurement.md`).
 >
 > - The joint-vs-separate structure changed: joint loses at equal reference
@@ -1308,7 +1309,7 @@ Old: "fires **8/8 at d=3**, where the specified correction-change rule fires
 14/20 234 [192–326] +0.010; d=2 held-out `nominal` 20/20 197 [196–198]
 +0.016; d=1 0/20".
 
-New, re-measured 2026-12-10/11 on the current grids. Each cell is 100 runs
+New, re-measured 2026-12-10 on the current grids. Each cell is 100 runs
 at d=1 and d=2 (20 point sequences x 5 CV seeds) and 40 at d=3:
 
 > fires **40/40 at d=3**, where the specified correction-change rule fires
@@ -1379,7 +1380,7 @@ New:
 > - on the current grids, at five CV seeds.
 >
 > At `d = 2`, 73% (`nominal`) and 40% (`shared`) of stops are at the first
-> eligible `N`. At `d = 3`, 38% and 25% are. (Re-measured 2026-12-10/11,
+> eligible `N`. At `d = 3`, 38% and 25% are. (Re-measured 2026-12-10,
 > `reports/changes/final_remeasurement.md` §4.)
 
 **C6. DESIGN.md:1464-1471** ("it fires **14/20**, not 10/10, at median N = 234 with a range of 114-396 ... (17/20, median N = 31 ...").
@@ -1433,9 +1434,9 @@ New:
 > the CV seed), and +0.002 to +0.062 on the development molecules.
 >
 > On held-out nodes at the largest sampled `N` the comparison is mixed:
-> `1e-4` is better in 17 of 28 cells at one CV seed.
+> `1e-4` is better in 17 of 28 cells, equal in 3 and worse in 8, at one CV seed.
 >
-> (Re-measured on the current grids, 2026-12-10/11.)
+> (Re-measured on the current grids, 2026-12-10.)
 
 **D3. reports/SUMMARY.md:1164-1172** ("+0.0543 (glycol) and +0.3560 (acetanilide) further from the bound at `0.01`").
 

@@ -54,7 +54,7 @@ five-seed table on one molecule with no committed record.)* See
 caveats.
 
 !!! note "Re-measured on the current grids"
-    The points-to-beat-GAFF2 medians above were re-measured on 2026-12-10/11,
+    The points-to-beat-GAFF2 medians above were re-measured on 2026-12-10,
     after the last correction to the reference grids (2026-12-10, which made
     every node's reference, MM and GAFF2 energy the lowest minimum found
     there), at five CV seeds x 20 point sequences per cell

@@ -55,7 +55,7 @@ and listed 14 things it would not yet tell a referee. In response:
 
 Where each of the 14 items stands is in `reports/SUMMARY.md`. The point
 count to beat GAFF2 and the joint-versus-separate comparison were re-measured
-on the current grids on 2026-12-10/11. The joint fit wins at equal points
+on the current grids on 2026-12-10. The joint fit wins at equal points
 against every separate protocol except a single-start relaxed scan on the
 `d = 3` molecule, and at equal reference optimisations it loses or ties
 against scans that spend one optimisation per point. The point count to
@@ -97,7 +97,7 @@ works once the repository is published.
 10 deg was ever computed. At `d = 3` on the current 20 deg grid (5,832 nodes)
 the fit first beats default GAFF2 at a median of 16.5 points (19 in the
 shipped `shared` design) and stays below it from 28.5 (29.5 shipped), over
-100 runs (re-measured 2026-12-10/11, `reports/SUMMARY.md` section 2; it was
+100 runs (re-measured 2026-12-10, `reports/SUMMARY.md` section 2; it was
 21 on the single-start grid). It comes within 0.1 kcal/mol of the full-grid
 fit at 360 points (`reports/data/d3_learning_curve.json`).*
 

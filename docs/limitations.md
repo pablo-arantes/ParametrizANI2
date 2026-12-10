@@ -74,7 +74,7 @@ On the 1-butanol 2-D ground truth the fit first beats default GAFF2 at a
 **median `N = 13`** (IQR 12-17, range 9-24) over 100 runs (20 point
 sequences x 5 CV seeds); it stays below it from a median of 17, and in the
 shipped `shared` design the first crossing is at 15. Those are on the current
-grid (re-measured 2026-12-10/11, `reports/changes/final_remeasurement.md`
+grid (re-measured 2026-12-10, `reports/changes/final_remeasurement.md`
 §3). The fit lands within 0.1 kcal/mol of the full-grid fit at a median
 `N = 34` -- a 17x saving on 576 nodes -- and **certifying** convergence by the
 window criterion takes a median `N = 234`, only a 2.5x saving. *(The 34 is
@@ -88,7 +88,7 @@ value, and it was **censored from below**: that study fitted nothing until
 `N = 2*d*nmax = 20`, so it could not have reported a crossing earlier than the
 number it reported. Re-measured from `N = 4` on the current grids, the
 crossing is below `2*d*nmax` in 90 of 100 runs (first passage) and 76 of 100
-(sustained). *(Until 2026-12-11 this section gave a median of 14.5 over 20
+(sustained). *(Until 2026-12-10 this section gave a median of 14.5 over 20
 runs (IQR 13-18), below `2*d*nmax` in 18 of 20, from the single-start grid.)*
 
 This package reports both numbers and **never averages them into one
@@ -101,7 +101,7 @@ molecule, single-start grid; no committed record)*.
 
 *Since then (pre-audit item 8) the question was measured on five molecules,
 and `cv_tol` stays at `1e-4`. Re-measured on the current grids
-(2026-12-10/11), `0.01` lands further from the achievable full-grid fit on
+(2026-12-10), `0.01` lands further from the achievable full-grid fit on
 every molecule: +0.017 (glycol) and +0.218 (acetanilide, 0.000-0.352
 depending on the CV seed), and +0.002 to +0.062 on the development
 molecules. On held-out nodes the comparison is mixed: `1e-4` is better in 17

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """Pre-audit item 8's "achievable floor" table, re-measured on the current
-grids (final re-measurement, 2026-12-10/11).
+grids (final re-measurement, 2026-12-10).
 
     caffeinate -i env OMP_NUM_THREADS=1 python \\
         benchmarks/validation/cvtol_floors_current.py \\

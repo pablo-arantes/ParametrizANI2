@@ -316,7 +316,7 @@ parametrizani2 plot --convergence study.json --which convergence --out figs
     `benchmarks/validation/crossing_current.py`. It starts at `n_min = 4`;
     read the conditions in `reports/SUMMARY.md` section 2 (`nominal` or
     shipped `shared` design, Sobol, current grids) before comparing a number
-    with them. *(Until 2026-12-11 the headline was 12 / 14.5 / 21, from
+    with them. *(Until 2026-12-10 the headline was 12 / 14.5 / 21, from
     `benchmarks/validation/linearity.py` on the superseded grids.)*
 
 ## 7. The Python API

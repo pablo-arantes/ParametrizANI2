@@ -213,7 +213,7 @@ def test_the_banner_no_longer_asserts_the_contradicted_guidance():
     assert "hard minimum / beats GAFF / reliable" not in out
     assert "thesis rules of thumb, not measured here" in out
     # and it reports what this project actually measured, at this d, and
-    # which cell and definition that is (re-pointed 2026-12-11: it printed
+    # which cell and definition that is (re-pointed 2026-12-10: it printed
     # "a median of 12 points at d=1", the superseded nominal cell)
     assert "beat default GAFF2 at a median of 15 points at d=1" in out
     assert "shipped design, first passage" in out
@@ -222,7 +222,7 @@ def test_the_banner_no_longer_asserts_the_contradicted_guidance():
 def test_the_printed_medians_are_the_measured_ones():
     """The banner must not become a third, separate set of numbers.
 
-    Re-pointed 2026-12-11 from the superseded ``linearity_*.json``
+    Re-pointed 2026-12-10 from the superseded ``linearity_*.json``
     (``gaff``/``nominal``/sobol, single-start grids) to the re-measurement
     on the current grids: the banner prints the shipped design's
     first-passage median, the ``consistent|shared|sobol`` cell of

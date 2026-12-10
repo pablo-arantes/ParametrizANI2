@@ -306,12 +306,22 @@ class SamplingSettings:
         unseen molecules acetanilide d=2 and ethylene glycol d=3), two design
         modes, three model-selection tolerances and 10 seeds each: 42 cells,
         391 matched ``(N, cell)`` comparisons, scored against the full ANI-2x
-        grid.  ``sobol`` wins the mean of **every one of the 42 cells** and
-        348 of the 391 points, and not one of the 43 adverse points exceeds
-        1.4 standard errors of the difference -- so it is better or equal
-        everywhere, which is the condition the owner set for making it the
-        default.  The advantage is 0.01-0.48 kcal/mol, largest in the
-        ``shared`` design mode that actually ships.
+        grid.  On the grids of 2026-11-24 ``sobol`` won the mean of **every
+        one of the 42 cells** and 348 of the 391 points, and not one of the
+        43 adverse points exceeded 1.4 standard errors of the difference --
+        better or equal everywhere, which is the condition the owner set
+        for making it the default.  Re-measured on the current grids
+        (2026-12-10, ``reports/data/remeasure_item8_defaults_decision.json``)
+        it is better or equal in **41 of 42** cell means, all 14 at the
+        default ``cv_tol``, and none of the 38 adverse points among 402 is
+        resolved (twice the standard error).  The one adverse cell is
+        1-butanol ``nominal`` at ``cv_tol`` 0.05, +0.0032 kcal/mol, so the
+        "every cell" condition is not met as written; ``sobol`` stays the
+        default by owner decision (2026-12-10).  On the 2026-11-24 grids
+        the advantage was 0.01-0.48 kcal/mol, largest in ``shared``.  On the
+        current grids the cell means favour ``sobol`` by up to 0.37
+        kcal/mol (``nominal``) and up to 0.31 in ``shared``, the design mode
+        that actually ships, where all 21 cells favour it.
 
         Two honest caveats, both in ``reports/changes/item8_defaults.md``:
         at ``d = 3`` the advantage (0.05-0.10) is **below the 0.12 kcal/mol
@@ -359,8 +369,9 @@ class SamplingSettings:
         ``basis_periodicities``.  There is no silent option.
     """
 
-    #: pre-audit item 8: ``sobol`` is better or equal in all 42 measured cells
-    #: and is never resolvedly worse at any ``N``.  ``grid-random`` reproduces
+    #: pre-audit item 8: ``sobol`` is better or equal in 41 of 42 measured
+    #: cells on the current grids (all 14 at the default ``cv_tol``) and is
+    #: never resolvedly worse at any ``N``.  ``grid-random`` reproduces
     #: Hopkins and stays supported.
     mode: str = "sobol"
     grid_step_deg: float = 15.0

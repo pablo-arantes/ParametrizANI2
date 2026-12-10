@@ -59,7 +59,7 @@ Sources: `reports/data/auto_ridge_table.json`,
 * **These are fits to every node of a grid, scored on the same nodes.** They
   say how closely the shipped model can describe the surface. They do not say
   how few points it needs. That is §2, re-measured on these grids on
-  2026-12-10/11: sampled sparsely, the fit first beats default GAFF2 at a
+  2026-12-10: sampled sparsely, the fit first beats default GAFF2 at a
   median of 12 / 13 / 16.5 points (`nominal` design, Sobol) and 15 / 15 / 19
   in the shipped `shared` design, and stays below it from 14 / 17 / 28.5 and
   19 / 19 / 29.5. That is one molecule at each `d` and 100 runs each; the bar
@@ -98,13 +98,13 @@ a referee", has 14 items. Their state at 0.1.0:
 | 4 | the cancellation ratio means something | **closed** | the ratio is canonical, so rewriting the same potential cannot move it. Above `cancellation_severe` it separates the 3 recorded blow-ups (570 to 991) from 14 integrable exports (at most 19.8), a 28.8x gap. It predicts no thermal outcome and no force magnitude (`cancellation_invariance.md`, re-measured in `branch_consistent_eref.md` §9d) |
 | 5 | the ridge resolved §0 | **partly closed** | λ no longer depends on row order (bit-identical under permutation, `row_order_invariance.md`), and a ridge that fails now raises a `RuntimeWarning` and sets `ridge_failed`. Open: λ and the RMSE still depend on `random_state`; the 2.5x and 2.9x costs the auditor measured on guaiacol and 2-fluoroethanol were not re-measured; on the acetanilide grids it costs 1.03x to 1.56x |
 | 6 | any "runs N% too hot" verdict | **closed by retraction** | §-1. The harness defaults to 5 ps of equilibration (10 ps below 100 K) |
-| 7 | "points to beat GAFF2" and "points to match the full-grid fit" as headlines | **partly closed** | "points to beat GAFF2" is re-measured on the current grids (2026-12-10/11, §2). First passage: 12 / 13 / 16.5 (`nominal`) and 15 / 15 / 19 (shipped `shared`). Sustained: 14 / 17 / 28.5 and 19 / 19 / 29.5. One molecule per `d`, 100 runs each, not a scaling law. Open: "points to match the full-grid fit" is still from the single-start grids of 2026-11-23 (`reports/data/SUPERSEDED.md` G4). "Linear in `d`" is withdrawn everywhere it was stated |
-| 8 | the joint fit beats separate 1-D scans | **re-measured; the claim is narrower** | on the current grids (2026-12-10/11, §3). At equal points joint mostly wins, but on ccssco it loses to the single-start relaxed scan (−0.52 / −0.55). At equal reference optimisations it loses 6 of 8 cells against the scans that spend one optimisation per point, and ties 2. The reference-data policy moves either side by 0.5-1.5 kcal/mol on ccssco, as much as or more than the method does. The coupling/coverage decomposition (§1) is still from the single-start grids |
+| 7 | "points to beat GAFF2" and "points to match the full-grid fit" as headlines | **partly closed** | "points to beat GAFF2" is re-measured on the current grids (2026-12-10, §2). First passage: 12 / 13 / 16.5 (`nominal`) and 15 / 15 / 19 (shipped `shared`). Sustained: 14 / 17 / 28.5 and 19 / 19 / 29.5. One molecule per `d`, 100 runs each, not a scaling law. Open: "points to match the full-grid fit" is still from the single-start grids of 2026-11-23 (`reports/data/SUPERSEDED.md` G4). "Linear in `d`" is withdrawn everywhere it was stated |
+| 8 | the joint fit beats separate 1-D scans | **re-measured; the claim is narrower** | on the current grids (2026-12-10, §3). At equal points joint mostly wins, but on ccssco it loses to the single-start relaxed scan (−0.52 / −0.55). At equal reference optimisations it loses 6 of 8 cells against the scans that spend one optimisation per point, and ties 2. The reference-data policy moves either side by 0.5-1.5 kcal/mol on ccssco, as much as or more than the method does. The coupling/coverage decomposition (§1) is still from the single-start grids |
 | 9 | the test suite guards the science | **closed** | `energy_scale` is pinned against independent constants and against a computed physical barrier, proven by mutation; tests that only re-read a committed record carry a `record_pin` marker; `docs/testing.md` says what the suite guards and what it does not |
 | 10 | a referee can reproduce it on their own molecule | **closed, with one gap** | `fit --full-grid` builds a grid, every `fit`/`refit` reports default GAFF2 on the same points, `--root` works from a wheel install, and the CLI floor equals the published floor to 1e-12 (`referee_reproducibility.md`, `cli_floor_consistency.md`). Gap: no documented command turns a `fit --full-grid` store into the grid the crossing-point study reads |
 | 11 | provenance | **closed by disclosure** | the files that never existed are named, with the re-derivations that reproduce them, in §"Provenance" below |
 | 12 | internal contradictions | **closed** | `CHANGES_PRE_AUDIT.md` §4 carries a dated correction; DESIGN 3.8a's table re-measured and checked cell by cell; §7's numbering; the §2/§3 GAFF2 bars; `ENV.md` |
-| 13 | a "gap to its floor" describes the shipped configuration | **partly closed** | the floor is labelled as a bound on the energy fit, with the shipped value beside it, and the like-for-like gaps are defined (`row_order_invariance.md` §5, measured on the 2026-12-09 grids). The held-out stopping gaps are re-measured like for like on the current grids (2026-12-10/11, §7 item 3): a shipped stop lands +0.034 (d=2) and +0.153 (d=3) from the shipped full-grid fit. Still open: the §5 table itself is on the 2026-12-09 grids |
+| 13 | a "gap to its floor" describes the shipped configuration | **partly closed** | the floor is labelled as a bound on the energy fit, with the shipped value beside it, and the like-for-like gaps are defined (`row_order_invariance.md` §5, measured on the 2026-12-09 grids). The held-out stopping gaps are re-measured like for like on the current grids (2026-12-10, §7 item 3): a shipped stop lands +0.034 (d=2) and +0.153 (d=3) from the shipped full-grid fit. Still open: the §5 table itself is on the 2026-12-09 grids |
 | 14 | the d=3 "ceiling" | **closed by retraction** | it is a schedule: on the current grid the gap is 0.0000 at the full grid and first under 0.1 at N = 360, marginally (+0.0994; `d3_learning_curve.json`) |
 
 **What is still open beyond that list.** No ring system, charge or
@@ -144,7 +144,7 @@ Three further gaps:
 * **`reports/data/linearity_ccssco.json` predates the report that cites it**
   (`reports/changes/item3_linearity.md`), so item 3's d=3 fold-sensitivity
   RMSEs have no committed record behind them. The crossing point itself was
-  re-measured on the current grids on 2026-12-10/11
+  re-measured on the current grids on 2026-12-10
   (`remeasure_crossing_*.json`, §2); the fold-sensitivity RMSEs were not.
 * **0.2381** ("survives export", §0) has no producer in `reports/data/`. The
   current export error is in `export_faithfulness.json`.
@@ -549,7 +549,7 @@ that was not a floor. *(1.30x, 0.8524 against 0.6564, on 2026-12-09; **1.49x,
 > `reports/changes/row_order_invariance.md` §5, **measured on the 2026-12-09
 > grids and not re-derived on the current ones**. The held-out stopping gaps
 > of §7 item 3 were re-measured like for like on the current grids on
-> 2026-12-10/11 (`reports/changes/final_remeasurement.md` §4).
+> 2026-12-10 (`reports/changes/final_remeasurement.md` §4).
 
 `gtfit.py`'s own definition has been **replaced**, not just relabelled. It read
 "the best energy fit the basis can achieve on every node", which it was not;
@@ -623,14 +623,14 @@ file itself.
 
 | published | re-measured |
 |---|---|
-| "`shared` mode dominates by **+0.676 to +4.499**" | audit rerun: the `shared` cells span **-0.81 to +0.84**. Current grids (2026-12-10/11), equal points: +0.28 to +0.52 (butanol), −0.55 to +1.85 (ccssco). Equal reference optimisations against single-start / v1-chain scans: −0.77 / −0.76 (butanol), −2.39 / +0.002 (ccssco) |
+| "`shared` mode dominates by **+0.676 to +4.499**" | audit rerun: the `shared` cells span **-0.81 to +0.84**. Current grids (2026-12-10), equal points: +0.28 to +0.52 (butanol), −0.55 to +1.85 (ccssco). Equal reference optimisations against single-start / v1-chain scans: −0.77 / −0.76 (butanol), −2.39 / +0.002 (ccssco) |
 | "in `shared` mode the separate approach **breaks outright**" | butanol's best separate protocol reaches **0.7103** against a GAFF2 bar of **0.7615** - it beats the bar *(the bar is 0.7126 since 2026-12-10, so the margin is 0.0023, not 0.051; 0.7103 was measured on an earlier grid and has not been re-derived)*. On the current grids every butanol `shared` separate protocol except relaxed in-basin beats the bar in at least one realisation, and on ccssco the single-start relaxed scan does (§3) |
 | "**258 points** to match the full-grid fit" | a median over **9 of 20 runs that attained the target**; the companion cell publishes **283 from 2 of 20** *(measured on the single-start grids of 2026-11-23, before the multi-start rebuild and the branch fixes; not re-measured — `reports/data/SUPERSEDED.md`)* |
 
 *This section is the audit-era rerun (`item4r_fair_*.json`,
 `separate_side_spread.json`), on the multi-start grids of 2026-11-24 with
 positional folds. §3 now carries the re-measurement on the current grids,
-2026-12-10/11; the notes below say where it moved.*
+2026-12-10; the notes below say where it moved.*
 
 **Six of twenty cells reverse sign.** Published win rates were 100% in **17 of
 20**; only **8** still are, and four land at **44-64%**. The mechanism is
@@ -639,7 +639,7 @@ against a single-start separate scan spending 48 the joint side gets **12
 points instead of 48** - and twelve cannot fit these models. The published
 `grid_n_starts = 1` gave it 48, and it won. **The primary-axis verdict was a
 property of a cost model that does not describe the grids it ran on.**
-*(On the current grids, 2026-12-10/11, the same arithmetic holds. At equal
+*(On the current grids, 2026-12-10, the same arithmetic holds. At equal
 reference optimisations the joint side gets 12 points (1-butanol) or 13
 (ccssco) against the single-start and v1-chain scans, and it loses 6 of 8
 cells and ties 2, all within 2 pooled sd; §3.)*
@@ -670,7 +670,7 @@ two ccssco cells reversing to -0.2223 and -0.3016; our rerun gives **+0.1439
 and +0.0649** - the published *side*, but at 64% and 60% win rates, not 100%.
 The difference traces to which relaxed scans are used. Both measurements
 support the auditor's verdict, **"unresolved"**; neither supports the published
-100%. *(On the current grids, 2026-12-10/11, with the production policy on
+100%. *(On the current grids, 2026-12-10, with the production policy on
 both sides: ccssco joint minus relaxed 4-start lowest-`E_ref` is +0.63
 (`nominal`) / +0.91 (`shared`) at 98% / 94% paired, both within 2 pooled sd;
 §3.)*
@@ -698,7 +698,7 @@ quoted (draw SD 0.047, jitter 0.028, bootstrap SE 0.0088). Against it:
   shipped default. That part of the claim stands.
 * **ccssco's is not resolved** - 0.05 and 0.17 sd.
 
-**Re-measured 2026-12-10/11 on the current grids** (both sides at five CV
+**Re-measured 2026-12-10 on the current grids** (both sides at five CV
 seeds, every protocol reported; `reports/changes/final_remeasurement.md` §2).
 The verdict is still per molecule, but not the one above.
 
@@ -747,7 +747,7 @@ supersedes the summaries below):
 * **9** - the rebuilt ccssco fit target is set by an arbitrary `E_ref`
   tie-break at **~40% of sampled nodes**.
 
-*(Items 6-8 were re-measured on the current grids on 2026-12-10/11 (§3),
+*(Items 6-8 were re-measured on the current grids on 2026-12-10 (§3),
 with the shipped ridged fitter on both sides. At equal reference
 optimisations joint loses 6 of 8 cells against the one-call-per-point scans
 and ties 2. Item 5 is still from the single-start grids of 2026-11-23, not
@@ -764,7 +764,7 @@ says "RIDGE FAILED … Do not run dynamics with this export", and sets
 unchanged, `reports/changes/row_order_invariance.md` §4.)*
 
 **§2's crossing row and §3's joint-vs-separate comparison were re-measured on
-the current grids on 2026-12-10/11** (`reports/changes/final_remeasurement.md`
+the current grids on 2026-12-10** (`reports/changes/final_remeasurement.md`
 §2-§3). They carry the project's central scientific claim, and the
 joint-vs-separate half of it came back narrower: joint loses at equal
 reference optimisations against the scans that spend one optimisation per
@@ -774,7 +774,7 @@ Still on superseded grids: §2's "match the full-grid fit" row and §1's
 coupling/coverage decomposition. `reports/data/SUPERSEDED.md` lists every
 record still in that state.
 
-*(This paragraph said, until 2026-12-11, that §2 and §3 "have not been
+*(This paragraph said, until 2026-12-10, that §2 and §3 "have not been
 re-measured against the rebuilt grids" and were "the largest remaining
 gap".)*
 
@@ -1056,7 +1056,7 @@ not been through a hand-back review.*
 Fitting `d` torsions **jointly on a sparse random sample of the
 `d`-dimensional surface** beats fitting them separately, and reaches full-grid
 quality from a small fraction of the points. **But the mechanism is not the one
-this project claimed.** *(Re-measured on the current grids, 2026-12-10/11,
+this project claimed.** *(Re-measured on the current grids, 2026-12-10,
 §3: at equal points the joint fit beats every separate protocol except
 ccssco's single-start relaxed scan; at equal reference optimisations it loses
 or ties against the scans that spend one optimisation per point.)*
@@ -1090,7 +1090,7 @@ single-start grids.)* The two real mechanisms are:
 Not yet separated: coverage versus the joint fit's extra freedom to absorb
 *reference* noise. Pre-registered prediction, recorded before the rebuilt-grid
 numbers existed: if coverage is partly noise-fitting, the coverage term shrinks
-on the rebuilt grids. **Still not rechecked.** The 2026-12-10/11
+on the rebuilt grids. **Still not rechecked.** The 2026-12-10
 re-measurement covered the joint-vs-separate totals, not the coupling/coverage
 decomposition.
 
@@ -1107,7 +1107,7 @@ They are different numbers and must never be quoted interchangeably.
 | … sustained (below the bar at every later `N`) | 14 [19] | 17 [19] | 28.5 [29.5] |
 | **points to match the full-grid fit** | — | 60 (`shared`) | 258 (`shared`) |
 
-*The crossing rows are re-measured on the current grids (2026-12-10/11).
+*The crossing rows are re-measured on the current grids (2026-12-10).
 They use the shipped fitter at five CV seeds x 20 point sequences, 100 runs
 per cell, from `n_min = 4`, which is 2.5x to 7.5x below the `2*d*nmax` "hard
 minimum": fitting can begin before the parameter count is covered, which the
@@ -1120,7 +1120,7 @@ bar is 0.0697 / 0.7126 / 2.2917. One molecule at each `d`.*
 
 *See `reports/changes/final_remeasurement.md` §3 and
 `reports/data/remeasure_crossing_{butane,butanol,ccssco}.json`. Until
-2026-12-11 the first row read 12 (IQR 10–13, min 8) / 14.5 (IQR 13–18,
+2026-12-10 the first row read 12 (IQR 10–13, min 8) / 14.5 (IQR 13–18,
 min 10) / 21.0 (IQR 18.5–24.5, min 11), measured on the single-start grids
 with 20 runs per cell at one CV seed (`linearity_*.json`); the correction
 below is about that row.*
@@ -1149,7 +1149,7 @@ below is about that row.*
 > criticism of the d=2 cell, not of the row.
 > Pinned by `tests/test_crossing_point_provenance.py`.
 >
-> **Re-measured 2026-12-10/11, first passage, all four cells (current
+> **Re-measured 2026-12-10, first passage, all four cells (current
 > grids):**
 >
 > | 1-butanol, `gaff` | Sobol | grid-random |
@@ -1178,7 +1178,7 @@ and 30 at d=3" is **withdrawn on two independent grounds**:
    point: **12 / 14.5 / 21.0**, i.e. **1.21x then 1.45x**, against 2x for
    linear. Still sublinear, and now on three points rather than two.
 
-   On the current grids (2026-12-10/11) the three points are **12 / 13 /
+   On the current grids (2026-12-10) the three points are **12 / 13 /
    16.5** by first passage, 1.38x from d=1 to d=3 against 3x for linear.
    Sustained, they are 14 / 17 / 28.5, which is 2.04x. In the shipped design
    they are 15 / 15 / 19 (1.27x) and, sustained, 19 / 19 / 29.5 (1.55x).
@@ -1186,7 +1186,7 @@ and 30 at d=3" is **withdrawn on two independent grounds**:
    94% at d=3 (`nominal` / Sobol, 100 runs each).
 2. **"N to beat GAFF2" cannot carry a scaling law at all**, because the GAFF2
    bar is a *different threshold at each d*: 0.0697 / 0.7126 / 2.2917 kcal/mol
-   on the current grids, which the 2026-12-10/11 medians were measured
+   on the current grids, which the 2026-12-10 medians were measured
    against, and 0.0705 / 0.7538 / 3.1982 on the single-start grids the first
    study ran on (`reports/data/linearity_*.json`, `rmse_gaff2_baseline`).
    (The bar is not vacuous: a zero-correction control, `E_MM` alone, beats
@@ -1228,7 +1228,7 @@ over-select.
 The Phase 3 comparison used **fixed slices** of the `d`-dimensional grid,
 with the other torsions pinned. That is a strawman, and it **is not what v1
 does**: v1 relaxes them. Below are both, re-measured on the current grids
-(2026-12-10/11) with the shipped fitter on both sides, at five CV seeds
+(2026-12-10) with the shipped fitter on both sides, at five CV seeds
 (`random_state` 0-4).
 
 - Every separate protocol is reported; none is selected as "best".
@@ -1289,7 +1289,7 @@ slice 1.70 -> 3.14-3.21, so the policy moves either side by 0.5-1.5
 kcal/mol, as much as or more than any joint-vs-separate gap there. The
 current-grid values are data no production run produces.
 
-*Re-measured on the current grids, 2026-12-10/11
+*Re-measured on the current grids, 2026-12-10
 (`reports/changes/final_remeasurement.md` §2,
 `reports/data/remeasure_joint_vs_separate_{butanol,ccssco}.json`). Not
 re-measured: the type-level configuration (it needs relaxed scans with
@@ -1300,7 +1300,7 @@ policy.*
 
 *Kept as the record. Measured on the single-start grids of 2026-11-23 with
 `grid_n_starts = 1` and the ridge off (`joint_vs_separate_fair_*.json`);
-superseded by the table above. Until 2026-12-11 this section said "All
+superseded by the table above. Until 2026-12-10 this section said "All
 numbers in this section are on the **superseded** grids and were not redone
 on the rebuilt ones."*
 
@@ -1606,7 +1606,7 @@ because the item specified 30.
    stop (reserve 1/6 of sampled points, never fitted; stop when their RMSE has
    plateaued) fires **40/40 at d=3**, where the specified correction-change
    rule fires **2/8** (at `N` = 454, against a 480 cap). Re-measured on the
-   current grids, 2026-12-10/11; each held-out cell is 100 runs at d=1 and
+   current grids, 2026-12-10; each held-out cell is 100 runs at d=1 and
    d=2 (20 point sequences x 5 CV seeds) and 40 at d=3:
 
    | | fires | stop N, median [IQR] | gap, like for like |
@@ -1629,7 +1629,7 @@ because the item specified 30.
    `reports/changes/final_remeasurement.md` §4,
    `reports/data/remeasure_heldout_{butane,butanol,ccssco}.json`.*
 
-   *Until 2026-12-11 this table read, on the multi-start grids of 2026-11-24
+   *Until 2026-12-10 this table read, on the multi-start grids of 2026-11-24
    with positional folds and before `ridge_auto`: d=3 specified 0/8; d=3
    held-out `nominal` 8/8, 216 [213–225], +0.121; `shared` 8/8, 223
    [210–230], +0.276; d=2 specified 14/20, 234 [192–326], +0.010; d=2
@@ -1655,7 +1655,7 @@ because the item specified 30.
 
    The rule adapts at d=3 and mostly does not at d=2. It **cannot fire at all
    at d=1** on a 36-node grid with shipped settings. The d=3 `nominal` gap is
-   now +0.064. *(Until 2026-12-11 this paragraph said that at d=2 "6 of 8
+   now +0.064. *(Until 2026-12-10 this paragraph said that at d=2 "6 of 8
    runs stop exactly at `N_min`", which did not match its own record: that
    had 20 runs, 10 (`nominal`) and 5 (`shared`) of them at the first eligible
    `N`. It also compared the d=3 gap of +0.121 with a reference noise floor
@@ -1757,7 +1757,7 @@ because the item specified 30.
    held-out `nominal` stop on the current grids lands +0.011 (d=2) and +0.064
    (d=3) from its floor, item 3.)*
 7. **The joint-versus-separate and crossing-point numbers (§2, §3) were
-   re-measured on the current grids on 2026-12-10/11**
+   re-measured on the current grids on 2026-12-10**
    (`reports/changes/final_remeasurement.md`).
 
    - The joint-vs-separate structure changed: joint loses at equal reference
@@ -1767,7 +1767,7 @@ because the item specified 30.
      decomposition are still on superseded grids
      (`reports/data/SUPERSEDED.md`).
 
-   *(Until 2026-12-11 this item said they "were not redone on the rebuilt
+   *(Until 2026-12-10 this item said they "were not redone on the rebuilt
    grids" and that their structure was "not expected to change". The
    joint-vs-separate structure did change.)*
 8. **`zero_wildcards=False` produces a wrong force field** on a baseline with a
@@ -1784,7 +1784,7 @@ because the item specified 30.
    G6.)*
 10. **Defaults, decided on unseen-molecule evidence.** `SamplingSettings.mode`
    is **`sobol`** (`grid-random` kept and documented as "the mode that
-   reproduces Hopkins"). Re-measured on the current grids (2026-12-10/11),
+   reproduces Hopkins"). Re-measured on the current grids (2026-12-10),
    `sobol` is better or equal in **41 of 42** cell means, and in all 14 at
    the shipped `cv_tol`. No adverse `N` point is resolved: 38 adverse points,
    none resolved.
@@ -1798,7 +1798,7 @@ because the item specified 30.
    Source: `reports/data/remeasure_item8_defaults_decision.json`;
    `reports/changes/final_remeasurement.md` §5.
 
-   *(Until 2026-12-11 this item read "42 of 42 cell means favour sobol over
+   *(Until 2026-12-10 this item read "42 of 42 cell means favour sobol over
    391 matched comparisons, and the largest adverse point is 1.39 SE",
    measured on the multi-start grids of 2026-11-24.)* Caveats from that
    earlier study, not re-measured: at `d = 3` the advantage (0.05-0.10) is
@@ -1814,13 +1814,13 @@ because the item specified 30.
    it costs **+0.017** (glycol) and **+0.218** (acetanilide, 0.000-0.352
    depending on the CV seed), and +0.002 to +0.062 on the development
    molecules. On held-out nodes at the largest sampled `N` the comparison is
-   mixed: `1e-4` is better in 17 of 28 cells at one CV seed. `cv_tol`
+   mixed: `1e-4` is better in 17 of 28 cells, equal in 3 and worse in 8, at one CV seed. `cv_tol`
    thresholds *cross-validated improvement*, not physical accuracy. The
    full-grid cost of `cv_tol = 0.05` is +0.092 (butanol) and +0.103 (ccssco).
-   (Re-measured on the current grids, 2026-12-10/11:
+   (Re-measured on the current grids, 2026-12-10:
    `remeasure_cvtol_floors.json`, `remeasure_item8_defaults.json`.)
 
-   *(Until 2026-12-11 this read: worse on held-out nodes in 26 of 28 cells,
+   *(Until 2026-12-10 this read: worse on held-out nodes in 26 of 28 cells,
    +0.054 (glycol) and +0.356 (acetanilide) on the full-grid `shared` fit,
    discarding 35-73% of the selected terms, and "0.05 costs 0.10-0.22 in
    shared mode" confirmed as +0.177 butanol / +0.182 ccssco; all measured on
@@ -1837,7 +1837,7 @@ because the item specified 30.
    > floor widening**: +0.0543 (glycol) and +0.3560 (acetanilide) further from
    > the bound at `0.01`. Same evidence, same conclusion, correctly named — and
    > it is now a gap to something achievable, which it was not before.
-   > *(Re-measured 2026-12-10/11: +0.017 (glycol) and +0.218 (acetanilide;
+   > *(Re-measured 2026-12-10: +0.017 (glycol) and +0.218 (acetanilide;
    > paired medians over `random_state` 0-4) further from the shipped `1e-4`
    > full-grid fit at `0.01`.)*
 11. **The MD population check ran and split in two**: the ensemble question is
