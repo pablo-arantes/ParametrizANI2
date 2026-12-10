@@ -77,25 +77,49 @@ TABLE_JSON = os.path.join(REPO, "reports", "data", "cancellation_table.json")
 #:                 -> 1.0618825 / 9.7559728 / 2.5399675 / 13.661831 / 0.7141044
 #: * ccssco shared    175.94828 / 291.73352 / 75.470213 / 15.991627 / 18.242892
 #:                 -> 185.49569 / 199.78930 / 44.672450 / 14.536499 / 13.743977
+#:
+#: Re-measured 2026-12-10 (``reports/changes/branch_consistent_eref.md``).
+#: Two things moved the rows this time, and they are separable.  The audit's
+#: keyed CV folds (5a7d735) changed which terms the greedy search keeps on
+#: butane's and 1-butanol's ``shared`` fits; run under
+#: ``row_order_invariance.fold_scheme("positional")`` on the current grids,
+#: butane ``shared`` reproduces its 2026-12-09 row to every printed digit
+#: (cond 1165.1348, max 17.511287) and butanol ``shared`` gives cond
+#: 38829.620 / sum 3925.42 / max 986.87, i.e. the 3921 -> 3770 move is the
+#: folds and the rest is 1-butanol's one re-minimised ``e_ref`` node.  The
+#: ccssco rows (same basis, cond unchanged) moved with the reference-side
+#: fix (860 of 5832 nodes).  Old -> new (cond, sum, max, range, ratio):
+#:
+#: * butane nominal   unchanged (to 1e-10)
+#: * butane shared    1165.1348 / 26.291552 / 17.511287 / 3.1566823 / 8.3288560
+#:                 -> 145.36185 / 1.5358838 / 1.2972189 / 3.1458245 / 0.48822933
+#: * butanol nominal  1.0344603 / 4.2260972 / 1.4472289 / 6.4821580 / 0.6519584
+#:                 -> 1.0344603 / 4.2252823 / 1.4467669 / 6.4807374 / 0.65197554
+#: * butanol shared   38829.620 / 3921.1171 / 985.63797 / 6.6411721 / 590.42547
+#:                 -> 38776.497 / 3770.1431 / 946.90394 / 6.6154367 / 569.90086
+#: * ccssco nominal   1.0618825 / 9.7559728 / 2.5399675 / 13.661831 / 0.7141044
+#:                 -> 1.0633370 / 9.6979366 / 2.5118057 / 13.507300 / 0.71797743
+#: * ccssco shared    185.49569 / 199.78930 / 44.672450 / 14.536499 / 13.743977
+#:                 -> 185.49569 / 195.28389 / 44.078884 / 14.381329 / 13.578987
 MEASURED = {
-    ("butane", "nominal"): (1.0133389176140066, 1.6889813365418342,
-                            1.4853187744788086, 3.147269901339314,
-                            0.5366496644673188),
-    ("butane", "shared"): (1165.134793169453, 26.291552187159663,
-                           17.51128715256209, 3.1566822693421273,
-                           8.3288560405666),
-    ("butanol", "nominal"): (1.0344602911929084, 4.226097192982285,
-                             1.44722889507549, 6.482158031081781,
-                             0.6519583713816074),
-    ("butanol", "shared"): (38829.62032091068, 3921.1171186051397,
-                            985.6379657396084, 6.64117207453819,
-                            590.4254662574458),
-    ("ccssco", "nominal"): (1.0618825284239597, 9.755972818885798,
-                            2.539967470259557, 13.661830667289905,
-                            0.7141043580816896),
-    ("ccssco", "shared"): (185.49568934751193, 199.78929692485607,
-                           44.672449838872076, 14.53649863100145,
-                           13.743976592738287),
+    ("butane", "nominal"): (1.0133389176140062, 1.6889813365974273,
+                            1.4853187744572003, 3.1472699013829697,
+                            0.5366496644775388),
+    ("butane", "shared"): (145.3618461001018, 1.5358837598682094,
+                           1.2972188578571462, 3.1458244597597513,
+                           0.4882293273241018),
+    ("butanol", "nominal"): (1.0344602911929095, 4.225282268633434,
+                             1.4467669082938575, 6.4807374017254915,
+                             0.6519755402384388),
+    ("butanol", "shared"): (38776.49673013797, 3770.1430537530728,
+                            946.9039449301335, 6.615436683612643,
+                            569.9008597712441),
+    ("ccssco", "nominal"): (1.0633369966562063, 9.697936555087217,
+                            2.511805704119015, 13.507299973047338,
+                            0.717977432531936),
+    ("ccssco", "shared"): (185.49568934750948, 195.28388597155956,
+                           44.0788840724417, 14.381329082068987,
+                           13.578987370162091),
 }
 
 #: the cells of DESIGN 3.8a that disagree: (printed, should print).
@@ -105,33 +129,42 @@ MEASURED = {
 #: cond, range and ratio -- became wrong; butanol's and ccssco's other
 #: replacements changed value (e.g. butanol `shared` ratio "559" -> "590",
 #: ccssco `shared` sum "291.73" -> "199.79").
+#: Still 26 on 2026-12-10, the same 26 cells; eleven replacements changed
+#: value: butane `shared` cond "1.17e+03" -> "1.45e+02", sum "26.29" ->
+#: "1.54", max "17.51" -> "1.30", range "3.16" -> "3.15", ratio "8" -> "0"
+#: (keyed folds); butanol `shared` sum "3921.12" -> "3770.14", max "985.64"
+#: -> "946.90", range "6.64" -> "6.62", ratio "590" -> "570"; ccssco
+#: `nominal` cond "1.062" -> "1.063", sum "9.76" -> "9.70", max "2.54" ->
+#: "2.51", range "13.66" -> "13.51"; ccssco `shared` sum "199.79" ->
+#: "195.28", max "44.67" -> "44.08", range "14.54" -> "14.38", ratio "13.7"
+#: -> "13.6".
 KNOWN_WRONG = {
     ("butane", "nominal", "cond"): ("1.015", "1.013"),
     ("butane", "nominal", "sum_abs_pk"): ("1.70", "1.69"),
     ("butane", "nominal", "max_abs_pk"): ("1.50", "1.49"),
     ("butane", "nominal", "correction_range"): ("3.13", "3.15"),
-    ("butane", "shared", "cond"): ("9.17e5", "1.17e+03"),
-    ("butane", "shared", "sum_abs_pk"): ("3114.86", "26.29"),
-    ("butane", "shared", "max_abs_pk"): ("1103.66", "17.51"),
-    ("butane", "shared", "correction_range"): ("3.66", "3.16"),
-    ("butane", "shared", "cancellation_ratio"): ("991", "8"),
+    ("butane", "shared", "cond"): ("9.17e5", "1.45e+02"),
+    ("butane", "shared", "sum_abs_pk"): ("3114.86", "1.54"),
+    ("butane", "shared", "max_abs_pk"): ("1103.66", "1.30"),
+    ("butane", "shared", "correction_range"): ("3.66", "3.15"),
+    ("butane", "shared", "cancellation_ratio"): ("991", "0"),
     ("butanol", "nominal", "sum_abs_pk"): ("4.45", "4.23"),
     ("butanol", "nominal", "max_abs_pk"): ("1.51", "1.45"),
     ("butanol", "nominal", "correction_range"): ("6.80", "6.48"),
     ("butanol", "shared", "cond"): ("5.29e4", "3.88e+04"),
-    ("butanol", "shared", "sum_abs_pk"): ("7123.86", "3921.12"),
-    ("butanol", "shared", "max_abs_pk"): ("1632.96", "985.64"),
-    ("butanol", "shared", "correction_range"): ("7.10", "6.64"),
-    ("butanol", "shared", "cancellation_ratio"): ("1043", "590"),
-    ("ccssco", "nominal", "cond"): ("1.059", "1.062"),
-    ("ccssco", "nominal", "sum_abs_pk"): ("11.24", "9.76"),
-    ("ccssco", "nominal", "max_abs_pk"): ("2.58", "2.54"),
-    ("ccssco", "nominal", "correction_range"): ("15.04", "13.66"),
+    ("butanol", "shared", "sum_abs_pk"): ("7123.86", "3770.14"),
+    ("butanol", "shared", "max_abs_pk"): ("1632.96", "946.90"),
+    ("butanol", "shared", "correction_range"): ("7.10", "6.62"),
+    ("butanol", "shared", "cancellation_ratio"): ("1043", "570"),
+    ("ccssco", "nominal", "cond"): ("1.059", "1.063"),
+    ("ccssco", "nominal", "sum_abs_pk"): ("11.24", "9.70"),
+    ("ccssco", "nominal", "max_abs_pk"): ("2.58", "2.51"),
+    ("ccssco", "nominal", "correction_range"): ("15.04", "13.51"),
     ("ccssco", "shared", "cond"): ("1.76e2", "1.85e+02"),
-    ("ccssco", "shared", "sum_abs_pk"): ("291.74", "199.79"),
-    ("ccssco", "shared", "max_abs_pk"): ("75.46", "44.67"),
-    ("ccssco", "shared", "correction_range"): ("15.99", "14.54"),
-    ("ccssco", "shared", "cancellation_ratio"): ("18.2", "13.7"),
+    ("ccssco", "shared", "sum_abs_pk"): ("291.74", "195.28"),
+    ("ccssco", "shared", "max_abs_pk"): ("75.46", "44.08"),
+    ("ccssco", "shared", "correction_range"): ("15.99", "14.38"),
+    ("ccssco", "shared", "cancellation_ratio"): ("18.2", "13.6"),
 }
 
 
@@ -252,6 +285,14 @@ def test_butanes_per_type_range_is_not_the_total():
     A-P1 sidecar fix of 2026-12-08 butane's amplitudes were ~60x larger and
     the factor was 700; the trap is the same shape, an order of magnitude
     shallower.)*
+
+    **Re-measured 2026-12-10:** the trap is now shallow.  Under the audit's
+    keyed CV folds (5a7d735) the greedy search keeps a different ``shared``
+    basis for butane, with no cancellation in it (ratio 8.33 -> 0.49), and
+    ``c3-c3-c3-c3``'s own range is 2.6698 against a total of 3.1458 (were
+    35.0104 and 3.1567): 0.85x of the total, not 11x.  Quoting it would
+    still be wrong, by 15%.  Under ``fold_scheme("positional")`` the
+    2026-12-09 row comes back exactly (``MEASURED`` comment).
     """
     path = os.path.join(
         REPO, "reports", "data", "md_populations_butane_forces.json"
@@ -261,9 +302,11 @@ def test_butanes_per_type_range_is_not_the_total():
     fitted = blob["cancellation"]["fitted"]
     per_type = fitted["c3-c3-c3-c3"]["energy_range_over_grid"]
     total = fitted["__total__"]["energy_range_over_grid"]
-    assert per_type == pytest.approx(35.0103881376, abs=5e-4)
-    assert total == pytest.approx(3.1567, abs=5e-4)
-    assert per_type / total > 10
+    # 2026-12-09: 35.0103881376 and 3.1567, per_type / total > 10
+    assert per_type == pytest.approx(2.6698346357, abs=5e-4)
+    assert total == pytest.approx(3.1458, abs=5e-4)
+    assert per_type / total == pytest.approx(0.849, abs=0.005)
+    assert abs(per_type - total) > 0.4
 
 
 # --------------------------------------------------------------------------
@@ -291,6 +334,11 @@ def test_twentysix_cells_of_the_original_design_3_8a_disagree_with_the_data():
     `test_twentyone_cells_...`).  Again the data moved, not the table: two
     butanol `nominal` cells came back into agreement, and seven ccssco cells
     went out of it, because ccssco's MM side changed on 1398 of 5832 nodes.
+
+    **Still 26 on 2026-12-10**, the same cells (fourth floor change,
+    `reports/changes/branch_consistent_eref.md`): the keyed CV folds and the
+    reference-side fix changed eleven *replacement* values, listed above
+    `KNOWN_WRONG`, but no cell crossed between right and wrong.
     """
     table = _table()
     assert table["n_design_cells_wrong"] == len(KNOWN_WRONG) == 26
@@ -382,29 +430,36 @@ def test_the_thresholds_the_table_is_said_to_set_still_follow_from_it():
     shared = [v for k, v in MEASURED.items() if k[1] == "shared"]
     # healthiest fits stay well under the warning
     assert max(r[4] for r in nominal) < s.cancellation_warn
-    # 0.7473048 until 2026-12-09 (ccssco nominal; branch-consistency fix)
-    assert max(r[4] for r in nominal) == pytest.approx(0.7141044, rel=1e-6)
+    # 0.7473048 until 2026-12-09 (ccssco nominal; branch-consistency fix),
+    # 0.7141044 until 2026-12-10 (reference-side fix)
+    assert max(r[4] for r in nominal) == pytest.approx(0.71797743, rel=1e-6)
     # Since A-P1 (2026-12-08) butane's `shared` fit sits at 8.33, BELOW
     # cancellation_warn -- it is no longer a near-degenerate case at all, and
     # its automatic ridge no longer fires.  So "every shared fit is caught" is
     # no longer true and is not asserted; what is asserted is that the
-    # threshold still separates the two *populations* and still catches the
-    # two fits that are genuinely unsafe.
-    # butane 8.3289464 until 2026-12-09 (platform switch only)
-    assert min(r[4] for r in shared) == pytest.approx(8.3288560, rel=1e-6)
-    assert min(r[4] for r in shared) > max(r[4] for r in nominal)
+    # threshold still catches the two fits that are genuinely unsafe.
+    # butane 8.3289464 until 2026-12-09 (platform switch only), 8.3288560
+    # until 2026-12-10, when the keyed CV folds gave butane a `shared` basis
+    # with no cancellation in it at all.
+    assert min(r[4] for r in shared) == pytest.approx(0.48822933, rel=1e-6)
+    # The threshold no longer separates the two *populations*: was
+    # min(shared) > max(nominal) (8.33 > 0.71); butane's `shared` fit is now
+    # healthier than ccssco's `nominal` one.
+    assert min(r[4] for r in shared) < max(r[4] for r in nominal)
     # [18.2428923, 558.6820606] until 2026-12-09 (branch-consistency fix:
-    # ccssco's ratio fell, 1-butanol's rose)
+    # ccssco's ratio fell, 1-butanol's rose); [13.7439766, 590.4254663]
+    # until 2026-12-10 (keyed folds on butanol, reference-side fix on ccssco)
     assert sorted(r[4] for r in shared)[-2:] == pytest.approx(
-        [13.7439766, 590.4254663], rel=1e-6
+        [13.5789874, 569.9008598], rel=1e-6
     )
+    assert sorted(r[4] for r in shared)[-2] > s.cancellation_warn
     # the worst is still "assume not integrable"
     assert max(r[4] for r in shared) > s.cancellation_severe
 
     # cond does NOT separate the two modes, and that is the point.
     # ccssco's `shared` fit sits at cond 185.5 (175.9 until 2026-12-09),
     # comfortably *under* cond_warn = 1e3, while its cancellation ratio of
-    # 13.7 (18.2) is caught.  So
+    # 13.6 (18.2; 13.7 until 2026-12-10) is caught.  So
     # the ill-conditioning threshold misses one of the three `shared` fits
     # that the amplitude threshold catches -- which is exactly why DESIGN
     # calls the cancellation ratio "the better-targeted diagnostic".  I had

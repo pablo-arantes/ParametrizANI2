@@ -7,7 +7,7 @@
   "legs": {
     "gaff2": {
       "description": "default GAFF2 (unmodified parmchk2/tleap topology)",
-      "energy_rmse_vs_ani_kcal": 2.6768904916791554,
+      "energy_rmse_vs_ani_kcal": 2.2916864795104623,
       "force_rms_error_kcal_per_A": 7.086249266525307,
       "force_max_abs_error_kcal_per_A": 54.56902631763292,
       "force_rms_kcal_per_A": 2.114472447622761,
@@ -17,87 +17,87 @@
     },
     "fitted": {
       "description": "fitted, reference configuration: consistent `shared` fit (type-level zeroing + type-level instance list)",
-      "energy_rmse_vs_ani_kcal": 1.029505169598447,
-      "force_rms_error_kcal_per_A": 18.380215866679762,
-      "force_max_abs_error_kcal_per_A": 119.85716445296647,
-      "force_rms_kcal_per_A": 18.808477254485496,
-      "force_max_abs_kcal_per_A": 117.2689958024025,
-      "torsion_only_force_rms_kcal_per_A": 18.546714789023767,
-      "torsion_only_force_max_abs_kcal_per_A": 111.94250605492691
+      "energy_rmse_vs_ani_kcal": 1.0076413633242165,
+      "force_rms_error_kcal_per_A": 17.980802421226336,
+      "force_max_abs_error_kcal_per_A": 118.87829689811765,
+      "force_rms_kcal_per_A": 18.374818073315712,
+      "force_max_abs_kcal_per_A": 116.39137663034947,
+      "torsion_only_force_rms_kcal_per_A": 18.11366400723521,
+      "torsion_only_force_max_abs_kcal_per_A": 111.21783231852558
     },
     "fitted_nominal": {
       "description": "fitted, `nominal` design mode -- NOT the project's reference configuration; included only because the reference export is not integrable",
-      "energy_rmse_vs_ani_kcal": 1.2388408643829163,
-      "force_rms_error_kcal_per_A": 7.111030661424625,
-      "force_max_abs_error_kcal_per_A": 54.38142504893991,
-      "force_rms_kcal_per_A": 1.958361708639406,
-      "force_max_abs_kcal_per_A": 29.141583800763847,
-      "torsion_only_force_rms_kcal_per_A": 1.1120590406917323,
-      "torsion_only_force_max_abs_kcal_per_A": 7.9317382431936725
+      "energy_rmse_vs_ani_kcal": 1.2138458601936712,
+      "force_rms_error_kcal_per_A": 7.11005585931266,
+      "force_max_abs_error_kcal_per_A": 54.35555714489805,
+      "force_rms_kcal_per_A": 1.9455022747880786,
+      "force_max_abs_kcal_per_A": 28.99703071354284,
+      "torsion_only_force_rms_kcal_per_A": 1.0961755045673311,
+      "torsion_only_force_max_abs_kcal_per_A": 7.744387092053303
     }
   },
   "cancellation": {
     "fitted": {
       "c3-c3-ss-ss": {
-        "sum_abs_pk": 61.82381528085099,
+        "sum_abs_pk": 61.19496745743124,
         "n_instances": 1,
-        "energy_range_over_grid": 107.94568124593701,
-        "cancellation_ratio": 0.5727307898497143
+        "energy_range_over_grid": 106.58737852728754,
+        "cancellation_ratio": 0.574129585537791
       },
       "c3-ss-ss-c3": {
-        "sum_abs_pk": 5.580530041036942,
+        "sum_abs_pk": 5.519015406088744,
         "n_instances": 1,
-        "energy_range_over_grid": 8.071094904806618,
-        "cancellation_ratio": 0.6914216852677005
+        "energy_range_over_grid": 7.981081333903105,
+        "cancellation_ratio": 0.6915122369000718
       },
       "h1-c3-ss-ss": {
-        "sum_abs_pk": 55.93218655548887,
+        "sum_abs_pk": 55.36404398364294,
         "n_instances": 2,
-        "energy_range_over_grid": 111.14930071535935,
-        "cancellation_ratio": 0.5032167201728494
+        "energy_range_over_grid": 109.78600669432272,
+        "cancellation_ratio": 0.5042905343828845
       },
       "h2-c3-ss-ss": {
-        "sum_abs_pk": 35.80960781036827,
+        "sum_abs_pk": 34.49156634906025,
         "n_instances": 2,
-        "energy_range_over_grid": 81.76358140902623,
-        "cancellation_ratio": 0.43796525535285685
+        "energy_range_over_grid": 78.07846175316206,
+        "cancellation_ratio": 0.44175519822742143
       },
       "oh-c3-ss-ss": {
-        "sum_abs_pk": 40.643157237111,
+        "sum_abs_pk": 38.714292775336354,
         "n_instances": 1,
-        "energy_range_over_grid": 80.77418144982019,
-        "cancellation_ratio": 0.5031701529821132
+        "energy_range_over_grid": 76.99057420891718,
+        "cancellation_ratio": 0.5028445777048433
       },
       "__total__": {
-        "sum_abs_pk": 199.78929692485605,
-        "energy_range_over_grid": 14.536498631100244,
-        "cancellation_ratio": 13.743976592644877,
+        "sum_abs_pk": 195.28388597155956,
+        "energy_range_over_grid": 14.3813290822701,
+        "cancellation_ratio": 13.578987369972198,
         "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
       }
     },
     "fitted_nominal": {
       "c3-c3-ss-ss": {
-        "sum_abs_pk": 1.782417700767835,
+        "sum_abs_pk": 1.821193294183986,
         "n_instances": 1,
-        "energy_range_over_grid": 2.6911069039018307,
-        "cancellation_ratio": 0.6623362669775441
+        "energy_range_over_grid": 2.661800663624099,
+        "cancellation_ratio": 0.6841959727008227
       },
       "c3-ss-ss-c3": {
-        "sum_abs_pk": 6.110107437494462,
+        "sum_abs_pk": 6.045730071408868,
         "n_instances": 1,
-        "energy_range_over_grid": 8.29297025656892,
-        "cancellation_ratio": 0.7367815449060129
+        "energy_range_over_grid": 8.1901504380767,
+        "cancellation_ratio": 0.7381708208071197
       },
       "oh-c3-ss-ss": {
-        "sum_abs_pk": 1.8634476806234996,
+        "sum_abs_pk": 1.8310131894943626,
         "n_instances": 1,
-        "energy_range_over_grid": 2.7603097943531862,
-        "cancellation_ratio": 0.6750864285000137
+        "energy_range_over_grid": 2.742163824765777,
+        "cancellation_ratio": 0.6677256745047898
       },
       "__total__": {
-        "sum_abs_pk": 9.755972818885796,
-        "energy_range_over_grid": 13.661830667411554,
-        "cancellation_ratio": 0.7141043580753309,
+        "sum_abs_pk": 9.697936555087216,
+        "energy_range_over_grid": 13.507299973119707,
+        "cancellation_ratio": 0.7179774325280892,
         "note": "sum|PK| over every exported term, against the peak-to-peak range of the whole exported torsion correction on the grid.  The ratio is the amplification factor any geometric distortion gets."
       }
     }
@@ -208,7 +208,7 @@
     }
   },
   "condition_numbers": {
-    "fitted": 185.49568934751193,
-    "fitted_nominal": 1.0618825284239597
+    "fitted": 185.49568934750948,
+    "fitted_nominal": 1.0633369966562063
   }
 }

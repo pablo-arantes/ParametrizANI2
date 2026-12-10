@@ -30,6 +30,12 @@ measured the pre-fix exports. GAFF2 is inside the band at *every* length,
 because it starts near its own minimum — which is the mechanism, cleanly
 isolated.
 
+**Re-measured 2026-12-10 (fourth floor change: branch-consistent reference
+side, reports/changes/branch_consistent_eref.md):** 0.5 ps 44.23 / 38.93 K,
+2 ps 10.60 / 9.49 K, **5 ps 1.43 / 1.43 K with 12/12 and 12/12 out of
+band** (the ridged leg is back to 12/12, as before the branch fix), 10 ps
+0.98 / 0.98 K and 0/12 and 0/12 (raw / ridged).  GAFF2 is unchanged.
+
 So the fix: the default equilibration is now a **function of the target**,
 5 ps at 100 K and above and 10 ps below, rather than one constant. That keeps
 a 300 K run cheap while not inviting the 1 K verdict.
@@ -81,11 +87,16 @@ def test_five_picoseconds_is_not_enough_at_one_kelvin():
     survive exactly: the ridged leg is now 11/12 (was 12/12; mean 1.31 ->
     1.28 K), the raw leg still 12/12 (mean 1.51 -> 1.47 K).  5 ps is still
     inadequate at 1 K on both legs and 10 ps still brings both to 0/12.
+
+    **Re-measured 2026-12-10 (fourth floor change):** both legs are 12/12
+    outside the band at 5 ps again (ridged 11/12 -> 12/12, mean 1.28 ->
+    1.43 K; raw mean 1.47 -> 1.43 K), and 10 ps still brings both to 0/12.
     """
     rows = _sweep()
     assert 5.0 in rows and 10.0 in rows
-    # was 12 for both legs before the branch-consistency fix
-    outside_at_5ps = {"fitted": 12, "fitted_ridge": 11}
+    # was 12 for both legs before the branch-consistency fix, and
+    # {fitted 12, fitted_ridge 11} on 2026-12-09
+    outside_at_5ps = {"fitted": 12, "fitted_ridge": 12}
     for leg in ("fitted", "fitted_ridge"):
         at5, at10 = rows[5.0][leg], rows[10.0][leg]
         assert at5["n_outside_band"] == outside_at_5ps[leg], (
@@ -97,8 +108,8 @@ def test_five_picoseconds_is_not_enough_at_one_kelvin():
         assert at10["mean_K"] == pytest.approx(1.0, abs=0.15)
 
 
-def test_the_published_protocol_reads_forty_two_kelvin_at_a_one_kelvin_target():
-    """The 0.5 ps figures: 41.87 K raw and 28.13 K ridged at a 1 K target.
+def test_the_published_protocol_reads_forty_four_kelvin_at_a_one_kelvin_target():
+    """The 0.5 ps figures: 44.23 K raw and 38.93 K ridged at a 1 K target.
 
     **Re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals):**
     these were 48.03 and 29.19, reproducing the auditor's 48.0 and 30.1; on
@@ -108,12 +119,18 @@ def test_the_published_protocol_reads_forty_two_kelvin_at_a_one_kelvin_target():
     The point of the test, that the published protocol reads tens of kelvin
     at a 1 K target, still holds.  Formerly
     ``test_the_published_protocol_reads_forty_eight_kelvin_at_a_one_kelvin_target``.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** 44.23 K raw and 38.93 K ridged (were 41.87 and
+    28.13), so "forty two" became "forty four".  Formerly
+    ``test_the_published_protocol_reads_forty_two_kelvin_at_a_one_kelvin_target``.
     """
     rows = _sweep()
-    assert rows[0.5]["fitted"]["mean_K"] == pytest.approx(41.87, abs=1.5)
-    assert rows[0.5]["fitted_ridge"]["mean_K"] == pytest.approx(28.13, abs=1.5)
-    # ~28-42x the target (was ~30-48x), which is why 300 K hid it: there the
-    # same transient is a 10-15% effect
+    # 2026-12-09: 41.87 and 28.13
+    assert rows[0.5]["fitted"]["mean_K"] == pytest.approx(44.23, abs=1.5)
+    assert rows[0.5]["fitted_ridge"]["mean_K"] == pytest.approx(38.93, abs=1.5)
+    # ~39-44x the target (~28-42x on 2026-12-09, ~30-48x before), which is
+    # why 300 K hid it: there the same transient is a 10-15% effect
     assert rows[0.5]["fitted"]["ratio_to_target"] > 30.0
 
 

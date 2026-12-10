@@ -19,10 +19,10 @@
       "fitted": {
         "converged": true,
         "error": "",
-        "n_steps": 8,
-        "energy_drop_kcal": 1.4037012422722768,
-        "final_max_force_kcal_per_A": 0.7336449990081475,
-        "max_bond_ratio": 1.0009915954225577,
+        "n_steps": 0,
+        "energy_drop_kcal": 0.0,
+        "final_max_force_kcal_per_A": 0.27356464254330765,
+        "max_bond_ratio": 1.0,
         "intact": true
       },
       "fitted_nominal": {
@@ -103,48 +103,48 @@
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 0.9636937427832,
-            "max_temperature_K": 1.3440908544710448
+            "mean_temperature_K": 0.7988909909495905,
+            "max_temperature_K": 1.1088917341158693
           },
           {
             "temperature_K": 10.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 8.524942668616156,
-            "max_temperature_K": 13.093235563114689
+            "mean_temperature_K": 7.243956532297211,
+            "max_temperature_K": 11.057650190252827
           },
           {
             "temperature_K": 30.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 22.58621483416111,
-            "max_temperature_K": 34.827907593040635
+            "mean_temperature_K": 28.569421070642875,
+            "max_temperature_K": 41.318649446428225
           },
           {
             "temperature_K": 100.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 103.22423121296798,
-            "max_temperature_K": 157.03086143767686
+            "mean_temperature_K": 114.75986617789164,
+            "max_temperature_K": 160.25708779950708
           },
           {
             "temperature_K": 200.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 207.70392330154914,
-            "max_temperature_K": 300.9654314135469
+            "mean_temperature_K": 179.03413375829393,
+            "max_temperature_K": 261.0050394101999
           },
           {
             "temperature_K": 300.0,
             "ok": true,
             "reason": "",
             "n_frames": 101,
-            "mean_temperature_K": 304.1735258992254,
-            "max_temperature_K": 417.77852367374385
+            "mean_temperature_K": 271.1854561233234,
+            "max_temperature_K": 468.8615209616043
           }
         ],
         "highest_ok_K": 300.0,

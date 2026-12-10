@@ -6,11 +6,11 @@ BOND
 ANGLE
 
 DIHE
-c3-c3-c3-c3   1 17.5112872    181.511620           1.000      PANI2 fit (relative E only)
-c3-c3-c3-hc   1 8.2183264    181.524664          -1.000      PANI2 fit (relative E only)
-c3-c3-c3-hc   1 0.3697425    359.971998           3.000      PANI2 fit (relative E only)
-hc-c3-c3-hc   1 0.1802041    180.190815          -2.000      PANI2 fit (relative E only)
-hc-c3-c3-hc   1 0.0119920      0.239199           6.000      PANI2 fit (relative E only)
+c3-c3-c3-c3   1 0.0499571    179.455688          -2.000      PANI2 fit (relative E only)
+c3-c3-c3-c3   1 1.2972189      0.105541          -3.000      PANI2 fit (relative E only)
+c3-c3-c3-c3   1 0.0668106      0.036742           6.000      PANI2 fit (relative E only)
+c3-c3-c3-hc   1 0.0479940    359.375668           3.000      PANI2 fit (relative E only)
+hc-c3-c3-hc   1 0.0739031      0.340384           1.000      PANI2 fit (relative E only)
 
 IMPROPER
 

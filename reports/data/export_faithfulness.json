@@ -1,262 +1,262 @@
 {
   "margin_claimed": 833.3333333333334,
-  "margin_for_reference_config": 4650.091186300689,
+  "margin_for_reference_config": 29950.99511118358,
   "published_claim": 6e-05,
-  "reference_config_error": 1.0752477316423716e-05,
+  "reference_config_error": 1.6693936149497151e-06,
   "rows": [
     {
       "attribution": {
-        "both": 1.0752477316423716e-05,
-        "phase_only": 1.06712882939064e-05,
-        "pk_only": 2.943999106719275e-07
+        "both": 1.6693936149497151e-06,
+        "phase_only": 1.5454722744026285e-06,
+        "pk_only": 4.932313465309967e-07
       },
       "attribution_at_4_decimals": {
-        "both": 0.0007616925223001343,
-        "phase_only": 0.000504920687259553,
-        "pk_only": 0.0006177596367883274
+        "both": 0.0009495260884351511,
+        "phase_only": 0.0007341587969923088,
+        "pk_only": 0.00033672659771531873
       },
       "builder": "reference_fit",
-      "constant_offset": 1.6182835970034324e-07,
+      "constant_offset": -2.2385546887764778e-07,
       "decimal_sweep": {
-        "4": 0.0007616925223001343,
-        "5": 0.0005314402602165399,
-        "6": 4.40175112525291e-05,
-        "7": 1.0752477316423716e-05,
-        "8": 1.5072241884202717e-07
+        "4": 0.0009495260884351511,
+        "5": 0.0007586394756123758,
+        "6": 0.0001333938253525149,
+        "7": 1.6693936149497151e-06,
+        "8": 1.1295701117180417e-06
       },
       "design_mode": "shared",
       "frcmod": "butanol_fitted.frcmod",
       "label": "butanol raw (reference config)",
-      "max_abs_pk": 985.6379657396084,
-      "max_pk_written": 985.6379657,
+      "max_abs_pk": 946.9039449301335,
+      "max_pk_written": 946.9039449,
       "molecule": "butanol",
       "n_nodes": 576,
       "n_terms": 21,
-      "nonconstant_error": 1.0752477316423716e-05,
-      "nonconstant_error_at_4_decimals": 0.0007616925223001343,
-      "offset_spread": 2.1478246708284132e-05,
+      "nonconstant_error": 1.6693936149497151e-06,
+      "nonconstant_error_at_4_decimals": 0.0009495260884351511,
+      "offset_spread": 3.2607767934678122e-06,
       "phase_decimals": 6,
       "pk_decimals": 7,
-      "rmse": 0.20870162323348093,
-      "sum_abs_pk": 3921.1171186051397
+      "rmse": 0.20922024428868508,
+      "sum_abs_pk": 3770.1430537530728
     },
     {
       "attribution": {
-        "both": 3.3141737714675264e-07,
-        "phase_only": 2.103563080761243e-07,
-        "pk_only": 2.8400922112857705e-07
+        "both": 5.736288019648267e-07,
+        "phase_only": 2.128545238831868e-07,
+        "pk_only": 4.4612263786862155e-07
       },
       "attribution_at_4_decimals": {
-        "both": 0.000365555024423382,
-        "phase_only": 1.7225390896028852e-05,
-        "pk_only": 0.0003643806215005707
+        "both": 0.00022846510261794367,
+        "phase_only": 1.8088999962609068e-05,
+        "pk_only": 0.00022670094530876896
       },
       "builder": "ridged_fit",
-      "constant_offset": 4.641311517832807e-08,
+      "constant_offset": -1.3266378834981335e-08,
       "decimal_sweep": {
-        "4": 0.000365555024423382,
-        "5": 4.81391497887519e-05,
-        "6": 5.714515532452404e-06,
-        "7": 3.3141737714675264e-07,
-        "8": 4.916317464243036e-08
+        "4": 0.00022846510261794367,
+        "5": 5.1287006316908583e-05,
+        "6": 4.401746521399809e-06,
+        "7": 5.736288019648267e-07,
+        "8": 5.3877490740422076e-08
       },
       "design_mode": "shared",
       "frcmod": "butanol_fitted_ridge.frcmod",
       "label": "butanol + auto ridge (ships)",
-      "max_abs_pk": 9.770177263025163,
-      "max_pk_written": 9.7701773,
+      "max_abs_pk": 9.67681869136571,
+      "max_pk_written": 9.6768187,
       "molecule": "butanol",
       "n_nodes": 576,
       "n_terms": 21,
-      "nonconstant_error": 3.3141737714675264e-07,
-      "nonconstant_error_at_4_decimals": 0.000365555024423382,
-      "offset_spread": 6.165732742147156e-07,
+      "nonconstant_error": 5.736288019648267e-07,
+      "nonconstant_error_at_4_decimals": 0.00022846510261794367,
+      "offset_spread": 9.900835209464276e-07,
       "phase_decimals": 6,
       "pk_decimals": 7,
-      "rmse": 0.22678449663740696,
-      "sum_abs_pk": 55.635492214474475
+      "rmse": 0.22647699269654759,
+      "sum_abs_pk": 55.28139642074702
     },
     {
       "attribution": {
-        "both": 1.3303885135862755e-07,
-        "phase_only": 1.4384177952908583e-08,
-        "pk_only": 1.316272450368256e-07
+        "both": 1.5049886284038446e-07,
+        "phase_only": 1.6294764628659802e-08,
+        "pk_only": 1.5049720650636393e-07
       },
       "attribution_at_4_decimals": {
-        "both": 0.000144250092373366,
-        "phase_only": 1.7514561319370724e-06,
-        "pk_only": 0.00014399802584157245
+        "both": 0.0001371160205401637,
+        "phase_only": 2.0806842767479017e-06,
+        "pk_only": 0.00013697633002034986
       },
       "builder": "nominal_fit",
-      "constant_offset": -6.156997890308411e-09,
+      "constant_offset": -1.31079663877012e-07,
       "decimal_sweep": {
-        "4": 0.000144250092373366,
-        "5": 1.080026930831547e-05,
-        "6": 2.0400063154853923e-06,
-        "7": 1.3303885135862755e-07,
-        "8": 9.518533420179967e-09
+        "4": 0.0001371160205401637,
+        "5": 1.3370267419534636e-05,
+        "6": 1.5399439920140485e-06,
+        "7": 1.5049886284038446e-07,
+        "8": 1.0911479107216115e-08
       },
       "design_mode": "nominal",
       "frcmod": "butanol_fitted_nominal.frcmod",
       "label": "butanol nominal",
-      "max_abs_pk": 1.44722889507549,
-      "max_pk_written": 1.4472289,
+      "max_abs_pk": 1.4467669082938575,
+      "max_pk_written": 1.4467669,
       "molecule": "butanol",
       "n_nodes": 576,
       "n_terms": 12,
-      "nonconstant_error": 1.3303885135862755e-07,
-      "nonconstant_error_at_4_decimals": 0.000144250092373366,
-      "offset_spread": 2.557540987879747e-07,
+      "nonconstant_error": 1.5049886284038446e-07,
+      "nonconstant_error_at_4_decimals": 0.0001371160205401637,
+      "offset_spread": 2.876190507983267e-07,
       "phase_decimals": 6,
       "pk_decimals": 7,
-      "rmse": 0.2796448546196399,
-      "sum_abs_pk": 4.226097192982285
+      "rmse": 0.2792113415678138,
+      "sum_abs_pk": 4.225282268633434
     },
     {
       "attribution": {
-        "both": 2.709837659943383e-07,
-        "phase_only": 4.728228337253566e-08,
-        "pk_only": 2.2616555423521984e-07
+        "both": 1.9263784664812365e-07,
+        "phase_only": 6.1520481610245605e-09,
+        "pk_only": 1.927851898952948e-07
       },
       "attribution_at_4_decimals": {
-        "both": 0.00027087497764159235,
-        "phase_only": 1.692490630173577e-05,
-        "pk_only": 0.00027042443228550737
+        "both": 5.495685788460085e-05,
+        "phase_only": 8.496334900261656e-07,
+        "pk_only": 5.495411155482151e-05
       },
       "builder": "reference_fit",
-      "constant_offset": 9.091463503018025e-08,
+      "constant_offset": 9.570259909398428e-08,
       "decimal_sweep": {
-        "4": 0.00027087497764159235,
-        "5": 3.652644054241705e-05,
-        "6": 2.966266539851227e-06,
-        "7": 2.709837659943383e-07,
-        "8": 3.294808633332498e-08
+        "4": 5.495685788460085e-05,
+        "5": 2.2052652400245736e-05,
+        "6": 5.871108662446211e-07,
+        "7": 1.9263784664812365e-07,
+        "8": 1.5355364523116243e-08
       },
       "design_mode": "shared",
       "frcmod": "butane_fitted.frcmod",
       "label": "butane raw",
-      "max_abs_pk": 17.51128715256209,
-      "max_pk_written": 17.5112872,
+      "max_abs_pk": 1.2972188578571462,
+      "max_pk_written": 1.2972189,
       "molecule": "butane",
       "n_nodes": 36,
       "n_terms": 5,
-      "nonconstant_error": 2.709837659943383e-07,
-      "nonconstant_error_at_4_decimals": 0.00027087497764159235,
-      "offset_spread": 5.212350728811543e-07,
+      "nonconstant_error": 1.9263784664812365e-07,
+      "nonconstant_error_at_4_decimals": 5.495685788460085e-05,
+      "offset_spread": 3.001566717397708e-07,
       "phase_decimals": 6,
       "pk_decimals": 7,
-      "rmse": 0.015393735761003923,
-      "sum_abs_pk": 26.291552187159663
+      "rmse": 0.016752547638940515,
+      "sum_abs_pk": 1.5358837598682094
     },
     {
       "attribution": {
-        "both": 2.709837659943383e-07,
-        "phase_only": 4.728228337253566e-08,
-        "pk_only": 2.2616555423521984e-07
+        "both": 1.9263784664812365e-07,
+        "phase_only": 6.1520481610245605e-09,
+        "pk_only": 1.927851898952948e-07
       },
       "attribution_at_4_decimals": {
-        "both": 0.00027087497764159235,
-        "phase_only": 1.692490630173577e-05,
-        "pk_only": 0.00027042443228550737
+        "both": 5.495685788460085e-05,
+        "phase_only": 8.496334900261656e-07,
+        "pk_only": 5.495411155482151e-05
       },
       "builder": "ridged_fit",
-      "constant_offset": 9.091463503018025e-08,
+      "constant_offset": 9.570259909398428e-08,
       "decimal_sweep": {
-        "4": 0.00027087497764159235,
-        "5": 3.652644054241705e-05,
-        "6": 2.966266539851227e-06,
-        "7": 2.709837659943383e-07,
-        "8": 3.294808633332498e-08
+        "4": 5.495685788460085e-05,
+        "5": 2.2052652400245736e-05,
+        "6": 5.871108662446211e-07,
+        "7": 1.9263784664812365e-07,
+        "8": 1.5355364523116243e-08
       },
       "design_mode": "shared",
       "frcmod": "butane_fitted_ridge.frcmod",
       "label": "butane + auto ridge",
-      "max_abs_pk": 17.51128715256209,
-      "max_pk_written": 17.5112872,
+      "max_abs_pk": 1.2972188578571462,
+      "max_pk_written": 1.2972189,
       "molecule": "butane",
       "n_nodes": 36,
       "n_terms": 5,
-      "nonconstant_error": 2.709837659943383e-07,
-      "nonconstant_error_at_4_decimals": 0.00027087497764159235,
-      "offset_spread": 5.212350728811543e-07,
+      "nonconstant_error": 1.9263784664812365e-07,
+      "nonconstant_error_at_4_decimals": 5.495685788460085e-05,
+      "offset_spread": 3.001566717397708e-07,
       "phase_decimals": 6,
       "pk_decimals": 7,
-      "rmse": 0.015393735761003923,
-      "sum_abs_pk": 26.291552187159663
+      "rmse": 0.016752547638940515,
+      "sum_abs_pk": 1.5358837598682094
     },
     {
       "attribution": {
-        "both": 5.118421458974678e-07,
-        "phase_only": 2.3298358306534776e-07,
-        "pk_only": 3.218123432116456e-07
+        "both": 6.349462369349094e-07,
+        "phase_only": 3.921489446083884e-07,
+        "pk_only": 3.567040737857995e-07
       },
       "attribution_at_4_decimals": {
-        "both": 0.00039520992753007194,
-        "phase_only": 7.867714720898538e-05,
-        "pk_only": 0.0003632864119749732
+        "both": 0.00028509797838141267,
+        "phase_only": 4.842553996970697e-05,
+        "pk_only": 0.00028505906510688104
       },
       "builder": "reference_fit",
-      "constant_offset": -1.0886928657775049e-07,
+      "constant_offset": 3.5075418259548413e-09,
       "decimal_sweep": {
-        "4": 0.00039520992753007194,
-        "5": 9.074494650632434e-05,
-        "6": 5.172965138589323e-06,
-        "7": 5.118421458974678e-07,
-        "8": 3.961174796313197e-08
+        "4": 0.00028509797838141267,
+        "5": 5.38181360582725e-05,
+        "6": 9.634254953910237e-06,
+        "7": 6.349462369349094e-07,
+        "8": 6.997983400013888e-08
       },
       "design_mode": "shared",
       "frcmod": "ccssco_fitted.frcmod",
       "label": "ccssco raw",
-      "max_abs_pk": 44.672449838872076,
-      "max_pk_written": 44.6724498,
+      "max_abs_pk": 44.0788840724417,
+      "max_pk_written": 44.0788841,
       "molecule": "ccssco",
       "n_nodes": 5832,
       "n_terms": 18,
-      "nonconstant_error": 5.118421458974678e-07,
-      "nonconstant_error_at_4_decimals": 0.00039520992753007194,
-      "offset_spread": 8.585640216551838e-07,
+      "nonconstant_error": 6.349462369349094e-07,
+      "nonconstant_error_at_4_decimals": 0.00028509797838141267,
+      "offset_spread": 1.1217173323530005e-06,
       "phase_decimals": 6,
       "pk_decimals": 7,
-      "rmse": 1.029505169598447,
-      "sum_abs_pk": 199.78929692485607
+      "rmse": 1.0076413633242165,
+      "sum_abs_pk": 195.28388597155956
     },
     {
       "attribution": {
-        "both": 3.956727445829582e-07,
-        "phase_only": 2.3082249735472033e-07,
-        "pk_only": 2.528644992245373e-07
+        "both": 6.1521111502208e-07,
+        "phase_only": 4.29392373222017e-07,
+        "pk_only": 2.522504565258193e-07
       },
       "attribution_at_4_decimals": {
-        "both": 0.00023195132404772847,
-        "phase_only": 2.1662931981790424e-05,
-        "pk_only": 0.0002231541387309905
+        "both": 0.00034026768072189514,
+        "phase_only": 1.275768748896946e-05,
+        "pk_only": 0.00033529240371652104
       },
       "builder": "ridged_fit",
-      "constant_offset": 2.523874206412229e-09,
+      "constant_offset": -4.901855890801457e-08,
       "decimal_sweep": {
-        "4": 0.00023195132404772847,
-        "5": 4.4199200224537364e-05,
-        "6": 4.702874754138889e-06,
-        "7": 3.956727445829582e-07,
-        "8": 5.3089381626101766e-08
+        "4": 0.00034026768072189514,
+        "5": 3.661386390104101e-05,
+        "6": 4.324215305485141e-06,
+        "7": 6.1521111502208e-07,
+        "8": 7.068992428392278e-08
       },
       "design_mode": "shared",
       "frcmod": "ccssco_fitted_ridge.frcmod",
       "label": "ccssco + auto ridge",
-      "max_abs_pk": 25.36519103235423,
-      "max_pk_written": 25.365191,
+      "max_abs_pk": 25.001586052731554,
+      "max_pk_written": 25.0015861,
       "molecule": "ccssco",
       "n_nodes": 5832,
       "n_terms": 18,
-      "nonconstant_error": 3.956727445829582e-07,
-      "nonconstant_error_at_4_decimals": 0.00023195132404772847,
-      "offset_spread": 7.696918942201592e-07,
+      "nonconstant_error": 6.1521111502208e-07,
+      "nonconstant_error_at_4_decimals": 0.00034026768072189514,
+      "offset_spread": 1.1643841446584702e-06,
       "phase_decimals": 6,
       "pk_decimals": 7,
-      "rmse": 1.0664459468946528,
-      "sum_abs_pk": 120.89637157388616
+      "rmse": 1.0439460412921118,
+      "sum_abs_pk": 118.17170472247882
     }
   ],
   "target": 0.05,
-  "worst_nonconstant_error": 1.0752477316423716e-05
+  "worst_nonconstant_error": 1.6693936149497151e-06
 }

@@ -6,13 +6,13 @@ BOND
 ANGLE
 
 DIHE
-c3-c3-c3-c3   1 0.0368797      0.375436          -1.000      PANI2 fit (relative E only)
-c3-c3-c3-c3   1 1.3066385      0.021956           3.000      PANI2 fit (relative E only)
-c3-c3-c3-oh   1 0.7733345    180.002816          -1.000      PANI2 fit (relative E only)
-c3-c3-c3-oh   1 0.3720843    180.000036          -2.000      PANI2 fit (relative E only)
-c3-c3-c3-oh   1 1.4472289      0.002716          -3.000      PANI2 fit (relative E only)
-c3-c3-c3-oh   1 0.1929508      0.021423          -4.000      PANI2 fit (relative E only)
-c3-c3-c3-oh   1 0.0969805      0.017479           6.000      PANI2 fit (relative E only)
+c3-c3-c3-c3   1 0.0364916      0.011003          -1.000      PANI2 fit (relative E only)
+c3-c3-c3-c3   1 1.3066577      0.002451           3.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1 0.7737988    180.003129          -1.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1 0.3725426    180.001361          -2.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1 1.4467669      0.002223          -3.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1 0.1924951      0.014297          -4.000      PANI2 fit (relative E only)
+c3-c3-c3-oh   1 0.0965297    359.995557           6.000      PANI2 fit (relative E only)
 c3-c3-c3-h1   1 0.0000000      0.000000           1.000      PANI2 zeroed
 c3-c3-c3-hc   1 0.0000000      0.000000           1.000      PANI2 zeroed
 h1-c3-c3-hc   1 0.0000000      0.000000           1.000      PANI2 zeroed

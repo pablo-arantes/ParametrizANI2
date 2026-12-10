@@ -161,11 +161,18 @@ def test_the_too_hot_verdict_is_an_equilibration_artefact():
     t = +0.94) and +6.5 K raw (t = +0.94; was +0.5 K, t = +0.07).  Numbers
     re-measured 2026-12-09 (branch-consistency fix + 7/6 export decimals);
     the finding is unchanged.
+
+    **Re-measured 2026-12-10 (fourth floor change: branch-consistent
+    reference side):** still unchanged.  At 0.5 ps the legs sit +36.0 K raw
+    (t = +6.16) and +38.2 K ridged (t = +12.58; was +31.8 K, t = +6.56)
+    above GAFF2; by 5 ps they are -7.5 K raw (t = -1.05) and -2.5 K ridged
+    (t = -0.41), i.e. slightly *below* GAFF2 and not resolved from it.
     """
     rows = _sweep("acetanilide")
     assert 0.5 in rows and 5.0 in rows
 
-    for leg, t_published in (("fitted", 6.60), ("fitted_ridge", 6.56)):
+    # 2026-12-09: fitted 6.60, fitted_ridge 6.56
+    for leg, t_published in (("fitted", 6.16), ("fitted_ridge", 12.58)):
         at_05, at_50 = rows[0.5][leg], rows[5.0][leg]
         # the published protocol finds a large, "significant" excess ...
         assert at_05["paired_vs_reference_K"] > 25.0, leg
@@ -192,19 +199,23 @@ def test_once_equilibrated_every_leg_holds_the_thermostat():
     protocol is smaller than it was: it puts 4 of 36 replica-legs out of band
     (GAFF2 1, raw 2, ridged 1; was 6 = 1 + 3 + 2), so the old ">= 5", i.e.
     "several", no longer holds; what remains is 4 at 0.5 ps against 0 at 5 ps.
+
+    **Re-measured 2026-12-10 (fourth floor change):** 3 of 36 at 0.5 ps
+    (GAFF2 1, raw 1, ridged 1; was 4 = 1 + 2 + 1) against 0 at 5 ps, and the
+    5 ps mean ratios are 0.987 / 0.962 / 0.979.
     """
     rows = _sweep("acetanilide")
     for leg in ("gaff2", "fitted", "fitted_ridge"):
         assert rows[5.0][leg]["n_outside_band"] == 0, leg
         assert abs(rows[5.0][leg]["ratio_to_target"] - 1.0) <= BAND, leg
     # whereas the published protocol puts replicas out of band (was >= 5,
-    # measured 6; now 4)
+    # measured 6; 4 on 2026-12-09, {gaff2 1, fitted 2, fitted_ridge 1}; now 3)
     at_05 = {
         leg: rows[0.5][leg]["n_outside_band"]
         for leg in ("gaff2", "fitted", "fitted_ridge")
     }
-    assert at_05 == {"gaff2": 1, "fitted": 2, "fitted_ridge": 1}
-    assert sum(at_05.values()) == 4
+    assert at_05 == {"gaff2": 1, "fitted": 1, "fitted_ridge": 1}
+    assert sum(at_05.values()) == 3
 
 
 def test_gaff2_is_not_equilibrated_at_0_5_ps_either():
