@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "parametrizani2"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Simultaneous n-dimensional torsion parameterization against ML/QM reference surfaces with sparse random sampling"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,7 +12,7 @@ license = { text = "MIT" }
 authors = [{ name = "Pablo R. Arantes" }]
 keywords = ["force field", "dihedral", "torsion", "parameterization", "AMBER", "GAFF", "machine learning potential"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3.10",
@@ -47,4 +47,5 @@ markers = [
   "needs_openmm: requires OpenMM",
   "needs_ambertools: requires antechamber/tleap",
   "needs_ml: requires a reference ML potential",
+  "record_pin: asserts a committed record (reports/data, a committed grid or frcmod) against the published number; touches no package code, so it cannot fail from a code change (docs/testing.md)",
 ]

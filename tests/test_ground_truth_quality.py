@@ -510,6 +510,7 @@ def test_shipped_grid_is_multi_start_and_the_old_one_is_kept(name):
     )
 
 
+@pytest.mark.record_pin
 @pytest.mark.skipif(
     not os.path.isfile(
         os.path.join(REPO, "reports", "data", "hysteresis_ground_truth.json")

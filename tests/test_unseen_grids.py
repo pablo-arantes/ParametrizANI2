@@ -179,6 +179,7 @@ def test_the_molecules_are_achiral_so_the_guard_applies(name):
     assert potential_stereocenters(gt.molecule_context().mol) == set()
 
 
+@pytest.mark.record_pin
 def test_acetanilide_mirror_violation_is_two_bad_nodes_not_noise():
     """Pinned as measured: 0.48 kcal/mol RMS, all of it from 2 of 144 nodes.
 
@@ -211,6 +212,7 @@ def test_acetanilide_mirror_violation_is_two_bad_nodes_not_noise():
     assert mp["n_pairs"] >= 70
 
 
+@pytest.mark.record_pin
 def test_acetanilide_floor_is_basis_limited_not_reference_limited():
     """Dropping the 2 defective nodes moves the floor by < 0.05 kcal/mol.
 
@@ -267,6 +269,7 @@ def test_each_grid_records_whether_its_own_step_aliases_the_basis(name):
         assert gt.meta["alias_report"]["clean"] is True
 
 
+@pytest.mark.record_pin
 def test_the_alias_puts_unconstrained_amplitude_in_the_exported_model():
     """The alias bites the fit, not only the grid, and this measures by how much.
 
@@ -298,6 +301,7 @@ def test_the_alias_puts_unconstrained_amplitude_in_the_exported_model():
     assert ac["total_unconstrained_amplitude"] == pytest.approx(2.45, abs=0.3)
 
 
+@pytest.mark.record_pin
 def test_glycol_grid_is_clean_and_the_contrast_is_the_molecule():
     """The d=3 grid is clean; the d=2 one is not. Both have 0 rotamers.
 

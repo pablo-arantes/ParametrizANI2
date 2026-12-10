@@ -1,7 +1,7 @@
 # sampling -- drawing the points
 
-`grid-random` (the default), `sobol` and `continuous-random` on the periodic
-torus, plus the **alias check** that decides which periodicities a given grid
+`sobol` (the default), `grid-random` (the mode that reproduces Hopkins) and
+`continuous-random` on the periodic torus, plus the **alias check** that decides which periodicities a given grid
 step can identify at all.
 
 See [Sampling and convergence](../sampling.md) for the method, the point-count

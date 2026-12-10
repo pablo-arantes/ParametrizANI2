@@ -76,6 +76,7 @@ def _sweep():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_five_picoseconds_is_not_enough_at_one_kelvin():
     """**My own finding-18 fix, shown to be incomplete.**
 
@@ -108,6 +109,7 @@ def test_five_picoseconds_is_not_enough_at_one_kelvin():
         assert at10["mean_K"] == pytest.approx(1.0, abs=0.15)
 
 
+@pytest.mark.record_pin
 def test_the_published_protocol_reads_forty_four_kelvin_at_a_one_kelvin_target():
     """The 0.5 ps figures: 44.23 K raw and 38.93 K ridged at a 1 K target.
 
@@ -134,6 +136,7 @@ def test_the_published_protocol_reads_forty_four_kelvin_at_a_one_kelvin_target()
     assert rows[0.5]["fitted"]["ratio_to_target"] > 30.0
 
 
+@pytest.mark.record_pin
 def test_gaff2_is_inside_the_band_at_every_equilibration_length():
     """The mechanism, isolated: GAFF2 starts near its own minimum.
 
@@ -146,6 +149,7 @@ def test_gaff2_is_inside_the_band_at_every_equilibration_length():
         assert legs["gaff2"]["mean_K"] == pytest.approx(1.0, abs=0.15), eq
 
 
+@pytest.mark.record_pin
 def test_the_transient_decays_monotonically_with_equilibration():
     """It is a transient, not a bias: more equilibration always helps."""
     rows = _sweep()

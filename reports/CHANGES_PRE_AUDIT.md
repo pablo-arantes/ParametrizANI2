@@ -203,6 +203,31 @@ agreeing atom for atom.
 | **8. `sobol` vs `grid-random`, `cv_tol`** | **NOT DONE** on unseen molecules, so **the defaults are unchanged**, which is the documented fallback: `grid-random` and `cv_tol=1e-4` still ship. Agent I's fold study does recommend keeping `n_folds=5`. |
 | **9. MD populations** | **NOT DONE** (scheduled after Parts 1-3). |
 
+> **Correction, 2026-12-10 (audit item 12). This table is the state of
+> 2026-11-24 and three of its rows went stale without being corrected here.**
+> Nothing above is deleted.
+>
+> - **Item 7 was done**: acetanilide (`d = 2`) and ethylene glycol (`d = 3`)
+>   were run end to end through the CLI; `reports/changes/item7_unseen_molecules.md`.
+> - **Item 8 was done, and the defaults did change**: `SamplingSettings.mode`
+>   is `sobol` (`grid-random` stays available as the mode that reproduces
+>   Hopkins); `cv_tol` stays `1e-4`; `reports/changes/item8_defaults.md`. So
+>   "the defaults are unchanged ... `grid-random` and `cv_tol=1e-4` still
+>   ship" is wrong about the sampler. *(Being re-measured on the current
+>   grids: `reports/data/item8_defaults*.json`.)*
+> - **Item 9 was done**: `reports/changes/item9_md_populations.md`, then
+>   items 9b-9e. Its thermal-fidelity verdicts were later retracted (0.5 ps
+>   equilibration; `reports/SUMMARY.md` §-1).
+> - **Item 5's 4-vs-8-start check at `d = 3`** was never run, and is now
+>   superseded rather than pending: since 2026-12-10 every node's `E_ref` is
+>   the lowest constrained minimum over its own and its neighbours' starts,
+>   and ccssco's mirror violation is 0.0006 kcal/mol RMS on `E_ref`
+>   (`reports/changes/branch_consistent_eref.md`,
+>   `reports/data/mirror_by_surface.json`).
+> - The retracted d=3 "ceiling" row: on the current grid the gap is first
+>   under 0.1 at **N = 360**, not 600, and closes monotonically to 0.0000
+>   (`reports/data/d3_learning_curve.json`).
+
 ### Reproduction
 
 ```bash

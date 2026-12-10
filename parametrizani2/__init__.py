@@ -13,7 +13,7 @@ Credits
   doi:10.1021/acs.jcim.5c01957
 """
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
 from . import basis, conformers, fitting, mm, reference, topology  # noqa: F401
 from .types import (  # noqa: F401

@@ -333,6 +333,7 @@ def test_the_floor_is_unchanged_across_the_rcond_sweep_at_full_rank(name):
 # ==========================================================================
 
 
+@pytest.mark.record_pin
 def test_all_five_grids_were_measured_in_every_published_design_mode():
     data = _measured()["molecules"]
     assert int(_measured().get("permutations", 0)) >= 10
@@ -342,6 +343,7 @@ def test_all_five_grids_were_measured_in_every_published_design_mode():
             assert mode in data[name], f"{name}/{mode}"
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL_FIVE)
 @pytest.mark.parametrize("mode", MODES)
 def test_the_harness_default_is_the_basis_minimum(name, mode):
@@ -357,6 +359,7 @@ def test_the_harness_default_is_the_basis_minimum(name, mode):
     )
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL_FIVE)
 @pytest.mark.parametrize("mode", MODES)
 def test_the_floor_is_invariant_under_row_permutation(name, mode):
@@ -373,6 +376,7 @@ def test_the_floor_is_invariant_under_row_permutation(name, mode):
     ] < INVARIANT_TOL, f"{name}/{mode}"
 
 
+@pytest.mark.record_pin
 def test_the_greedy_value_moves_wherever_the_search_had_a_choice():
     """The other half of the contrast, scoped to where a choice exists.
 
@@ -457,6 +461,7 @@ def test_the_greedy_value_moves_wherever_the_search_had_a_choice():
         )
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL_FIVE)
 @pytest.mark.parametrize("mode", MODES)
 def test_no_row_order_gets_below_the_bound(name, mode):
@@ -478,6 +483,7 @@ def test_no_row_order_gets_below_the_bound(name, mode):
     ), f"{name}/{mode}"
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL_FIVE)
 @pytest.mark.parametrize("mode", MODES)
 def test_the_residual_is_stable_even_where_the_coefficients_are_not(name, mode):
@@ -499,6 +505,7 @@ def test_the_residual_is_stable_even_where_the_coefficients_are_not(name, mode):
     )
 
 
+@pytest.mark.record_pin
 def test_every_molecule_that_is_published_is_flagged_or_clean():
     """Nothing is published silently with a caveat sitting in the JSON.
 
@@ -522,6 +529,7 @@ def test_every_molecule_that_is_published_is_flagged_or_clean():
     )
 
 
+@pytest.mark.record_pin
 def test_the_change_lowered_every_floor_and_nothing_was_softened():
     """The direction of the correction, pinned.
 

@@ -248,6 +248,7 @@ def test_relaxed_points_are_fittable_in_both_design_modes(name, d, design_mode):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name,d", MOLECULES)
 def test_v1_chain_is_a_single_start_chain(name, d):
     scans = _scans(name, chain=True)
@@ -314,6 +315,7 @@ def _fair(name: str):
     return res
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name,d", MOLECULES)
 def test_joint_fit_on_the_scan_lines_is_a_real_control(name, d):
     """The control trains the joint fitter on the separate fits' own points.
@@ -332,6 +334,7 @@ def test_joint_fit_on_the_scan_lines_is_a_real_control(name, d):
         assert np.isfinite(e["joint_rmse_heldout"])
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name,d", MOLECULES)
 def test_in_nominal_mode_the_advantage_is_coverage_not_joint_fitting(name, d):
     """The null result, pinned.
@@ -369,6 +372,7 @@ def test_in_nominal_mode_the_advantage_is_coverage_not_joint_fitting(name, d):
     assert checked >= 1
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name,d", MOLECULES)
 def test_in_shared_mode_joint_fitting_dominates(name, d):
     """The identifiability result: on the fixed-slice lines, joint wins big.
@@ -389,6 +393,7 @@ def test_in_shared_mode_joint_fitting_dominates(name, d):
     assert joint_fitting > coverage, (joint_fitting, coverage)
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name,d", MOLECULES)
 def test_cost_accounting_is_recorded_and_consistent(name, d):
     """Reference calls, not points, is the primary axis -- and it adds up."""
@@ -506,6 +511,7 @@ def test_scan_topology_matches_the_grid(name, d, chain):
     ]
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name,d", MOLECULES)
 def test_recorded_topology_consistency_is_small(name, d):
     """The stored consistency check: ``E_MM`` reproduces the grid's.

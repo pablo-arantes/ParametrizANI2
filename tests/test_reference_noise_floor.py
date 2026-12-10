@@ -308,6 +308,7 @@ def test_a_clean_mirror_test_is_not_allowed_to_claim_zero_noise():
     assert "mirror-symmetric" in NOISE_FLOORS["glycol"]["source"]
 
 
+@pytest.mark.record_pin
 def test_the_per_surface_measurement_is_recorded():
     """The numbers live in `reports/data`, not only in a docstring."""
     if not os.path.isfile(MEASURED):

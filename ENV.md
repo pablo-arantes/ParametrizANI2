@@ -31,6 +31,16 @@ dependency.
 
 The 20 skips are the backend-dependent tests skipping cleanly, as required.
 
+> **Correction, 2026-12-10 (audit item 12).** That sentence was false. All 20
+> skips had one cause: `cached_only()` validated absolute paths under a
+> gitignored `work/`, so 14 tests of the DESIGN 6.1 zeroing invariant and six
+> others never ran on a clean checkout (`reports/CHANGES_PRE_AUDIT.md` §1).
+> Fixed; they run now. The totals in the table above are the record of
+> 2026-11-24 and are not maintained: count the suite yourself
+> (`python -m pytest -q -p no:randomly`, or `--collect-only -q`) or read the
+> CI run (`.github/workflows/ci.yml`). What the suite guards is in
+> `docs/testing.md`.
+
 ## What this project added to the SHARED env, and how to remove it
 
 These were installed into `parametrizani_package` during development. They are

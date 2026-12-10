@@ -185,6 +185,7 @@ def record():
         return json.load(fh)
 
 
+@pytest.mark.record_pin
 @needs_record
 def test_record_is_self_describing(record):
     assert record["generated_by"].endswith("mm_mode_butane.py")
@@ -193,6 +194,7 @@ def test_record_is_self_describing(record):
     assert record["n_usable_nodes"] == 36
 
 
+@pytest.mark.record_pin
 @needs_record
 def test_the_quoted_floor_is_the_pre_ap1_one_and_the_current_one_moved(record):
     """Both ends of a now-historical cross-reference, pinned.
@@ -221,6 +223,7 @@ def test_the_quoted_floor_is_the_pre_ap1_one_and_the_current_one_moved(record):
     )
 
 
+@pytest.mark.record_pin
 @needs_record
 def test_the_harness_reproduces_the_grids_own_e_mm(record):
     """Nothing else in the record is worth reading if this is not ~zero."""
@@ -230,6 +233,7 @@ def test_the_harness_reproduces_the_grids_own_e_mm(record):
     assert repro["abs_max"] < 1e-5
 
 
+@pytest.mark.record_pin
 @needs_record
 def test_the_measured_strain_is_above_the_mm_minimum_at_every_node(record):
     """A negative value would mean the grid's MM minimization missed a minimum."""
@@ -238,6 +242,7 @@ def test_the_measured_strain_is_above_the_mm_minimum_at_every_node(record):
     assert strain["type_level"]["min"] > 0.0
 
 
+@pytest.mark.record_pin
 @needs_record
 def test_the_record_still_says_the_strain_is_the_larger_error(record):
     """The finding the recommendation rests on, as an assertion.
@@ -255,6 +260,7 @@ def test_the_record_still_says_the_strain_is_the_larger_error(record):
     assert strain["centred_rms"] > sidecar["centred_rms"]
 
 
+@pytest.mark.record_pin
 @needs_record
 def test_the_floor_gets_looser_at_the_reference_geometry(record):
     shared = record["floors"]["shared"]
@@ -266,6 +272,7 @@ def test_the_floor_gets_looser_at_the_reference_geometry(record):
     assert at_ref["cond"] < published["cond"]
 
 
+@pytest.mark.record_pin
 @needs_record
 def test_the_d1_v1_regression_is_still_exact(record):
     """butane is the ``d = 1`` molecule, so this is the grid most at risk."""
@@ -297,6 +304,7 @@ def butanol():
         return json.load(fh)
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_one_harness_measured_both_molecules(butanol):
     """Not a fork of the butane script -- the same file, parameterised.
@@ -324,6 +332,7 @@ def test_the_butane_entry_point_of_that_harness_still_defaults_to_butane():
     assert harness.MOLECULES["butanol"].v1_regression is False
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_the_quoted_butanol_floor_is_the_pre_ap1_one_and_was_reproduced(butanol):
     """As for butane: the record is pre-A-P1 at one end, current at the other.
@@ -359,6 +368,7 @@ def test_the_quoted_butanol_floor_is_the_pre_ap1_one_and_was_reproduced(butanol)
     )
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_the_butanol_harness_reproduces_the_grids_own_e_mm(butanol):
     """``geom_mm`` IS the index-level restrained minimum, to float32 precision.
@@ -373,6 +383,7 @@ def test_the_butanol_harness_reproduces_the_grids_own_e_mm(butanol):
     assert repro["abs_max"] < 1e-4
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_the_butanol_strain_is_above_the_mm_minimum_at_every_node(butanol):
     strain = butanol["inconsistency_and_strain"]["mm_strain_above_the_minimum"]
@@ -380,6 +391,7 @@ def test_the_butanol_strain_is_above_the_mm_minimum_at_every_node(butanol):
     assert strain["type_level"]["min"] > 0.0
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_butanol_confirms_that_the_strain_is_the_larger_error(butanol):
     """Butane's headline finding, re-measured where the numbers are big.
@@ -400,6 +412,7 @@ def test_butanol_confirms_that_the_strain_is_the_larger_error(butanol):
     )
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_the_butanol_floor_gets_looser_at_the_reference_geometry(butanol):
     shared = butanol["floors"]["shared"]
@@ -414,6 +427,7 @@ def test_the_butanol_floor_gets_looser_at_the_reference_geometry(butanol):
     ) > 0.1
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_butanol_overturns_butanes_87_percent_absorbable_strain(butanol):
     """The first reversal: at ``d = 2`` the series cannot swallow the strain.
@@ -430,6 +444,7 @@ def test_butanol_overturns_butanes_87_percent_absorbable_strain(butanol):
     assert proj["residual_rms"] > butanol["published_floor_basis_minimum"]
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_butanol_overturns_butanes_integrability_reversal(butanol):
     """The second reversal, and the one that could have changed the verdict.
@@ -450,6 +465,7 @@ def test_butanol_overturns_butanes_integrability_reversal(butanol):
     assert at_ref["max_abs_pk"] > published["max_abs_pk"]
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_butanol_can_switch_branch_and_does(butanol):
     """The third thing butane structurally could not measure.
@@ -470,6 +486,7 @@ def test_butanol_can_switch_branch_and_does(butanol):
     assert sum(v["n_branch_switches"] for v in switches.values()) > 0
 
 
+@pytest.mark.record_pin
 @needs_butanol
 def test_the_butanol_record_does_not_claim_the_d1_v1_regression(butanol):
     """The v1 claim is the ``d = 1`` grid's; butanol must not appear to carry it."""

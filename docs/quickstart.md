@@ -64,8 +64,9 @@ is a `d = 2` run. `--dihedrals` also accepts `8-9-10-15 9-10-15-16`.
 parametrizani2 fit --smiles "CCCCO" --dihedrals "0,1,2,3;1,2,3,4" --dry-run
 ```
 
+<!-- REMEASURE: linearity -->
 ```
-parametrizani2 0.1.0.dev0  --  fit, d = 2
+parametrizani2 0.1.0  --  fit, d = 2
   molecule   smiles = CCCCO
   torsions   0,1,2,3; 1,2,3,4
   output     /your/working/directory/pani2_fit
@@ -192,9 +193,14 @@ ground-truth grids:
 
 !!! note "These three numbers changed on 2026-11-24, and again on 2026-12-10"
     The grids were rebuilt multi-start to fix a single-template defect, so the
-    GAFF2 baselines moved (they were 0.0705 / 0.7538 / 3.1982 against the old
-    grids, and 0.005 / 0.472 / 2.144 against the ones before those). Every
-    RMSE published against a superseded grid is superseded with it. If your
+    GAFF2 baselines moved: they were 0.0705 / 0.7538 / 3.1982 on the old
+    single-template grids, 0.0693 / 0.7615 / 2.6769 on the rebuilt grids
+    until 2026-12-10, and are 0.0697 / 0.7126 / 2.2917 since `E_GAFF2` became
+    the lowest restrained GAFF2 minimum over `E_MM`'s own starts. Every RMSE
+    published against a superseded grid is superseded with it. *(Corrected
+    2026-12-10: this note used to call 0.005 / 0.472 / 2.144 the baselines
+    "against the ones before those". Those are the single-template grids'
+    reference error, not GAFF2 baselines, and there was no earlier grid.)* If your
     output disagrees with the block above, run `ground-truth --info <name>`
     and trust the command, not this page.
 

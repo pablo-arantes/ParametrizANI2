@@ -113,6 +113,7 @@ def _emm_mirror_rms(gt, values):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", sorted(MEASURED))
 def test_the_measured_defect_is_pinned(name):
     g = _json(DATA)[name]
@@ -129,6 +130,7 @@ def test_the_measured_defect_is_pinned(name):
         assert gain.min() > 1e-3
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", sorted(MEASURED))
 def test_the_committed_grids_are_a_fixed_point(name):
     """The same search on the regenerated grids finds nothing to improve."""
@@ -138,6 +140,7 @@ def test_the_committed_grids_are_a_fixed_point(name):
     assert g["sweep1"]["n_candidates_failed"] == 0
 
 
+@pytest.mark.record_pin
 def test_the_improvement_does_not_hang_on_the_tolerance():
     """Nodes improvable in sweep 1 at 1e-3 and at 3e-3 kcal/mol: flat."""
     g = _json(DATA)
@@ -223,6 +226,7 @@ def test_the_unseen_identity_sidecars_follow_the_regenerated_grid(name):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_platform_switch_alone_moves_no_floor():
     """Re-single-pointing the sidecar on CPU instead of OpenCL: < 1e-6."""
     g = _json(FLOORS)
@@ -242,6 +246,7 @@ SHARED_FLOORS = {
 }
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", sorted(SHARED_FLOORS))
 def test_the_shared_floor_moved_as_measured(name):
     """Tighter on butanol and ccssco; **looser** on the two 24-deg acetanilides.
@@ -258,6 +263,7 @@ def test_the_shared_floor_moved_as_measured(name):
     assert d["after_branch_fix"] == pytest.approx(new, abs=2e-6)
 
 
+@pytest.mark.record_pin
 def test_gaff2_baselines_did_not_move():
     for name, rec in _json(FLOORS).items():
         for key, d in (rec.get("deltas") or {}).items():
