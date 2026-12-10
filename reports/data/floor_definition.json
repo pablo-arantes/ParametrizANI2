@@ -16,85 +16,127 @@
         "n_points": 144,
         "d": 2,
         "floor": {
-          "rmse": 0.6564207451366307,
+          "rmse": 0.2917033777604354,
           "n_columns": 61,
           "rank": 61,
           "rank_deficient": false,
-          "cond": 19630.238922386907,
+          "cond": 19630.23892238671,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.6564207451366307,
+          "rmse": 0.2917033777604354,
           "n_columns": 61,
           "rank": 61,
           "rank_deficient": false,
-          "cond": 19630.238922386907,
+          "cond": 19630.23892238671,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 0.8497501810882936,
-          "n_columns": 31,
-          "rank": 31,
+          "rmse": 0.42145191030128526,
+          "n_columns": 33,
+          "rank": 33,
           "rank_deficient": false,
-          "cond": 843.5941089623445,
+          "cond": 441.0255544031828,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.19332943595166285,
+        "greedy_above_basis_minimum": 0.12974853254084984,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 0.3174178819664179,
+          "n_columns": 43,
+          "rank": 43,
+          "rank_deficient": false,
+          "cond": 718.801442191076,
+          "ridge_used": 0.0
+        },
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.30539721703834727,
+          "median": 0.33220209475830426,
+          "max": 0.42145191030128526,
+          "spread": 0.11605469326293799,
+          "sd": 0.053301654715513534,
+          "values": [
+            0.42145191030128526,
+            0.30539721703834727,
+            0.32326905423317015,
+            0.33220209475830426,
+            0.4099648121580059
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.6564207451365893,
-            "median": 0.6564207451366522,
-            "max": 0.6564207451367038,
-            "spread": 1.1446399383885364e-13,
-            "sd": 3.259092419180082e-14,
-            "max_abs_deviation_from_stored_order": 7.30526750203353e-14
+            "min": 0.2917033777604354,
+            "median": 0.2917033777604354,
+            "max": 0.2917033777604355,
+            "spread": 5.551115123125783e-17,
+            "sd": 3.700743415417188e-17,
+            "max_abs_deviation_from_stored_order": 5.551115123125783e-17
           },
           "greedy": {
             "n": 10,
-            "min": 0.7206992790820671,
-            "median": 0.8795467005286361,
-            "max": 1.1643881213063636,
-            "spread": 0.4436888422242965,
-            "sd": 0.1485550930230255,
-            "stored_order_percentile": 40.0
+            "min": 0.4214519103012852,
+            "median": 0.42145191030128526,
+            "max": 0.42145191030128526,
+            "spread": 5.551115123125783e-17,
+            "sd": 3.700743415417188e-17,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 0.3077400234212349,
+            "median": 0.3246253950660744,
+            "max": 0.47688748452978663,
+            "spread": 0.16914746110855172,
+            "sd": 0.04978642997795622,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 20.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.6564207451366307,
+              "rmse": 0.2917033777604354,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.6564207451366307,
+              "rmse": 0.2917033777604354,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.6564207451366307,
+              "rmse": 0.2917033777604354,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.6564207451366307,
+              "rmse": 0.2917033777604354,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.6564207451366307,
+              "rmse": 0.2917033777604354,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
@@ -102,101 +144,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.6564207451366307,
-            "median": 0.6564207451366307,
-            "max": 0.6564207451366307,
+            "min": 0.2917033777604354,
+            "median": 0.2917033777604354,
+            "max": 0.2917033777604354,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 5.094181502088445e-05
+          "reciprocal_cond": 5.094181502088497e-05
         }
       },
       "nominal": {
         "n_points": 144,
         "d": 2,
         "floor": {
-          "rmse": 1.6056269223795645,
+          "rmse": 1.2456319788442325,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 2.3114176469360252,
+          "cond": 2.3114176469360244,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.6056269223795645,
+          "rmse": 1.2456319788442325,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 2.3114176469360252,
+          "cond": 2.3114176469360244,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.6195403096583079,
+          "rmse": 1.2490205972927868,
+          "n_columns": 13,
+          "rank": 13,
+          "rank_deficient": false,
+          "cond": 2.051653457796787,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0033886184485543147,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.2490205972927868,
           "n_columns": 13,
           "rank": 13,
           "rank_deficient": false,
           "cond": 2.0516534577967858,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.013913387278743361,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.2490205972927864,
+          "median": 1.2490205972927864,
+          "max": 1.2953773437177507,
+          "spread": 0.046356746424964346,
+          "sd": 0.020731367244388076,
+          "values": [
+            1.2490205972927868,
+            1.2953773437177507,
+            1.2490205972927864,
+            1.2490205972927864,
+            1.2490205972927864
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.605626922379564,
-            "median": 1.6056269223795643,
-            "max": 1.6056269223795645,
-            "spread": 4.440892098500626e-16,
-            "sd": 1.8129866073473578e-16,
-            "max_abs_deviation_from_stored_order": 4.440892098500626e-16
+            "min": 1.2456319788442325,
+            "median": 1.2456319788442325,
+            "max": 1.2456319788442325,
+            "spread": 0.0,
+            "sd": 2.340555645717801e-16,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.6102686421364878,
-            "median": 1.6195403096583079,
-            "max": 1.6195403096583083,
-            "spread": 0.009271667521820515,
-            "sd": 0.0029319587076760563,
-            "stored_order_percentile": 70.0
+            "min": 1.2490205972927868,
+            "median": 1.2490205972927868,
+            "max": 1.2490205972927868,
+            "spread": 0.0,
+            "sd": 2.340555645717801e-16,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.2490205972927864,
+            "median": 1.2490205972927866,
+            "max": 1.2490205972927868,
+            "spread": 4.440892098500626e-16,
+            "sd": 2.454795470863432e-16,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 100.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
@@ -204,101 +288,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.6056269223795645,
-            "median": 1.6056269223795645,
-            "max": 1.6056269223795645,
+            "min": 1.2456319788442325,
+            "median": 1.2456319788442325,
+            "max": 1.2456319788442325,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.4326349248590286
+          "reciprocal_cond": 0.43263492485902877
         }
       },
       "nominal_typelevel": {
         "n_points": 144,
         "d": 2,
         "floor": {
-          "rmse": 1.6056269223795645,
+          "rmse": 1.2456319788442325,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 2.3114176469360252,
+          "cond": 2.3114176469360244,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.6056269223795645,
+          "rmse": 1.2456319788442325,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 2.3114176469360252,
+          "cond": 2.3114176469360244,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.6195403096583079,
+          "rmse": 1.2490205972927868,
+          "n_columns": 13,
+          "rank": 13,
+          "rank_deficient": false,
+          "cond": 2.051653457796787,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0033886184485543147,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.2490205972927868,
           "n_columns": 13,
           "rank": 13,
           "rank_deficient": false,
           "cond": 2.0516534577967858,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.013913387278743361,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.2490205972927864,
+          "median": 1.2490205972927864,
+          "max": 1.2953773437177507,
+          "spread": 0.046356746424964346,
+          "sd": 0.020731367244388076,
+          "values": [
+            1.2490205972927868,
+            1.2953773437177507,
+            1.2490205972927864,
+            1.2490205972927864,
+            1.2490205972927864
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.605626922379564,
-            "median": 1.6056269223795643,
-            "max": 1.6056269223795645,
-            "spread": 4.440892098500626e-16,
-            "sd": 1.8129866073473578e-16,
-            "max_abs_deviation_from_stored_order": 4.440892098500626e-16
+            "min": 1.2456319788442325,
+            "median": 1.2456319788442325,
+            "max": 1.2456319788442325,
+            "spread": 0.0,
+            "sd": 2.340555645717801e-16,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.6102686421364878,
-            "median": 1.6195403096583079,
-            "max": 1.6195403096583083,
-            "spread": 0.009271667521820515,
-            "sd": 0.0029319587076760563,
-            "stored_order_percentile": 70.0
+            "min": 1.2490205972927868,
+            "median": 1.2490205972927868,
+            "max": 1.2490205972927868,
+            "spread": 0.0,
+            "sd": 2.340555645717801e-16,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.2490205972927864,
+            "median": 1.2490205972927866,
+            "max": 1.2490205972927868,
+            "spread": 4.440892098500626e-16,
+            "sd": 2.454795470863432e-16,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 100.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.6056269223795645,
+              "rmse": 1.2456319788442325,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
@@ -306,16 +432,16 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.6056269223795645,
-            "median": 1.6056269223795645,
-            "max": 1.6056269223795645,
+            "min": 1.2456319788442325,
+            "median": 1.2456319788442325,
+            "max": 1.2456319788442325,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.4326349248590286
+          "reciprocal_cond": 0.43263492485902877
         }
       },
       "flags": [],
@@ -327,85 +453,127 @@
         "n_points": 225,
         "d": 2,
         "floor": {
-          "rmse": 0.8344728939790924,
+          "rmse": 0.3902289277362068,
           "n_columns": 61,
           "rank": 61,
           "rank_deficient": false,
-          "cond": 13714.904356627618,
+          "cond": 13714.904356627492,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.8344728939790924,
+          "rmse": 0.3902289277362068,
           "n_columns": 61,
           "rank": 61,
           "rank_deficient": false,
-          "cond": 13714.904356627618,
+          "cond": 13714.904356627492,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 0.9034963768752344,
+          "rmse": 0.4522754828276772,
           "n_columns": 35,
           "rank": 35,
           "rank_deficient": false,
-          "cond": 872.1134284565263,
+          "cond": 558.8031510227578,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.06902348289614202,
+        "greedy_above_basis_minimum": 0.06204655509147039,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 0.518495441931057,
+          "n_columns": 33,
+          "rank": 33,
+          "rank_deficient": false,
+          "cond": 844.3329120818581,
+          "ridge_used": 0.0
+        },
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.4078560003339185,
+          "median": 0.4869475873805098,
+          "max": 0.5220927256436064,
+          "spread": 0.11423672530968793,
+          "sd": 0.043692567500827964,
+          "values": [
+            0.4522754828276772,
+            0.4078560003339185,
+            0.4869475873805098,
+            0.5220927256436064,
+            0.4920054542874139
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.8344728939790921,
-            "median": 0.8344728939791028,
-            "max": 0.8344728939791227,
-            "spread": 3.064215547965432e-14,
-            "sd": 8.46548595231567e-15,
-            "max_abs_deviation_from_stored_order": 3.0309088572266774e-14
+            "min": 0.3902289277362068,
+            "median": 0.3902289277362068,
+            "max": 0.3902289277362068,
+            "spread": 0.0,
+            "sd": 5.851389114294502e-17,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 0.8991719819668058,
-            "median": 1.0669345600748232,
-            "max": 1.1431401181860747,
-            "spread": 0.24396813621926894,
-            "sd": 0.10220249304395157,
-            "stored_order_percentile": 10.0
+            "min": 0.45227548282767716,
+            "median": 0.4522754828276772,
+            "max": 0.4522754828276772,
+            "spread": 5.551115123125783e-17,
+            "sd": 6.671610070811202e-17,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 0.4201868283554599,
+            "median": 0.4449072966400187,
+            "max": 0.6381507313631671,
+            "spread": 0.21796390300770724,
+            "sd": 0.06601039760628026,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 80.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.8344728939790924,
+              "rmse": 0.3902289277362068,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.8344728939790924,
+              "rmse": 0.3902289277362068,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.8344728939790924,
+              "rmse": 0.3902289277362068,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.8344728939790924,
+              "rmse": 0.3902289277362068,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.8344728939790924,
+              "rmse": 0.3902289277362068,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
@@ -413,101 +581,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.8344728939790924,
-            "median": 0.8344728939790924,
-            "max": 0.8344728939790924,
+            "min": 0.3902289277362068,
+            "median": 0.3902289277362068,
+            "max": 0.3902289277362068,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 7.291337759251365e-05
+          "reciprocal_cond": 7.291337759251431e-05
         }
       },
       "nominal": {
         "n_points": 225,
         "d": 2,
         "floor": {
-          "rmse": 1.73250605571422,
+          "rmse": 1.320251457293395,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367304013361298,
+          "cond": 1.0367304013361305,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.73250605571422,
+          "rmse": 1.320251457293395,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367304013361298,
+          "cond": 1.0367304013361305,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.7664434036431027,
+          "rmse": 1.3372688661242251,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.0298820920018117,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.01701740883083014,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.3372688661242251,
           "n_columns": 11,
           "rank": 11,
           "rank_deficient": false,
           "cond": 1.0298820920018126,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0339373479288827,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.3252280134541192,
+          "median": 1.3372688661242251,
+          "max": 1.3372688661242251,
+          "spread": 0.012040852670105906,
+          "sd": 0.006595046619013254,
+          "values": [
+            1.3372688661242251,
+            1.3372688661242251,
+            1.3372688661242251,
+            1.3252280134541192,
+            1.3252280134541194
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.73250605571422,
-            "median": 1.7325060557142202,
-            "max": 1.7325060557142202,
-            "spread": 2.220446049250313e-16,
-            "sd": 1.2819751242557092e-16,
-            "max_abs_deviation_from_stored_order": 2.220446049250313e-16
+            "min": 1.320251457293395,
+            "median": 1.320251457293395,
+            "max": 1.320251457293395,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.7375037490097445,
-            "median": 1.7472922957250603,
-            "max": 1.7664434036431031,
-            "spread": 0.02893965463335868,
-            "sd": 0.011137719378037592,
-            "stored_order_percentile": 80.0
+            "min": 1.3372688661242251,
+            "median": 1.3372688661242251,
+            "max": 1.3372688661242251,
+            "spread": 0.0,
+            "sd": 0.0,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.3252280134541192,
+            "median": 1.3252280134541194,
+            "max": 1.3372688661242251,
+            "spread": 0.012040852670105906,
+            "sd": 0.006217869582060904,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 100.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
@@ -515,101 +725,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.73250605571422,
-            "median": 1.73250605571422,
-            "max": 1.73250605571422,
+            "min": 1.320251457293395,
+            "median": 1.320251457293395,
+            "max": 1.320251457293395,
             "spread": 0.0,
-            "sd": 2.482534153247273e-16
+            "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9645709228852631
+          "reciprocal_cond": 0.9645709228852626
         }
       },
       "nominal_typelevel": {
         "n_points": 225,
         "d": 2,
         "floor": {
-          "rmse": 1.73250605571422,
+          "rmse": 1.320251457293395,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367304013361298,
+          "cond": 1.0367304013361305,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.73250605571422,
+          "rmse": 1.320251457293395,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367304013361298,
+          "cond": 1.0367304013361305,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.7664434036431027,
+          "rmse": 1.3372688661242251,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.0298820920018117,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.01701740883083014,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.3372688661242251,
           "n_columns": 11,
           "rank": 11,
           "rank_deficient": false,
           "cond": 1.0298820920018126,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0339373479288827,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.3252280134541192,
+          "median": 1.3372688661242251,
+          "max": 1.3372688661242251,
+          "spread": 0.012040852670105906,
+          "sd": 0.006595046619013254,
+          "values": [
+            1.3372688661242251,
+            1.3372688661242251,
+            1.3372688661242251,
+            1.3252280134541192,
+            1.3252280134541194
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.73250605571422,
-            "median": 1.7325060557142202,
-            "max": 1.7325060557142202,
-            "spread": 2.220446049250313e-16,
-            "sd": 1.2819751242557092e-16,
-            "max_abs_deviation_from_stored_order": 2.220446049250313e-16
+            "min": 1.320251457293395,
+            "median": 1.320251457293395,
+            "max": 1.320251457293395,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.7375037490097445,
-            "median": 1.7472922957250603,
-            "max": 1.7664434036431031,
-            "spread": 0.02893965463335868,
-            "sd": 0.011137719378037592,
-            "stored_order_percentile": 80.0
+            "min": 1.3372688661242251,
+            "median": 1.3372688661242251,
+            "max": 1.3372688661242251,
+            "spread": 0.0,
+            "sd": 0.0,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.3252280134541192,
+            "median": 1.3252280134541194,
+            "max": 1.3372688661242251,
+            "spread": 0.012040852670105906,
+            "sd": 0.006217869582060904,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 100.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.73250605571422,
+              "rmse": 1.320251457293395,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
@@ -617,16 +869,16 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.73250605571422,
-            "median": 1.73250605571422,
-            "max": 1.73250605571422,
+            "min": 1.320251457293395,
+            "median": 1.320251457293395,
+            "max": 1.320251457293395,
             "spread": 0.0,
-            "sd": 2.482534153247273e-16
+            "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9645709228852631
+          "reciprocal_cond": 0.9645709228852626
         }
       },
       "flags": [],
@@ -638,85 +890,127 @@
         "n_points": 225,
         "d": 2,
         "floor": {
-          "rmse": 0.5905169208120721,
+          "rmse": 0.3907322107720882,
           "n_columns": 61,
           "rank": 61,
           "rank_deficient": false,
-          "cond": 13646.374072231358,
+          "cond": 13646.374072234788,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.5905169208120721,
+          "rmse": 0.3907322107720882,
           "n_columns": 61,
           "rank": 61,
           "rank_deficient": false,
-          "cond": 13646.374072231358,
+          "cond": 13646.374072234788,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 0.6695629368749665,
-          "n_columns": 33,
-          "rank": 33,
+          "rmse": 0.42427122865110706,
+          "n_columns": 37,
+          "rank": 37,
           "rank_deficient": false,
-          "cond": 323.7994975446533,
+          "cond": 326.25345142877603,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.07904601606289441,
+        "greedy_above_basis_minimum": 0.03353901787901886,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 0.4207674872517621,
+          "n_columns": 43,
+          "rank": 43,
+          "rank_deficient": false,
+          "cond": 2493.6264161811755,
+          "ridge_used": 0.0
+        },
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.4156854475221874,
+          "median": 0.440311339193532,
+          "max": 0.5339810928066786,
+          "spread": 0.11829564528449121,
+          "sd": 0.05389430884419552,
+          "values": [
+            0.42427122865110706,
+            0.4156854475221874,
+            0.440311339193532,
+            0.5339810928066786,
+            0.5114737729876863
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.5905169208120646,
-            "median": 0.5905169208120746,
-            "max": 0.5905169208120806,
-            "spread": 1.5987211554602254e-14,
-            "sd": 4.96410278266656e-15,
-            "max_abs_deviation_from_stored_order": 8.548717289613705e-15
+            "min": 0.3907322107720882,
+            "median": 0.3907322107720882,
+            "max": 0.3907322107720882,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 0.6429017226476333,
-            "median": 0.6636257749661096,
-            "max": 0.7769067499924197,
-            "spread": 0.13400502734478636,
-            "sd": 0.05008611267860034,
-            "stored_order_percentile": 70.0
+            "min": 0.42427122865110706,
+            "median": 0.42427122865110706,
+            "max": 0.42427122865110706,
+            "spread": 0.0,
+            "sd": 5.851389114294502e-17,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 0.42108549021076547,
+            "median": 0.44493904259117245,
+            "max": 0.6391642334757948,
+            "spread": 0.2180787432650293,
+            "sd": 0.06835068287797856,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 0.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.5905169208120721,
+              "rmse": 0.3907322107720882,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.5905169208120721,
+              "rmse": 0.3907322107720882,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.5905169208120721,
+              "rmse": 0.3907322107720882,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.5905169208120721,
+              "rmse": 0.3907322107720882,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.5905169208120721,
+              "rmse": 0.3907322107720882,
               "rank": 61,
               "n_columns": 61,
               "rank_deficient": false
@@ -724,101 +1018,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.5905169208120721,
-            "median": 0.5905169208120721,
-            "max": 0.5905169208120721,
+            "min": 0.3907322107720882,
+            "median": 0.3907322107720882,
+            "max": 0.3907322107720882,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 7.32795389241801e-05
+          "reciprocal_cond": 7.327953892416169e-05
         }
       },
       "nominal": {
         "n_points": 225,
         "d": 2,
         "floor": {
-          "rmse": 1.5735663148187535,
+          "rmse": 1.320272201340767,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367206650183245,
+          "cond": 1.0367206650183254,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.5735663148187535,
+          "rmse": 1.320272201340767,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367206650183245,
+          "cond": 1.0367206650183254,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.579755464793356,
+          "rmse": 1.325244323908752,
           "n_columns": 13,
           "rank": 13,
           "rank_deficient": false,
-          "cond": 1.029993699132908,
+          "cond": 1.029993699132909,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.006189149974602515,
+        "greedy_above_basis_minimum": 0.004972122567984849,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.3372943831941284,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.029841206807766,
+          "ridge_used": 0.0
+        },
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.325244323908752,
+          "median": 1.3252443239087521,
+          "max": 1.3372943831941284,
+          "spread": 0.012050059285376502,
+          "sd": 0.006600089289875251,
+          "values": [
+            1.325244323908752,
+            1.3372943831941284,
+            1.3372943831941284,
+            1.3252443239087521,
+            1.325244323908752
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.5735663148187535,
-            "median": 1.5735663148187538,
-            "max": 1.573566314818754,
-            "spread": 4.440892098500626e-16,
-            "sd": 1.8129866073473578e-16,
-            "max_abs_deviation_from_stored_order": 4.440892098500626e-16
+            "min": 1.320272201340767,
+            "median": 1.320272201340767,
+            "max": 1.320272201340767,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.5797554647933556,
-            "median": 1.5797554647933558,
-            "max": 1.5797554647933563,
-            "spread": 6.661338147750939e-16,
-            "sd": 2.0934566115783667e-16,
-            "stored_order_percentile": 90.0
+            "min": 1.325244323908752,
+            "median": 1.325244323908752,
+            "max": 1.3252443239087521,
+            "spread": 2.220446049250313e-16,
+            "sd": 1.0467283057891834e-16,
+            "stored_order_percentile": 80.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.3252443239087515,
+            "median": 1.3252443239087521,
+            "max": 1.3372943831941284,
+            "spread": 0.012050059285376946,
+            "sd": 0.006222623857743384,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 100.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
@@ -826,101 +1162,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.5735663148187535,
-            "median": 1.5735663148187535,
-            "max": 1.5735663148187535,
+            "min": 1.320272201340767,
+            "median": 1.320272201340767,
+            "max": 1.320272201340767,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9645799816118497
+          "reciprocal_cond": 0.9645799816118489
         }
       },
       "nominal_typelevel": {
         "n_points": 225,
         "d": 2,
         "floor": {
-          "rmse": 1.5735663148187535,
+          "rmse": 1.320272201340767,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367206650183245,
+          "cond": 1.0367206650183254,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.5735663148187535,
+          "rmse": 1.320272201340767,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367206650183245,
+          "cond": 1.0367206650183254,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.579755464793356,
+          "rmse": 1.325244323908752,
           "n_columns": 13,
           "rank": 13,
           "rank_deficient": false,
-          "cond": 1.029993699132908,
+          "cond": 1.029993699132909,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.006189149974602515,
+        "greedy_above_basis_minimum": 0.004972122567984849,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.3372943831941284,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.029841206807766,
+          "ridge_used": 0.0
+        },
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.325244323908752,
+          "median": 1.3252443239087521,
+          "max": 1.3372943831941284,
+          "spread": 0.012050059285376502,
+          "sd": 0.006600089289875251,
+          "values": [
+            1.325244323908752,
+            1.3372943831941284,
+            1.3372943831941284,
+            1.3252443239087521,
+            1.325244323908752
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.5735663148187535,
-            "median": 1.5735663148187538,
-            "max": 1.573566314818754,
-            "spread": 4.440892098500626e-16,
-            "sd": 1.8129866073473578e-16,
-            "max_abs_deviation_from_stored_order": 4.440892098500626e-16
+            "min": 1.320272201340767,
+            "median": 1.320272201340767,
+            "max": 1.320272201340767,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.5797554647933556,
-            "median": 1.5797554647933558,
-            "max": 1.5797554647933563,
-            "spread": 6.661338147750939e-16,
-            "sd": 2.0934566115783667e-16,
-            "stored_order_percentile": 90.0
+            "min": 1.325244323908752,
+            "median": 1.325244323908752,
+            "max": 1.3252443239087521,
+            "spread": 2.220446049250313e-16,
+            "sd": 1.0467283057891834e-16,
+            "stored_order_percentile": 80.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.3252443239087515,
+            "median": 1.3252443239087521,
+            "max": 1.3372943831941284,
+            "spread": 0.012050059285376946,
+            "sd": 0.006222623857743384,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 100.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.5735663148187535,
+              "rmse": 1.320272201340767,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
@@ -928,16 +1306,16 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.5735663148187535,
-            "median": 1.5735663148187535,
-            "max": 1.5735663148187535,
+            "min": 1.320272201340767,
+            "median": 1.320272201340767,
+            "max": 1.320272201340767,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9645799816118497
+          "reciprocal_cond": 0.9645799816118489
         }
       },
       "flags": [],
@@ -949,23 +1327,32 @@
         "n_points": 36,
         "d": 1,
         "floor": {
-          "rmse": 0.0038686764207223395,
+          "rmse": 0.003868676421583819,
           "n_columns": 31,
           "rank": 31,
           "rank_deficient": false,
-          "cond": 4339051.979942906,
+          "cond": 4339051.9812586745,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.0038686764207223395,
+          "rmse": 0.003868676421583819,
           "n_columns": 31,
           "rank": 31,
           "rank_deficient": false,
-          "cond": 4339051.979942906,
+          "cond": 4339051.9812586745,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
+          "rmse": 0.016752547638940515,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 145.3618461001018,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.012883871217356695,
+        "greedy_stored_order_positional_folds": {
           "rmse": 0.015393735761003923,
           "n_columns": 11,
           "rank": 11,
@@ -973,61 +1360,94 @@
           "cond": 1165.134793169453,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.011525059340281585,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.015343588688728456,
+          "median": 0.015393735761001578,
+          "max": 0.016752547638940515,
+          "spread": 0.0014089589502120584,
+          "sd": 0.0005972398514101295,
+          "values": [
+            0.016752547638940515,
+            0.015343588688728456,
+            0.015633952225798227,
+            0.015393735761001578,
+            0.015393735760997458
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.0038686764192192645,
-            "median": 0.0038686764205448547,
-            "max": 0.0038686764209904917,
-            "spread": 1.771227262081787e-12,
-            "sd": 5.925972104237965e-13,
-            "max_abs_deviation_from_stored_order": 1.5030750082078992e-12
+            "min": 0.0038686764215838183,
+            "median": 0.003868676421583819,
+            "max": 0.003868676421583819,
+            "spread": 8.673617379884035e-19,
+            "sd": 4.0887824444889975e-19,
+            "max_abs_deviation_from_stored_order": 8.673617379884035e-19
           },
           "greedy": {
+            "n": 10,
+            "min": 0.01675254763894051,
+            "median": 0.016752547638940515,
+            "max": 0.016752547638940515,
+            "spread": 3.469446951953614e-18,
+            "sd": 3.271025955591198e-18,
+            "stored_order_percentile": 100.0
+          },
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
             "n": 10,
             "min": 0.0152133164769462,
             "median": 0.01536866222486476,
             "max": 0.017192873970358166,
             "spread": 0.0019795574934119656,
             "sd": 0.0007072647325219372,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
             "stored_order_percentile": 80.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.0038686764207223395,
+              "rmse": 0.003868676421583819,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.0038686764207223395,
+              "rmse": 0.003868676421583819,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.0038686764207223395,
+              "rmse": 0.003868676421583819,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.0038686764207223395,
+              "rmse": 0.003868676421583819,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.006195304371577614,
+              "rmse": 0.006195304371662047,
               "rank": 29,
               "n_columns": 31,
               "rank_deficient": true
@@ -1035,39 +1455,48 @@
           ],
           "full_rank": {
             "n": 4,
-            "min": 0.0038686764207223395,
-            "median": 0.0038686764207223395,
-            "max": 0.0038686764207223395,
+            "min": 0.003868676421583819,
+            "median": 0.003868676421583819,
+            "max": 0.003868676421583819,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": 1e-06,
-          "reciprocal_cond": 2.3046508883103037e-07
+          "reciprocal_cond": 2.3046508876114444e-07
         }
       },
       "nominal": {
         "n_points": 36,
         "d": 1,
         "floor": {
-          "rmse": 0.0170668349052746,
+          "rmse": 0.017066834905274424,
           "n_columns": 11,
           "rank": 11,
           "rank_deficient": false,
-          "cond": 1.0149362958079704,
+          "cond": 1.0149362958079708,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.0170668349052746,
+          "rmse": 0.017066834905274424,
           "n_columns": 11,
           "rank": 11,
           "rank_deficient": false,
-          "cond": 1.0149362958079704,
+          "cond": 1.0149362958079708,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
+          "rmse": 0.017066834905274424,
+          "n_columns": 11,
+          "rank": 11,
+          "rank_deficient": false,
+          "cond": 1.0149362958079708,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0,
+        "greedy_stored_order_positional_folds": {
           "rmse": 0.0170668349052746,
           "n_columns": 11,
           "rank": 11,
@@ -1075,61 +1504,94 @@
           "cond": 1.0149362958079704,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.017066834905274424,
+          "median": 0.017066834905274563,
+          "max": 0.021078995661787444,
+          "spread": 0.00401216075651302,
+          "sd": 0.0017942928376439703,
+          "values": [
+            0.017066834905274424,
+            0.017066834905274563,
+            0.0170668349052746,
+            0.021078995661787444,
+            0.017066834905274542
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.017066834905274428,
-            "median": 0.017066834905274508,
-            "max": 0.017066834905274567,
-            "spread": 1.3877787807814457e-16,
-            "sd": 4.750032029264285e-17,
-            "max_abs_deviation_from_stored_order": 1.734723475976807e-16
+            "min": 0.017066834905274424,
+            "median": 0.017066834905274424,
+            "max": 0.017066834905274424,
+            "spread": 0.0,
+            "sd": 3.657118196434064e-18,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
+            "n": 10,
+            "min": 0.017066834905274424,
+            "median": 0.017066834905274424,
+            "max": 0.017066834905274424,
+            "spread": 0.0,
+            "sd": 3.657118196434064e-18,
+            "stored_order_percentile": 100.0
+          },
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
             "n": 10,
             "min": 0.017066834905274428,
             "median": 0.017066834905274508,
             "max": 0.017066834905274567,
             "spread": 1.3877787807814457e-16,
             "sd": 4.750032029264285e-17,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
             "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.0170668349052746,
+              "rmse": 0.017066834905274424,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.0170668349052746,
+              "rmse": 0.017066834905274424,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.0170668349052746,
+              "rmse": 0.017066834905274424,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.0170668349052746,
+              "rmse": 0.017066834905274424,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.0170668349052746,
+              "rmse": 0.017066834905274424,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
@@ -1137,39 +1599,48 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.0170668349052746,
-            "median": 0.0170668349052746,
-            "max": 0.0170668349052746,
+            "min": 0.017066834905274424,
+            "median": 0.017066834905274424,
+            "max": 0.017066834905274424,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9852835139804711
+          "reciprocal_cond": 0.9852835139804708
         }
       },
       "nominal_typelevel": {
         "n_points": 36,
         "d": 1,
         "floor": {
-          "rmse": 0.01695173254560884,
+          "rmse": 0.016951732545608694,
           "n_columns": 11,
           "rank": 11,
           "rank_deficient": false,
-          "cond": 1.0149362890826872,
+          "cond": 1.0149362890826865,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.01695173254560884,
+          "rmse": 0.016951732545608694,
           "n_columns": 11,
           "rank": 11,
           "rank_deficient": false,
-          "cond": 1.0149362890826872,
+          "cond": 1.0149362890826865,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
+          "rmse": 0.017284708219131306,
+          "n_columns": 9,
+          "rank": 9,
+          "rank_deficient": false,
+          "cond": 1.0133389176140062,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0003329756735226119,
+        "greedy_stored_order_positional_folds": {
           "rmse": 0.017284708219131455,
           "n_columns": 9,
           "rank": 9,
@@ -1177,61 +1648,94 @@
           "cond": 1.0133389176140066,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0003329756735226154,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.01728470821913118,
+          "median": 0.017284708219131306,
+          "max": 0.017284708219131438,
+          "spread": 2.5673907444456745e-16,
+          "sd": 1.0563312271865084e-16,
+          "values": [
+            0.017284708219131306,
+            0.017284708219131438,
+            0.017284708219131424,
+            0.01728470821913118,
+            0.017284708219131292
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.016951732545608656,
-            "median": 0.01695173254560879,
-            "max": 0.01695173254560894,
-            "spread": 2.8449465006019636e-16,
-            "sd": 8.375519286683336e-17,
-            "max_abs_deviation_from_stored_order": 1.8388068845354155e-16
+            "min": 0.01695173254560869,
+            "median": 0.016951732545608694,
+            "max": 0.016951732545608694,
+            "spread": 3.469446951953614e-18,
+            "sd": 2.0030861316495456e-18,
+            "max_abs_deviation_from_stored_order": 3.469446951953614e-18
           },
           "greedy": {
+            "n": 10,
+            "min": 0.017284708219131306,
+            "median": 0.01728470821913132,
+            "max": 0.017284708219131334,
+            "spread": 2.7755575615628914e-17,
+            "sd": 1.3286970242891967e-17,
+            "stored_order_percentile": 10.0
+          },
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
             "n": 10,
             "min": 0.0169517325456089,
             "median": 0.017284708219131296,
             "max": 0.01728470821913141,
             "spread": 0.0003329756735225113,
             "sd": 0.00010529615337594426,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
             "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.01695173254560884,
+              "rmse": 0.016951732545608694,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.01695173254560884,
+              "rmse": 0.016951732545608694,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.01695173254560884,
+              "rmse": 0.016951732545608694,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.01695173254560884,
+              "rmse": 0.016951732545608694,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.01695173254560884,
+              "rmse": 0.016951732545608694,
               "rank": 11,
               "n_columns": 11,
               "rank_deficient": false
@@ -1239,16 +1743,16 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.01695173254560884,
-            "median": 0.01695173254560884,
-            "max": 0.01695173254560884,
+            "min": 0.016951732545608694,
+            "median": 0.016951732545608694,
+            "max": 0.016951732545608694,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9852835205092658
+          "reciprocal_cond": 0.9852835205092665
         }
       },
       "flags": [
@@ -1262,85 +1766,127 @@
         "n_points": 576,
         "d": 2,
         "floor": {
-          "rmse": 0.18771326252200443,
+          "rmse": 0.18722587729962684,
           "n_columns": 71,
           "rank": 71,
           "rank_deficient": false,
-          "cond": 71792.952599951,
+          "cond": 71792.95259993758,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.18771326252200443,
+          "rmse": 0.18722587729962684,
           "n_columns": 71,
           "rank": 71,
           "rank_deficient": false,
-          "cond": 71792.952599951,
+          "cond": 71792.95259993758,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 0.20870162323348093,
+          "rmse": 0.20922024428868508,
+          "n_columns": 43,
+          "rank": 43,
+          "rank_deficient": false,
+          "cond": 38776.49673013797,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.02199436698905824,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 0.20814402764455772,
           "n_columns": 43,
           "rank": 43,
           "rank_deficient": false,
           "cond": 38829.62032091068,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0209883607114765,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.20514475917228017,
+          "median": 0.20819066595631572,
+          "max": 0.23262497157911058,
+          "spread": 0.027480212406830407,
+          "sd": 0.01126143513952919,
+          "values": [
+            0.20922024428868508,
+            0.20514475917228017,
+            0.23262497157911058,
+            0.20814402764459503,
+            0.20819066595631572
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.18771326252183257,
-            "median": 0.18771326252199025,
-            "max": 0.1877132625220417,
-            "spread": 2.0913826226376386e-13,
-            "sd": 6.91264570904734e-14,
-            "max_abs_deviation_from_stored_order": 1.7186252421197423e-13
+            "min": 0.18722587729962684,
+            "median": 0.18722587729962684,
+            "max": 0.18722587729962684,
+            "spread": 0.0,
+            "sd": 2.925694557147251e-17,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 0.20520913778253985,
-            "median": 0.20870162323357533,
-            "max": 0.23472710081076745,
-            "spread": 0.029517963028227595,
-            "sd": 0.008466452094823409,
-            "stored_order_percentile": 40.0
+            "min": 0.20922024428868508,
+            "median": 0.20922024428868508,
+            "max": 0.2092202442886851,
+            "spread": 2.7755575615628914e-17,
+            "sd": 9.25185853854297e-18,
+            "stored_order_percentile": 90.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 0.20470593430818057,
+            "median": 0.20814402764460743,
+            "max": 0.23422571515700333,
+            "spread": 0.029519780848822758,
+            "sd": 0.008480514046886094,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 30.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.18771326252200443,
+              "rmse": 0.18722587729962684,
               "rank": 71,
               "n_columns": 71,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.18771326252200443,
+              "rmse": 0.18722587729962684,
               "rank": 71,
               "n_columns": 71,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.18771326252200443,
+              "rmse": 0.18722587729962684,
               "rank": 71,
               "n_columns": 71,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.18771326252200443,
+              "rmse": 0.18722587729962684,
               "rank": 71,
               "n_columns": 71,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.18771326252200443,
+              "rmse": 0.18722587729962684,
               "rank": 71,
               "n_columns": 71,
               "rank_deficient": false
@@ -1348,101 +1894,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.18771326252200443,
-            "median": 0.18771326252200443,
-            "max": 0.18771326252200443,
+            "min": 0.18722587729962684,
+            "median": 0.18722587729962684,
+            "max": 0.18722587729962684,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 1.392894377213123e-05
+          "reciprocal_cond": 1.3928943772133833e-05
         }
       },
       "nominal": {
         "n_points": 576,
         "d": 2,
         "floor": {
-          "rmse": 0.2650553827772316,
+          "rmse": 0.264771381149028,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367352738830218,
+          "cond": 1.036735273883022,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.2650553827772316,
+          "rmse": 0.264771381149028,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.0367352738830218,
+          "cond": 1.036735273883022,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 0.26780782573698075,
+          "rmse": 0.26613328874639425,
+          "n_columns": 15,
+          "rank": 15,
+          "rank_deficient": false,
+          "cond": 1.0340335876264917,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.001361907597366263,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 0.26759325648733,
           "n_columns": 13,
           "rank": 13,
           "rank_deficient": false,
           "cond": 1.0336367283010572,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.002752442959749135,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.2661332887463942,
+          "median": 0.26613328874639425,
+          "max": 0.26759325648733007,
+          "spread": 0.0014599677409358747,
+          "sd": 0.0006400018519683113,
+          "values": [
+            0.26613328874639425,
+            0.26759325648733007,
+            0.26613328874639425,
+            0.2661332887463942,
+            0.2662752892898058
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.2650553827772316,
-            "median": 0.2650553827772317,
-            "max": 0.2650553827772318,
-            "spread": 1.6653345369377348e-16,
-            "sd": 5.551115123125783e-17,
-            "max_abs_deviation_from_stored_order": 1.6653345369377348e-16
+            "min": 0.26477138114902793,
+            "median": 0.264771381149028,
+            "max": 0.264771381149028,
+            "spread": 5.551115123125783e-17,
+            "sd": 2.6168207644729584e-17,
+            "max_abs_deviation_from_stored_order": 5.551115123125783e-17
           },
           "greedy": {
             "n": 10,
-            "min": 0.26638133960235233,
-            "median": 0.26638133960235244,
-            "max": 0.2678078257369808,
-            "spread": 0.0014264861346284796,
-            "sd": 0.0004992294360495781,
+            "min": 0.26613328874639425,
+            "median": 0.26613328874639425,
+            "max": 0.26613328874639425,
+            "spread": 0.0,
+            "sd": 0.0,
+            "stored_order_percentile": 100.0
+          },
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 0.2661332887463942,
+            "median": 0.26613328874639425,
+            "max": 0.26759325648733007,
+            "spread": 0.0014599677409358747,
+            "sd": 0.0005110259023659786,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
             "stored_order_percentile": 90.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.2650553827772316,
+              "rmse": 0.264771381149028,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.2650553827772316,
+              "rmse": 0.264771381149028,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.2650553827772316,
+              "rmse": 0.264771381149028,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.2650553827772316,
+              "rmse": 0.264771381149028,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.2650553827772316,
+              "rmse": 0.264771381149028,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
@@ -1450,101 +2038,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.2650553827772316,
-            "median": 0.2650553827772316,
-            "max": 0.2650553827772316,
+            "min": 0.264771381149028,
+            "median": 0.264771381149028,
+            "max": 0.264771381149028,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.964566389503241
+          "reciprocal_cond": 0.9645663895032408
         }
       },
       "nominal_typelevel": {
         "n_points": 576,
         "d": 2,
         "floor": {
-          "rmse": 0.2781915359936053,
+          "rmse": 0.27773328556165294,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.036735275799468,
+          "cond": 1.0367352757994683,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.2781915359936053,
+          "rmse": 0.27773328556165294,
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.036735275799468,
+          "cond": 1.0367352757994683,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 0.2796448546196399,
+          "rmse": 0.2792113415678138,
+          "n_columns": 15,
+          "rank": 15,
+          "rank_deficient": false,
+          "cond": 1.0344602911929095,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.001478056006160855,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 0.2792113415678137,
           "n_columns": 15,
           "rank": 15,
           "rank_deficient": false,
           "cond": 1.0344602911929084,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0014533186260345943,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.27786649965639393,
+          "median": 0.2792113415678138,
+          "max": 0.2803944179107184,
+          "spread": 0.0025279182543244683,
+          "sd": 0.0008962237039416251,
+          "values": [
+            0.2792113415678138,
+            0.2790528941643726,
+            0.2803944179107184,
+            0.27786649965639393,
+            0.2792113415678138
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.27819153599360524,
-            "median": 0.2781915359936053,
-            "max": 0.27819153599360535,
-            "spread": 1.1102230246251565e-16,
-            "sd": 6.409875621278546e-17,
-            "max_abs_deviation_from_stored_order": 5.551115123125783e-17
+            "min": 0.27773328556165294,
+            "median": 0.27773328556165294,
+            "max": 0.27773328556165294,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 0.2783324501057725,
-            "median": 0.2795421941353641,
-            "max": 0.2808513117278126,
-            "spread": 0.0025188616220400695,
-            "sd": 0.000927724292318921,
-            "stored_order_percentile": 70.0
+            "min": 0.2792113415678138,
+            "median": 0.2792113415678138,
+            "max": 0.2792113415678138,
+            "spread": 0.0,
+            "sd": 0.0,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 0.27786649965639393,
+            "median": 0.27905289416437257,
+            "max": 0.2803944179107184,
+            "spread": 0.0025279182543244683,
+            "sd": 0.0007120919335185775,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 80.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.2781915359936053,
+              "rmse": 0.27773328556165294,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.2781915359936053,
+              "rmse": 0.27773328556165294,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.2781915359936053,
+              "rmse": 0.27773328556165294,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.2781915359936053,
+              "rmse": 0.27773328556165294,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.2781915359936053,
+              "rmse": 0.27773328556165294,
               "rank": 21,
               "n_columns": 21,
               "rank_deficient": false
@@ -1552,16 +2182,16 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.2781915359936053,
-            "median": 0.2781915359936053,
-            "max": 0.2781915359936053,
+            "min": 0.27773328556165294,
+            "median": 0.27773328556165294,
+            "max": 0.27773328556165294,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9645663877202019
+          "reciprocal_cond": 0.9645663877202015
         }
       },
       "flags": [],
@@ -1573,85 +2203,127 @@
         "n_points": 5832,
         "d": 3,
         "floor": {
-          "rmse": 1.0258228875169741,
+          "rmse": 1.0054896131670739,
           "n_columns": 51,
           "rank": 51,
           "rank_deficient": false,
-          "cond": 198.81319297716712,
+          "cond": 198.81319297716556,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.0258228875169741,
+          "rmse": 1.0054896131670739,
           "n_columns": 51,
           "rank": 51,
           "rank_deficient": false,
-          "cond": 198.81319297716712,
+          "cond": 198.81319297716556,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.029505169598447,
+          "rmse": 1.0076413633242165,
+          "n_columns": 37,
+          "rank": 37,
+          "rank_deficient": false,
+          "cond": 185.49568934750948,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.00215175015714264,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.0076413633242163,
           "n_columns": 37,
           "rank": 37,
           "rank_deficient": false,
           "cond": 185.49568934751193,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0036822820814728097,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.0076413633242158,
+          "median": 1.0076413633242165,
+          "max": 1.0081602607705955,
+          "spread": 0.0005188974463796736,
+          "sd": 0.0002842118364136098,
+          "values": [
+            1.0076413633242165,
+            1.0081602607705946,
+            1.0076413633242158,
+            1.0076413633242158,
+            1.0081602607705955
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.025822887516973,
-            "median": 1.0258228875169735,
-            "max": 1.0258228875169741,
-            "spread": 1.1102230246251565e-15,
-            "sd": 4.3787786604777306e-16,
-            "max_abs_deviation_from_stored_order": 1.1102230246251565e-15
+            "min": 1.0054896131670739,
+            "median": 1.0054896131670739,
+            "max": 1.0054896131670739,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.0297113618314684,
-            "median": 1.0297654722820382,
-            "max": 1.0297654722820395,
-            "spread": 5.411045057113206e-05,
-            "sd": 1.7111226901969354e-05,
-            "stored_order_percentile": 0.0
+            "min": 1.0076413633242163,
+            "median": 1.0076413633242165,
+            "max": 1.0076413633242165,
+            "spread": 2.220446049250313e-16,
+            "sd": 7.401486830834377e-17,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.0076413633242152,
+            "median": 1.0079008120474056,
+            "max": 1.0081602607705957,
+            "spread": 0.0005188974463805618,
+            "sd": 0.00027348296710062297,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 40.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.0258228875169741,
+              "rmse": 1.0054896131670739,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.0258228875169741,
+              "rmse": 1.0054896131670739,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.0258228875169741,
+              "rmse": 1.0054896131670739,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.0258228875169741,
+              "rmse": 1.0054896131670739,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.0258228875169741,
+              "rmse": 1.0054896131670739,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
@@ -1659,101 +2331,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.0258228875169741,
-            "median": 1.0258228875169741,
-            "max": 1.0258228875169741,
+            "min": 1.0054896131670739,
+            "median": 1.0054896131670739,
+            "max": 1.0054896131670739,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.005029847290440358
+          "reciprocal_cond": 0.005029847290440397
         }
       },
       "nominal": {
         "n_points": 5832,
         "d": 3,
         "floor": {
-          "rmse": 1.2375797141512332,
+          "rmse": 1.212891208330697,
           "n_columns": 31,
           "rank": 31,
           "rank_deficient": false,
-          "cond": 1.06882947196199,
+          "cond": 1.0688294719619904,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.2375797141512332,
+          "rmse": 1.212891208330697,
           "n_columns": 31,
           "rank": 31,
           "rank_deficient": false,
-          "cond": 1.06882947196199,
+          "cond": 1.0688294719619904,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.2388409795080741,
+          "rmse": 1.2131547542255035,
+          "n_columns": 23,
+          "rank": 23,
+          "rank_deficient": false,
+          "cond": 1.0680043161786534,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0002635458948063718,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.2144458508460507,
           "n_columns": 19,
           "rank": 19,
           "rank_deficient": false,
           "cond": 1.0618825309633928,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0012612653568409016,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.2131547542255032,
+          "median": 1.2131547542255035,
+          "max": 1.2144458508460507,
+          "spread": 0.0012910966205474939,
+          "sd": 0.000582839444006375,
+          "values": [
+            1.2131547542255035,
+            1.2144458508460507,
+            1.2131547542255035,
+            1.2131547542255032,
+            1.2138459870066538
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.2375797141512332,
-            "median": 1.2375797141512332,
-            "max": 1.2375797141512335,
-            "spread": 2.220446049250313e-16,
-            "sd": 7.401486830834377e-17,
-            "max_abs_deviation_from_stored_order": 2.220446049250313e-16
+            "min": 1.212891208330697,
+            "median": 1.212891208330697,
+            "max": 1.212891208330697,
+            "spread": 0.0,
+            "sd": 0.0,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.2377323977415746,
-            "median": 1.2380232967815916,
-            "max": 1.2388409795080744,
-            "spread": 0.00110858176649975,
-            "sd": 0.0003947510044039215,
-            "stored_order_percentile": 90.0
+            "min": 1.2131547542255035,
+            "median": 1.2131547542255035,
+            "max": 1.2131547542255035,
+            "spread": 0.0,
+            "sd": 2.340555645717801e-16,
+            "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.2131547542255035,
+            "median": 1.2134595662582506,
+            "max": 1.2144458508460507,
+            "spread": 0.0012910966205472718,
+            "sd": 0.00044253187977693633,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 100.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.2375797141512332,
+              "rmse": 1.212891208330697,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.2375797141512332,
+              "rmse": 1.212891208330697,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.2375797141512332,
+              "rmse": 1.212891208330697,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.2375797141512332,
+              "rmse": 1.212891208330697,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.2375797141512332,
+              "rmse": 1.212891208330697,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
@@ -1761,101 +2475,143 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.2375797141512332,
-            "median": 1.2375797141512332,
-            "max": 1.2375797141512332,
+            "min": 1.212891208330697,
+            "median": 1.212891208330697,
+            "max": 1.212891208330697,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9356029434371382
+          "reciprocal_cond": 0.9356029434371378
         }
       },
       "nominal_typelevel": {
         "n_points": 5832,
         "d": 3,
         "floor": {
-          "rmse": 1.2375796047694083,
+          "rmse": 1.212891088229802,
           "n_columns": 31,
           "rank": 31,
           "rank_deficient": false,
-          "cond": 1.0688294694997296,
+          "cond": 1.068829469499728,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 1.2375796047694083,
+          "rmse": 1.212891088229802,
           "n_columns": 31,
           "rank": 31,
           "rank_deficient": false,
-          "cond": 1.0688294694997296,
+          "cond": 1.068829469499728,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
-          "rmse": 1.2388408643829163,
+          "rmse": 1.2138458601936712,
+          "n_columns": 21,
+          "rank": 21,
+          "rank_deficient": false,
+          "cond": 1.0633369966562063,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.0009547719638691721,
+        "greedy_stored_order_positional_folds": {
+          "rmse": 1.2144457244399345,
           "n_columns": 19,
           "rank": 19,
           "rank_deficient": false,
           "cond": 1.0618825284239597,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.0012612596135079812,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 1.2131546331164291,
+          "median": 1.2131546331164291,
+          "max": 1.2147874151164315,
+          "spread": 0.0016327820000023863,
+          "sd": 0.0007182562727922226,
+          "values": [
+            1.2138458601936712,
+            1.2147874151164315,
+            1.2131546331164291,
+            1.2131546331164291,
+            1.2131546331164291
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 1.237579604769408,
-            "median": 1.237579604769408,
-            "max": 1.2375796047694083,
-            "spread": 2.220446049250313e-16,
-            "sd": 1.2819751242557092e-16,
-            "max_abs_deviation_from_stored_order": 2.220446049250313e-16
+            "min": 1.212891088229802,
+            "median": 1.212891088229802,
+            "max": 1.212891088229802,
+            "spread": 0.0,
+            "sd": 2.340555645717801e-16,
+            "max_abs_deviation_from_stored_order": 0.0
           },
           "greedy": {
             "n": 10,
-            "min": 1.237732287252795,
-            "median": 1.2380231864522,
-            "max": 1.2388408643829163,
-            "spread": 0.0011085771301213576,
-            "sd": 0.00039475009156756134,
+            "min": 1.2138458601936712,
+            "median": 1.2138458601936712,
+            "max": 1.2138458601936712,
+            "spread": 0.0,
+            "sd": 2.340555645717801e-16,
             "stored_order_percentile": 100.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
+            "n": 10,
+            "min": 1.2131546331164291,
+            "median": 1.2134594453343033,
+            "max": 1.2144457244399345,
+            "spread": 0.0012910913235053556,
+            "sd": 0.00044253074667594124,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
+            "stored_order_percentile": 100.0
+          },
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 1.2375796047694083,
+              "rmse": 1.212891088229802,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 1.2375796047694083,
+              "rmse": 1.212891088229802,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 1.2375796047694083,
+              "rmse": 1.212891088229802,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 1.2375796047694083,
+              "rmse": 1.212891088229802,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 1.2375796047694083,
+              "rmse": 1.212891088229802,
               "rank": 31,
               "n_columns": 31,
               "rank_deficient": false
@@ -1863,16 +2619,16 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 1.2375796047694083,
-            "median": 1.2375796047694083,
-            "max": 1.2375796047694083,
+            "min": 1.212891088229802,
+            "median": 1.212891088229802,
+            "max": 1.212891088229802,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.9356029455924849
+          "reciprocal_cond": 0.9356029455924862
         }
       },
       "flags": [],
@@ -1884,23 +2640,32 @@
         "n_points": 1728,
         "d": 3,
         "floor": {
-          "rmse": 0.5991252758152918,
+          "rmse": 0.5991252758153921,
           "n_columns": 51,
           "rank": 51,
           "rank_deficient": false,
-          "cond": 117911.85751129228,
+          "cond": 117911.85751124563,
           "ridge_used": 0.0
         },
         "basis_minimum": {
-          "rmse": 0.5991252758152918,
+          "rmse": 0.5991252758153921,
           "n_columns": 51,
           "rank": 51,
           "rank_deficient": false,
-          "cond": 117911.85751129228,
+          "cond": 117911.85751124563,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
+          "rmse": 0.6432416603800296,
+          "n_columns": 29,
+          "rank": 29,
+          "rank_deficient": false,
+          "cond": 83169.67308882998,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.04411638456463751,
+        "greedy_stored_order_positional_folds": {
           "rmse": 0.6544713206854649,
           "n_columns": 23,
           "rank": 23,
@@ -1908,61 +2673,94 @@
           "cond": 64781.65321354119,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.05534604487017303,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.6432416603799378,
+          "median": 0.6441128367607583,
+          "max": 0.6552502659040419,
+          "spread": 0.012008605524104099,
+          "sd": 0.006150788718382281,
+          "values": [
+            0.6432416603800296,
+            0.6432416603799378,
+            0.6441128367607583,
+            0.6541942839169342,
+            0.6552502659040419
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
-            "min": 0.5991252758152081,
-            "median": 0.5991252758154104,
-            "max": 0.599125275815555,
-            "spread": 3.468336728928989e-13,
-            "sd": 1.1761508706469098e-13,
-            "max_abs_deviation_from_stored_order": 2.631228568361621e-13
+            "min": 0.599125275815392,
+            "median": 0.5991252758153921,
+            "max": 0.5991252758153921,
+            "spread": 1.1102230246251565e-16,
+            "sd": 9.064933036736789e-17,
+            "max_abs_deviation_from_stored_order": 1.1102230246251565e-16
           },
           "greedy": {
+            "n": 10,
+            "min": 0.6432416603800296,
+            "median": 0.6432416603800296,
+            "max": 0.6432416603800296,
+            "spread": 0.0,
+            "sd": 0.0,
+            "stored_order_percentile": 100.0
+          },
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
             "n": 10,
             "min": 0.6428147189145397,
             "median": 0.6438224638867309,
             "max": 0.6572339198118754,
             "spread": 0.014419200897335727,
             "sd": 0.00591531543122315,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
             "stored_order_percentile": 80.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
             {
               "rcond": 1e-14,
-              "rmse": 0.5991252758152918,
+              "rmse": 0.5991252758153921,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
             },
             {
               "rcond": 1e-12,
-              "rmse": 0.5991252758152918,
+              "rmse": 0.5991252758153921,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
             },
             {
               "rcond": 1e-10,
-              "rmse": 0.5991252758152918,
+              "rmse": 0.5991252758153921,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
             },
             {
               "rcond": 1e-08,
-              "rmse": 0.5991252758152918,
+              "rmse": 0.5991252758153921,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
             },
             {
               "rcond": 1e-06,
-              "rmse": 0.5991252758152918,
+              "rmse": 0.5991252758153921,
               "rank": 51,
               "n_columns": 51,
               "rank_deficient": false
@@ -1970,16 +2768,16 @@
           ],
           "full_rank": {
             "n": 5,
-            "min": 0.5991252758152918,
-            "median": 0.5991252758152918,
-            "max": 0.5991252758152918,
+            "min": 0.5991252758153921,
+            "median": 0.5991252758153921,
+            "max": 0.5991252758153921,
             "spread": 0.0,
             "sd": 0.0
           },
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 8.480911259533259e-06
+          "reciprocal_cond": 8.480911259536615e-06
         }
       },
       "nominal": {
@@ -1990,7 +2788,7 @@
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.3469116816316988,
+          "cond": 1.3469116816317008,
           "ridge_used": 0.0
         },
         "basis_minimum": {
@@ -1998,11 +2796,20 @@
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.3469116816316988,
+          "cond": 1.3469116816317008,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
+          "rmse": 0.696618046887893,
+          "n_columns": 15,
+          "rank": 15,
+          "rank_deficient": false,
+          "cond": 1.0161712523501039,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.001158362965954507,
+        "greedy_stored_order_positional_folds": {
           "rmse": 0.6966180468878931,
           "n_columns": 15,
           "rank": 15,
@@ -2010,7 +2817,29 @@
           "cond": 1.0161712523501052,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.001158362965954618,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.696618046887893,
+          "median": 0.6966180468878931,
+          "max": 0.6980518310372532,
+          "spread": 0.00143378414936024,
+          "sd": 0.0006412077646062169,
+          "values": [
+            0.696618046887893,
+            0.6980518310372532,
+            0.6966180468878931,
+            0.6966180468878931,
+            0.696618046887893
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
@@ -2018,19 +2847,30 @@
             "median": 0.6954596839219385,
             "max": 0.6954596839219386,
             "spread": 1.1102230246251565e-16,
-            "sd": 7.401486830834377e-17,
+            "sd": 5.233641528945917e-17,
             "max_abs_deviation_from_stored_order": 1.1102230246251565e-16
           },
           "greedy": {
+            "n": 10,
+            "min": 0.696618046887893,
+            "median": 0.6966180468878931,
+            "max": 0.6966180468878931,
+            "spread": 1.1102230246251565e-16,
+            "sd": 8.275113844157577e-17,
+            "stored_order_percentile": 50.0
+          },
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
             "n": 10,
             "min": 0.6959681849633947,
             "median": 0.6966180468878931,
             "max": 0.6980518310372532,
             "spread": 0.0020836460738584694,
             "sd": 0.0007248456990566668,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
             "stored_order_percentile": 70.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
@@ -2081,7 +2921,7 @@
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.7424391767012986
+          "reciprocal_cond": 0.7424391767012974
         }
       },
       "nominal_typelevel": {
@@ -2092,7 +2932,7 @@
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.3469116816316988,
+          "cond": 1.3469116816317008,
           "ridge_used": 0.0
         },
         "basis_minimum": {
@@ -2100,11 +2940,20 @@
           "n_columns": 21,
           "rank": 21,
           "rank_deficient": false,
-          "cond": 1.3469116816316988,
+          "cond": 1.3469116816317008,
           "ridge_used": 0.0
         },
         "default_is_the_basis_minimum": true,
         "greedy_stored_order": {
+          "rmse": 0.696618046887893,
+          "n_columns": 15,
+          "rank": 15,
+          "rank_deficient": false,
+          "cond": 1.0161712523501039,
+          "ridge_used": 0.0
+        },
+        "greedy_above_basis_minimum": 0.001158362965954507,
+        "greedy_stored_order_positional_folds": {
           "rmse": 0.6966180468878931,
           "n_columns": 15,
           "rank": 15,
@@ -2112,7 +2961,29 @@
           "cond": 1.0161712523501052,
           "ridge_used": 0.0
         },
-        "greedy_above_basis_minimum": 0.001158362965954618,
+        "greedy_by_seed": {
+          "n": 5,
+          "min": 0.696618046887893,
+          "median": 0.6966180468878931,
+          "max": 0.6980518310372532,
+          "spread": 0.00143378414936024,
+          "sd": 0.0006412077646062169,
+          "values": [
+            0.696618046887893,
+            0.6980518310372532,
+            0.6966180468878931,
+            0.6966180468878931,
+            0.696618046887893
+          ],
+          "random_state": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "greedy_by_seed_below_the_bound": 0,
         "row_order": {
           "basis_minimum": {
             "n": 10,
@@ -2120,19 +2991,30 @@
             "median": 0.6954596839219385,
             "max": 0.6954596839219386,
             "spread": 1.1102230246251565e-16,
-            "sd": 7.401486830834377e-17,
+            "sd": 5.233641528945917e-17,
             "max_abs_deviation_from_stored_order": 1.1102230246251565e-16
           },
           "greedy": {
+            "n": 10,
+            "min": 0.696618046887893,
+            "median": 0.6966180468878931,
+            "max": 0.6966180468878931,
+            "spread": 1.1102230246251565e-16,
+            "sd": 8.275113844157577e-17,
+            "stored_order_percentile": 50.0
+          },
+          "greedy_orders_below_the_bound": 0,
+          "greedy_positional_folds": {
             "n": 10,
             "min": 0.6959681849633947,
             "median": 0.6966180468878931,
             "max": 0.6980518310372532,
             "spread": 0.0020836460738584694,
             "sd": 0.0007248456990566668,
+            "fold_scheme": "positional: the CV folds the package used until 2026-12-10, kept to measure the superseded lottery; not the shipped code",
             "stored_order_percentile": 70.0
           },
-          "greedy_orders_below_the_bound": 0
+          "greedy_positional_folds_orders_below_the_bound": 0
         },
         "rcond": {
           "sweep": [
@@ -2183,7 +3065,7 @@
           "spread_full_rank": 0.0,
           "spread_full_rank_as_fraction_of_floor": 0.0,
           "truncates_at_rcond": null,
-          "reciprocal_cond": 0.7424391767012986
+          "reciprocal_cond": 0.7424391767012974
         }
       },
       "flags": [],

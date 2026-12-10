@@ -1,0 +1,128 @@
+{
+  "generated_by": "benchmarks/validation/floor_lottery.py",
+  "permutations": 50,
+  "seed": 20261130,
+  "fold_scheme": "positional",
+  "molecules": {
+    "acetanilide": {
+      "molecule": "acetanilide",
+      "n_points": 144,
+      "d": 2,
+      "published": 0.3174178819664179,
+      "published_n_params": 43,
+      "full_basis": 0.29170337776049177,
+      "full_basis_n_params": 61,
+      "published_above_full_basis": 0.025714504205926136,
+      "ridged": 0.46323788592460674,
+      "ridge_used": 0.0001,
+      "ridged_minus_published": 0.14582000395818884,
+      "permuted": {
+        "n": 50,
+        "min": 0.304900956587751,
+        "median": 0.33453125168465503,
+        "max": 0.7625830251048863,
+        "spread": 0.4576820685171353,
+        "sd": 0.10036892117143313,
+        "published_percentile": 16.0
+      },
+      "note": "published = the greedy term search at the stored row order, i.e. the number in the reports. full_basis = term_search='none', the real least-squares minimum of the same basis. permuted = the same greedy search over random row orders; fitting._fold_indices permutes row POSITIONS with a fixed random_state, so the fold partition and therefore the selected model depend on the row order. ridged = the production configuration, which is what the package exports and what no published gap-to-floor describes. fold_scheme: positional, i.e. the CV folds the package used until 2026-12-10, run on purpose to measure that lottery; the shipped code is the keyed scheme, under which no row order moves the fit.",
+      "fold_scheme": "positional"
+    },
+    "butane": {
+      "molecule": "butane",
+      "n_points": 36,
+      "d": 1,
+      "published": 0.015393735761003923,
+      "published_n_params": 11,
+      "full_basis": 0.0038686764207223395,
+      "full_basis_n_params": 31,
+      "published_above_full_basis": 0.011525059340281585,
+      "ridged": 0.015393735761003923,
+      "ridge_used": 0.0,
+      "ridged_minus_published": 0.0,
+      "permuted": {
+        "n": 50,
+        "min": 0.011434929585526277,
+        "median": 0.01539373576100415,
+        "max": 0.018059568894912437,
+        "spread": 0.006624639309386161,
+        "sd": 0.0010247304456297264,
+        "published_percentile": 48.0
+      },
+      "note": "published = the greedy term search at the stored row order, i.e. the number in the reports. full_basis = term_search='none', the real least-squares minimum of the same basis. permuted = the same greedy search over random row orders; fitting._fold_indices permutes row POSITIONS with a fixed random_state, so the fold partition and therefore the selected model depend on the row order. ridged = the production configuration, which is what the package exports and what no published gap-to-floor describes. fold_scheme: positional, i.e. the CV folds the package used until 2026-12-10, run on purpose to measure that lottery; the shipped code is the keyed scheme, under which no row order moves the fit.",
+      "fold_scheme": "positional"
+    },
+    "butanol": {
+      "molecule": "butanol",
+      "n_points": 576,
+      "d": 2,
+      "published": 0.20814402764455772,
+      "published_n_params": 43,
+      "full_basis": 0.187225877299575,
+      "full_basis_n_params": 71,
+      "published_above_full_basis": 0.020918150344982733,
+      "ridged": 0.22623387597031977,
+      "ridge_used": 1e-05,
+      "ridged_minus_published": 0.018089848325762048,
+      "permuted": {
+        "n": 50,
+        "min": 0.19713380095653457,
+        "median": 0.2081440276446287,
+        "max": 0.23238755651987222,
+        "spread": 0.03525375556333765,
+        "sd": 0.007842886982798796,
+        "published_percentile": 42.0
+      },
+      "note": "published = the greedy term search at the stored row order, i.e. the number in the reports. full_basis = term_search='none', the real least-squares minimum of the same basis. permuted = the same greedy search over random row orders; fitting._fold_indices permutes row POSITIONS with a fixed random_state, so the fold partition and therefore the selected model depend on the row order. ridged = the production configuration, which is what the package exports and what no published gap-to-floor describes. fold_scheme: positional, i.e. the CV folds the package used until 2026-12-10, run on purpose to measure that lottery; the shipped code is the keyed scheme, under which no row order moves the fit.",
+      "fold_scheme": "positional"
+    },
+    "ccssco": {
+      "molecule": "ccssco",
+      "n_points": 5832,
+      "d": 3,
+      "published": 1.0076413633242163,
+      "published_n_params": 37,
+      "full_basis": 1.0054896131670734,
+      "full_basis_n_params": 51,
+      "published_above_full_basis": 0.002151750157142862,
+      "ridged": 1.043946041291853,
+      "ridge_used": 0.0001,
+      "ridged_minus_published": 0.03630467796763681,
+      "permuted": {
+        "n": 50,
+        "min": 1.007641363324215,
+        "median": 1.007641363324217,
+        "max": 1.0081602607705962,
+        "spread": 0.0005188974463812279,
+        "sd": 0.00026018894929624254,
+        "published_percentile": 28.000000000000004
+      },
+      "note": "published = the greedy term search at the stored row order, i.e. the number in the reports. full_basis = term_search='none', the real least-squares minimum of the same basis. permuted = the same greedy search over random row orders; fitting._fold_indices permutes row POSITIONS with a fixed random_state, so the fold partition and therefore the selected model depend on the row order. ridged = the production configuration, which is what the package exports and what no published gap-to-floor describes. fold_scheme: positional, i.e. the CV folds the package used until 2026-12-10, run on purpose to measure that lottery; the shipped code is the keyed scheme, under which no row order moves the fit.",
+      "fold_scheme": "positional"
+    },
+    "glycol": {
+      "molecule": "glycol",
+      "n_points": 1728,
+      "d": 3,
+      "published": 0.6544713206854649,
+      "published_n_params": 23,
+      "full_basis": 0.5991252758152918,
+      "full_basis_n_params": 51,
+      "published_above_full_basis": 0.05534604487017303,
+      "ridged": 0.6915585809658341,
+      "ridge_used": 1e-06,
+      "ridged_minus_published": 0.03708726028036924,
+      "permuted": {
+        "n": 50,
+        "min": 0.6428147189145201,
+        "median": 0.6533199516741449,
+        "max": 0.6580301432519645,
+        "spread": 0.015215424337444383,
+        "sd": 0.005399657785144044,
+        "published_percentile": 76.0
+      },
+      "note": "published = the greedy term search at the stored row order, i.e. the number in the reports. full_basis = term_search='none', the real least-squares minimum of the same basis. permuted = the same greedy search over random row orders; fitting._fold_indices permutes row POSITIONS with a fixed random_state, so the fold partition and therefore the selected model depend on the row order. ridged = the production configuration, which is what the package exports and what no published gap-to-floor describes. fold_scheme: positional, i.e. the CV folds the package used until 2026-12-10, run on purpose to measure that lottery; the shipped code is the keyed scheme, under which no row order moves the fit.",
+      "fold_scheme": "positional"
+    }
+  }
+}
