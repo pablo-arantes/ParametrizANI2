@@ -4,129 +4,117 @@
   "grids": {
     "acetanilide": {
       "molecule": "acetanilide",
-      "floor_shared": 0.6564207451366307,
-      "floor_nominal": 1.6056269223795645,
-      "gaff2_baseline": 1.910350855963304,
+      "floor_shared": 0.2917033777604354,
+      "floor_nominal": 1.2456319788442325,
+      "gaff2_baseline": 1.5534426191651671,
       "reflection_repair": {
         "molecule": "acetanilide",
         "tol_kcal": 0.05,
         "before": {
-          "gaff2_baseline_rmse": 1.910350855963304,
-          "shared_consistent_rmse": 0.6564207451366307,
-          "nominal_rmse": 1.6056269223795645
+          "gaff2_baseline_rmse": 1.5534426191651671,
+          "shared_consistent_rmse": 0.2917033777604354,
+          "nominal_rmse": 1.2456319788442325
         },
         "after": {
-          "gaff2_baseline_rmse": 1.8524182749441696,
-          "shared_consistent_rmse": 0.6668535354227785,
-          "nominal_rmse": 1.5779360391473976
+          "gaff2_baseline_rmse": 1.5534426191651671,
+          "shared_consistent_rmse": 0.2917033777604354,
+          "nominal_rmse": 1.2456319788442325
         },
-        "n_pairs_repaired": 2,
+        "n_pairs_repaired": 0,
         "delta": {
-          "gaff2_baseline_rmse": -0.057932581019134455,
-          "shared_consistent_rmse": 0.010432790286147742,
-          "nominal_rmse": -0.027690883232166952
+          "gaff2_baseline_rmse": 0.0,
+          "shared_consistent_rmse": 0.0,
+          "nominal_rmse": 0.0
         },
         "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
       },
-      "repaired_minus_floor": 0.010432790286147742,
+      "repaired_minus_floor": 0.0,
       "mirror_pairs": {
         "tol_kcal": 0.05,
         "n_pairs": 70,
-        "n_discordant_pairs": 2,
-        "n_defective_nodes": 2,
-        "floor_without_defective_gaff": 0.6516043564214111,
-        "floor_without_defective_gaff_unridged": 0.6516043564214111,
-        "floor_without_defective_gaff_ridged": 0.9432953559235607,
-        "floor_without_defective_alias_free": 0.8439737419010657,
-        "floor_without_defective_alias_free_unridged": 0.8439737419010657,
-        "floor_without_defective_alias_free_ridged": 1.0727079039225427
+        "n_discordant_pairs": 0,
+        "n_defective_nodes": 0,
+        "floor_without_defective_gaff": 0.2917033777604354,
+        "floor_without_defective_note": "no mirror-defective node: nothing was dropped, so this is the floor itself"
       },
-      "drop_defective_minus_floor": -0.0048163887152196105,
-      "drop_defective_relative": -0.007337349940421373
+      "drop_defective_minus_floor": 0.0,
+      "drop_defective_relative": 0.0
     },
     "acetanilide24": {
       "molecule": "acetanilide24",
-      "floor_shared": 0.8344728939790924,
-      "floor_nominal": 1.73250605571422,
-      "gaff2_baseline": 2.7501357419029353,
+      "floor_shared": 0.3902289277362068,
+      "floor_nominal": 1.320251457293395,
+      "gaff2_baseline": 1.6611837037619845,
       "reflection_repair": {
         "molecule": "acetanilide24",
         "tol_kcal": 0.05,
         "before": {
-          "gaff2_baseline_rmse": 2.7501357419029353,
-          "shared_consistent_rmse": 0.8344728939790924,
-          "nominal_rmse": 1.73250605571422
+          "gaff2_baseline_rmse": 1.6611837037619845,
+          "shared_consistent_rmse": 0.3902289277362068,
+          "nominal_rmse": 1.320251457293395
         },
         "after": {
-          "gaff2_baseline_rmse": 2.6165538723245434,
-          "shared_consistent_rmse": 0.5764668276016195,
-          "nominal_rmse": 1.5609509356159523
+          "gaff2_baseline_rmse": 1.6611837037619845,
+          "shared_consistent_rmse": 0.3902289277362068,
+          "nominal_rmse": 1.320251457293395
         },
-        "n_pairs_repaired": 5,
+        "n_pairs_repaired": 0,
         "delta": {
-          "gaff2_baseline_rmse": -0.1335818695783919,
-          "shared_consistent_rmse": -0.2580060663774729,
-          "nominal_rmse": -0.17155512009826768
+          "gaff2_baseline_rmse": 0.0,
+          "shared_consistent_rmse": 0.0,
+          "nominal_rmse": 0.0
         },
         "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
       },
-      "repaired_minus_floor": -0.2580060663774729,
+      "repaired_minus_floor": 0.0,
       "mirror_pairs": {
         "tol_kcal": 0.05,
         "n_pairs": 112,
-        "n_discordant_pairs": 5,
-        "n_defective_nodes": 5,
-        "floor_without_defective_gaff": 0.5664371654667959,
-        "floor_without_defective_gaff_unridged": 0.5664371654667959,
-        "floor_without_defective_gaff_ridged": 0.8525209564064834,
-        "floor_without_defective_alias_free": 0.5664371654667959,
-        "floor_without_defective_alias_free_unridged": 0.5664371654667959,
-        "floor_without_defective_alias_free_ridged": 0.8525209564064834
+        "n_discordant_pairs": 0,
+        "n_defective_nodes": 0,
+        "floor_without_defective_gaff": 0.3902289277362068,
+        "floor_without_defective_note": "no mirror-defective node: nothing was dropped, so this is the floor itself"
       },
-      "drop_defective_minus_floor": -0.2680357285122965,
-      "drop_defective_relative": -0.32120363698597515
+      "drop_defective_minus_floor": 0.0,
+      "drop_defective_relative": 0.0
     },
     "acetanilide24s8": {
       "molecule": "acetanilide24s8",
-      "floor_shared": 0.5905169208120721,
-      "floor_nominal": 1.5735663148187535,
-      "gaff2_baseline": 2.6293539551041527,
+      "floor_shared": 0.3907322107720882,
+      "floor_nominal": 1.320272201340767,
+      "gaff2_baseline": 1.661140739435948,
       "reflection_repair": {
         "molecule": "acetanilide24s8",
         "tol_kcal": 0.05,
         "before": {
-          "gaff2_baseline_rmse": 2.6293539551041527,
-          "shared_consistent_rmse": 0.5905169208120721,
-          "nominal_rmse": 1.5735663148187535
+          "gaff2_baseline_rmse": 1.661140739435948,
+          "shared_consistent_rmse": 0.3907322107720882,
+          "nominal_rmse": 1.320272201340767
         },
         "after": {
-          "gaff2_baseline_rmse": 2.6164363708095637,
-          "shared_consistent_rmse": 0.5777279365059518,
-          "nominal_rmse": 1.5609916522610512
+          "gaff2_baseline_rmse": 1.661140739435948,
+          "shared_consistent_rmse": 0.3907322107720882,
+          "nominal_rmse": 1.320272201340767
         },
-        "n_pairs_repaired": 2,
+        "n_pairs_repaired": 0,
         "delta": {
-          "gaff2_baseline_rmse": -0.012917584294589002,
-          "shared_consistent_rmse": -0.012788984306120299,
-          "nominal_rmse": -0.012574662557702343
+          "gaff2_baseline_rmse": 0.0,
+          "shared_consistent_rmse": 0.0,
+          "nominal_rmse": 0.0
         },
         "note": "applied to e_ref in memory only -- nothing was written. A negative delta is an improvement. The shared floor RISING is a real outcome and means the uncorrected floor was flattered by its own reference error."
       },
-      "repaired_minus_floor": -0.012788984306120299,
+      "repaired_minus_floor": 0.0,
       "mirror_pairs": {
         "tol_kcal": 0.05,
         "n_pairs": 112,
-        "n_discordant_pairs": 2,
-        "n_defective_nodes": 2,
-        "floor_without_defective_gaff": 0.5720196234727413,
-        "floor_without_defective_gaff_unridged": 0.5720196234727413,
-        "floor_without_defective_gaff_ridged": 0.7733707462087235,
-        "floor_without_defective_alias_free": 0.5720196234727413,
-        "floor_without_defective_alias_free_unridged": 0.5720196234727413,
-        "floor_without_defective_alias_free_ridged": 0.7733707462087235
+        "n_discordant_pairs": 0,
+        "n_defective_nodes": 0,
+        "floor_without_defective_gaff": 0.3907322107720882,
+        "floor_without_defective_note": "no mirror-defective node: nothing was dropped, so this is the floor itself"
       },
-      "drop_defective_minus_floor": -0.01849729733933081,
-      "drop_defective_relative": -0.03132390738929807
+      "drop_defective_minus_floor": 0.0,
+      "drop_defective_relative": 0.0
     }
   }
 }
