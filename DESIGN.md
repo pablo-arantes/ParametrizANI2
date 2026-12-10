@@ -12,18 +12,31 @@ tests whose fixture lived under a gitignored path, `CHANGES_PRE_AUDIT.md`
 §1.)* Independent validation is in `reports/validation.md`; the short version
 is `reports/SUMMARY.md`. Corrected in place, with dates, through 2026-12-10.
 
-> *2026-12-10: the Phase 3 line below is the 2026-11-24 record and most of it
-> did not survive.* The "95-100% of draws" win rate is 75-100% once the
-> separate side is given a relaxed scan, with one cell a tie (SUMMARY §3);
-> "linear in `d`" is **withdrawn** (it was censored at `n_min`; SUMMARY §2);
-> and both the joint-vs-separate and the points-to-beat-GAFF2 numbers were
-> measured on superseded grids and are being re-measured. The stopping rule
-> was later solved by a held-out rule (§5.1) and the `nominal`/`shared` gap
-> closed (§5.2).
+> *2026-12-11: the Phase 3 line below is the 2026-11-24 record and most of it
+> did not survive.* Re-measured on the current grids on 2026-12-10/11
+> (`reports/changes/final_remeasurement.md` §2-§3):
+>
+> - Simultaneous sparse-sampled n-D fitting works. At equal points it beats
+>   every separate protocol on 1-butanol and every protocol except a
+>   single-start relaxed scan on CH3CH2SSCH2OH. At equal reference
+>   optimisations it loses or ties against scans that spend one optimisation
+>   per point (SUMMARY §3).
+> - The point count to beat the default force field is sublinear in `d` on
+>   the three molecules measured: 12 / 13 / 16.5 by first passage and
+>   14 / 17 / 28.5 sustained (15 / 15 / 19 and 19 / 19 / 29.5 in the shipped
+>   `shared` design). "Linear in `d`" is **withdrawn**: it was censored at
+>   `n_min` (SUMMARY §2).
+> - "Matching the full-grid fit is superlinear, though still 17-40x cheaper"
+>   is from the convergence study *(measured on the single-start grids of
+>   2026-11-23, before the multi-start rebuild and the branch fixes; not
+>   re-measured — `reports/data/SUPERSEDED.md`)*.
+> - The stopping rule was later solved by a held-out rule (§5.1) and the
+>   `nominal`/`shared` gap closed (§5.2).
+>
+> *(Until 2026-12-11 this note said the joint-vs-separate and
+> points-to-beat-GAFF2 numbers "are being re-measured", and gave the audit-era
+> "75-100%" win rate from the single-start grids.)*
 
-<!-- REMEASURE: joint_vs_separate -->
-<!-- REMEASURE: linearity -->
-<!-- REMEASURE: convergence -->
 **Phase 3 outcome in one line:** simultaneous sparse-sampled n-D fitting works
 and beats `d` separate 1-D scans at equal cost (95-100% of draws, both
 molecules, both design modes), but the point count is **linear in `d` only to
@@ -91,7 +104,9 @@ Two channels can in principle couple the dihedrals even with no cross terms:
 > **nothing and usually costs a little** (`-0.006` to `-0.169` kcal/mol in 5 of
 > 6 cells), while *coverage* is worth `+0.109` to `+0.766`. The control fits
 > are 13-19 columns, **full rank**, condition number 7-14, so this is not an
-> ill-posed-control artefact.
+> ill-posed-control artefact. *(Measured on the single-start grids,
+> 2026-11-23; not redone on the current grids. See
+> `reports/data/SUPERSEDED.md` G7.)*
 >
 > **And it is what the additive form predicts.** With no cross terms, a point
 > on the `phi_1` line carries almost no information about `phi_2`'s series, so
@@ -99,9 +114,13 @@ Two channels can in principle couple the dihedrals even with no cross terms:
 > same points cannot.
 >
 > **The recommendation survives; the explanation is replaced.** Fitting jointly
-> on a sparse random sample is still the right thing to do, and in `shared`
-> mode - the shipped default - it dominates by `+0.676` to `+4.499`. But the
-> mechanism is:
+> on a sparse random sample is still the right thing to do: in `shared`
+> mode, the shipped default, it wins at equal points against every separate
+> protocol except ccssco's single-start relaxed scan (+0.28 to +1.85; −0.55
+> there), on the current grids (`reports/changes/final_remeasurement.md` §2).
+> At equal reference optimisations it loses or ties against the scans that
+> spend one optimisation per point. *(This used to say "it dominates by
+> `+0.676` to `+4.499`", from the single-start grids.)* But the mechanism is:
 >
 > 1. **Torus coverage.** A random sample of the `d`-torus sees the surface;
 >    `d` one-dimensional scans see `d` lines through it. This is most of the
@@ -115,7 +134,9 @@ Two channels can in principle couple the dihedrals even with no cross terms:
 > One caveat not yet separated: coverage versus the joint fit's extra freedom
 > to absorb *reference* noise. Pre-registered prediction, recorded before the
 > rebuilt-grid numbers existed: if coverage is partly noise-fitting, the
-> coverage term shrinks on the rebuilt grids.
+> coverage term shrinks on the rebuilt grids. **Still not rechecked.** The
+> 2026-12-10/11 re-measurement covered the joint-vs-separate totals, not the
+> coupling/coverage decomposition.
 
 An optional, **off-by-default** CMAP-style 2D grid correction is kept as a
 clearly separated stretch goal (§11), only if time allows.
@@ -1572,7 +1593,19 @@ grid. `sobol` wins all 42 cell means and 348 of 391 points, and no adverse
 point exceeds 1.4 standard errors. The advantage is 0.01-0.48 kcal/mol and
 **does not grow with `d`** - it tracks how hard the surface is, and the
 largest of the five is a `d = 2` molecule. At `d = 3` it sits below the 0.12
-kcal/mol reference noise floor and is not resolved there on its own.
+kcal/mol reference noise floor and is not resolved there on its own. *(That
+study ran on the multi-start grids of 2026-11-24.)*
+
+**Re-measured on the current grids (2026-12-10/11).** `sobol` is better or
+equal in **41 of 42** cell means, and in all 14 at the shipped `cv_tol`. No
+adverse `N` point is resolved: 38 adverse points, none resolved. The one
+adverse cell is 1-butanol, `nominal`, `cv_tol = 0.05`: mean difference
++0.0032 kcal/mol, with no adverse point resolved beyond noise, and not at the
+shipped settings (`shared`, `cv_tol = 1e-4`). So the pre-registered "better
+or equal in every case" was **not met as written**: it holds at every `N`
+but not in every cell. **`sobol` stays the default by owner decision
+(2026-12-10).** Source: `reports/data/remeasure_item8_defaults_decision.json`;
+`reports/changes/final_remeasurement.md` §5.
 `grid-random` stays supported because the `2/4/6*d*nmax` guidelines are
 Hopkins's, measured with gridded random.
 
@@ -1612,6 +1645,11 @@ The two models are not close. On butanol `d = 2`, all 576 ground-truth points:
 | **`shared`** (what is exported) | **37** | **0.3254** |
 | default GAFF2 | - | 0.7538 |
 
+*(Measured on the single-start grids of 2026-11-23, before the multi-start
+rebuild and the branch fixes; not re-measured — `reports/data/SUPERSEDED.md`.
+On the current grid the 1-butanol GAFF2 bar is 0.7126 and the `shared` basis
+minimum 0.1872.)*
+
 They also select *different term sets per quartet*. `shared` is both more
 accurate and the physically correct basis (§3.4 shows `nominal` parameters are
 wrong by 1.33 kcal/mol once applied to all instances), so it stays the export
@@ -1627,7 +1665,9 @@ A nominal-mode stop leaves the shipped `shared` fit within tolerance (+0.037 of
 its floor against a 0.1 budget), so the gap is currently harmless - but the
 margin is **3x thinner** than for the model actually being monitored, it moves
 *outside* tolerance if `cv_tol` is loosened to 0.05, and at `d = 3` the rule
-never fires so there is nothing to check. Unsolved, not benign.
+never fires so there is nothing to check. Unsolved, not benign. *(Measured on
+the single-start grids of 2026-11-23, before the multi-start rebuild and the
+branch fixes; not re-measured — `reports/data/SUPERSEDED.md`.)*
 
 > **PRE-AUDIT ITEM 2 VERDICT (Part 1). Route (ii) taken; the reasoning above
 > is right in its premise and too strong in its conclusion.**
@@ -1673,10 +1713,16 @@ headline number should be stated.
 
 On the butanol 2-D ground truth the fit **reaches** a good surface very early -
 it beats GAFF2 at the hard minimum `N = 22` and lands within 0.1 kcal/mol of
-the full-grid fit at median `N = 34` (`grid-random`) or `28` (`sobol`), a
-17-21x saving on 576 nodes. But **certifying** that it has converged, by the
+the full-grid fit at median `N = 34` (`grid-random`) or `26` (`sobol`), a
+17-22x saving on 576 nodes. But **certifying** that it has converged, by the
 criterion in §5, takes far longer: median `N = 234`, only a 2.5x saving. The
-sampling is cheap; the proof of convergence is expensive.
+sampling is cheap; the proof of convergence is expensive. *(The 34 / 26 are
+from the convergence study, measured on the single-start grids of
+2026-11-23, before the multi-start rebuild and the branch fixes; not
+re-measured — `reports/data/SUPERSEDED.md`. The `sobol` value read 28 and
+the saving 17-21x until 2026-12-11; `convergence_summary.json` stores 26.
+The `N = 22` was censored at `2*d*nmax + 1`; on the current grids the median
+first passage is 13, SUMMARY §2. The 234 is the five-seed table below.)*
 
 The cause is **model churn**, not noise in the parameters. The greedy term
 search admits a term on a CV improvement of `cv_tol = 1e-4` kcal/mol, which is
@@ -1685,7 +1731,8 @@ are added - 76, 15, 87, 39 and 77 term-set switches across five seeds. Every
 switch jumps the correction discontinuously, and the window cannot go quiet.
 
 Measured on butanol, five seeds, `grid-random`, batch 2 (full-grid-fit floor
-0.3938 kcal/mol):
+0.3938 kcal/mol) *(five seeds, one molecule, single-start grid; no committed
+record)*:
 
 | configuration | fires | median N to certify | term switches | RMSE at certification |
 |---|---|---|---|---|
@@ -1709,7 +1756,10 @@ Two conclusions:
    physical grounds - it is far below the accuracy of the reference method -
    and a looser one also yields fewer parameters, which helps transferability.
 
-**PHASE 3 SETTLED THIS.** Across both ground truths, `cv_tol = 0.05` costs
+**PHASE 3 SETTLED THIS** *(measured on the single-start grids of
+2026-11-23, before the multi-start rebuild and the branch fixes; not
+re-measured — `reports/data/SUPERSEDED.md`; its `cv_tol` recommendation was
+overturned by item 8, below)*. Across both ground truths, `cv_tol = 0.05` costs
 **0.10-0.22 kcal/mol in the shipped `shared` design mode** - three to eight
 times the ~0.03 estimated here from `nominal` mode on butanol alone - and it
 erases the `nominal`/`shared` distinction entirely on butanol. The
@@ -1724,11 +1774,16 @@ certify convergence" - are reported separately rather than conflated.
 > **PRE-AUDIT ITEM 1 (Part 1): the specified rule is replaced by a HELD-OUT
 > stop, and the old rule's `d = 2` behaviour was worse than reported.**
 >
-> *The specified rule, re-measured on the rebuilt grids.* Still **0/8 at
-> `d = 3`** out to 480 points at the shipped `cv_tol` - the rebuild does not
-> rescue it. At `d = 2`, 20 seeds and a 400-point cap: it fires **14/20**,
-> not 10/10, at median N = 234 with a range of 114-396. It works well only at
-> `d = 1` (17/20, median N = 31 of 36, +0.001 from the floor).
+> *The specified rule, re-measured on the rebuilt grids* (the multi-start
+> grids of 2026-11-24). Still **0/8 at `d = 3`** out to 480 points at the
+> shipped `cv_tol` - the rebuild does not rescue it. At `d = 2`, 20 seeds and
+> a 400-point cap: it fires **14/20**, not 10/10, at median N = 234 with a
+> range of 114-396. It works well only at `d = 1` (17/20, median N = 31 of
+> 36, +0.001 from the floor).
+>
+> *On the current grids (2026-12-10/11)* the specified rule fires 20/20 at
+> `d = 2` (median N 140), 2/8 at `d = 3` (N 454) and 20/20 at `d = 1`
+> (median N 23.5 of 36, +0.002 from the floor).
 >
 > *The replacement* (`driver.HeldOutSettings` / `HeldOutSplit` /
 > `HeldOutMonitor`): reserve 1/6 of the sampled points by a seeded systematic
@@ -1742,48 +1797,79 @@ certify convergence" - are reported separately rather than conflated.
 > refit, and in the tests by poisoning every held-out energy and showing the
 > fitted parameters are bit-identical.
 >
-<!-- REMEASURE: heldout_stopping -->
-> *It fires at every `d`*: **8/8 at `d = 3`** (stop N 216/223 `nominal`/
-> `shared`, gaps +0.120/+0.274 to the consistent floors), **20/20 at
-> `d = 2`** (197/202, +0.014/+0.071), 19/20 at `d = 1` once the reserve is
-> shrunk to fit a 36-node grid. Stop-N moves under 3% between `cv_tol = 1e-4`
-> and 0.01, where this rule's certification point moved 46% - because it
-> watches prediction rather than model churn.
+> *It fires at every `d` it can*:
+>
+> - **40/40 at `d = 3`**: stop N 209.5/223 `nominal`/`shared`; like-for-like
+>   gaps +0.064/+0.153;
+> - **100/100 at `d = 2`**: 196/198; +0.011/+0.034;
+> - on the current grids, at five CV seeds.
+>
+> A `shared` stop is measured against the shipped configuration fitted on
+> every node at the same `random_state`; a `nominal` stop against the
+> `nominal` basis minimum. (Re-measured 2026-12-10/11,
+> `reports/changes/final_remeasurement.md` §4.) At `d = 1` it cannot fire
+> with the shipped reserve on a 36-node grid (0/100); 19/20 with the reserve
+> shrunk was measured on the grids of 2026-11-24. Stop-N moves under 3%
+> between `cv_tol = 1e-4` and 0.01, where this rule's certification point
+> moved 46% - because it watches prediction rather than model churn *(both
+> measured on the grids of 2026-11-24, not re-measured)*.
+>
+> *Until 2026-12-11 this read: 8/8 at `d = 3` (216/223, gaps +0.120/+0.274
+> to the consistent floors) and 20/20 at `d = 2` (197/202, +0.014/+0.071),
+> on the multi-start grids of 2026-11-24.*
 >
 > *What it does not do.* The stop-N is largely set by
-> `max_heldout/fraction + window*batch`; at `d = 2` six of eight runs stop at
-> the first N they are allowed to, so adaptivity is demonstrated only at
-> `d = 3`. The `d = 3` `nominal` gap of +0.120 is **at** the ~0.1248
-> kcal/mol `d = 3` reference noise floor and is not resolved.
+> `max_heldout/fraction + window*batch`. At `d = 2`, 73% (`nominal`) and 40%
+> (`shared`) of stops are at the first eligible `N`; at `d = 3`, 38% and
+> 25% are. So the rule adapts at `d = 3` and mostly does not at `d = 2`.
+> *(This used to say "at `d = 2` six of eight runs stop at the first N", which
+> did not match its own record (10/20 and 5/20), and that the `d = 3`
+> `nominal` gap of +0.120 sat at the ~0.1248 `d = 3` reference noise floor.
+> The current grid's reference residual is bounded only by the 0.05 detector
+> limit, so that comparison is not redone.)*
 >
 > *The budget fallback* is `ActiveLoopSettings.point_budget_factor`, in units
 > of `fitter.n_free_params` (not `k*d*nmax`), refused below the `1.25x`
 > column count at which item 3 found the full basis becomes CV-selectable.
 > `RECOMMENDED_POINT_BUDGET_FACTOR = 4.0`, shipped as an explicit compromise:
-> the measured factor runs 0.8-9.3 across `d` and design mode, because points
+> the measured factor runs 0.8-9.3 across `d` and design mode *(measured on
+> the grids of 2026-11-24; `n_free_params` was not recomputed on the current
+> grids)*, because points
 > needed scale with the torus volume while `n_free_params` is set by the
 > torsion inventory and is not monotone in `d`.
 > `reports/changes/part1_stopping_and_shared.md`.
 
-<!-- REMEASURE: item8_defaults -->
 **PRE-AUDIT ITEM 8 OVERTURNED THAT RECOMMENDATION. `cv_tol` STAYS AT `1e-4`.**
-Re-measured on five molecules including two never used in development, in both
-design modes, 10 seeds: `cv_tol = 0.01` is nearly free in the sparse regime
-(-0.013 to +0.037 kcal/mol, no resolved adverse point) but it is worse on
-**held-out** nodes in **26 of 28 cells** and it costs **+0.054 (ethylene
-glycol) and +0.356 (acetanilide)** kcal/mol on the achievable full-grid floor,
-discarding 35-73% of the selected terms. The terms `1e-4` admits therefore
-*generalise*; the physical objection above conflates two quantities, because
-`cv_tol` is a threshold on **cross-validated improvement**, not a claim about
-physical accuracy. The 0.05 cost of 0.10-0.22 is confirmed, and reproduced
-exactly as a full-grid effect (+0.177 butanol, +0.182 ccssco).
+Re-measured on the current grids (2026-12-10/11), on five molecules including
+two never used in development: `cv_tol = 0.01` lands further from the
+achievable fit on every molecule. Measured as the shipped fit on the full
+grid over five CV seeds, it costs **+0.017** (ethylene glycol) and **+0.218**
+(acetanilide, 0.000-0.352 depending on the CV seed), and +0.002 to +0.062 on
+the development molecules. On held-out nodes at the largest sampled `N` the
+comparison is mixed: `1e-4` is better in 17 of 28 cells at one CV seed. The
+physical objection above conflates two quantities, because `cv_tol` is a
+threshold on **cross-validated improvement**, not a claim about physical
+accuracy. The full-grid cost of `cv_tol = 0.05` is +0.092 (butanol) and
++0.103 (ccssco). (`reports/data/remeasure_cvtol_floors.json`,
+`remeasure_item8_defaults.json`; `reports/changes/final_remeasurement.md`
+§5.)
+
+*Until 2026-12-11 this paragraph read, from the multi-start grids of
+2026-11-24: nearly free in the sparse regime (-0.013 to +0.037 kcal/mol),
+worse on held-out nodes in 26 of 28 cells, +0.054 (glycol) and +0.356
+(acetanilide) on the full-grid floor, 35-73% of the selected terms discarded,
+and the 0.05 cost confirmed as +0.177 butanol / +0.182 ccssco. It concluded
+that the terms `1e-4` admits "generalise"; at 17 of 28 the held-out evidence
+for that is mixed, and the case for `1e-4` now rests on the full-grid fit.*
 
 What a looser tolerance *does* buy is a reproducible model, and the reason is
 a separate defect: `fitting._fold_indices` assigns CV folds by **row
 position**, so the greedy search depends on the row order of the training
 matrix and not only on the set of points (the same 576 butanol points
 reordered give full-grid fits spanning 0.0443 kcal/mol over 50 orders and
-models of 39 to 53 columns). Keying the folds on point identity would remove
+models of 39 to 53 columns) *(the row-order lottery was removed by the keyed
+folds, 2026-12-10; `reports/changes/row_order_invariance.md`)*. Keying the
+folds on point identity would remove
 that without the accuracy cost of a looser tolerance. Not done; see
 `reports/changes/item8_defaults.md`.
 

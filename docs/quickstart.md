@@ -56,7 +56,8 @@ is a `d = 2` run. `--dihedrals` also accepts `8-9-10-15 9-10-15-16`.
 
     The `N = 234` median in [sampling](sampling.md#the-convergence-test) was measured
     under `--mode grid-random`; the shipped default is `sobol`, and that
-    median does not transfer to it.
+    median does not transfer to it. *(Five seeds, one molecule, single-start
+    grid; no committed record.)*
 
 ### Look before you leap
 
@@ -64,7 +65,6 @@ is a `d = 2` run. `--dihedrals` also accepts `8-9-10-15 9-10-15-16`.
 parametrizani2 fit --smiles "CCCCO" --dihedrals "0,1,2,3;1,2,3,4" --dry-run
 ```
 
-<!-- REMEASURE: linearity -->
 ```
 parametrizani2 0.1.0  --  fit, d = 2
   molecule   smiles = CCCCO
@@ -72,7 +72,7 @@ parametrizani2 0.1.0  --  fit, d = 2
   output     /your/working/directory/pani2_fit
   grid       15 deg, 576 full-grid nodes (alias-free)
   guidelines 2*d*nmax = 20, 4*d*nmax = 40, 6*d*nmax = 60   (thesis rules of thumb, not measured here)
-  measured   beat default GAFF2 at a median of 14.5 points at d=2 (reports/SUMMARY.md section 2)
+  measured   beat default GAFF2 at a median of 15 points at d=2 (shipped design, first passage; reports/SUMMARY.md section 2)
   settings   /your/working/directory/pani2_fit/settings.json
 
 dry run: nothing was computed.
@@ -308,14 +308,16 @@ parametrizani2 plot --convergence study.json --which convergence --out figs
 | `params` | per quartet: `PK` by periodicity with `PHASE` labelled, and the same parameters as a curve. The token is `params`; the file it writes is `parameters.png` |
 | `convergence` | RMSE against the full grid versus `N`, mean +- SD over repeats, with the full-grid-fit and default-GAFF2 markers and the `2/4/6*d*nmax` guidelines. Needs a study JSON, which **no `parametrizani2` subcommand writes**: produce it with `python benchmarks/preliminary_convergence.py --json study.json` (about a minute, linear algebra only), then `plot --convergence study.json --which convergence` |
 
-!!! note "That study cannot reproduce the 12 / 14.5 / 21 headline"
+!!! note "That study cannot reproduce the 12 / 13 / 16.5 headline"
     `preliminary_convergence.py` attempts its first fit at
     `2*d*nmax + 1` points, so the "N to beat GAFF2" it prints is censored
     from below: on 1-butanol it reports 22, because 22 is the first `N` it
     looks at. The headline medians come from
-    `benchmarks/validation/linearity.py`, which starts at `n_min = 4`; read
-    the conditions in `reports/SUMMARY.md` section 2 (`nominal` design mode,
-    Sobol, the superseded grids) before comparing a number with them.
+    `benchmarks/validation/crossing_current.py`. It starts at `n_min = 4`;
+    read the conditions in `reports/SUMMARY.md` section 2 (`nominal` or
+    shipped `shared` design, Sobol, current grids) before comparing a number
+    with them. *(Until 2026-12-11 the headline was 12 / 14.5 / 21, from
+    `benchmarks/validation/linearity.py` on the superseded grids.)*
 
 ## 7. The Python API
 
@@ -459,9 +461,11 @@ and 2 s for the floor. Read them with these four caveats:
   `--zeroing index` still runs that fit, for comparison only; it is not a
   floor. The default-GAFF2 RMSE is the same either way.
 * **The crossing point is not wired for a new molecule.** "Points to beat
-  GAFF2" needs the sampling experiment of `benchmarks/validation/linearity.py`
-  (`--root` takes any directory of `*_grid.npz` grids). No documented
-  command turns a `fit --full-grid` store into that format;
+  GAFF2" needs a sampling experiment. The headline comes from
+  `benchmarks/validation/crossing_current.py`, which runs on the committed
+  grids only; `benchmarks/validation/linearity.py` (`--root` takes any
+  directory of `*_grid.npz` grids) is the one that reads other grids. No
+  documented command turns a `fit --full-grid` store into that format;
   `benchmarks/unseen/export_grid.py` does it only for its own two molecules.
 
 ## Next

@@ -53,11 +53,14 @@ and listed 14 things it would not yet tell a referee. In response:
   energy unit, and the tests that only re-read a committed record are
   labelled ([What the tests guard](testing.md)).
 
-Where each of the 14 items stands is in `reports/SUMMARY.md`. Two are open:
-the point counts to beat GAFF2 and to match the full-grid fit, and the
-joint-versus-separate comparison, were measured on grids that have since been
-corrected and are being re-measured. Several others are closed with a
-residual stated beside them.
+Where each of the 14 items stands is in `reports/SUMMARY.md`. The point
+count to beat GAFF2 and the joint-versus-separate comparison were re-measured
+on the current grids on 2026-12-10/11. The joint fit wins at equal points
+against every separate protocol except a single-start relaxed scan on the
+`d = 3` molecule, and at equal reference optimisations it loses or ties
+against scans that spend one optimisation per point. The point count to
+match the full-grid fit is still from grids that have since been corrected.
+Several others are closed with a residual stated beside them.
 
 **Known limitations** (all on [Limitations](limitations.md)):
 
@@ -90,12 +93,13 @@ works once the repository is published.
 | model selection | the largest term set by index | **k-fold CV RMSE**, forward stepwise |
 | exported `PK` | can be negative | `PK >= 0` by construction, phase folded in |
 
-<!-- REMEASURE: linearity -->
 *The "~100 points" is an estimate, not a measurement: no `d = 3` grid at
-10 deg was ever computed. At `d = 3` on a 20 deg grid (5,832 nodes) the fit
-beat default GAFF2 at a median of 21 points, on a grid since corrected (being
-re-measured); on the current grid it comes within 0.1 kcal/mol of the
-full-grid fit at 360 points (`reports/data/d3_learning_curve.json`).*
+10 deg was ever computed. At `d = 3` on the current 20 deg grid (5,832 nodes)
+the fit first beats default GAFF2 at a median of 16.5 points (19 in the
+shipped `shared` design) and stays below it from 28.5 (29.5 shipped), over
+100 runs (re-measured 2026-12-10/11, `reports/SUMMARY.md` section 2; it was
+21 on the single-start grid). It comes within 0.1 kcal/mol of the full-grid
+fit at 360 points (`reports/data/d3_learning_curve.json`).*
 
 ## `d = 1` is a hard regression target, and it passes
 

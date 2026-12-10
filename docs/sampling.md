@@ -22,11 +22,22 @@ points needed grows far more slowly than the grid does.
     from below** and could not have been observed any earlier than the value
     reported. Two such numbers cannot demonstrate linearity.
 
-    Re-measured from the genuine floor of `N = 4`, over 20 independent runs
-    per configuration, the fit beats default GAFF2 at a median of **12
-    (`d=1`), 14.5 (`d=2`) and 21 (`d=3`)** — **sublinear, 1.75x from `d=1` to
-    `d=3`** — and below `2*d*nmax` in 18/20 runs at `d=2` and 17/20 at `d=3`.
-    At `d=1` the median 12 is *above* its `2*d*nmax` of 10.
+    Re-measured from the genuine floor of `N = 4` on the current grids (100
+    runs per cell: 20 point sequences x 5 CV seeds), the fit first beats
+    default GAFF2 at a median of **12 (`d=1`), 13 (`d=2`) and 16.5
+    (`d=3`)**, which is **sublinear, 1.38x from `d=1` to `d=3`**. Staying
+    below the bar takes 14 / 17 / 28.5, which is 2.04x. In the shipped
+    `shared` design the numbers are 15 / 15 / 19 and 19 / 19 / 29.5. That is
+    one molecule at each `d`, against a GAFF2 bar that differs at each `d`
+    (0.0697 / 0.7126 / 2.2917 kcal/mol), so it is not a scaling law.
+
+    First passage is below `2*d*nmax` in 90 of 100 runs at `d=2` and 94 at
+    `d=3`. At `d=1` the median 12 is *above* its `2*d*nmax` of 10.
+
+    *(Until 2026-12-11 this box gave 12 / 14.5 / 21 over 20 runs, sublinear
+    at 1.75x from `d=1` to `d=3`, and below `2*d*nmax` in 18/20 runs at
+    `d=2` and 17/20 at `d=3`, measured on the single-start grids at one CV
+    seed. `reports/changes/final_remeasurement.md` §3 has the comparison.)*
 
     The guideline `2*d*nmax` is still printed by `--dry-run` as a rule of
     thumb. It is not a measured crossing point, and the engine does not use it
@@ -35,10 +46,9 @@ points needed grows far more slowly than the grid does.
 
 ## The modes
 
-<!-- REMEASURE: item8_defaults -->
 | mode | what it does | why it exists |
 |---|---|---|
-| **`sobol`** (default) | a scrambled Sobol' low-discrepancy sequence **snapped to the grid**, duplicates discarded | better spread converges faster, and the measurement is now in: better or equal in **all 42 cells** of the pre-audit item 8 study (5 molecules, 2 design modes, 3 model-selection tolerances, 10 seeds, 391 matched comparisons), never resolvedly worse at any `N`. Snapping keeps the candidate set identical to `grid-random`, so only the *order* differs. |
+| **`sobol`** (default) | a scrambled Sobol' low-discrepancy sequence **snapped to the grid**, duplicates discarded | better spread converges faster. Pre-audit item 8, re-measured on the current grids (5 molecules, 2 design modes, 3 model-selection tolerances, 10 seeds): better or equal in **41 of 42 cells**, and in all 14 at the shipped `cv_tol`, never resolvedly worse at any `N`. The one adverse cell (1-butanol, `nominal`, `cv_tol = 0.05`, +0.0032 kcal/mol) is not at the shipped settings. Snapping keeps the candidate set identical to `grid-random`, so only the *order* differs. |
 | `grid-random` | uniform **without replacement** over the nodes of a `d`-dimensional grid | the thesis's "gridded random" method, and **the mode the `2/4/6*d*nmax` guidelines below were measured with**. Select it to reproduce Hopkins. The grid enforces spread; the randomness removes the energy bias. |
 | `continuous-random` | uniform on the torus, no grid | checks that the grid discretization is not itself the error floor |
 
@@ -47,10 +57,20 @@ points needed grows far more slowly than the grid does.
     that ships and largest on the *hardest* surface rather than on the highest
     `d` -- it does **not** grow with `d` (the biggest of the five is a `d = 2`
     molecule). Most individual cells are smaller than the seed-to-seed spread;
-    what carries the decision is that all 42 point the same way. At `d = 3`
-    the advantage sits below the 0.12 kcal/mol reference noise floor of those
-    grids and is not resolved on its own. `sobol` moves the mean, not the
-    variance. See `reports/changes/item8_defaults.md`.
+    what carried the decision on the grids of 2026-11-24 was that all 42
+    pointed the same way. At `d = 3` the advantage sits below the 0.12
+    kcal/mol reference noise floor of those grids and is not resolved on its
+    own. `sobol` moves the mean, not the variance. See
+    `reports/changes/item8_defaults.md`.
+
+    On the current grids (2026-12-10/11) 41 of 42 cells point that way and
+    no adverse `N` point is resolved (38 adverse, none resolved). The one
+    adverse cell is 1-butanol, `nominal`, `cv_tol = 0.05`, by +0.0032
+    kcal/mol, not at the shipped settings (`shared`, `cv_tol = 1e-4`). So the
+    pre-registered "better or equal in every case" was **not met as
+    written**, and `sobol` stays the default **by owner decision**
+    (2026-12-10). Source: `reports/data/remeasure_item8_defaults_decision.json`;
+    `reports/changes/final_remeasurement.md` §5.
 
 Guarantees, all tested:
 
@@ -144,23 +164,20 @@ Every run prints these three numbers against the points actually used, and
     This package reports them separately and **never averages them into one
     headline**.
 
-<!-- REMEASURE: linearity -->
-<!-- REMEASURE: convergence -->
-<!-- REMEASURE: heldout_stopping -->
-Measured on the 1-butanol 2-D ground truth (576 nodes, five seeds,
-`grid-random`, batch 2; full-grid-fit floor 0.3938 kcal/mol, default-GAFF2
-baseline 0.7538 kcal/mol **on the grid of the time** -- the grids were rebuilt
-multi-start on 2026-11-24, when the baseline became 0.7615, and the baseline
-has been **0.7126** since 2026-12-10, when `E_GAFF2` became multi-start and
-every node's reference the lowest minimum found there; so the numbers in this
-section are on a superseded grid, the *conclusions*, not the digits, are what
-carries over, and they are being re-measured):
+Measured on the 1-butanol 2-D ground truth (576 nodes). The first row is on
+the current grid, whose default-GAFF2 baseline is **0.7126** kcal/mol since
+2026-12-10, when `E_GAFF2` became multi-start and every node's reference the
+lowest minimum found there. The other two rows are on the single-start grid
+of 2026-11-23 (full-grid-fit floor 0.3938 kcal/mol, and a baseline of
+0.7538 kcal/mol **on the grid of the time**), which is superseded. They have not
+been re-measured, so their *conclusions*, not their digits, are what carries
+over:
 
 | question | answer |
 |---|---|
-| when does the fit beat default GAFF2? | median `N = 14.5` over 20 runs (IQR 13-18, range 10-23). The `N = 22` this table used to give was the old study's **censored** value -- it fitted nothing below `2*d*nmax = 20` |
-| when is it within 0.1 kcal/mol of the full-grid fit? | median `N = 34` (`grid-random`) or `28` (`sobol`) -- a **17-21x** saving on 576 nodes |
-| when does the convergence criterion fire? | median `N = 234` -- only a **2.5x** saving |
+| when does the fit beat default GAFF2? | median `N = 13` (IQR 12-17, range 9-24) over 100 runs (20 point sequences x 5 CV seeds), first passage; 17 sustained; 15 in the shipped `shared` design (re-measured 2026-12-10/11). It used to read 14.5 over 20 runs (IQR 13-18, range 10-23), on the single-start grid. The `N = 22` this table used to give before that was the old study's **censored** value -- it fitted nothing below `2*d*nmax = 20` |
+| when is it within 0.1 kcal/mol of the full-grid fit? | median `N = 34` (`grid-random`) or `26` (`sobol`) -- a **17-22x** saving on 576 nodes *(single-start grid of 2026-11-23, not re-measured; the `sobol` value read 28 and the saving 17-21x until 2026-12-11, but `convergence_summary.json` stores 26)* |
+| when does the convergence criterion fire? | median `N = 234` -- only a **2.5x** saving *(five seeds, one molecule, single-start grid; no committed record)* |
 
 The sampling is cheap; the **proof** of convergence is expensive.
 
@@ -180,6 +197,9 @@ discontinuously and the convergence window cannot go quiet.
 | + reset, `cv_tol = 0.05` | 5/5 | **94** | **2-14** | 0.4264-0.4498 |
 | `corr_statistic="median"` (looser) | 5/5 | 132 | 11-56 | 0.4054-0.4195 |
 
+*(The table above: five seeds, one molecule, single-start grid; no committed
+record.)*
+
 Two conclusions, both stated as measured:
 
 1. **Resetting the convergence window when the selected term set changes is a
@@ -193,25 +213,29 @@ Two conclusions, both stated as measured:
    below the accuracy of any reference method -- and a looser one also yields
    fewer parameters, which helps transferability.
 
-<!-- REMEASURE: item8_defaults -->
 **The default has not been moved, and pre-audit item 8 settled that it should
-not be.** The question was re-measured on five molecules -- butane, 1-butanol,
+not be.** The question was measured on five molecules -- butane, 1-butanol,
 CH3CH2SSCH2OH and two molecules never used in development (acetanilide d=2,
-ethylene glycol d=3) -- in both design modes with 10 seeds each:
+ethylene glycol d=3) -- in both design modes with 10 seeds each, and
+re-measured on the current grids on 2026-12-10/11:
 
-| what was measured | `cv_tol = 0.01` against `1e-4` |
-|---|---|
-| sparse regime, `shared` mode, unseen molecules | -0.013 to +0.037 kcal/mol, **no resolved adverse point**: it looks free |
-| **held-out** nodes at the largest `N` | **`1e-4` is better in 26 of 28 cells** (13 of 14 in `shared` mode) |
-| distance from the achievable floor (full-grid consistent `shared` fit) | **+0.054 (glycol), +0.356 (acetanilide)**, +0.039 to +0.075 elsewhere, discarding 35-73% of the selected terms |
-| model churn | term switches fall 0-40%, mostly in `nominal` mode |
+| what was measured | `cv_tol = 0.01` against `1e-4`, current grids | on the grids of 2026-11-24 |
+|---|---|---|
+| **held-out** nodes at the largest `N` (one CV seed) | **`1e-4` is better in 17 of 28 cells** (9 of 14 in `shared` mode): mixed | 26 of 28 (13 of 14 in `shared`) |
+| the shipped fit on the full grid, five CV seeds | **+0.017 (glycol), +0.218 (acetanilide**, 0.000-0.352 depending on the CV seed), +0.002 to +0.062 on the development molecules | +0.054 (glycol), +0.356 (acetanilide), +0.039 to +0.075 elsewhere |
 
-So the terms a `1e-4` tolerance admits **generalise** -- they improve
-predictions on nodes the fit never saw -- which answers the physical objection
-above: `cv_tol` is not a claim about physical accuracy, it is a threshold on
-*cross-validated improvement*. `0.05` remains expensive, and its published
-cost of 0.10-0.22 kcal/mol in `shared` mode is reproduced exactly as a
-full-grid effect (+0.177 butanol, +0.182 ccssco).
+`cv_tol = 0.01` lands further from the achievable fit on every molecule, so
+`1e-4` stays. On held-out nodes the evidence is mixed, so the earlier claim
+that the terms a `1e-4` tolerance admits **generalise** now rests on the
+full-grid fit rather than on held-out prediction. The physical objection
+above still does not apply: `cv_tol` is not a claim about physical accuracy,
+it is a threshold on *cross-validated improvement*. `0.05` remains
+expensive: on the current grids its full-grid cost is +0.092 (butanol) and
++0.103 (ccssco). *(It was published as 0.10-0.22 kcal/mol in `shared` mode
+and reproduced on the grids of 2026-11-24 as +0.177 butanol, +0.182 ccssco.
+Two rows of the earlier table, the sparse regime and model churn, were not
+re-measured.)* Sources: `reports/data/remeasure_cvtol_floors.json`,
+`remeasure_item8_defaults.json`; `reports/changes/final_remeasurement.md` §5.
 
 The real driver of churn turned out not to be the tolerance at all:
 `fitting._fold_indices` assigned CV folds by **row position** until

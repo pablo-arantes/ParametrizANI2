@@ -36,30 +36,34 @@ Ch. 3:
 | `4*d*nmax` | beats default GAFF |
 | `6*d*nmax` | reasonable parameters without exception |
 
-<!-- REMEASURE: linearity -->
-<!-- REMEASURE: convergence -->
-<!-- REMEASURE: heldout_stopping -->
-What this project measured instead: the sparse fit beat default GAFF2 on the
-full reference surface at a median of **12, 14.5 and 21 points** for `d` = 1,
-2 and 3, one molecule at each `d`. That is sublinear in `d` on three points,
-but it is **not a scaling law**, because the GAFF2 bar is a different
-threshold at each `d` (0.0705 / 0.7538 / 3.198 kcal/mol on the grids the
-study ran on). An earlier "linear
+What this project measured instead: sampled sparsely, the fit first beat
+default GAFF2 on the full reference surface at a median of **12, 13 and 16.5
+points** for `d` = 1, 2 and 3 (first passage, `nominal` design; **15, 15 and
+19** in the shipped `shared` design; 14 / 17 / 28.5 to stay below it), one
+molecule at each `d` and 100 runs each. That is sublinear in `d` on three
+points, but it is **not a scaling law**, because the GAFF2 bar is a different
+threshold at each `d` (0.0697 / 0.7126 / 2.2917 kcal/mol). An earlier "linear
 in `d`" claim was withdrawn: it was censored at the first `N` the study
 fitted. On 1-butanol (576 nodes) the fit lands within 0.1 kcal/mol of the
-full-grid fit at a median of 34 points (`grid-random`) or 28 (`sobol`), but
-*certifying* convergence takes a median of 234. See
+full-grid fit at a median of 34 points (`grid-random`) or 26 (`sobol`), but
+*certifying* convergence takes a median of 234 *(measured on the
+single-start grids of 2026-11-23, before the multi-start rebuild and the
+branch fixes; not re-measured — `reports/data/SUPERSEDED.md`. The 234 is a
+five-seed table on one molecule with no committed record.)* See
 [Sampling and convergence](sampling.md) for all three numbers and their
 caveats.
 
-!!! warning "Measured on grids that have since been corrected"
-    These point counts were measured before the reference grids were
-    corrected (the last change, 2026-12-10, made every node's reference, MM
-    and GAFF2 energy the lowest minimum found there), and they are being
-    re-measured. On the current grids the GAFF2 bars are 0.0697 / 0.7126 /
-    2.2917 kcal/mol. *(Corrected 2026-12-10: this page used to give the bars
-    as 0.069 / 0.762 / 2.677, which belong to an intermediate grid rebuild,
-    not to the grids the study ran on.)*
+!!! note "Re-measured on the current grids"
+    The points-to-beat-GAFF2 medians above were re-measured on 2026-12-10/11,
+    after the last correction to the reference grids (2026-12-10, which made
+    every node's reference, MM and GAFF2 energy the lowest minimum found
+    there), at five CV seeds x 20 point sequences per cell
+    (`reports/changes/final_remeasurement.md` §3). Until then this page gave
+    12, 14.5 and 21, measured on the single-start grids against bars of
+    0.0705 / 0.7538 / 3.198. *(Before 2026-12-10 it also gave the bars as
+    0.069 / 0.762 / 2.677, which belong to an intermediate grid rebuild, not
+    to any grid the study ran on.)* The 34 / 26 / 234 have not been
+    re-measured.
 
 ## The physics does not change
 

@@ -52,8 +52,12 @@ repository (`docs/installation.md`).
 ### Changed
 
 - **Sampling default** `SamplingSettings.mode = "sobol"` (was `grid-random`,
-  which stays available as the mode that reproduces Hopkins). `cv_tol` stays
-  `1e-4`.
+  which stays available as the mode that reproduces Hopkins). Re-measured on
+  the current grids, `sobol` is better or equal in 41 of 42 cells; the
+  pre-registered "every cell" criterion was not met as written (one cell,
+  1-butanol `nominal` at `cv_tol = 0.05`, +0.0032 kcal/mol, not at the
+  shipped settings), and `sobol` stays the default by owner decision
+  (2026-12-10). `cv_tol` stays `1e-4`.
 - **Export precision**: 7 `PK` / 6 `PHASE` decimals (was 4 / 4). Worst
   export error over every configuration 1.6694e-06 kcal/mol
   (`reports/data/export_faithfulness.json`).
@@ -93,9 +97,16 @@ repository (`docs/installation.md`).
   equilibration.
 - "Points to beat GAFF2 are linear in `d`": censored at the first `N` fitted.
 - The d=3 "ceiling": it is a schedule.
-<!-- REMEASURE: joint_vs_separate -->
-- The 95-100% joint-fit win rate: 75-100% against a relaxed separate scan,
-  with one tie.
+- The 95-100% joint-fit win rate. Re-measured on the current grids: at
+  equal points the joint fit wins against every separate protocol except
+  the single-start relaxed scan on the `d = 3` molecule (−0.52 / −0.55
+  kcal/mol, 26% of pairs); at equal reference optimisations it loses 6 of 8
+  cells against scans that spend one optimisation per point, and ties 2.
+- The headline point counts to beat GAFF2: 12 / 14.5 / 21 on the superseded
+  grids. On the current grids the first-passage medians are 12 / 13 / 16.5
+  (`nominal`) and 15 / 15 / 19 in the shipped `shared` design; staying below
+  GAFF2 takes 14 / 17 / 28.5 (19 / 19 / 29.5). The CLI's dry-run banner now
+  prints the shipped-design value.
 - Export faithfulness of 6e-05 at 4 decimals: it was 1.27e-03.
 - The improvement over GAFF2 at `d = 3`: 18% smaller than first published
   (1.576 -> 1.286 kcal/mol).
@@ -105,7 +116,6 @@ repository (`docs/installation.md`).
 Five molecules; no ring torsion, charge or stereocentre fitted; `d = 4`
 untested; MD in the gas phase only; charges are never refitted. The
 unregularised `shared` export is not integrable on two of the molecules (the
-shipped ridge fixes it). Results depend on `random_state`. The point counts
-to beat GAFF2 and to match the full-grid fit, and the joint-versus-separate
-comparison, were measured on grids since corrected and are being
-re-measured. See `docs/limitations.md` and `reports/SUMMARY.md`.
+shipped ridge fixes it). Results depend on `random_state`. The point count
+to match the full-grid fit was measured on grids since corrected and has not
+been re-measured. See `docs/limitations.md` and `reports/SUMMARY.md`.

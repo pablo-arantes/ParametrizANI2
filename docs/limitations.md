@@ -70,34 +70,44 @@ Raise it if your molecule has hydroxyls or methyls that are not being driven.
 
 ## "Reached a good surface" and "certified convergence" are different numbers
 
-<!-- REMEASURE: linearity -->
-<!-- REMEASURE: convergence -->
-<!-- REMEASURE: heldout_stopping -->
-On the 1-butanol 2-D ground truth the fit beats default GAFF2 at a **median
-`N = 14.5`** over 20 runs (IQR 13-18) and lands within 0.1 kcal/mol of the
-full-grid fit at a median `N = 34` -- a 17x saving on 576 nodes. **Certifying**
-convergence by the window criterion takes a median `N = 234`, only a 2.5x
-saving.
+On the 1-butanol 2-D ground truth the fit first beats default GAFF2 at a
+**median `N = 13`** (IQR 12-17, range 9-24) over 100 runs (20 point
+sequences x 5 CV seeds); it stays below it from a median of 17, and in the
+shipped `shared` design the first crossing is at 15. Those are on the current
+grid (re-measured 2026-12-10/11, `reports/changes/final_remeasurement.md`
+§3). The fit lands within 0.1 kcal/mol of the full-grid fit at a median
+`N = 34` -- a 17x saving on 576 nodes -- and **certifying** convergence by the
+window criterion takes a median `N = 234`, only a 2.5x saving. *(The 34 is
+from the convergence study and the 234 from a five-seed table, both on the
+single-start grids of 2026-11-23, before the multi-start rebuild and the
+branch fixes; not re-measured — `reports/data/SUPERSEDED.md`. The 234 table
+has no committed record.)*
 
 The `N = 22` this section used to quote was the old convergence study's
 value, and it was **censored from below**: that study fitted nothing until
 `N = 2*d*nmax = 20`, so it could not have reported a crossing earlier than the
-number it reported. Re-measured from `N = 4` the crossing is below `2*d*nmax`
-in 18 of 20 runs. The point counts here are also on the superseded
-pre-2026-11-24 grid; the conclusions carry over, the digits do not.
+number it reported. Re-measured from `N = 4` on the current grids, the
+crossing is below `2*d*nmax` in 90 of 100 runs (first passage) and 76 of 100
+(sustained). *(Until 2026-12-11 this section gave a median of 14.5 over 20
+runs (IQR 13-18), below `2*d*nmax` in 18 of 20, from the single-start grid.)*
 
 This package reports both numbers and **never averages them into one
 headline**. The cause is model churn, not parameter noise, and the lever is
 `FitSettings.cv_tol`; see
 [the stopping rule](sampling.md#the-number-that-is-not-cheap). The looser value
 that cuts certification from 234 to 94 points is **not yet the default**,
-because that measurement is five seeds on one molecule.
+because that measurement is five seeds on one molecule *(five seeds, one
+molecule, single-start grid; no committed record)*.
 
-<!-- REMEASURE: item8_defaults -->
 *Since then (pre-audit item 8) the question was measured on five molecules,
-and `cv_tol` stays at `1e-4`: `0.01` is worse on held-out nodes in 26 of 28
-cells. The stopping problem was instead addressed by a held-out stopping
-rule, which watches prediction rather than model churn
+and `cv_tol` stays at `1e-4`. Re-measured on the current grids
+(2026-12-10/11), `0.01` lands further from the achievable full-grid fit on
+every molecule: +0.017 (glycol) and +0.218 (acetanilide, 0.000-0.352
+depending on the CV seed), and +0.002 to +0.062 on the development
+molecules. On held-out nodes the comparison is mixed: `1e-4` is better in 17
+of 28 cells at one CV seed. (It used to say 26 of 28, on the grids of
+2026-11-24.) The stopping problem was instead addressed by a held-out
+stopping rule, which watches prediction rather than model churn
 ([Sampling and convergence](sampling.md)).*
 
 ## The sampling grid step can silently destroy identifiability
