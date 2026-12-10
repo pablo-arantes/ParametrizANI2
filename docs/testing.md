@@ -20,6 +20,20 @@ chemistry stack, and the strict docs build). Tests that need an optional
 backend carry `needs_rdkit`, `needs_openmm`, `needs_ambertools` or `needs_ml`
 and skip cleanly where it is missing.
 
+Two things a plain clone lacks make tests skip silently, and CI supplies
+both:
+
+- **The ParametrizANI v1 examples** for the `d = 1` regression. Without
+  them, 17 of its 27 tests skip. CI clones
+  [ParametrizANI](https://github.com/pablo-arantes/ParametrizANI) at a pinned
+  commit and points `PANI2_V1_DIR` at it. Locally, clone it into
+  `reference/ParametrizANI_v1` (gitignored) or set `PANI2_V1_DIR`.
+- **The git history.** Tests that compare against superseded grids read them
+  with `git show`, and skip in a shallow clone. That is 21 tests in the full
+  stack. CI checks out the full history.
+
+CI prints every skip and its reason (`pytest -rs`).
+
 ## Three kinds of test
 
 **Code tests.** They call `parametrizani2` or the `benchmarks/` harness and
