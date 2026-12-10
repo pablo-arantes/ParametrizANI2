@@ -314,8 +314,8 @@ stopping error.
 
 A side consequence: the published stopping numbers **cannot be reproduced by
 re-running the committed script with the shipped code**, because `ridge_auto`
-landed 2026-11-25 (commit `2907888`) while the held-out data was committed
-2026-11-24 16:53 (commit `8471924`). My ridge-off runs reproduce them; the
+landed 2026-11-25 (commit `4b0fb08`) while the held-out data was committed
+2026-11-24 16:53 (commit `86662b0`). My ridge-off runs reproduce them; the
 shipped defaults do not. (So the historical +0.0407 / +0.0714 / +0.2743 numbers
 are *not* themselves ridge-contaminated — they simply no longer describe the
 shipped configuration.)
@@ -504,8 +504,8 @@ gaps are +0.0236 and +0.0503, not +0.0714 and +0.2743.
 
 **P4 — the published stopping numbers are not reproducible with the shipped
 code. should fix.** `git log -S ridge_auto -- parametrizani2/types.py`
-(2026-11-25, `2907888`) vs `git log -- reports/data/heldout_ccssco.json`
-(2026-11-24, `8471924`). Re-running `heldout_stopping.py` today ridges every
+(2026-11-25, `4b0fb08`) vs `git log -- reports/data/heldout_ccssco.json`
+(2026-11-24, `86662b0`). Re-running `heldout_stopping.py` today ridges every
 `shared` arm. My ridge-off runs reproduce the table; the shipped defaults do not.
 
 **P5 — the acetanilide `cv_tol` cost (+0.356) is inside its own row-order noise.

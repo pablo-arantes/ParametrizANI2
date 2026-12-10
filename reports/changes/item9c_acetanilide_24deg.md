@@ -461,7 +461,7 @@ future verdict is read off a single run.
    `test_acetanilide_floor_is_basis_limited_not_reference_limited` would have
    failed with no change to the data.**
 
-   **Resolved while this item was running** (coordinator, `d516b83`, merged
+   **Resolved while this item was running** (coordinator, `8911955`, merged
    into this branch): the un-suffixed field *is* the ridge-off one, because it
    is a floor sensitivity and is only meaningful against a floor measured the
    same way; `_unridged` stays as an identical alias and the production-ridge
@@ -830,7 +830,7 @@ floors, so the tool cannot be "fixing" good data.
 
 ## 15. Audit response — what the independent audit broke, and what I did
 
-Audit of `pre-audit-fixes@f6d4964`, branch `audit`, auditor M's scope covers
+Audit of `pre-audit-fixes@a9b9f7b`, branch `audit`, auditor M's scope covers
 this fragment. **Verdict accepted in full.** Reproduction of everything below:
 `python benchmarks/md_populations/md_extension.py --molecule <m> --replicas 12
 --sweep-replicas 12 --out reports/data/item9d_md_<m>_eqsweep.json`.

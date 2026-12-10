@@ -5,7 +5,7 @@ the claims, not confirm them. Read-only on `parametrizani2/`, `tests/`,
 `benchmarks/`, `reports/`, `docs/`; all audit output under `audit/`, on branch
 `audit`. Nothing was fixed.
 
-**Repository state audited:** commit `f6d4964987e279f2b0491c9ef78286ea491fe597`
+**Repository state audited:** commit `a9b9f7b1741995791d4a9ee6b644345243c2a4e5`
 ("Record the upstream-reflection recommendation, with a correction to its
 claim", 2026-11-26), branch `pre-audit-fixes`, working tree clean. Branch
 `audit` was created from it and holds only `audit/`.

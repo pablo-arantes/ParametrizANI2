@@ -18,22 +18,22 @@ Identified by the sha256 of `benchmarks/ground_truth/<name>_grid.npz` (first
 
 | state | what changed | butane | 1-butanol | ccssco |
 |---|---|---|---|---|
-| **S0** single-start | the first grids, one ETKDG start per node (2026-11-23) | `34bde6571ba8` a8beb84 | `60e979bd4e3f` a8beb84 | `e53cbd1c08bc` a8beb84 |
-| **S1** multi-start rebuild | lowest constrained `E_ref` of the node's own 4 starts; one MM minimisation from that geometry (2026-11-24) | `30875db69d8b` da88ac3, then `9b49a3ed50ce` 739e5f6 | `7517b543ef64` da88ac3, then `b9278ae19a47` 739e5f6 | `473d2cdab417` e87055a |
-| **S2** branch-consistent `E_MM` | third floor change (2026-12-09) | unchanged | `ea0348da7110` 31d4abb | `ada17b64d669` 31d4abb |
-| **S3** = current | branch-consistent `E_ref`, multi-start `E_GAFF2` (2026-12-09/10) | `1c849d42419e` b37d4d0 | `81197380ba6c` b37d4d0 | `7ffd9b5c6b6c` b8dc773 |
+| **S0** single-start | the first grids, one ETKDG start per node (2026-11-23) | `34bde6571ba8` 2e85575 | `60e979bd4e3f` 2e85575 | `e53cbd1c08bc` 2e85575 |
+| **S1** multi-start rebuild | lowest constrained `E_ref` of the node's own 4 starts; one MM minimisation from that geometry (2026-11-24) | `30875db69d8b` c722ba5, then `9b49a3ed50ce` f4db176 | `7517b543ef64` c722ba5, then `b9278ae19a47` f4db176 | `473d2cdab417` 6916bfe |
+| **S2** branch-consistent `E_MM` | third floor change (2026-12-09) | unchanged | `ea0348da7110` b3f46a5 | `ada17b64d669` b3f46a5 |
+| **S3** = current | branch-consistent `E_ref`, multi-start `E_GAFF2` (2026-12-09/10) | `1c849d42419e` 5d03047 | `81197380ba6c` 5d03047 | `7ffd9b5c6b6c` 8a59a00 |
 
-Within S1 the two butane/butanol files hold identical arrays; 739e5f6 only
+Within S1 the two butane/butanol files hold identical arrays; f4db176 only
 added `instance_quartets` and metadata (checked array by array).
-S0 is also stored at `benchmarks/ground_truth/singlestart/` (da88ac3,
-e87055a), so an S0 sha can appear as that path.
+S0 is also stored at `benchmarks/ground_truth/singlestart/` (c722ba5,
+6916bfe), so an S0 sha can appear as that path.
 
 Changes that are not in the grid files but move the same numbers:
 
 - the floor definition: the basis minimum (DESIGN 3.2a, 2026-12-06);
-- the A-P1 type-level `E_MM` sidecar, single-pointed at `geom_mm` (1b82958,
+- the A-P1 type-level `E_MM` sidecar, single-pointed at `geom_mm` (032f66a,
   2026-12-08);
-- the CV folds keyed on the points (5a7d735, merged c8cae28, 2026-12-10);
+- the CV folds keyed on the points (f9c0b86, merged 4e3682e, 2026-12-10);
 - `ridge_auto` landing in the shipped fitter (2026-11-25).
 
 A record is assigned to a state by the grid sha256 it carries. Where it
@@ -44,33 +44,33 @@ the timestamps of the grid commits above.
 
 | record(s) | measured on | how assigned | re-measured here? |
 |---|---|---|---|
-| `item8_defaults.json`, `item8_defaults_decision.json` | **S1** (all three dev grids), unseen grids at their first build; greedy-definition floors (before 2026-12-06), positional folds, A-P1 sidecar before 1b82958, fitter before `ridge_auto` (2026-11-25) | written b094a9c 2026-11-24 17:15, after e87055a | yes: `remeasure_item8_defaults.json`, `remeasure_item8_defaults_decision.json` (sampled, `random_state` 0) and `remeasure_cvtol_floors.json` (full grid, `random_state` 0-4) |
-| `item8_defaults_row_order.json` | **S1**; measures the row-order lottery the keyed folds removed (5a7d735) | written b094a9c | no: the quantity no longer exists in the shipped code |
-| `heldout_butane.json`, `heldout_butane_d1reserve.json`, `heldout_butanol.json` | **S1**; greedy-definition floors 0.0092 / 0.2158; positional folds; fitter before `ridge_auto` (2026-11-25), so the committed script with the shipped code does not reproduce them (audit item 13) | written 4d4762d 2026-11-24 17:03; floors in the file | yes: `remeasure_heldout_{butane,butanol}.json` |
-| `heldout_ccssco.json` | **S1** (e87055a); floor 1.5006; positional folds; fitter before `ridge_auto` | written 8471924 2026-11-24 16:53 | yes: `remeasure_heldout_ccssco.json` |
-| `stopping_butanol.json`, `stopping_ccssco.json` | **S0** single-start; GAFF2 bar in file 0.7538 / 3.1982 | written 90ac654 / e27dd4f 2026-11-23 | no |
-| `convergence_butanol.json`, `convergence_ccssco.json`, `convergence_summary.json` | **S0** single-start | written 1cde086 2026-11-23 21:17 | no |
+| `item8_defaults.json`, `item8_defaults_decision.json` | **S1** (all three dev grids), unseen grids at their first build; greedy-definition floors (before 2026-12-06), positional folds, A-P1 sidecar before 032f66a, fitter before `ridge_auto` (2026-11-25) | written 2583764 2026-11-24 17:15, after 6916bfe | yes: `remeasure_item8_defaults.json`, `remeasure_item8_defaults_decision.json` (sampled, `random_state` 0) and `remeasure_cvtol_floors.json` (full grid, `random_state` 0-4) |
+| `item8_defaults_row_order.json` | **S1**; measures the row-order lottery the keyed folds removed (f9c0b86) | written 2583764 | no: the quantity no longer exists in the shipped code |
+| `heldout_butane.json`, `heldout_butane_d1reserve.json`, `heldout_butanol.json` | **S1**; greedy-definition floors 0.0092 / 0.2158; positional folds; fitter before `ridge_auto` (2026-11-25), so the committed script with the shipped code does not reproduce them (audit item 13) | written b435c50 2026-11-24 17:03; floors in the file | yes: `remeasure_heldout_{butane,butanol}.json` |
+| `heldout_ccssco.json` | **S1** (6916bfe); floor 1.5006; positional folds; fitter before `ridge_auto` | written 86662b0 2026-11-24 16:53 | yes: `remeasure_heldout_ccssco.json` |
+| `stopping_butanol.json`, `stopping_ccssco.json` | **S0** single-start; GAFF2 bar in file 0.7538 / 3.1982 | written 472c01f / e83ea1a 2026-11-23 | no |
+| `convergence_butanol.json`, `convergence_ccssco.json`, `convergence_summary.json` | **S0** single-start | written 0fe7057 2026-11-23 21:17 | no |
 | `linearity_butane.json`, `linearity_butanol.json` | **S0** (sha `34bde6571ba8`, `60e979bd4e3f`); fitter before `ridge_auto`, positional folds, `random_state` 0 | sha in file | yes: `remeasure_crossing_{butane,butanol}.json` (crossing part only) |
 | `linearity_ccssco.json` | **S0** (sha `e53cbd1c08bc`, GAFF2 bar 3.1982); fitter before `ridge_auto`, positional folds, `random_state` 0; predates the report that cites it (audit provenance item 11) | sha in file | yes: `remeasure_crossing_ccssco.json` (crossing part only) |
-| `end_to_end.json`, `end_to_end_butanol_gridlist.json`, `end_to_end_ccssco.json` | **S0** | written e27dd4f 2026-11-23 | no |
-| `joint_vs_separate_butanol.json`, `joint_vs_separate_ccssco.json` | **S0**, fixed slice only | written 90ac654 2026-11-23 | yes: `remeasure_joint_vs_separate_*.json` |
+| `end_to_end.json`, `end_to_end_butanol_gridlist.json`, `end_to_end_ccssco.json` | **S0** | written e83ea1a 2026-11-23 | no |
+| `joint_vs_separate_butanol.json`, `joint_vs_separate_ccssco.json` | **S0**, fixed slice only | written 472c01f 2026-11-23 | yes: `remeasure_joint_vs_separate_*.json` |
 | `joint_vs_separate_fair_butanol.json`, `joint_vs_separate_fair_ccssco.json` | **S0** (sha `60e979bd4e3f`, `e53cbd1c08bc`), `grid_n_starts = 1`, ridge off (predates `ridge_auto`) | sha in file | yes: same |
 | `item4r_fair_butanol.json`, `item4r_fair_ccssco.json` | **S1** (sha `b9278ae19a47`, `473d2cdab417`), positional folds | sha in file | yes: same |
-| `separate_side_spread.json` | **S1**, positional folds | written 000a0a2 2026-11-30 | yes: same (the single-start rows, now over `random_state` 0-4 as well) |
+| `separate_side_spread.json` | **S1**, positional folds | written 5d41373 2026-11-30 | yes: same (the single-start rows, now over `random_state` 0-4 as well) |
 | `relaxed_scans_{butanol,ccssco}.json`, `relaxed_scans_v1chain_*.json`, `relaxed_scans_check_*.json` | their own ANI-2x scans, slice origin read from **S0**; production (own-start) reference policy, single-start MM | sha in file | no. Used as the separate side in the item 8 re-measurement; their slice origin is the mirror image of the current minimum node (equal `E_ref` to 3e-8) |
-| `mm_mode_butane.json`, `mm_mode_butanol.json` | **S1**, before the A-P1 fix | written 88ea8d3 / 3bc13e3 2026-12-08 | no |
-| `ap1_sidecar.json` | **S1** sidecar fix | written 1b82958 2026-12-08 | no |
-| `hysteresis_ground_truth.json` | **S0** | written bb85a9d 2026-11-24 10:56, before da88ac3 (10:57) | no |
-| `hysteresis_rebuilt_grids.json` | **S1** (butane, butanol) | written 0245caa 2026-11-24 11:05 | no |
-| `reference_branch_check.json` | **S2** (after 31d4abb), the measurement that motivated S3 | written 82a6180 2026-12-09 13:19 | no: it stays as measured (`branch_consistent_eref.md` §13 explains its tolerance) |
-| `unseen_grids.json` | the unseen grids' first builds (acetanilide 8d8f971, glycol 4236ffb, acetanilide24 f6acfa7, acetanilide24s8 91a18fc), before both branch fixes | written 91a18fc 2026-11-26 | no |
+| `mm_mode_butane.json`, `mm_mode_butanol.json` | **S1**, before the A-P1 fix | written adebfe3 / cc61526 2026-12-08 | no |
+| `ap1_sidecar.json` | **S1** sidecar fix | written 032f66a 2026-12-08 | no |
+| `hysteresis_ground_truth.json` | **S0** | written b96d3c3 2026-11-24 10:56, before c722ba5 (10:57) | no |
+| `hysteresis_rebuilt_grids.json` | **S1** (butane, butanol) | written daefca4 2026-11-24 11:05 | no |
+| `reference_branch_check.json` | **S2** (after b3f46a5), the measurement that motivated S3 | written 08c0ae4 2026-12-09 13:19 | no: it stays as measured (`branch_consistent_eref.md` §13 explains its tolerance) |
+| `unseen_grids.json` | the unseen grids' first builds (acetanilide 24d0806, glycol d64c40a, acetanilide24 6f59474, acetanilide24s8 ee346dd), before both branch fixes | written ee346dd 2026-11-26 | no |
 
 ## Where the published text cites them
 
 Every published sentence that cites one of these records, by `file:line`.
 Scope: README.md, reports/SUMMARY.md, DESIGN.md, docs/*.md, docs/api/*.md
 (reports/changes/ and audit/ excluded). Line numbers are exact at `audit`
-9012d43; none of these files changed between 9012d43 and this index's commit.
+cb51f72; none of these files changed between cb51f72 and this index's commit.
 Citation types: (a) names the record's file; (b) quotes a number from it in
 its study's context; (c) states a conclusion attributed to that study.
 "Flags" are published numbers that do not match the record they are

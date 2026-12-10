@@ -1,7 +1,7 @@
 # Item 6 - bookkeeping invariances (the reordered-instance-angles bug class)
 
 Agent J. Branch `worktree-agent-aecf6fffebf0fdc9a` off `pre-audit-fixes`
-(`4b23009`), targeting `pre-audit-fixes`.
+(`ec549b9`), targeting `pre-audit-fixes`.
 
 Env: `/Users/pabloarantes/miniforge3/envs/parametrizani2/bin/python`
 (the dedicated clone described in `ENV.md`; AmberTools 24.8, OpenMM 8.5.1,

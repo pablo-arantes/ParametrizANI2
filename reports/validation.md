@@ -51,7 +51,7 @@
 **Author:** Phase 3 independent validator (wrote none of the code under test).
 **Date:** 2026-11-23. **Environment:** `parametrizani_package` conda env,
 Python 3.12.13, NumPy 2.4.6, AmberTools 24.8, OpenMM 8.5.1, RDKit 2025.09.5,
-TorchANI 2.8.0. Baseline: 531 tests passing at `c6a6b15`.
+TorchANI 2.8.0. Baseline: 531 tests passing at `46969d5`.
 
 Convention used throughout, without exception: **all energy comparisons are on
 relative energies**, mean-centred (the least-squares-optimal constant removed).

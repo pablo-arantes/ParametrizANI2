@@ -32,7 +32,7 @@ These tests pin:
 * provenance. Every superseded side is kept, and it differs from the
   committed one exactly at the nodes the grid's ``meta`` names. Both earlier
   states, rebuilt from the archives, are byte-identical to the grid files in
-  git at ``b38e5f2`` and ``2992cff``.
+  git at ``e66aab1`` and ``e941c86``.
 """
 
 from __future__ import annotations
@@ -394,7 +394,7 @@ def test_the_mm_rerun_moved_exactly_the_nodes_measured(name):
     It improved no node on any grid, so it wrote nothing. Where it improves
     nothing, it writes nothing. The grid's MM side (index
     level, with its geometry) is then byte-identical to the one committed at
-    ``b38e5f2``, the third change's fixed point.
+    ``e66aab1``, the third change's fixed point.
     """
     from benchmarks.ground_truth.branch_consistent_emm import grid_root
     from benchmarks.ground_truth.branch_consistent_eref import STATES

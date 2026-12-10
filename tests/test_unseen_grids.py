@@ -36,7 +36,7 @@ if REPO not in sys.path:
 UNSEEN_DIR = os.path.join(REPO, "benchmarks", "ground_truth", "unseen")
 #: The item 7 / item 9c measurements these tests pin. The record was last
 #: written on 2026-11-26, so it describes the grids before the MM-side
-#: branch fix (31d4abb) and the reference-side fix (the fourth floor
+#: branch fix (b3f46a5) and the reference-side fix (the fourth floor
 #: change). It is kept under this name since
 #: ``unseen_grid_checks.json`` was regenerated on the current grids
 #: (reports/changes/branch_consistent_eref.md).

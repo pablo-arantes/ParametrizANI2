@@ -1,7 +1,7 @@
 {
  "generated_by": "benchmarks/validation/branch_consistent_floors.py",
  "command": "OMP_NUM_THREADS=1 python benchmarks/validation/branch_consistent_floors.py --molecule all",
- "base_commit": "2992cff",
+ "base_commit": "e941c86",
  "grids": {
   "butane": {
    "molecule": "butane",

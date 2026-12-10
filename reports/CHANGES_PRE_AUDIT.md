@@ -1049,7 +1049,7 @@ eV/Å: butane, which has no branch to change, "improves" at 23 of 36 nodes at
 The mirror guard missed almost all of it. On acetanilide, 38 of the 42
 corrected nodes had a mirror partner wrong by the same amount.
 
-| grid | `E_ref` nodes replaced (max) | `E_MM` re-run | `E_GAFF2` nodes moved | GAFF2 baseline b38e5f2 → now | `shared` floor b38e5f2 → now | production fit, published → now (seed 0) | `random_state` 0-4 |
+| grid | `E_ref` nodes replaced (max) | `E_MM` re-run | `E_GAFF2` nodes moved | GAFF2 baseline e66aab1 → now | `shared` floor e66aab1 → now | production fit, published → now (seed 0) | `random_state` 0-4 |
 |---|---|---|---|---|---|---|---|
 | butane | 0 / 36 | 0 | 0 | 0.0693 → 0.0697 | 0.0039 | 0.0154 → 0.0168 | 0.0153-0.0168 |
 | 1-butanol | 1 / 576 (0.128) | 0 | 244 | 0.7615 → **0.7126** | 0.1877 → 0.1872 | 0.2268 → 0.2265 | 0.2255-0.2326 |
@@ -1061,8 +1061,8 @@ corrected nodes had a mirror partner wrong by the same amount.
 
 How to read the table:
 
-- "Published" is b38e5f2 under the positional CV folds. "Now" is the
-  committed grid under the keyed folds of audit 5a7d735. The two changes move
+- "Published" is e66aab1 under the positional CV folds. "Now" is the
+  committed grid under the keyed folds of audit f9c0b86. The two changes move
   the production fit together. The floor moves with the grid alone.
 - After the fix, every grid passes the mirror guard on `E_ref`.
 - The two independently built 24° grids agree to 0.0003 kcal/mol RMS, where
@@ -1487,3 +1487,33 @@ No measured number changed.
   largest cell-mean advantage is in `nominal` (0.37, acetanilide, `cv_tol`
   0.01). In `shared` it is up to 0.31, and all 21 `shared` cells favour
   `sobol`.
+
+## Commit IDs translated for publication, 2026-12-10
+
+Before the first public push, every commit's author and committer email was
+rewritten to the owner's GitHub no-reply address (owner decision,
+2026-12-10). The history had carried a work address and machine-generated
+hostname addresses. The rewrite changed identities only. Trees, author and
+committer dates, messages and parent structure are identical, commit for
+commit, across all 314 commits, so every commit ID changed and each old ID
+has exactly one equivalent.
+
+- **Translated in place:** 202 citations of 67 distinct commits in 41 tracked
+  files, each replaced by the same-length prefix of its equivalent. That
+  covers reports/, benchmarks/, tests/ and the auditor's files in audit/. Two
+  of the 41 are code that reads from git:
+  - `benchmarks/validation/joint_vs_separate_current.py`:
+    `PRODUCTION_POLICY_COMMIT` `739e5f6` → `f4db176` and `e87055a` →
+    `6916bfe`. Its rerun command reads the grids at those commits;
+  - `benchmarks/ground_truth/branch_consistent_eref.py`'s superseded-side
+    tags. `tests/test_branch_consistent_eref.py` reads those commits with
+    `git show` and skips when a commit is missing, so without the translation
+    it would have skipped silently in any clone of the published history.
+- **Data records:** the commit fields (`commit`, `base_commit`,
+  `measured_at_commit`) of `reports/data/`
+  `remeasure_joint_vs_separate_{butanol,ccssco}.json`,
+  `branch_consistent_floors.json`, `branch_consistent_eref_floors.json` and
+  `cancellation_invariance.json`, and of `audit/data/F_summary.json`, were
+  translated the same way. No measured value in any record changed.
+- **The full map** is `reports/data/commit_map_pre_publication.txt` (old →
+  new, 314 lines), for IDs quoted outside the repository before publication.

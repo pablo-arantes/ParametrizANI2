@@ -168,7 +168,7 @@ def test_the_branch_fix_removed_the_mm_sides_share_of_the_floor():
     fitted quantity is now exactly as mirror-dirty as the reference, and no
     dirtier.  Measured: e_ref 0.1249, e_mm 0.0021, delta 0.1249.
 
-    Measured on the ``pre_eref_fix`` state (``b38e5f2``), the grid as that
+    Measured on the ``pre_eref_fix`` state (``e66aab1``), the grid as that
     fix left it. The fourth floor change then moved the reference side; the
     next test pins the current grid.
     """

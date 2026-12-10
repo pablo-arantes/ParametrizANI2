@@ -1448,7 +1448,7 @@ def _grid(name, with_geometries=False, superseded_mm_side=False):
     # floor change (reports/changes/branch_consistent_eref.md) that meant
     # swapping back only the MM side; the reference side has moved since, so
     # the whole state is rebuilt from the archives, exactly as committed at
-    # 2992cff.
+    # e941c86.
     path = os.path.join(
         GRIDS, "superseded", "pre_branch_fix", f"{name}_mm_side.npz"
     )

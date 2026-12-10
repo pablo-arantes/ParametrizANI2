@@ -7,12 +7,12 @@ like-for-like numbers for it. Item 5's second half, "a ridge that fails
 ships silently", is also fixed here.
 
 **Every number below is measured on the grids as they stand on `audit`
-(`b38e5f2`) and is provisional: re-derived by the reference-side
+(`e66aab1`) and is provisional: re-derived by the reference-side
 regeneration.** Nothing in `reports/data/` was regenerated except the new
 `row_order_invariance.json`.
 
-`audit` moved on (`8fca78c`, the CLI floor change) while this was in
-progress; it is merged into this branch (`5d1a7c9`, one test conflict,
+`audit` moved on (`8ad4278`, the CLI floor change) while this was in
+progress; it is merged into this branch (`d64d7f4`, one test conflict,
 resolved in §6). The merge does not change the measured numbers: on the
 merged code `refit --ground-truth butanol` gives 43 columns, λ 1e-5,
 0.2270 and ratio 8.51, the same as the 1-butanol row of table 2.
@@ -61,7 +61,7 @@ grid:
 
 ## 2. The fix
 
-All changes are in `parametrizani2/fitting.py` (commit `fc2d8ed`).
+All changes are in `parametrizani2/fitting.py` (commit `b8467cc`).
 
 **The key.** `FitData.driven_angles` is a new field, `(n, d)`: each point's
 driven dihedral angles in specification order.
@@ -198,7 +198,7 @@ every row order):
 - glycol: **1e-5** (the stored order selected 1e-6 before; the 10 orders split 4 x 1e-6, 6 x 1e-5).
 
 `refit --ground-truth butanol` fits the type-level grid since audit's CLI
-floor change (merged into this branch, `5d1a7c9`), so it is the 1-butanol
+floor change (merged into this branch, `d64d7f4`), so it is the 1-butanol
 row above: **1e-5**, unchanged. The index-level 1-butanol fit still used by
 `test_cv_ridge_consistency` and `test_figure_reports_the_fit` gets **1e-8**
 (was 1e-7).
@@ -206,7 +206,7 @@ row above: **1e-5**, unchanged. The index-level 1-butanol fit still used by
 ## 4. A ridge that fails says so
 
 This is the second half of item 5 (G): *"fails outright at 3 of 6 budgets on
-guaiacol, shipping max|PK| = 3.2e7"* (commit `2870927`).
+guaiacol, shipping max|PK| = 3.2e7"* (commit `83b874b`).
 
 **Before.** When `ridge_auto` walked the whole `ridge_ladder` without bringing
 the cancellation ratio under `cancellation_warn`, `fit()` did three things:
@@ -333,12 +333,12 @@ it moves slightly), at the stored order:
 ## 6. Every pinned test value that moved
 
 All are provisional: re-derived by the reference-side regeneration. All are
-in commit `fc2d8ed`, except the merged docs-block pin (`5d1a7c9`).
+in commit `b8467cc`, except the merged docs-block pin (`d64d7f4`).
 
 | test | quantity | old | new | reason |
 |---|---|---|---|---|
-| `test_docs_accuracy::test_the_refit_output_block_matches_a_real_refit` (as merged with audit's CLI floor change, `5d1a7c9`) | `refit --ground-truth butanol`, type-level: train / CV / unridged CV / constant | 0.2268 / 0.2448 / 0.2283 / -146582.3404 | **0.2270 / 0.2467 / 0.2300 / -146582.3346** | keyed folds; 43 columns, cond 3.88e+04, λ 1e-5 all unchanged |
-| same test, as first re-pinned in `fc2d8ed` (before the merge; superseded by the row above) | the index-level block | 0.2325 / 0.2442 / 0.2442 / -146583.5086 | 0.2335 / 0.2454 / 0.2455 / -146583.4985 | keyed folds; λ 1e-7 → 1e-8 |
+| `test_docs_accuracy::test_the_refit_output_block_matches_a_real_refit` (as merged with audit's CLI floor change, `d64d7f4`) | `refit --ground-truth butanol`, type-level: train / CV / unridged CV / constant | 0.2268 / 0.2448 / 0.2283 / -146582.3404 | **0.2270 / 0.2467 / 0.2300 / -146582.3346** | keyed folds; 43 columns, cond 3.88e+04, λ 1e-5 all unchanged |
+| same test, as first re-pinned in `b8467cc` (before the merge; superseded by the row above) | the index-level block | 0.2325 / 0.2442 / 0.2442 / -146583.5086 | 0.2335 / 0.2454 / 0.2455 / -146583.4985 | keyed folds; λ 1e-7 → 1e-8 |
 | `test_figure_reports_the_fit::test_evaluating_only_the_driven_quartets_gives_a_different_model` | index-level butanol shipped training RMSE | 0.2325 | **0.2335** | keyed folds; λ 1e-7 → 1e-8, 29 columns |
 | `test_cv_ridge_consistency::test_the_reported_cv_is_scored_at_the_penalty_the_fit_used` | butanol λ / train / CV / unridged | 1e-7 / 0.2325 / 0.2442 / 0.2442 | **1e-8 / 0.2335 / 0.2454 / 0.2455** | same |
 | same | ccssco train / CV / unridged | 1.0664 / 1.0782 / 1.0421 | **1.0666 / 1.0776 / 1.0430** | same, λ 1e-4 unchanged |
@@ -400,7 +400,7 @@ were also added to its stale-number list.
 
 After the merge with audit's CLI floor change, the replacement for the four
 changed lines of the `docs/quickstart.md` block (lines 219-222 on `audit`
-`8fca78c`) is `refit --ground-truth butanol`'s real output on this branch:
+`8ad4278`) is `refit --ground-truth butanol`'s real output on this branch:
 
 ```
     training RMSE     0.2270 kcal/mol (relative energies)
@@ -546,7 +546,7 @@ published basis minimum is compared only with ridge-off fits.
 - Full suite on the merged branch (serial, `-q -p no:randomly`,
   `OMP_NUM_THREADS=1`): **1426 passed, 4 skipped, 1 failed**. The failure is
   `test_docs_accuracy::test_the_refit_output_block_matches_a_real_refit`,
-  on the page (§6). `audit` `8fca78c` records 1406 passed, 4 skipped; this
+  on the page (§6). `audit` `8ad4278` records 1406 passed, 4 skipped; this
   branch adds the 21 tests of `test_row_order_invariance.py`.
 - The two butanol frcmods the suite rewrites (§7) were restored after every
   run and are not committed.

@@ -11,7 +11,7 @@ Writes ``reports/data/remeasure_crossing_<molecule>.json``.
 The published headline (README, SUMMARY §2) is "12 / 14.5 / 21 median points
 to beat default GAFF2 at d = 1 / 2 / 3", from ``linearity.py``'s crossing
 study: ``nominal`` + Sobol, 20 sampling seeds, ``n_min = 4``, batch 1,
-measured on grids that predate the branch fixes (butane/butanol 739e5f6,
+measured on grids that predate the branch fixes (butane/butanol f4db176,
 ccssco **single-start** -- ``linearity_ccssco.json`` records a GAFF2 bar of
 3.198, the superseded single-start grid's).  The GAFF2 column carried the
 branch defect too, so the bar moved on every grid.

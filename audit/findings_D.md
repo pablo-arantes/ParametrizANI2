@@ -304,8 +304,8 @@ Affects: SUMMARY §2 selectability table; item3 §3 rec. 1; CHANGES_PRE_AUDIT "C
 Affects: SUMMARY §2 row 3; item3 "clearly superlinear (4-6×)".
 
 **11. `reports/data/linearity_ccssco.json` is stale relative to the report that cites it. — should fix**
-It predates `fold_sensitivity` and `n_min_for_full_basis` (added in `aec3b36`; the
-JSON is from `5cc7ff6`), so item3 §3's ccssco rows — selectability 39/32, 64/52 and
+It predates `fold_sensitivity` and `n_min_for_full_basis` (added in `2f6fc53`; the
+JSON is from `8ef1c82`), so item3 §3's ccssco rows — selectability 39/32, 64/52 and
 the k=3/5/10/loo RMSEs 3.4440/2.9110/3.3245/3.5688 and 3.4901/3.0710/3.4462/3.6345 —
 have **no committed raw data**. The selectability numbers were verified
 arithmetically; the fold-sensitivity RMSEs are measurements and are unbacked.

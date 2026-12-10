@@ -32,8 +32,8 @@ Three things moved in the grids, in this order. Each has its own section:
 A fourth thing moved under every re-derived number, and it is not part of
 this change. `audit` was merged twice while this change ran:
 
-- 8fca78c, the CLI floor;
-- 5a7d735, the CV folds keyed on the points (`reports/changes/row_order_invariance.md`).
+- 8ad4278, the CLI floor;
+- f9c0b86, the CV folds keyed on the points (`reports/changes/row_order_invariance.md`).
 
 So every production RMSE below uses the keyed folds. Each is given with its
 range over `random_state` 0-4 (§5). Wherever a number moved because of the
@@ -261,7 +261,7 @@ objective** (`E_GAFF2` + penalty) among candidates within 1° of target.
   `<name>_geoms.npz`, so the column can be reproduced and the fixed point
   re-checked.
 
-Production's `mm_starts = "all_available"` (merged from `audit` at 8fca78c)
+Production's `mm_starts = "all_available"` (merged from `audit` at 8ad4278)
 applies the same rule per point: `E_GAFF2` from exactly `E_MM`'s starts, with
 the lowest restrained objective.
 
@@ -269,7 +269,7 @@ the lowest restrained objective.
 written with that seed set before the coordinator restated the rule. Those
 writes were undone exactly:
 
-1. The archived GAFF2 side was put back and checked against git `b38e5f2`.
+1. The archived GAFF2 side was put back and checked against git `e66aab1`.
 2. `geom_gaff2` and the archive were removed.
 3. Every grid was rerun with the full seed set.
 
@@ -281,7 +281,7 @@ The two seed sets reach the same fixed point:
 
 The rerun is what is committed. The first run's record is not.
 
-| grid | nodes moved | improvement median / p95 / max (kcal/mol) | `E_GAFF2` mirror RMS before → after | GAFF2 baseline at b38e5f2 → after §2 → now |
+| grid | nodes moved | improvement median / p95 / max (kcal/mol) | `E_GAFF2` mirror RMS before → after | GAFF2 baseline at e66aab1 → after §2 → now |
 |---|---|---|---|---|
 | butane | 0 / 36 | — | 0.0009 → 0.0001 | 0.0693 → 0.0693 → **0.0697** |
 | butanol | 244 / 576 | 0.145 / 0.591 / 1.005 | 0.0013 → 0.0003 | 0.7615 → 0.7616 → **0.7126** |
@@ -326,14 +326,14 @@ That is a claim getting worse, and §11 lists it.
 ## 5. Floors and production fits
 
 Measured by `benchmarks/validation/branch_consistent_eref_floors.py` on three
-stages: the grids at b38e5f2, the reference fix alone, and the committed
+stages: the grids at e66aab1, the reference fix alone, and the committed
 grids. Record: `reports/data/branch_consistent_eref_floors.json`. The MM
 re-run and `E_GAFF2` moved no floor. All of the movement below comes from the
 reference fix.
 
 **The published floor** (`shared` basis minimum, DESIGN 3.2a):
 
-| grid | b38e5f2 | now | `nominal` basis minimum, b38e5f2 → now |
+| grid | e66aab1 | now | `nominal` basis minimum, e66aab1 → now |
 |---|---|---|---|
 | butane | 0.0039 | 0.0039 | unchanged |
 | butanol | 0.1877 | **0.1872** | unchanged at 4 decimals |
@@ -349,12 +349,12 @@ floor to 4 decimals. Before, they differed by 0.24 and 0.16.
 **The production fit** (`FitSettings()`, ridge on, the greedy search, so the
 number depends on the CV folds). Each row shows four values:
 
-- the value published at b38e5f2, under the positional folds;
-- the same b38e5f2 grid under the keyed folds, which is the audit merge alone;
+- the value published at e66aab1, under the positional folds;
+- the same e66aab1 grid under the keyed folds, which is the audit merge alone;
 - the committed grid at `random_state` 0;
 - the range over `random_state` 0-4 on the committed grid.
 
-| grid | published (b38e5f2, positional) | b38e5f2, keyed | **now, seed 0** | `random_state` 0-4 |
+| grid | published (e66aab1, positional) | e66aab1, keyed | **now, seed 0** | `random_state` 0-4 |
 |---|---|---|---|---|
 | butane | 0.0154 | 0.0168 | **0.0168** | 0.0153-0.0168 (seed 0 is the worst) |
 | butanol | 0.2268 | 0.2270 | **0.2265** | 0.2255-0.2326 |
@@ -457,7 +457,7 @@ below 0.05. The mirror test cannot certify anything below it: on acetanilide
 
 ## 8. The lottery, the floor definition and the other floor dependents
 
-**The lottery is gone from the shipped code.** Since audit 5a7d735 the CV
+**The lottery is gone from the shipped code.** Since audit f9c0b86 the CV
 folds are keyed on the points, so permuting the rows changes nothing.
 `floor_lottery.json` (keyed) records a permuted spread of 0 on every grid.
 
@@ -499,7 +499,7 @@ ccssco 0.0369 → 0.0363, glycol 0.0371 → 0.0481.
     0 / 0 / 0);
   - `shared_consistent` is the basis minimum.
 - `floor_dependents.json`: the reflection repair and the drop-defective
-  sensitivity are both exactly 0 on all three acetanilide grids. At b38e5f2
+  sensitivity are both exactly 0 on all three acetanilide grids. At e66aab1
   they were +0.0104 / −0.7% (30°), −0.2580 / −32.1% (24°) and −0.0128 /
   −3.1% (24°, 8 starts). `floor_dependents.py` now records the floor itself
   when there is no defective node, instead of raising `KeyError`.
@@ -510,7 +510,7 @@ ccssco 0.0369 → 0.0363, glycol 0.0371 → 0.0481.
 ## 9. The MD/export cluster, regenerated whole at 7/6
 
 The coordinator asked for the cluster to be "regenerated whole, at 7/6". It
-ran in one pass (commit 44de675) on the committed grids:
+ran in one pass (commit 71d404a) on the committed grids:
 
 - at the shipped `DEFAULT_PK_DECIMALS` / `DEFAULT_PHASE_DECIMALS` = 7 / 6;
 - under the keyed CV folds, at `random_state` 0;
@@ -531,7 +531,7 @@ It wrote:
 Every fit in it moved for two reasons:
 
 - the grids, which is this change;
-- the keyed folds, which is audit 5a7d735.
+- the keyed folds, which is audit f9c0b86.
 
 The split was measured only where a test needed it:
 
@@ -738,7 +738,7 @@ asserted on it.
 
 ## 10. Docs: what was edited, and what is proposed
 
-### Edited (commit 53c6d9d)
+### Edited (commit 8d661e4)
 
 These are the test-pinned blocks the brief allowed.
 
@@ -992,7 +992,7 @@ asserted on the archive.
 
 The pins follow, commit by commit, as each commit message lists them.
 
-### b37d4d0: Phase 1, six grids (no test pins)
+### 5d03047: Phase 1, six grids (no test pins)
 
 ```text
 Branch-consistent reference side, MM re-run and multi-start E_GAFF2 on six grids
@@ -1028,7 +1028,7 @@ going and follows in its own commit.
   branch_consistent_emm_verify.json (re-verified).
 ```
 
-### e0fd146: tests that describe an earlier grid read it from the archives
+### 8a0ea8e: tests that describe an earlier grid read it from the archives
 
 ```text
 Tests that describe an earlier grid now read that grid, rebuilt from the archives
@@ -1050,7 +1050,7 @@ array for array against git.
 - mirror_by_surface.py gains --state {pre_eref_fix,pre_branch_fix}.
   --superseded is now the old spelling of pre_branch_fix.
 - unseen_grid_checks.json will be regenerated (Phase 2). The record as it
-  stood was last written 2026-11-26, i.e. on the grids before 31d4abb. It is
+  stood was last written 2026-11-26, i.e. on the grids before b3f46a5. It is
   kept as reports/data/unseen_grid_checks_pre_branch_fix.json, and the item 7
   / 9c tests in test_unseen_grids.py and test_acetanilide_24deg.py read it
   (CHECKS_JSON). check_grid.py carries the uncommitted branch-gap
@@ -1069,13 +1069,13 @@ array for array against git.
   matches the grid's to 2e-3 (1.5527 vs 1.5534).
 ```
 
-### b8dc773: Phase 1, ccssco (no test pins)
+### 8a59a00: Phase 1, ccssco (no test pins)
 
 ```text
 Branch-consistent reference side, MM re-run and multi-start E_GAFF2 on ccssco
 
 The fourth floor change, Phase 1, for the last grid. Same scripts and
-policy as b37d4d0, capped at 6 workers (OMP_NUM_THREADS=1 each).
+policy as 5d03047, capped at 6 workers (OMP_NUM_THREADS=1 each).
 
 - Reference side: 860 of 5832 nodes replaced, in 5 sweeps (632, 196, 46,
   2, 0 updates). Improvement median 0.2715, p95 0.7912, max 4.0562
@@ -1093,7 +1093,7 @@ policy as b37d4d0, capped at 6 workers (OMP_NUM_THREADS=1 each).
   compute, inside the ~3 h estimate.
 - MM re-run on the new geom_ref seeds: 0 of 5832 nodes improved
   (46,656 minimisations, 127 s), so nothing was written. The MM side is
-  byte-identical to b38e5f2. The verify sweep also moved 0 nodes. The
+  byte-identical to e66aab1. The verify sweep also moved 0 nodes. The
   type-level sidecar was rebuilt and came out array-identical (only
   wall_time differed), so the committed file was kept.
 - E_GAFF2: 1406 of 5832 nodes moved (all lower), in 2 sweeps, by median
@@ -1107,7 +1107,7 @@ policy as b37d4d0, capped at 6 workers (OMP_NUM_THREADS=1 each).
   branch_consistent_emm_verify.json.
 ```
 
-### 51190ce: noise floors and mirror records
+### f04004f: noise floors and mirror records
 
 ```text
 Noise floors on the branch-consistent reference side: every entry is 0.05
@@ -1165,7 +1165,7 @@ the 42 replaced nodes had a mirror partner wrong by the same amount.
     e_mm 0.0021, e_ref 0.0006, delta 0.0021.
 ```
 
-### 6233af6: floors and their dependents
+### 8069f2b: floors and their dependents
 
 ```text
 Floors on the branch-consistent reference side, and their dependents
@@ -1174,7 +1174,7 @@ Phase 2 of the fourth floor change, first part. All producers ran with
 OMP_NUM_THREADS=1, at most 6 processes, on the committed grids.
 
 reports/data/branch_consistent_eref_floors.json (new;
-branch_consistent_eref_floors.py). shared basis minimum, b38e5f2 -> now
+branch_consistent_eref_floors.py). shared basis minimum, e66aab1 -> now
 (the MM re-run and E_GAFF2 moved no floor; all of it is the reference fix):
 
   butane          0.0039 -> 0.0039
@@ -1185,8 +1185,8 @@ branch_consistent_eref_floors.py). shared basis minimum, b38e5f2 -> now
   acetanilide24s8 0.5905 -> 0.3907
   glycol          0.5991 -> 0.5991
 
-Production fit (FitSettings(), random_state 0). Published at b38e5f2
-(positional folds) -> b38e5f2 with keyed folds -> now; then the range over
+Production fit (FitSettings(), random_state 0). Published at e66aab1
+(positional folds) -> e66aab1 with keyed folds -> now; then the range over
 random_state 0-4 on the committed grid:
 
   butane          0.0154 -> 0.0168 -> 0.0168   0.0153-0.0168 (seed 0 worst)
@@ -1197,7 +1197,7 @@ random_state 0-4 on the committed grid:
   acetanilide24s8 0.7412 -> 0.9549 -> 0.6605   0.5175-0.6605 (seed 0 worst)
   glycol          0.6916 -> 0.6914 -> 0.6914   0.6914-0.6923
 
-GAFF2 baseline, b38e5f2 -> now: butane 0.0693 -> 0.0697 (worse by 4e-4),
+GAFF2 baseline, e66aab1 -> now: butane 0.0693 -> 0.0697 (worse by 4e-4),
 butanol 0.7615 -> 0.7126, ccssco 2.6769 -> 2.2917, acetanilide 1.9104 ->
 1.5534, acetanilide24 2.7501 -> 1.6612, acetanilide24s8 2.6294 -> 1.6611,
 glycol 1.1635 unchanged.
@@ -1217,7 +1217,7 @@ glycol 1.1635 unchanged.
   the floor itself (dropping nothing changes nothing) and says so, instead
   of a KeyError. reports/data/floor_dependents.json: the reflection repair
   and the drop-defective sensitivity are both exactly 0 on all three
-  acetanilide grids. At b38e5f2 they were +0.0104 / -0.7% (30 deg),
+  acetanilide grids. At e66aab1 they were +0.0104 / -0.7% (30 deg),
   -0.2580 / -32.1% (24 deg) and -0.0128 / -3.1% (24 deg, 8 starts).
 - reports/data/shared_metric_{butane,butanol,ccssco}.json regenerated.
   ccssco's surrogate error falls (RMS out of sample 0.711 -> 0.696 at seed
@@ -1226,14 +1226,14 @@ glycol 1.1635 unchanged.
   invariant and the provenance of the fourth change (see its docstring).
 ```
 
-### 9f80ffe: floor definition and lottery records
+### 36fee73: floor definition and lottery records
 
 ```text
 Floor definition and lottery records: keyed folds, positional on purpose
 
 Phase 2 of the fourth floor change, second part: the records that measure
 the row-order lottery, on the current grids. The CV folds are keyed on the
-points since audit 5a7d735, so the shipped code has no lottery any more.
+points since audit f9c0b86, so the shipped code has no lottery any more.
 The lottery is still measured, on purpose and labelled, under the
 positional folds.
 
@@ -1314,7 +1314,7 @@ Tests converted (old -> new):
   (butane) and 1.5e-13 (butanol) away.
 ```
 
-### 44de675: the MD/export cluster
+### 71d404a: the MD/export cluster
 
 #### tests/test_acetanilide_24deg.py (item 9c records)
 
@@ -1461,7 +1461,7 @@ Every 2026-12-09 pin is still asserted, on the archived record. The new pins are
 - Also in that test, the ratio gap is newly pinned at 28.84. It was 37.0 and was not pinned before.
 - Module docstring: the gap is now 28.8x (worst integrable 19.8, mildest blow-up 570), and the 1.06x node-force separation is withdrawn.
 
-### 79e909b: live re-derived pins, and 44de675's butane docstring
+### 66bda9b: live re-derived pins, and 71d404a's butane docstring
 
 #### tests/test_cv_ridge_consistency.py (live production fit, resolves the 2026-12-10 provisional note)
 - `test_the_reported_cv_is_scored_at_the_penalty_the_fit_used` (name kept):
@@ -1487,7 +1487,7 @@ Every 2026-12-09 pin is still asserted, on the archived record. The new pins are
 #### tests/test_md_populations.py
 - The butane `shared` / `nominal` docstring confirms the values are unchanged (the provisional note is resolved).
 
-### 53c6d9d: docs
+### 8d661e4: docs
 
 #### tests/test_docs_accuracy.py + docs/quickstart.md
 - GAFF2 baselines pinned 0.0693 / 0.7615 / 2.6769 -> 0.0697 / 0.7126 / 2.2917. The `--list` block is updated, with a 2026-12-10 history note.
@@ -1525,7 +1525,7 @@ one, the test pins that historical value.
 - `item8_defaults*.json`;
 - the held-out, convergence, linearity, stopping and end-to-end records
   (`benchmarks/validation/`). Their *tests* compute the floors and the
-  production fit live and are re-pinned (commit 79e909b);
+  production fit live and are re-pinned (commit 66bda9b);
 - `joint_vs_separate*.json`, `item4r_fair*.json`, `relaxed_scans*.json`,
   `mm_mode_*.json`, the `ap1_sidecar*` records and `hysteresis*.json`;
 - `reference_branch_check.json`. This is Part C of the third change: the
@@ -1612,14 +1612,14 @@ $PY -m pytest -q -p no:randomly                  # 1520 passed, 4 skipped; leave
 ```
 
 `export_faithfulness_pre_eref_fix.json` and `floor_lottery_pre_eref_fix.json`
-are `git show b38e5f2:reports/data/<name>.json`, byte for byte.
+are `git show e66aab1:reports/data/<name>.json`, byte for byte.
 
 ## 15. Audit merges, the v1 regression and the suite
 
 - **Audit moved twice while this change ran.** Both merges came before any
   Phase 2 re-derivation:
-  - 8fca78c, the CLI floor, merged at a2fd669;
-  - 5a7d735, the CV folds keyed on the points, merged at c8cae28.
+  - 8ad4278, the CLI floor, merged at b2adc46;
+  - f9c0b86, the CV folds keyed on the points, merged at 4e3682e.
 
   Every Phase 2 number is on the keyed folds. The suite-rewritten butanol
   frcmods were restored before the second merge.

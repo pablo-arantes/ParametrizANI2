@@ -19,7 +19,7 @@
   ]
  },
  "production_policy_grid": {
-  "commit": "739e5f6",
+  "commit": "f4db176",
   "sha256": "b9278ae19a47e00e9fc1d69bd1252195df3619d4ff6287641ae715c73c87ada9",
   "delta_rms_difference_vs_current_kcal": 0.17263893349387818,
   "n_nodes_delta_moved_above_0.01": 564,

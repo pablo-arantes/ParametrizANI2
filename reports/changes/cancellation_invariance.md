@@ -10,7 +10,7 @@ Audit item 4 (M-F2, "What I would not yet tell a referee"):
 > not predict force magnitude (ccssco raw: 204 kcal/mol/Å at a ratio of 18.2).
 > It separates non-integrable from fine, not faithful from unfaithful.
 
-Branch from `audit` at `2992cff`. Measured at `9607891`. Data:
+Branch from `audit` at `e941c86`. Measured at `40b0537`. Data:
 `reports/data/cancellation_invariance.json` (new file).
 
 ## In short
@@ -99,7 +99,7 @@ Shipped `butanol_fitted_ridge.frcmod`, 576 usable nodes:
 | 500 | 2.5e-11 | **4.4334** | 4,437.85 |
 
 The audit read 4.83 → 4,835 on the same export before the A-P1 sidecar fix
-(`2992cff`). A-P1 moved this export to 4.43.
+(`e941c86`). A-P1 moved this export to 4.43.
 
 ### The audit's attack, through tleap
 
@@ -255,7 +255,7 @@ cancellation" (see section 4). It is not an MD prediction.
 
 `md_populations_butane_stability.json` and the auditor's M3g (12/12 blow-ups)
 are the **pre-A-P1** export: ratio 991, max|Z| 1104. That frcmod was replaced
-at `1b82958`.
+at `032f66a`.
 
 The current export:
 - ratio **8.33**, max|Z| 17.5, ridge 0 (below `cancellation_warn`, so
@@ -433,11 +433,11 @@ longer written. The ratio did not.
 
 | file | change |
 |---|---|
-| `parametrizani2/fitting.py` | **Committed in `9607891`:** `canonical_torsion_series` (public), `_canonical_type_key`, and `_canonical_amplitudes`, plus a canonical numerator in `_cancellation_diagnostics`, which also returns `sum_abs_pk_as_written`, `n_terms_as_written` and `n_canonical_terms`. **This commit:** docstring states the measured separation, and the warn-tier message is rewritten (below). |
+| `parametrizani2/fitting.py` | **Committed in `40b0537`:** `canonical_torsion_series` (public), `_canonical_type_key`, and `_canonical_amplitudes`, plus a canonical numerator in `_cancellation_diagnostics`, which also returns `sum_abs_pk_as_written`, `n_terms_as_written` and `n_canonical_terms`. **This commit:** docstring states the measured separation, and the warn-tier message is rewritten (below). |
 | `parametrizani2/types.py` | Docs only: `FitResult.sum_abs_pk`, `max_abs_pk`, `cancellation_ratio`; `FitSettings.cancellation_warn`, `cancellation_severe`. No field added, no default changed. |
-| `benchmarks/validation/cancellation_table.py` | **Committed in `9607891`:** `tleap_dihedral_series` and `TLEAP_RULE`; `pk_from_frcmod` reads files tleap's way and also returns `n_ignored_by_tleap`, `sum_abs_pk_as_written` and `n_canonical_terms`. |
+| `benchmarks/validation/cancellation_table.py` | **Committed in `40b0537`:** `tleap_dihedral_series` and `TLEAP_RULE`; `pk_from_frcmod` reads files tleap's way and also returns `n_ignored_by_tleap`, `sum_abs_pk_as_written` and `n_canonical_terms`. |
 | `benchmarks/validation/cancellation_invariance.py` | **New.** This measurement. |
-| `tests/test_cancellation_invariance.py` | **New** (`9607891`), 40 tests. |
+| `tests/test_cancellation_invariance.py` | **New** (`40b0537`), 40 tests. |
 | `tests/test_cancellation_what_it_predicts.py` | **New**, 11 tests: 2 live (the gradient, including on random geometry), 9 record checks on `cancellation_invariance.json` that pin structure, not cells. |
 | `reports/data/cancellation_invariance.json` | **New** data file. |
 

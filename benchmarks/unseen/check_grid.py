@@ -323,7 +323,7 @@ def mirror_pairs(name: str, root: str = UNSEEN_DIR, tol: float = 0.05
             # the file describes today's grids at today's floor definition.
             # The file as it stood before, last written 2026-11-26 and so
             # describing the grids as they were before the MM-side fix
-            # (31d4abb), is kept as
+            # (b3f46a5), is kept as
             # ``reports/data/unseen_grid_checks_pre_branch_fix.json``; the
             # assertions about the item 7 / item 9c grids read that one.
             for suffix, extra in (

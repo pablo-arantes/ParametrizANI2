@@ -164,7 +164,7 @@ Source: `benchmarks/validation/branch_consistent_floors.py` →
 
 | stage | what it is |
 |---|---|
-| `superseded` | the grids at `2992cff` |
+| `superseded` | the grids at `e941c86` |
 | `platform_only` | the superseded `geom_mm`, sidecar single-pointed on CPU |
 | `branch_fix` | the grids as committed now |
 
@@ -892,7 +892,7 @@ The test looks for the strings "1.00x" and "1.11x" on the page.
 ### `DESIGN.md` — proposed old → new
 
 Line numbers refer to `DESIGN.md` on this branch, which is `audit` at
-`ce1617c`. Every value comes from a regenerated file in `reports/data/`. A
+`088f975`. Every value comes from a regenerated file in `reports/data/`. A
 **claim** entry means a sentence's meaning changes, not just a digit.
 
 **§3.2a, the floor table (l. 289–295).**

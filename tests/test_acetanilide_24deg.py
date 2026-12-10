@@ -67,7 +67,7 @@ if REPO not in sys.path:
 DATA = os.path.join(REPO, "reports", "data")
 #: The item 7 / item 9c measurements these tests pin. The record was last
 #: written on 2026-11-26, so it describes the grids before the MM-side
-#: branch fix (31d4abb) and the reference-side fix (the fourth floor
+#: branch fix (b3f46a5) and the reference-side fix (the fourth floor
 #: change). It is kept under this name since
 #: ``unseen_grid_checks.json`` was regenerated on the current grids
 #: (reports/changes/branch_consistent_eref.md).
@@ -318,7 +318,7 @@ def test_the_24_deg_floor_is_reference_limited_unlike_the_30_deg_one():
 def test_the_ridge_off_sensitivity_is_the_published_number():
     """Guard on the field this project's reports actually quote.
 
-    **Convention decided while item 9c ran** (coordinator, ``d516b83``): the
+    **Convention decided while item 9c ran** (coordinator, ``8911955``): the
     un-suffixed ``floor_without_defective_*`` is the **ridge-off** one,
     because it is a floor sensitivity and is only meaningful against a floor
     measured the same way (``gtfit.FLOOR_SETTINGS_OVERRIDES``); ``_unridged``

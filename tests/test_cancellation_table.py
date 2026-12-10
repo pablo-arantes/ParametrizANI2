@@ -80,7 +80,7 @@ TABLE_JSON = os.path.join(REPO, "reports", "data", "cancellation_table.json")
 #:
 #: Re-measured 2026-12-10 (``reports/changes/branch_consistent_eref.md``).
 #: Two things moved the rows this time, and they are separable.  The audit's
-#: keyed CV folds (5a7d735) changed which terms the greedy search keeps on
+#: keyed CV folds (f9c0b86) changed which terms the greedy search keeps on
 #: butane's and 1-butanol's ``shared`` fits; run under
 #: ``row_order_invariance.fold_scheme("positional")`` on the current grids,
 #: butane ``shared`` reproduces its 2026-12-09 row to every printed digit
@@ -288,7 +288,7 @@ def test_butanes_per_type_range_is_not_the_total():
     shallower.)*
 
     **Re-measured 2026-12-10:** the trap is now shallow.  Under the audit's
-    keyed CV folds (5a7d735) the greedy search keeps a different ``shared``
+    keyed CV folds (f9c0b86) the greedy search keeps a different ``shared``
     basis for butane, with no cancellation in it (ratio 8.33 -> 0.49), and
     ``c3-c3-c3-c3``'s own range is 2.6698 against a total of 3.1458 (were
     35.0104 and 3.1567): 0.85x of the total, not 11x.  Quoting it would

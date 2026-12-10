@@ -1,18 +1,18 @@
 # Referee reproducibility: audit item 10, and the user-facing release check
 
-Branch `worktree-agent-a222f351d61950243`, from `audit` at `2992cff`, with
-`refs/heads/audit` merged in at `b661c0c` (for `e1b6782`: `environment.yml`,
+Branch `worktree-agent-a222f351d61950243`, from `audit` at `e941c86`, with
+`refs/heads/audit` merged in at `0e4e2d0` (for `ca5f0d1`: `environment.yml`,
 `CITATION.cff`, CI). Nothing pushed or published.
 
 | commit | what |
 |---|---|
-| `7da4dfd` | `--ridge` and `--no-ridge-auto` on `fit`/`refit`/`plot` (audit H-8) |
-| `08cfcaa` | `environment.yml` is the one definition of the environment |
-| `8a5e867` | README and `docs/index.md` headline say only what was measured; 0.1.0 beta |
-| `9fe39e8` | `mkdocs build --strict` passes, with a guard |
-| `cd06b60` | item 10 in the CLI: GAFF2 in every run, `fit --full-grid`, `--root` |
-| `41e7064` | notebook: publication notice, working fallback, GAFF2, API test |
-| `59ee82d` | quickstart section 9, and every block corrected against a real run |
+| `0b23810` | `--ridge` and `--no-ridge-auto` on `fit`/`refit`/`plot` (audit H-8) |
+| `0d093fa` | `environment.yml` is the one definition of the environment |
+| `966e792` | README and `docs/index.md` headline say only what was measured; 0.1.0 beta |
+| `b4403cb` | `mkdocs build --strict` passes, with a guard |
+| `3ff716a` | item 10 in the CLI: GAFF2 in every run, `fit --full-grid`, `--root` |
+| `2727686` | notebook: publication notice, working fallback, GAFF2, API test |
+| `f355e9c` | quickstart section 9, and every block corrected against a real run |
 
 **No fit numerics changed.** No change to `fitting.py`, `mm.py` or `driver.py`,
 and no number in `reports/` was touched. `reports/SUMMARY.md` and `DESIGN.md`
@@ -32,7 +32,7 @@ were not edited; proposed text for them is at the end.
 
 ## Fresh-install smoke test
 
-Clean tree of `cd06b60`, built and installed outside the repository:
+Clean tree of `3ff716a`, built and installed outside the repository:
 
 ```bash
 git archive HEAD | tar -x -C rel/src
@@ -121,7 +121,7 @@ guard is `tests/test_docs_build.py`:
   which always runs;
 - a test that the lint catches the pattern that broke the build.
 
-CI (`e1b6782`) runs the strict build as its own job.
+CI (`ca5f0d1`) runs the strict build as its own job.
 
 ## Notebook
 
@@ -190,7 +190,7 @@ Full-suite result and the v1 regression: see "Suite" at the end.
 3. **The notebook's benchmark fallback was broken** after a pip install.
    Fixed (above).
 4. **`run.json` lacked `ridge_used`, `ridge_auto` and `cancellation_ratio`**.
-   Added in `7da4dfd`.
+   Added in `0b23810`.
 5. **On the three development grids, the CLI floor is index-level.**
    `refit --ground-truth X --term-search none --no-ridge-auto` fits the
    grid's stored `e_mm` (index-level zeroing) and gives butane 0.0038 and

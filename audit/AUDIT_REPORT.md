@@ -2,7 +2,7 @@
 
 **Auditor:** independent; wrote none of the code under test. **Brief:** try to
 break the claims, not confirm them. **Date:** 2026-11-30. **Commit audited:**
-`f6d4964` ("Record the upstream-reflection recommendation…", 2026-11-26), branch
+`a9b9f7b` ("Record the upstream-reflection recommendation…", 2026-11-26), branch
 `pre-audit-fixes`, working tree clean. All audit output is on branch `audit`,
 under `audit/`. **Nothing under `parametrizani2/`, `tests/`, `benchmarks/`,
 `reports/` or `docs/` was modified, and nothing was fixed.**

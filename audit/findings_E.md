@@ -6,7 +6,7 @@
 **Interpreter** `/Users/pabloarantes/miniforge3/envs/pani2-audit/bin/python`
 (numpy 2.4.6, scipy 1.17.1, RDKit 2025.09.5). cwd = repo root,
 `OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENMM_CPU_THREADS=2`, ≤2 worker
-processes, every seed fixed and recorded. HEAD = `f6d4964` (branch `audit`).
+processes, every seed fixed and recorded. HEAD = `a9b9f7b` (branch `audit`).
 
 **Instruments.** Everything is measured with code I wrote: `audit/E_lib.py`
 (grid reader, angle blocks, fitter driver, scorer), `audit/E_scans.py` (my own
@@ -317,7 +317,7 @@ therefore a property of the chosen evaluation surface, not of the fit.
 
 ### F1. Every `shared`-mode number in §3 predates the shipped fitter and does not reproduce — **blocks publication**
 `reports/data/joint_vs_separate_fair_*.json` were committed 2026-11-24
-(`ee95864`…`5cc7ff6`); `FitSettings.ridge_auto` landed 2026-11-25 (`2907888`)
+(`8fc04e7`…`8ef1c82`); `FitSettings.ridge_auto` landed 2026-11-25 (`4b0fb08`)
 and is **on by default in `shared` mode**. Re-running the published cells with
 today's defaults reproduces `nominal` to 4 decimals and moves `shared`
 drastically — and it rescues the **separate** side far more than the joint

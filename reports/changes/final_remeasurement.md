@@ -54,9 +54,9 @@ and `score` unchanged). **Records** `reports/data/remeasure_joint_vs_separate_{b
 ### 2.1 What was measured
 
 - **Grids:** the current ones (butanol `81197380`, ccssco `7ffd9b5c`). The
-  published §3 numbers were on the single-start grids (`a8beb84`,
+  published §3 numbers were on the single-start grids (`2e85575`,
   `grid_n_starts = 1`); `item4r_fair_*` on the first multi-start rebuild
-  (butanol `739e5f6`, ccssco `e87055a`).
+  (butanol `f4db176`, ccssco `6916bfe`).
 - **The shipped fitter on both sides, at five CV seeds.** Every fit is
   `FitSettings(random_state=r)`, `r = 0..4`, with only `design_mode` and
   `angle_source` set: greedy search, `ridge_auto` on, keyed folds.
@@ -98,7 +98,7 @@ nodes:
 
 - on the current grid's values;
 - on the values the first multi-start rebuild stored there (butanol
-  `739e5f6`, ccssco `e87055a`), which is the production policy.
+  `f4db176`, ccssco `6916bfe`), which is the production policy.
 
 Both versions are scored on the current grid. The **production-policy rows
 are the policy-symmetric comparison.** The current-grid rows put
@@ -106,7 +106,7 @@ branch-consistent training data against production-policy scans. They also
 undercount the joint side's reference calls, since the neighbour-seeded
 re-minimisations are not counted.
 
-The policy is not a small effect. Between `e87055a` and the current ccssco
+The policy is not a small effect. Between `6916bfe` and the current ccssco
 grid:
 
 - `E_MM` moved by **1.43 kcal/mol RMS** (centred), at 5,827 of 5,832 nodes;
@@ -821,7 +821,7 @@ were +0.177 and +0.182.
    also says whether this re-measurement replaced the record.
 
 3. **Every published sentence that cites a stale record**, by `file:line`
-   in README, SUMMARY, DESIGN and docs at `audit` 9012d43. These are grouped
+   in README, SUMMARY, DESIGN and docs at `audit` cb51f72. These are grouped
    into G1-G13:
 
    | group | records | citations |
@@ -886,7 +886,7 @@ citation with its grid state instead of replacing its number.
 
 None of these files was edited.
 
-- **Line numbers** are at `audit` 9012d43.
+- **Line numbers** are at `audit` cb51f72.
 - **Each item** gives the location, the old text (quoted or abbreviated) and
   the new text.
 - **The lettered groups:**
@@ -1526,7 +1526,7 @@ SUPERSEDED.md; nothing is repeated here.
   180 leaves, **0 changed**, worst |delta| **5.556e-07** (requirement
   1e-6). It is unchanged and exact.
 - **The suite:** `python -m pytest -q -p no:randomly` gives **1520 passed,
-  4 skipped**, the same as `audit` 9012d43. `git status` was clean
+  4 skipped**, the same as `audit` cb51f72. `git status` was clean
   afterwards: the suite rewrote no tracked file.
 
 ## 9. Reproduction

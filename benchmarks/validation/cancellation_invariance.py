@@ -84,7 +84,7 @@ LEGS: Tuple[Tuple[str, str], ...] = (
 #: 2026-12-09 (``md_populations_butane_stability.json``, re-run against the
 #: export of the branch-consistency regeneration,
 #: ``reports/changes/branch_consistent_emm.md``); until then it had none.
-PRE_AP1_COMMIT = "1b82958^"
+PRE_AP1_COMMIT = "032f66a^"
 PRE_AP1_FRCMOD = "benchmarks/md_populations/exported/butane_fitted.frcmod"
 
 #: Recorded outcomes, by explicit source.  ``blew_up`` is the only failure

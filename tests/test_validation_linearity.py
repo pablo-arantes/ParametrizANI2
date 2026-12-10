@@ -59,7 +59,7 @@ def _grid_superseded_mm_side(name: str):
     Until the fourth floor change (``reports/changes/branch_consistent_eref.md``)
     swapping back the MM side was the whole pre-fix state. The reference side
     has moved since, so the state is rebuilt exactly from the archives: the
-    grid as committed at ``2992cff``.
+    grid as committed at ``e941c86``.
     """
     import os
 

@@ -63,7 +63,7 @@ logger = logging.getLogger("branch_consistent_floors")
 DEFAULT_OUT = os.path.join(REPO, "reports", "data", "branch_consistent_floors.json")
 
 #: the commit the branch-consistency fix was applied on top of (``audit``)
-BASE_COMMIT = "2992cff"
+BASE_COMMIT = "e941c86"
 
 #: the type-level sidecar keys the loader substitutes
 SIDECAR_KEYS = ("e_mm", "e_mm_restraint", "angles_mm", "angles_instances_mm")

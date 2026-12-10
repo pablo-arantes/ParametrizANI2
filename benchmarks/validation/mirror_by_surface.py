@@ -15,7 +15,7 @@ quantity the fit minimises, so its violation is what bounds what a fit can
 resolve (``md_extension.NOISE_FLOORS``).
 
 This is the producer of ``reports/data/mirror_by_surface.json``.  The file was
-first written by hand (commit ``b6a7c6d``) with exactly the arithmetic of
+first written by hand (commit ``b2cb2e8``) with exactly the arithmetic of
 ``tests/test_reference_noise_floor.py::_mirror_rms``, which this script
 reuses: the ``type``-zeroed grid (so ``e_mm`` is the type-level sidecar the
 fits read), ordered pairs ``(i, mirror(i))`` with ``i != mirror(i)`` and both
@@ -26,11 +26,11 @@ usable, and ``n_above`` counting ordered pairs whose difference exceeds
 from its archives by ``branch_consistent_eref.load_superseded_state``:
 
 ``pre_eref_fix``
-    ``b38e5f2``: after the MM-side branch fix, before the reference side, the
+    ``e66aab1``: after the MM-side branch fix, before the reference side, the
     MM re-run and ``E_GAFF2`` were made branch-consistent (the fourth floor
     change, ``branch_consistent_eref.py``).
 ``pre_branch_fix``
-    ``2992cff``: before the MM-side branch fix (``branch_consistent_emm.py``).
+    ``e941c86``: before the MM-side branch fix (``branch_consistent_emm.py``).
     ``--superseded`` is the old spelling of this state.
 
 Until the fourth change, ``--superseded`` swapped only the MM side. The

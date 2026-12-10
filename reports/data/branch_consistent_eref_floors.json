@@ -1,7 +1,7 @@
 {
  "generated_by": "benchmarks/validation/branch_consistent_eref_floors.py",
  "command": "OMP_NUM_THREADS=1 python benchmarks/validation/branch_consistent_eref_floors.py --molecule all",
- "base_commit": "b38e5f2",
+ "base_commit": "e66aab1",
  "grids": {
   "butane": {
    "molecule": "butane",

@@ -231,7 +231,7 @@
     },
     "tleap_rule": "first DIHE record per (reversal-invariant type, |PN|) wins; later duplicates silently ignored; distinct |PN| accumulate"
   },
-  "measured_at_commit": "6233af6",
+  "measured_at_commit": "8069f2b",
   "note": "a snapshot of the current grids and fits; the MM side of the ground-truth grids is being regenerated, after which this file must be re-run, not hand-edited",
   "outcome_sources": {
     "blew_up": "reports/data/item9b_md_{butanol,glycol}.json verdict.*.integrable; md_populations_{butane,butanol,ccssco}_stability.json ladders; md_populations_butane_stability_preAP1.json; audit/data/M3g_butane.json",

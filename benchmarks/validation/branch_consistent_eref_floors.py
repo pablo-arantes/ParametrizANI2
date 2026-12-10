@@ -76,7 +76,7 @@ logger = logging.getLogger("branch_consistent_eref_floors")
 DEFAULT_OUT = os.path.join(REPO, "reports", "data", "branch_consistent_eref_floors.json")
 
 #: the commit the reference-side fix was applied on top of (``audit``)
-BASE_COMMIT = "b38e5f2"
+BASE_COMMIT = "e66aab1"
 
 #: the reference-side arrays ``branch_consistent_eref.py --side ref`` writes
 REF_KEYS = ("e_ref", "angles_ref", "angles_instances_ref", "ref_steps",

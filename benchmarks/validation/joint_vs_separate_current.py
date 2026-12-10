@@ -13,7 +13,7 @@ What it changes relative to ``joint_vs_separate_relaxed.py`` (item 4r)
 * **The grids.** The current committed grids (fourth floor change:
   branch-consistent ``E_MM`` and ``E_ref``, multi-start ``E_GAFF2``).
   The ``item4r_fair_*`` records were measured on the first multi-start
-  rebuild (butanol 739e5f6, ccssco e87055a), before any branch fix.
+  rebuild (butanol f4db176, ccssco 6916bfe), before any branch fix.
 * **The shipped fitter on both sides, at every seed.** Every fit, joint or
   separate, is ``FitSettings(random_state=r)`` with only ``design_mode`` and
   ``angle_source`` set: greedy search, ``ridge_auto`` on, keyed CV folds.
@@ -36,7 +36,7 @@ What it changes relative to ``joint_vs_separate_relaxed.py`` (item 4r)
   which the separate side's relaxed scans did not get either.  So the joint
   side is fitted twice at the same nodes: on the current grid's values, and
   on the values the **first multi-start rebuild** stored there (butanol
-  739e5f6, ccssco e87055a), which is the production policy -- lowest of the
+  f4db176, ccssco 6916bfe), which is the production policy -- lowest of the
   node's own four starts, single-start MM from that geometry -- the same
   policy the relaxed scans were computed under.  Both are scored on the
   current grid.  Neither is preferred; both are reported.
@@ -84,7 +84,7 @@ if REPO not in sys.path:
 #: own four starts, E_MM a single restrained MM minimisation from that
 #: geometry.  This is what the shipped CLI's multistart policy produces per
 #: point, and what the item4r_fair records were measured on.
-PRODUCTION_POLICY_COMMIT = {"butanol": "739e5f6", "ccssco": "e87055a"}
+PRODUCTION_POLICY_COMMIT = {"butanol": "f4db176", "ccssco": "6916bfe"}
 
 DEFAULT_OUT = os.path.join(REPO, "reports", "data",
                            "remeasure_joint_vs_separate_{molecule}.json")

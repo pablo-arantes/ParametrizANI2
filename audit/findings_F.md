@@ -1,7 +1,7 @@
 # Auditor F — how good is the test suite, really?
 
 Independent, adversarial audit of ParametrizANI2 at commit
-`f6d4964987e279f2b0491c9ef78286ea491fe597`. I did not write this code. Every
+`a9b9f7b1741995791d4a9ee6b644345243c2a4e5`. I did not write this code. Every
 number below was measured on this machine; where something could not be
 measured I say so.
 
@@ -63,7 +63,7 @@ F9c = `reports/changes/item9c_acetanilide_24deg.md`.
 |---|---|---|---|
 | 12.1 "Suite: **874 passed, 2 skipped, 0 failed**" (S:5, C:10) | 874 / 2 / 0 | working tree **926 passed, 2 skipped, 0 failed** (61 s); clean `git archive` **908 passed, 20 skipped, 0 failed** (90 s) | **CONFIRMED BUT MISLEADING** — "0 failed" holds in both; the pass count is stale by 52 and "2 skipped" is only reachable in a tree that contains a directory the repo does not ship |
 | 12.1 (latest sub-report) "Suite: **906 passed, 2 skipped, 0 failed**" (F9c:461) | 906 / 2 / 0 | **926 / 2 / 0** | **CONFIRMED BUT MISLEADING** — nearest of the three figures, still 20 short; the headline in S was never updated to it |
-| 12.1b "shared `parametrizani_package` 571 passed, 20 skipped … dedicated `parametrizani2` **571 passed, 20 skipped**" (ENV:25-26) | 571 / 20 | **926 / 2** (working tree) | **NOT REPRODUCED** — ENV.md is two revisions stale (last touched `a9b6a67`, before the pre-audit work) |
+| 12.1b "shared `parametrizani_package` 571 passed, 20 skipped … dedicated `parametrizani2` **571 passed, 20 skipped**" (ENV:25-26) | 571 / 20 | **926 / 2** (working tree) | **NOT REPRODUCED** — ENV.md is two revisions stale (last touched `d49676c`, before the pre-audit work) |
 | "The 20 skips are the backend-dependent tests skipping cleanly, as required." (ENV:32) | as stated | the clean-checkout skips are **not** backend-dependent: 18 of 20 are missing *data* (`reference/ParametrizANI_v1/`, gitignored), 1 is an inverted guard, 1 is a genuine molecular property | **NOT REPRODUCED** — and C:79 already records this exact sentence as "FALSE, and it was the coordinator's error"; ENV.md was never corrected |
 | 12.2 "Twenty invariant tests were silently skipping on every clean checkout — including all 14 that assert the §6.1 zeroing invariant … Fixed and committed as fixtures." / "48 passed / 0 skipped in those modules" (S§6.3, C§3 bug 4) | fixed, 48 / 0 | on a **clean `git archive` checkout**: `test_validation_zeroing.py` + `test_validation_audit.py` + `test_validation_instance_keying.py` = **49 passed, 0 skipped** in 18.65 s; `test_validation_zeroing.py` collects exactly **14**; mutant M06 (central-bond off-by-one) kills **4 of those 14** | **CONFIRMED** — the fixtures are committed, the modules run on a bare clone, and the DESIGN 6.1 guard is demonstrably live, not vacuous |
 | 12.3 "No test was weakened, skipped or deleted at any point." (C:12-13) | as stated | the coordinator verified the git record (5 removals, all renames/re-specifications with net added lines). From the *contents*: the instance-keying magnitude pin (24.20 / 134.83 kcal/mol) was replaced by a **3x ratio bound against a measured 5.2x**, i.e. a looser pin; and as shipped, 18 tests still skip on a clean checkout, 1 test can never run in the documented env, and 20 are `slow`-marked | **CONFIRMED BUT MISLEADING** — true of the git record, not of the suite's strength. The re-specification was *necessary* (the old magnitude was a reference artefact) and is documented honestly in its own docstring, but the sentence invites the reader to conclude the guards only got stronger |
@@ -106,7 +106,7 @@ un-shipped data, not uncommitted code.
 The `874` figure is stale: `tests/test_acetanilide_24deg.py`,
 `test_unseen_grids.py` and `test_cancellation_check.py` all grew after
 `SUMMARY.md`'s headline was written, and `SUMMARY.md`'s last touching commit
-(`3b91b5b`) did not update it. The **"0 failed"** part of the claim is
+(`4028a07`) did not update it. The **"0 failed"** part of the claim is
 CONFIRMED in both trees.
 
 ---

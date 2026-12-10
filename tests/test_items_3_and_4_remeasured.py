@@ -276,8 +276,8 @@ SUPERSEDED_CCSSCO = os.path.join(
 def _rotamer_mirror_failures(superseded, state=None):
     """``{"geom_mm": (bad, pairs), "geom_ref": (bad, pairs)}`` on ccssco.
 
-    ``superseded=True`` is the ``pre_branch_fix`` state (``2992cff``).
-    ``state="pre_eref_fix"`` is ``b38e5f2``: after the MM branch fix, before
+    ``superseded=True`` is the ``pre_branch_fix`` state (``e941c86``).
+    ``state="pre_eref_fix"`` is ``e66aab1``: after the MM branch fix, before
     the fourth floor change moved the reference side.
     """
     pytest.importorskip("rdkit")
@@ -300,7 +300,7 @@ def _rotamer_mirror_failures(superseded, state=None):
     if state is not None:
         if state == "pre_branch_fix" and not os.path.isfile(SUPERSEDED_CCSSCO):
             pytest.skip("no superseded ccssco MM side in this checkout")
-        # the grid exactly as committed at that state (2992cff or b38e5f2):
+        # the grid exactly as committed at that state (e941c86 or e66aab1):
         # since the fourth floor change the reference side has moved too, so
         # both geometries are rebuilt from the archives, not just geom_mm
         from benchmarks.ground_truth.branch_consistent_eref import (
@@ -366,7 +366,7 @@ def test_the_branch_fix_removed_finding_9():
     far *fewer* than `geom_ref`'s 92 (which is untouched -- the reference side
     has not been made branch-consistent).
 
-    Measured on the ``pre_eref_fix`` state (``b38e5f2``) since 2026-12-10,
+    Measured on the ``pre_eref_fix`` state (``e66aab1``) since 2026-12-10,
     because the fourth floor change then made the reference side
     branch-consistent as well. On the current grid `geom_ref` is down to
     2 failures too: that is the next test.

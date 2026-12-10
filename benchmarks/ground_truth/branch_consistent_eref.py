@@ -580,8 +580,8 @@ def superseded_path(name: str, side: str, tag: str = "pre_eref_fix") -> str:
 #: the states a grid can be rebuilt in, newest first, and the commit each one
 #: was committed at
 STATES = {
-    "pre_eref_fix": "b38e5f2",    # after the MM branch fix, before this one
-    "pre_branch_fix": "2992cff",  # as first committed (MM side single-start)
+    "pre_eref_fix": "e66aab1",    # after the MM branch fix, before this one
+    "pre_branch_fix": "e941c86",  # as first committed (MM side single-start)
 }
 
 
@@ -589,7 +589,7 @@ def load_superseded_state(name: str, tag: str = "pre_eref_fix",
                           zeroing: str = "index", with_geometries: bool = False):
     """A grid **exactly as it was** at an earlier state, rebuilt from its archives.
 
-    ``tag="pre_eref_fix"`` is the grid at ``b38e5f2``, after the MM-side branch
+    ``tag="pre_eref_fix"`` is the grid at ``e66aab1``, after the MM-side branch
     fix and before the reference side, the MM re-run and ``E_GAFF2`` were made
     branch-consistent. The committed grid is loaded and every side the fourth
     floor change replaced is swapped back from ``superseded/pre_eref_fix/``:
@@ -601,7 +601,7 @@ def load_superseded_state(name: str, tag: str = "pre_eref_fix",
 
     A side with no archive did not change on that grid.
 
-    ``tag="pre_branch_fix"`` goes one step further back, to ``2992cff``. The
+    ``tag="pre_branch_fix"`` goes one step further back, to ``e941c86``. The
     MM side (index level, ``geom_mm`` and the type-level sidecar as it then
     was) is swapped again, this time from ``superseded/pre_branch_fix/``. The
     reference and GAFF2 sides are the ``pre_eref_fix`` ones, because the MM
