@@ -55,6 +55,19 @@ and the two are different numbers:
   the ``nominal`` floor ``heldout_stopping.py`` scores its stopping rule
   against (``reports/validation.md``, ``reports/data/heldout_*.json``).
 
+**Since 2026-12-10 the CV folds are keyed on the points**
+(``fitting._fold_order``, ``reports/changes/row_order_invariance.md``), so
+under the shipped code the greedy search no longer moves with the row order
+either: ``row_order.greedy`` has spread 0. Two blocks keep the record
+informative:
+
+* ``row_order.greedy_positional_folds`` re-runs the greedy search over the
+  same orders under the positional folds the package used until then
+  (``row_order_invariance.fold_scheme("positional")``). That is the
+  superseded lottery, measured on purpose and labelled as such.
+* ``greedy_by_seed`` is the greedy search at the stored order over
+  ``random_state`` 0-4. That is the CV variance that remains.
+
 It writes ``reports/data/floor_definition.json`` and changes nothing else.
 """
 
@@ -207,8 +220,10 @@ def _one_mode(name: str, mode: str, sysinfo, permutations: int, seed: int
     rng = np.random.default_rng(seed)
     basis_vals: List[float] = []
     greedy_vals: List[float] = []
+    orders: List[np.ndarray] = []
     for _ in range(int(permutations)):
         order = rng.permutation(int(gt.n_points))
+        orders.append(order)
         shuffled = gtfit.permute_grid(gt, order)
         try:
             basis_vals.append(float(fit(shuffled, term_search="none")[1]))
@@ -232,6 +247,48 @@ def _one_mode(name: str, mode: str, sysinfo, permutations: int, seed: int
         row["basis_minimum"]["max_abs_deviation_from_stored_order"] = float(
             np.max(np.abs(np.asarray(basis_vals) - float(forced)))
         )
+
+    # 3b. Since 2026-12-10 the CV folds are keyed on the points
+    # (reports/changes/row_order_invariance.md), so under the shipped code
+    # ``row_order.greedy`` no longer moves. The lottery the basis-minimum
+    # definition replaced is still measured, explicitly, by re-running the
+    # same greedy search over the same orders under the positional folds the
+    # package used until then (``row_order_invariance.fold_scheme``). What is
+    # left of the CV variance is the seed, measured at the stored order over
+    # random_state 0-4.
+    from benchmarks.validation.row_order_invariance import fold_scheme
+
+    pos_vals: List[float] = []
+    with fold_scheme("positional"):
+        res_gp, greedy_pos = fit(gt, term_search="greedy")
+        for order in orders:
+            try:
+                pos_vals.append(float(fit(gtfit.permute_grid(gt, order),
+                                          term_search="greedy")[1]))
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("%s/%s: a positional-fold permutation failed (%s)",
+                             name, mode, exc)
+    out["greedy_stored_order_positional_folds"] = _describe(res_gp, greedy_pos)
+    row["greedy_positional_folds"] = _spread(pos_vals)
+    row["greedy_positional_folds"]["fold_scheme"] = (
+        "positional: the CV folds the package used until 2026-12-10, kept to "
+        "measure the superseded lottery; not the shipped code")
+    if pos_vals:
+        row["greedy_positional_folds"]["stored_order_percentile"] = float(
+            100.0 * np.mean(np.asarray(pos_vals) <= float(greedy_pos)))
+        row["greedy_positional_folds_orders_below_the_bound"] = int(
+            np.sum(np.asarray(pos_vals) < float(forced) - 1e-12))
+    by_seed: List[float] = []
+    for rs in range(5):
+        try:
+            by_seed.append(float(fit(gt, term_search="greedy", random_state=rs)[1]))
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("%s/%s: greedy at random_state %d failed (%s)",
+                         name, mode, rs, exc)
+    out["greedy_by_seed"] = dict(_spread(by_seed), values=by_seed,
+                                 random_state=list(range(5)))
+    out["greedy_by_seed_below_the_bound"] = int(
+        np.sum(np.asarray(by_seed) < float(forced) - 1e-12))
     out["row_order"] = row
 
     # 4. does the RESIDUAL inherit the coefficient vector's instability?
