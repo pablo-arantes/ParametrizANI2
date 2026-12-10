@@ -212,25 +212,41 @@ def test_the_banner_no_longer_asserts_the_contradicted_guidance():
     assert "guidelines" in out
     assert "hard minimum / beats GAFF / reliable" not in out
     assert "thesis rules of thumb, not measured here" in out
-    # and it reports what this project actually measured, at this d
-    assert "beat default GAFF2 at a median of 12 points at d=1" in out
+    # and it reports what this project actually measured, at this d, and
+    # which cell and definition that is (re-pointed 2026-12-11: it printed
+    # "a median of 12 points at d=1", the superseded nominal cell)
+    assert "beat default GAFF2 at a median of 15 points at d=1" in out
+    assert "shipped design, first passage" in out
 
 
 def test_the_printed_medians_are_the_measured_ones():
-    """The banner must not become a third, separate set of numbers."""
+    """The banner must not become a third, separate set of numbers.
+
+    Re-pointed 2026-12-11 from the superseded ``linearity_*.json``
+    (``gaff``/``nominal``/sobol, single-start grids) to the re-measurement
+    on the current grids: the banner prints the shipped design's
+    first-passage median, the ``consistent|shared|sobol`` cell of
+    ``reports/data/remeasure_crossing_*.json``.  The expected values are
+    read from those records, never from a copy of the constant, and every
+    record must be present.
+    """
     import json
 
     from parametrizani2.cli import MEASURED_CROSSING_MEDIAN
 
-    assert MEASURED_CROSSING_MEDIAN == {1: 12.0, 2: 14.5, 3: 21.0}
+    expected = {}
     for name, d in (("butane", 1), ("butanol", 2), ("ccssco", 3)):
-        path = os.path.join(REPO, "reports", "data", f"linearity_{name}.json")
-        if not os.path.exists(path):
-            continue
+        path = os.path.join(
+            REPO, "reports", "data", f"remeasure_crossing_{name}.json"
+        )
+        assert os.path.exists(path), f"missing record {path}"
         with open(path) as fh:
             blob = json.load(fh)
-        cell = blob["crossing"]["by_term_config"]["gaff"]["nominal"]["sobol"]
-        assert cell["n_beats_gaff2"]["median"] == MEASURED_CROSSING_MEDIAN[d]
+        cell = blob["cells"]["consistent|shared|sobol"]
+        assert cell["design_mode"] == "shared"
+        assert cell["sampling"] == "sobol"
+        expected[d] = float(cell["first_passage"]["median"])
+    assert MEASURED_CROSSING_MEDIAN == expected
 
 
 # --------------------------------------------------------------------------

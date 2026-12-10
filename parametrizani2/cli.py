@@ -1114,12 +1114,15 @@ def _molecule_source(args: argparse.Namespace) -> Tuple[str, str]:
     raise SystemExit(f"{PROG}: no molecule given")  # pragma: no cover
 
 
-#: Median points at which this project's own runs beat default GAFF2, by
-#: ``d``, from the ``gaff``/``nominal``/sobol cells of
-#: ``reports/data/linearity_*.json`` (the cells ``reports/SUMMARY.md``
-#: section 2 quotes).  Printed beside the thesis guidelines because those
-#: guidelines are 2-3x higher than what was measured here (audit H-5).
-MEASURED_CROSSING_MEDIAN = {1: 12.0, 2: 14.5, 3: 21.0}
+#: Median points at which this project's own runs first beat default GAFF2,
+#: by ``d``, in the shipped design (type-level ``shared``, sobol): the
+#: ``consistent|shared|sobol`` cells' first-passage medians of
+#: ``reports/data/remeasure_crossing_*.json``, re-measured on the current
+#: grids (``reports/SUMMARY.md`` section 2).  Printed beside the thesis
+#: guidelines because those guidelines are higher than what was measured
+#: here (audit H-5).  Until 2026-12-11 this was {1: 12.0, 2: 14.5, 3: 21.0},
+#: the ``nominal`` cells of the superseded ``linearity_*.json``.
+MEASURED_CROSSING_MEDIAN = {1: 15.0, 2: 15.0, 3: 19.0}
 
 #: The tokens ``plot --which`` accepts, i.e. the names ``wanted()`` tests.
 FIGURE_NAMES = (
@@ -1509,7 +1512,8 @@ def cmd_fit(args: argparse.Namespace) -> int:
     if crossed is not None:
         _print(args, f"  measured   beat default GAFF2 at a median of "
                      f"{crossed:g} points at d={d} "
-                     f"(reports/SUMMARY.md section 2)")
+                     f"(shipped design, first passage; "
+                     f"reports/SUMMARY.md section 2)")
 
     _early_backend_check(args)
     _early_ring_refusal(args, d)
