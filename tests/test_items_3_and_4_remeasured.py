@@ -69,6 +69,7 @@ def _cells(payload, mode):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_published_cells_record_their_own_superseded_configuration():
     """Three of the four configuration changes are visible in the data file."""
     pub = _json("joint_vs_separate_fair_butanol.json")
@@ -80,6 +81,7 @@ def test_the_published_cells_record_their_own_superseded_configuration():
     assert pub["e_mm_zeroing"] == "atom_indices", "item 5's misspecification"
 
 
+@pytest.mark.record_pin
 def test_the_rerun_uses_the_shipped_configuration():
     """The rebuilt grid and the real start count."""
     new = _json("item4r_fair_butanol.json")
@@ -92,6 +94,7 @@ def test_the_rerun_uses_the_shipped_configuration():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_published_match_medians_are_survivor_medians():
     """**The failure count is in the project's own JSON.**
 
@@ -127,6 +130,7 @@ def test_the_published_match_medians_are_survivor_medians():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_ridge_rescues_the_separate_side_far_more_than_the_joint_side():
     """ccssco's v1 chain: 10.7810 -> 3.8786. "Catastrophic" becomes ordinary."""
     pub = _json("joint_vs_separate_fair_ccssco.json")
@@ -139,6 +143,7 @@ def test_the_ridge_rescues_the_separate_side_far_more_than_the_joint_side():
     assert p["separate_rmse"] / n["separate_rmse"] > 2.5
 
 
+@pytest.mark.record_pin
 def test_the_separate_approach_does_not_break_outright_in_shared_mode():
     """The published claim fails: the best separate protocol beats GAFF2.
 
@@ -181,6 +186,7 @@ def _all_cells():
     return out
 
 
+@pytest.mark.record_pin
 def test_six_of_twenty_cells_reverse_sign():
     """**Findings 7 and 8**, counted from the data rather than from a table.
 
@@ -200,6 +206,7 @@ def test_six_of_twenty_cells_reverse_sign():
         assert prot in ("relaxed_singlestart", "relaxed_v1_warm_start_chain")
 
 
+@pytest.mark.record_pin
 def test_the_published_certainty_does_not_survive():
     """100% win in 17 of 20 cells becomes 8 of 20, with four coin flips."""
     cells = _all_cells()
@@ -213,6 +220,7 @@ def test_the_published_certainty_does_not_survive():
     assert len(coinflips) == 4
 
 
+@pytest.mark.record_pin
 def test_the_reversals_are_a_cost_model_effect_and_the_arithmetic_is_checkable():
     """At `grid_n_starts = 4` a joint point costs four reference calls.
 
@@ -232,6 +240,7 @@ def test_the_reversals_are_a_cost_model_effect_and_the_arithmetic_is_checkable()
     assert heldout["joint_win_rate"] <= 0.25
 
 
+@pytest.mark.record_pin
 def test_the_two_contested_ccssco_cells_are_unresolved_either_way():
     """Where I do not reproduce the auditor, and why it does not matter.
 

@@ -153,6 +153,7 @@ def _limit(ms):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL)
 def test_the_reference_defect_is_pinned(name):
     g = _json(EREF)[name]
@@ -173,6 +174,7 @@ def test_the_reference_defect_is_pinned(name):
         assert g["improvement"]["max"] == pytest.approx(max_gain, abs=1e-3)
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL)
 def test_a_restart_from_the_committed_geometry_reproduces_the_committed_e_ref(name):
     """The control: the node's own ``geom_ref`` gives back its own ``E_ref``.
@@ -190,6 +192,7 @@ def test_a_restart_from_the_committed_geometry_reproduces_the_committed_e_ref(na
     assert noise["p95"] < 1e-7
 
 
+@pytest.mark.record_pin
 def test_the_tolerance_is_above_the_convergence_spread_and_below_the_branches():
     """Why 0.01 and not the MM side's 1e-3.
 
@@ -245,6 +248,7 @@ def test_the_mirror_guard_rejects_the_superseded_reference_sides(name, rms):
     assert ms["rms"] > _limit(ms)
 
 
+@pytest.mark.record_pin
 def test_the_largest_reference_error_was_invisible_to_the_mirror_guard():
     """**The guard has a blind spot, and the worst defect sat in it.**
 
@@ -282,6 +286,7 @@ def _mirror_split(name):
     return sym, asym, own
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name,split", [("acetanilide", (38, 2, 2)),
                                         ("acetanilide24", (64, 6, 1)),
                                         ("acetanilide24s8", (66, 2, 1)),
@@ -297,6 +302,7 @@ def test_the_mirror_test_saw_only_a_few_of_the_off_branch_nodes(name, split):
     assert _mirror_split(name) == split
 
 
+@pytest.mark.record_pin
 def test_eight_starts_did_not_reduce_the_off_branch_count():
     """**What the 8-start grid bought was mirror symmetry, not correctness.**
 
@@ -410,6 +416,7 @@ def test_the_mm_rerun_moved_exactly_the_nodes_measured(name):
     assert np.array_equal(geoms["geom_mm"], gt.geometries["geom_mm"])
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL)
 def test_the_mm_side_is_still_a_fixed_point(name):
     g = _json(VERIFY)[name]
@@ -471,6 +478,7 @@ def test_the_earlier_states_rebuild_exactly_from_the_archives(name, tag):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL)
 def test_the_gaff2_column_is_reproduced_from_its_stored_geometry(name):
     """``geom_gaff2`` is new. A restart from it gives back ``E_GAFF2`` (control)."""
@@ -484,6 +492,7 @@ def test_the_gaff2_column_is_reproduced_from_its_stored_geometry(name):
         assert np.all(np.isfinite(z["geom_gaff2"]))
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", ALL)
 def test_the_gaff2_column_moved_as_measured(name):
     """Every move was downwards, and the column is now mirror-clean.

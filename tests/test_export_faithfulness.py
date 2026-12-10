@@ -188,6 +188,7 @@ def _rows(blob):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_at_four_decimals_only_butane_now_meets_6e_05():
     """The audit's headline, which held of the 4-decimal writer until now.
 
@@ -234,6 +235,7 @@ def test_at_four_decimals_only_butane_now_meets_6e_05():
     )
 
 
+@pytest.mark.record_pin
 def test_every_configuration_is_faithful_to_6e_05_at_the_shipped_decimals():
     """**The headline inverted** by the owner decision of 2026-12-09.
 
@@ -257,6 +259,7 @@ def test_every_configuration_is_faithful_to_6e_05_at_the_shipped_decimals():
         ]
 
 
+@pytest.mark.record_pin
 def test_the_measured_errors_are_pinned():
     for blob, at76, at4 in (
         (_data(), MEASURED, MEASURED_AT_4),
@@ -277,6 +280,7 @@ def test_the_measured_errors_are_pinned():
         ), label
 
 
+@pytest.mark.record_pin
 def test_the_margin_was_about_50x_and_is_now_about_30000x():
     """What the documents should say instead.
 
@@ -314,6 +318,7 @@ def test_the_margin_was_about_50x_and_is_now_about_30000x():
     assert TARGET / PUBLISHED_CLAIM == pytest.approx(833.3, rel=0.01)
 
 
+@pytest.mark.record_pin
 def test_it_reproduces_the_audits_independent_measurement():
     """My text-only method against audit A's prmtop comparison.
 
@@ -350,6 +355,7 @@ def test_it_reproduces_the_audits_independent_measurement():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("label", [
     "butanol + auto ridge (ships)",
     "ccssco + auto ridge",
@@ -390,6 +396,7 @@ def test_pk_rounding_dominates_every_ridged_fit(label):
         assert a["both"] == pytest.approx(a["pk_only"], rel=0.05)
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("label", [
     "butanol raw (reference config)",
     "butane raw",
@@ -461,6 +468,7 @@ def test_phase_rounding_attribution_of_the_raw_fits(label):
         assert a["both"] > 0.0
 
 
+@pytest.mark.record_pin
 def test_the_error_tracks_the_term_count_not_the_amplitude():
     """Rounding is absolute, so 100x smaller amplitudes do not help (at 4/4).
 
@@ -523,6 +531,7 @@ def test_the_two_writers_agree_about_precision():
     assert "1e-7" in inspect.getdoc(fitting.frcmod_dihe_lines)
 
 
+@pytest.mark.record_pin
 def test_seven_decimals_beat_the_published_claim():
     """The size of the fix, measured rather than assumed.
 
@@ -564,6 +573,7 @@ def test_seven_decimals_beat_the_published_claim():
             assert sweep[b] <= sweep[a]
 
 
+@pytest.mark.record_pin
 def test_every_configuration_improves_at_seven_decimals():
     for blob in (_pre(), _pre_eref(), _data()):
         for r in _rows(blob):

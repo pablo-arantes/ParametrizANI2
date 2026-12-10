@@ -274,6 +274,7 @@ def test_the_committed_md_json_reproduces_three_of_the_columns(molecule, mode):
     assert "correction_range" in seen
 
 
+@pytest.mark.record_pin
 def test_butanes_per_type_range_is_not_the_total():
     """The trap the explicit path avoids, pinned so nobody re-walks into it.
 
@@ -314,6 +315,7 @@ def test_butanes_per_type_range_is_not_the_total():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_twentysix_cells_of_the_original_design_3_8a_disagree_with_the_data():
     """The count, and the exact replacement for each cell.
 
@@ -391,6 +393,7 @@ def test_every_cell_the_original_table_still_gets_right_agrees():
     assert n_right == 30 - len(KNOWN_WRONG) == 4
 
 
+@pytest.mark.record_pin
 def test_no_new_cell_starts_disagreeing():
     """Forward-compatible: subset, not equality.
 

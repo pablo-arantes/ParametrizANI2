@@ -128,6 +128,7 @@ def test_the_butane_reference_floor_reproduces_live():
     assert rmse == pytest.approx(REFERENCE_FLOORS["butane"], abs=5e-4)
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", sorted(RECORDED_FLOORS))
 def test_the_study_reproduced_every_published_floor(name):
     """At the definition the study was run with, which is the greedy one.
@@ -156,6 +157,7 @@ def test_the_study_reproduced_every_published_floor(name):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_every_molecule_was_run_in_both_design_modes_and_both_modes():
     for name, res in _study()["studies"].items():
         keys = set(res["curves"])
@@ -188,6 +190,7 @@ def test_the_premise_for_making_sobol_the_default_holds():
     assert v["n_resolved_adverse_points"] == 0
 
 
+@pytest.mark.record_pin
 def test_sobol_pays_for_the_same_coverage_in_discarded_candidates():
     """Both modes drain the grid; sobol just rejects many more candidates.
 
@@ -212,6 +215,7 @@ def test_sobol_pays_for_the_same_coverage_in_discarded_candidates():
         assert sat["grid-random"]["sobol_duplicates"] == 0
 
 
+@pytest.mark.record_pin
 def test_the_row_order_sensitivity_is_recorded():
     """The same points, reordered, select a different model (item 7, #15)."""
     if not os.path.isfile(ROW_ORDER):

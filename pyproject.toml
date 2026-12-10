@@ -47,4 +47,5 @@ markers = [
   "needs_openmm: requires OpenMM",
   "needs_ambertools: requires antechamber/tleap",
   "needs_ml: requires a reference ML potential",
+  "record_pin: asserts a committed record (reports/data, a committed grid or frcmod) against the published number; touches no package code, so it cannot fail from a code change (docs/testing.md)",
 ]

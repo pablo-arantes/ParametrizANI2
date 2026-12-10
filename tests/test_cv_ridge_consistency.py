@@ -173,6 +173,7 @@ def test_an_unpenalised_fit_reports_the_same_number_twice():
     assert res.rmse_cv == res.rmse_cv_unridged
 
 
+@pytest.mark.record_pin
 def test_no_committed_run_reports_a_cv_better_than_its_training_score():
     """The inversion must not reappear in anything this project publishes.
 

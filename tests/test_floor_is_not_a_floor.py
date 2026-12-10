@@ -162,6 +162,7 @@ def _lottery(name=None, path=LOTTERY):
     return rec
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", sorted(AUDITOR_FLOORS))
 def test_the_published_floor_is_not_the_minimum_of_its_basis(name):
     """Finding 19a, per molecule.
@@ -238,6 +239,7 @@ def _gaps(data):
     return development, unseen
 
 
+@pytest.mark.record_pin
 def test_the_gap_is_worse_on_the_unseen_molecules_at_seed_0_but_not_at_every_seed():
     """The shape of 19a, re-measured after A-P1 -- and it got weaker, three times.
 
@@ -315,6 +317,7 @@ def test_the_gap_is_worse_on_the_unseen_molecules_at_seed_0_but_not_at_every_see
     assert max(ratios) == pytest.approx(2.68, abs=0.02)
 
 
+@pytest.mark.record_pin
 def test_the_floor_moves_with_the_row_order():
     """Finding 19b: the same points in a different order give a different floor.
 
@@ -347,6 +350,7 @@ def test_the_floor_moves_with_the_row_order():
     assert shipped["permuted"]["spread"] < 1e-9
 
 
+@pytest.mark.record_pin
 def test_butanols_disclosed_spread_is_the_small_case():
     """The project disclosed 0.0152 on butanol and generalised from it.
 
@@ -370,6 +374,7 @@ def test_butanols_disclosed_spread_is_the_small_case():
         )
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", sorted(AUDITOR_FLOORS))
 def test_the_shipped_configuration_does_not_reach_the_published_floor(name):
     """Finding 21: the floors are unregularised; the fitter that ships is not.

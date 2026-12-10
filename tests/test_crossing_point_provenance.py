@@ -79,6 +79,7 @@ def _cell(blob, config, mode, sampler):
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_d1_headline_is_the_full_gaff_term_set():
     """Median 12, IQR 10-13, min 8 identifies `gaff`/sobol uniquely."""
     cell = _cell(_linearity("butane"), "gaff", "nominal", "sobol")
@@ -92,6 +93,7 @@ def test_the_d1_headline_is_the_full_gaff_term_set():
     assert _cell(_linearity("butane"), "n123", "nominal", "sobol")["median"] == 13.0
 
 
+@pytest.mark.record_pin
 def test_the_d2_headline_is_the_full_gaff_term_set():
     """Median 14.5, IQR 13-18, min 10 identifies `gaff`/nominal/sobol."""
     cell = _cell(_linearity("butanol"), "gaff", "nominal", "sobol")
@@ -120,6 +122,7 @@ def test_the_gaff_config_is_the_shipped_basis():
         assert rec["published_n_min_2_d_nmax"] == two_d_nmax == 2 * d * 5
 
 
+@pytest.mark.record_pin
 def test_a_reduced_term_set_mostly_lowers_the_count_rather_than_enabling_it():
     """The caveat's mechanism is backwards as well as unused.
 
@@ -142,6 +145,7 @@ def test_a_reduced_term_set_mostly_lowers_the_count_rather_than_enabling_it():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 @pytest.mark.parametrize("name", sorted(MOLECULES))
 def test_the_study_overrode_n_min_to_four(name):
     """`n_min = 4`, five to seven times below the hard minimum."""
@@ -229,6 +233,7 @@ def test_the_quoted_d2_median_is_the_best_of_four_cells():
     assert FitSettings().design_mode == "shared"
 
 
+@pytest.mark.record_pin
 def test_the_d1_median_ties_rather_than_being_uniquely_best():
     """Not every row has the same problem: at d=1 three of four cells give 12."""
     blob = _linearity("butane")
@@ -240,6 +245,7 @@ def test_the_d1_median_ties_rather_than_being_uniquely_best():
     assert sorted(cells) == [12.0, 12.0, 12.0, 13.0]
 
 
+@pytest.mark.record_pin
 def test_d3_is_measured_so_not_yet_re_measured_is_false():
     """Audit D 5: 21.0, at the same status as 12 and 14.5.
 
@@ -260,6 +266,7 @@ def test_d3_is_measured_so_not_yet_re_measured_is_false():
         ] == cell["n_runs"]
 
 
+@pytest.mark.record_pin
 def test_the_three_measured_medians_in_one_place():
     """12 / 14.5 / 21.0 -- the scaling statement, with its third point."""
     medians = {

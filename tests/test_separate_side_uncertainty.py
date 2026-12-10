@@ -39,6 +39,10 @@ import sys
 
 import pytest
 
+#: Every test in this module asserts a committed record and touches no package
+#: code, so it cannot fail from a code change (docs/testing.md).
+pytestmark = pytest.mark.record_pin
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO not in sys.path:
     sys.path.insert(0, REPO)

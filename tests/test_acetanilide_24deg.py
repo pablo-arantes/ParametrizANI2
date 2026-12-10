@@ -192,6 +192,7 @@ def test_the_alias_free_steps_of_the_gaff_basis_are_what_design_39_says():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_24_deg_grid_is_complete_and_has_no_failed_node():
     checks = _checks("acetanilide24")
     sc = checks["surface_checks"]
@@ -204,6 +205,7 @@ def test_the_24_deg_grid_is_complete_and_has_no_failed_node():
     assert "multi-start" in str(sc["strategy"])
 
 
+@pytest.mark.record_pin
 def test_the_24_deg_grid_also_fails_the_mirror_guard_and_by_more():
     """**The confound, pinned as a number.**  1.0049 RMS against 0.4805.
 
@@ -244,6 +246,7 @@ def test_the_24_deg_grid_also_fails_the_mirror_guard_and_by_more():
     assert mp["n_discordant_pairs"] == 5
 
 
+@pytest.mark.record_pin
 def test_the_worst_defective_node_is_beyond_the_generators_own_branch_gap():
     """9.756 kcal/mol of mirror excess against a 4.126 largest branch gap.
 
@@ -265,6 +268,7 @@ def test_the_worst_defective_node_is_beyond_the_generators_own_branch_gap():
     assert gen["branch_gap"]["frac_above_0.05"] < 0.02
 
 
+@pytest.mark.record_pin
 def test_neither_grid_has_a_non_driven_rotamer_to_blame():
     """Same molecule, so the rotamer count cannot explain the difference.
 
@@ -280,6 +284,7 @@ def test_neither_grid_has_a_non_driven_rotamer_to_blame():
         assert rot["potential_stereocenters"] == []
 
 
+@pytest.mark.record_pin
 def test_the_24_deg_floor_is_reference_limited_unlike_the_30_deg_one():
     """Dropping the defective nodes moves this floor by 0.31, not by 0.04.
 
@@ -309,6 +314,7 @@ def test_the_24_deg_floor_is_reference_limited_unlike_the_30_deg_one():
     assert abs(n_drop - n_floor) > 0.25
 
 
+@pytest.mark.record_pin
 def test_the_ridge_off_sensitivity_is_the_published_number():
     """Guard on the field this project's reports actually quote.
 
@@ -359,6 +365,7 @@ def test_the_ridge_off_sensitivity_is_the_published_number():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_24_deg_grid_leaves_no_unconstrained_amplitude_at_all():
     """2.4543 kcal/mol at 30 deg, exactly 0 at 24 deg.
 
@@ -378,6 +385,7 @@ def test_the_24_deg_grid_leaves_no_unconstrained_amplitude_at_all():
     assert new["aliasing"]["alias_free_subset"]["is_the_whole_gaff_basis"] is True
 
 
+@pytest.mark.record_pin
 def test_the_28x_n6_inflation_at_30_deg_did_not_survive_the_branch_fix():
     """52.1 kcal/mol of summed ``n = 6`` ``PK`` at 30 deg, 1.83 at 24 deg.
 
@@ -448,6 +456,7 @@ def test_the_28x_n6_inflation_at_30_deg_did_not_survive_the_branch_fix():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_24_deg_ridged_export_is_thermally_faithful():
     """**Was the headline.**  311.8 K at a 300 K target (was 320.6), where 30
     deg now gives 309.5 (was 354.1).
@@ -496,6 +505,7 @@ def test_the_24_deg_ridged_export_is_thermally_faithful():
     )
 
 
+@pytest.mark.record_pin
 def test_the_unregularised_export_is_unfaithful_at_24_and_worse_than_at_30():
     """397.0 K at 24 deg against 322.1 K at 30 deg (were 418.9 and 352.0):
     the raw fit got worse.
@@ -540,6 +550,7 @@ def test_the_unregularised_export_is_unfaithful_at_24_and_worse_than_at_30():
     assert new["max_abs_pk"] < old["max_abs_pk"]
 
 
+@pytest.mark.record_pin
 def test_the_gaff2_leg_is_identical_between_the_two_md_runs():
     """The control: same topology, same start node, same seed, same result.
 
@@ -561,6 +572,7 @@ def test_the_gaff2_leg_is_identical_between_the_two_md_runs():
     assert abs(a["mean_temperature_K"] / TARGET_K - 1.0) <= BAND
 
 
+@pytest.mark.record_pin
 def test_there_is_nothing_left_for_the_de_alias_diagnostic_to_do():
     """The item 9b probe is **not applicable** to the 24 deg export.
 
@@ -639,6 +651,7 @@ def _means(path, leg):
     )
 
 
+@pytest.mark.record_pin
 def test_the_24_deg_ridged_export_holds_the_thermostat_over_48_replicas():
     """327.9 +- 16.6 K, ratio 1.093, and 5 replicas of 48 outside the band
     (was 309.9 +- 17.8 K, ratio 1.033, 1 of 48).
@@ -684,6 +697,7 @@ def test_the_24_deg_ridged_export_holds_the_thermostat_over_48_replicas():
     assert np.allclose(gaff, _means(MD30_JSON, "gaff2"))
 
 
+@pytest.mark.record_pin
 def test_the_paired_48_replica_24_deg_ridged_leg_is_30_kelvin_cooler():
     """ridge24 - ridge30 = -30.5 K, t = -8.76 on 48 paired replicas
     (2026-12-09: +11.6 K, t = +3.65; before that -12.2 K, t = -3.37).
@@ -732,6 +746,7 @@ def test_the_paired_48_replica_24_deg_ridged_leg_is_30_kelvin_cooler():
     assert t_raw > 2.0
 
 
+@pytest.mark.record_pin
 def test_the_single_replica_and_48_replica_verdicts_now_agree_at_30_deg():
     """**A caveat on the published number, measured rather than suspected** --
     withdrawn on the re-measured data.
@@ -786,6 +801,7 @@ def test_the_single_replica_and_48_replica_verdicts_now_agree_at_30_deg():
     assert outside24 < outside30
 
 
+@pytest.mark.record_pin
 def test_the_worst_instantaneous_excursion_is_lower_at_24_deg_than_at_30():
     """872 K at 30 deg, 566 K at 24 deg over 48 replicas; the raw 24 deg
     export goes to 1441 K (2026-12-09: 793 K, 987 K and 1523 K; before the
@@ -838,6 +854,7 @@ def test_the_worst_instantaneous_excursion_is_lower_at_24_deg_than_at_30():
     )
 
 
+@pytest.mark.record_pin
 def test_the_30_deg_md_run_uses_the_branch_fixed_30_deg_fit():
     """The 30 deg legs of the replica run are the branch-fixed 30 deg fit.
 
@@ -950,6 +967,7 @@ def test_more_starts_more_than_halves_the_mirror_violation():
     assert int(_checks("acetanilide24")["surface_checks"]["n_points"]) == 225
 
 
+@pytest.mark.record_pin
 def test_the_8_start_floor_is_basis_limited_again():
     """0.5807, and only 0.5325 without the 2 bad nodes: a 0.05 shift.
 
@@ -972,6 +990,7 @@ def test_the_8_start_floor_is_basis_limited_again():
     assert s8["alias_cost"]["total_unconstrained_amplitude"] == 0.0
 
 
+@pytest.mark.record_pin
 def test_both_legs_are_faithful_on_the_8_start_grid():
     """**The complete fix.**  Even the unregularised export holds 300 K now.
 
@@ -1042,6 +1061,7 @@ def test_both_legs_are_faithful_on_the_8_start_grid():
     assert ridged_out == gaff_out
 
 
+@pytest.mark.record_pin
 def test_the_cancellation_ratio_no_longer_halves_on_the_8_start_grid():
     """8.77 on the 8-start ridged export, against 9.57 at 30 deg and 8.97 at
     24/4 (were 4.06, 9.63 and 9.42).
@@ -1103,6 +1123,7 @@ def test_the_cancellation_ratio_no_longer_halves_on_the_8_start_grid():
     )
 
 
+@pytest.mark.record_pin
 def test_the_branch_defect_is_exactly_repairable_by_reflection():
     """A reflection transfers the lower branch for free, and is exact.
 
@@ -1135,6 +1156,7 @@ def test_the_branch_defect_is_exactly_repairable_by_reflection():
         assert "BY CONSTRUCTION" in rep["caveat"]
 
 
+@pytest.mark.record_pin
 def test_the_clean_grid_has_nothing_to_repair():
     """glycol passes the guard, so the repair correctly finds no work.
 
@@ -1146,6 +1168,7 @@ def test_the_clean_grid_has_nothing_to_repair():
     assert rep["total_excess_removed_kcal"] == 0.0
 
 
+@pytest.mark.record_pin
 def test_the_recipe_needs_both_halves_only_for_the_raw_leg():
     """Step and starts, not either alone -- the summary of the whole item.
 
@@ -1296,6 +1319,7 @@ def test_the_higher_member_of_a_discordant_pair_is_the_defective_one():
     assert pairs[0]["excess_kcal"] == pytest.approx(9.7559, abs=0.01)
 
 
+@pytest.mark.record_pin
 def test_the_repair_is_a_cheap_substitute_for_doubling_the_starts():
     """Repairing the 4-start grid lands it where the 8-start grid is.
 
@@ -1322,6 +1346,7 @@ def test_the_repair_is_a_cheap_substitute_for_doubling_the_starts():
     ) < 0.05
 
 
+@pytest.mark.record_pin
 def test_correcting_the_30_deg_reference_makes_its_floor_worse():
     """**The uncomfortable one.**  0.7806 -> 0.8688 when the 2 bad nodes are fixed.
 
@@ -1345,6 +1370,7 @@ def test_correcting_the_30_deg_reference_makes_its_floor_worse():
     assert fx["delta"]["nominal_rmse"] < 0.0
 
 
+@pytest.mark.record_pin
 def test_the_repair_is_exactly_a_no_op_on_a_clean_grid():
     """glycol: 0 pairs, and all three floors unchanged to the last bit."""
     fx = _repair("glycol").get("fit_effect")
@@ -1443,6 +1469,7 @@ def test_the_alias_is_negligible_on_every_shipped_export():
 # --------------------------------------------------------------------------
 
 
+@pytest.mark.record_pin
 def test_the_md_exports_do_not_zero_the_benzene_ring():
     """Audit finding 11, confirmed **not** to affect the MD legs of this item.
 
@@ -1481,6 +1508,7 @@ def test_the_md_exports_do_not_zero_the_benzene_ring():
     assert checked >= 4, "no acetanilide export was examined"
 
 
+@pytest.mark.record_pin
 @pytest.mark.needs_ambertools
 def test_the_cli_export_does_zero_the_benzene_ring():
     """Audit finding 11, **reproduced on acetanilide** through the documented path.

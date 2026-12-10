@@ -311,6 +311,7 @@ def test_the_nominal_fit_does_not_depend_on_the_row_order():
             _assert_same_fit(base, res, f"butanol nominal order {p}")
 
 
+@pytest.mark.record_pin
 def test_the_recorded_sweep_shows_invariance_and_the_old_lottery():
     """The committed measurement: keyed is flat on all five grids, positional
     (the superseded code, patched back in on the same orders) is not."""
