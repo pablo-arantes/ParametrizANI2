@@ -115,6 +115,11 @@ def test_the_documented_gaff2_baselines_are_the_ones_the_grids_have():
     Checked against the loader rather than against a transcript, so a future
     regeneration of the grids fails this test rather than silently
     contradicting the page.
+
+    **Re-pinned 2026-12-10** (fourth floor change,
+    ``reports/changes/branch_consistent_eref.md``): ``e_gaff2`` became the
+    lowest restrained GAFF2 minimum over ``e_mm``'s own starts, so the
+    baselines moved 0.0693 / 0.7615 / 2.6769 -> 0.0697 / 0.7126 / 2.2917.
     """
     pytest.importorskip("rdkit")
     from benchmarks.ground_truth.loader import load_ground_truth
@@ -124,9 +129,9 @@ def test_the_documented_gaff2_baselines_are_the_ones_the_grids_have():
         name: float(load_ground_truth(name).gaff2_baseline_rmse())
         for name in ("butane", "butanol", "ccssco")
     }
-    assert expected["butane"] == pytest.approx(0.0693, abs=5e-4)
-    assert expected["butanol"] == pytest.approx(0.7615, abs=5e-4)
-    assert expected["ccssco"] == pytest.approx(2.6769, abs=5e-4)
+    assert expected["butane"] == pytest.approx(0.0697, abs=5e-4)
+    assert expected["butanol"] == pytest.approx(0.7126, abs=5e-4)
+    assert expected["ccssco"] == pytest.approx(2.2917, abs=5e-4)
     # the page prints each of them
     for name, value in expected.items():
         assert f"{value:.4f}" in text, (
@@ -198,6 +203,15 @@ def test_the_refit_output_block_matches_a_real_refit():
     constant -146582.3404 -> -146582.3346.  ``docs/quickstart.md`` is not
     that change's to edit; until its block is updated this test fails on the
     page, not on the fit.
+
+    **Re-derived 2026-12-10 by the reference-side regeneration** (the fourth
+    floor change, ``reports/changes/branch_consistent_eref.md``; no longer
+    provisional, and the page is updated): free parameters 43, rank / cond
+    43 / 3.88e+04 and ridge 1e-5 unchanged, training RMSE 0.2270 -> 0.2265,
+    CV 0.2467 -> 0.2461, unridged CV 0.2300 -> 0.2293, constant
+    -146582.3346 -> -146582.3393, GAFF2 0.7615 -> 0.7126.  Over
+    ``random_state`` 0-4 the training RMSE is 0.2255-0.2326 (29-47
+    parameters), which the page now says.
     """
     pytest.importorskip("rdkit")
     import json
@@ -223,19 +237,20 @@ def test_the_refit_output_block_matches_a_real_refit():
     assert "27 torsions" in text
     assert "free parameters   43" in text
     assert "rank / cond       43 / 3.88e+04" in text
-    assert "training RMSE     0.2270" in text
-    assert "CV RMSE           0.2467" in text
-    assert "-146582.3346" in text
+    assert "training RMSE     0.2265" in text
+    assert "CV RMSE           0.2461" in text
+    assert "-146582.3393" in text
+    assert "0.2255-0.2326" in text
     assert "points            576" in text
     # ... and what the fit actually produces
     assert int(res.n_params) == 43
-    assert float(res.rmse_train) == pytest.approx(0.2270, abs=2e-4)
+    assert float(res.rmse_train) == pytest.approx(0.2265, abs=2e-4)
     # scored at the penalty the fit used, so it is comparable with the
     # training RMSE and is correctly WORSE than it (audit finding G 3.8)
-    assert float(res.rmse_cv) == pytest.approx(0.2467, abs=2e-4)
+    assert float(res.rmse_cv) == pytest.approx(0.2461, abs=2e-4)
     assert float(res.rmse_cv) > float(res.rmse_train)
-    assert float(res.rmse_cv_unridged) == pytest.approx(0.2300, abs=2e-4)
-    assert float(res.constant) == pytest.approx(-146582.3346, abs=5e-3)
+    assert float(res.rmse_cv_unridged) == pytest.approx(0.2293, abs=2e-4)
+    assert float(res.constant) == pytest.approx(-146582.3393, abs=5e-3)
     # ... and what the documented command prints, through the CLI itself
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "refit_gt")
@@ -260,7 +275,11 @@ def test_the_refit_output_block_matches_a_real_refit():
                   "training RMSE     0.2325",
                   # before 2026-12-10's keyed CV folds
                   "training RMSE     0.2268", "CV RMSE           0.2448",
-                  "fitted constant   -146582.3404"):
+                  "fitted constant   -146582.3404",
+                  # before 2026-12-10's reference-side regeneration
+                  "training RMSE     0.2270", "CV RMSE           0.2467",
+                  "fitted constant   -146582.3346",
+                  "default GAFF2     0.7615"):
         assert stale not in text, f"stale refit number {stale} still on the page"
 
 
