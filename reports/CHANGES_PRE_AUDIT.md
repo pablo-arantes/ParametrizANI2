@@ -1195,3 +1195,105 @@ $PY benchmarks/validation/branch_consistent_eref_floors.py --molecule all
 $PY benchmarks/validation/v1_regression.py --json /tmp/v1.json   # worst |delta| 5.556e-07
 $PY -m pytest -q -p no:randomly                                   # 1520 passed, 4 skipped
 ```
+
+## Final re-measurement, 2026-12-10/11
+
+**Measurement only, on the current grids, with the code that ships.**
+Nothing under `parametrizani2/` changed, and no existing record was
+overwritten. The full record is **`reports/changes/final_remeasurement.md`**.
+The index of every record still describing an earlier grid is
+**`reports/data/SUPERSEDED.md`**.
+
+Every fit is `FitSettings(random_state=r)` (greedy, `ridge_auto` on,
+`cv_tol = 1e-4`, keyed folds), with `r = 0..4`, so each number carries the
+CV-seed spread as well as its sampling spread. The one exception is the
+defaults study's sampled half: `defaults_study.py` ran unchanged and fixes
+`r = 0`.
+
+### Results
+
+- **Audit item 8, joint vs separate** (`remeasure_joint_vs_separate_*.json`).
+  Both sides use the shipped fitter at five CV seeds, every separate
+  protocol is reported, and scoring is on the full grid.
+  - **At equal points, joint wins every cell on 1-butanol**: +0.16 to +0.52
+    at 98-100% paired.
+  - **On ccssco at equal points**, under the production reference policy on
+    both sides, joint wins every protocol (+0.63 to +1.85) except the
+    single-start relaxed scan, which beats it by 0.52-0.55.
+  - **At equal reference optimisations**, against the protocols that spend
+    one optimisation per point, joint loses 6 of 8 cells and ties 2.
+  - The butanol `shared` "5.35 sd" becomes 1.64 sd against relaxed 4-start
+    lowest-`E_ref`, whose own CV-seed spread is 0.22.
+  - On ccssco the reference-data policy moves either side by 0.5-1.5. That
+    is as large as any joint-vs-separate gap.
+- **The crossing point** (`remeasure_crossing_*.json`).
+  - The published cell (`nominal` / Sobol, first passage) goes from 12 /
+    14.5 / 21 to **12.0 / 13.0 / 16.5**, with 95% CI 11-13 / 12-16 / 15-20.
+    The old d=3 value of 21 lies outside its interval.
+  - Sustained crossing is 14 / 17 / 28.5.
+  - The shipped design gives 15 / 15 / 19 (sustained 19 / 19 / 29.5).
+  - Of 1,500 runs, none is censored at `n_min = 4` and none is still above
+    the bar at `n_max`.
+- **Held-out stop gaps, like for like** (`remeasure_heldout_*.json`).
+  - **Shipped `shared` stop vs the shipped full-grid fit:** +0.034 (d=2) and
+    +0.153 (d=3). The mixed gap as published reads +0.075 and +0.192.
+  - **Ridge-off `shared` vs the basis minimum:** +0.074 and +0.186.
+  - **`nominal`:** +0.011 and +0.065.
+  - **The specified rule:** fires 20/20 at d=2 and 2/8 at d=3.
+  - **d=1** still cannot fire.
+- **Pre-audit item 8, defaults** (`remeasure_item8_defaults*.json`,
+  `remeasure_cvtol_floors.json`).
+  - **`sobol`** is better or equal in 41 of 42 cell means, and in 14 of 14
+    at the shipped `cv_tol`. No adverse `N` point is resolved. The one
+    adverse cell is butanol `nominal` at `cv_tol = 0.05`, by 0.003. The
+    pre-registered "every cell" test is therefore no longer met literally;
+    that is the owner's decision.
+  - **`cv_tol = 0.01`** costs +0.002 / +0.062 / +0.020 / +0.218 / +0.017 on
+    the full-grid shipped fit (butane, butanol, ccssco, acetanilide,
+    glycol; paired over five CV seeds). The published costs were +0.356
+    (acetanilide) and +0.054 (glycol), so keeping `1e-4` still holds.
+  - On held-out nodes at the largest `N`, `1e-4` wins 17 of 28 cells, not
+    26.
+- **SUPERSEDED index** (`reports/data/SUPERSEDED.md`). It covers:
+  - four grid states;
+  - every stale record and the state it was measured on;
+  - 117 distinct citations in README / SUMMARY / DESIGN / docs, grouped
+    G1-G13 (124 entries: G8's 7 are also listed under G7);
+  - the published statements that match no record (fragment §6).
+
+### Not changed
+
+- **Nothing under `parametrizani2/`.**
+- **No existing record.**
+- **No test pin.**
+  - No test was renamed, weakened, skipped or deleted.
+  - No new test pins a `remeasure_*` record.
+  - `MEASURED_CROSSING_MEDIAN` in `parametrizani2/cli.py` and its test still
+    read 12 / 14.5 / 21 from the old records; the fragment's §7 A13 covers
+    it.
+- **The proposed prose for SUMMARY / DESIGN / README / docs** is in the
+  fragment's §7, pending its owner.
+
+### Not done (budget or scope)
+
+- **Joint vs separate in the type-level configuration.** It needs new
+  relaxed scans with `atom_types` zeroing.
+- **Relaxed scans under the branch-consistent reference policy.**
+- **The coupling/coverage decomposition** of SUMMARY §1 / DESIGN §2.
+- **Stopping, convergence ("match the full-grid fit"), end-to-end,
+  `mm_mode`, A-P1 sidecar, hysteresis, reference branch check and unseen
+  grids.** These are indexed in SUPERSEDED.md and not re-run.
+- **The per-free-parameter factors and the current d=3 mirror-symmetry
+  noise floor.**
+
+**Checks:**
+
+- **v1 regression:** element by element against
+  `reports/data/v1_regression.json`, 180 leaves, 0 changed, worst
+  |delta| 5.556e-07.
+- **Suite:** 1520 passed, 4 skipped.
+- **`git status`:** clean after the suite.
+
+### Reproduction (final re-measurement)
+
+The command list is in `reports/changes/final_remeasurement.md` §9.
